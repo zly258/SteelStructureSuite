@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -129,8 +129,8 @@ namespace SteelStructureSuite.Services.Modeling
             finally
             {
                 DisposeCurve(pathClone);
-                try { if (profile != null && !profile.IsDisposed) profile.Dispose(); } catch { }
-                try { if (dbSolid != null && !dbSolid.IsDisposed) dbSolid.Dispose(); } catch { }
+                try { if (profile != null && !profile.IsDisposed) profile.Dispose(); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[CurveSweepService] " + exSilent1.Message); }
+                try { if (dbSolid != null && !dbSolid.IsDisposed) dbSolid.Dispose(); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[CurveSweepService] " + exSilent2.Message); }
             }
         }
 
@@ -195,7 +195,7 @@ namespace SteelStructureSuite.Services.Modeling
                     if (pts.Count == 0 || pts[pts.Count - 1].DistanceTo(p) > 0.5)
                         pts.Add(p);
                 }
-                catch { }
+                catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[CurveSweepService] " + exSilent3.Message); }
             }
             return pts;
         }
@@ -426,9 +426,7 @@ namespace SteelStructureSuite.Services.Modeling
                     Point3d.Origin, height, width, tangent);
                 profile.TransformBy(frame);
             }
-            catch
-            {
-            }
+            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[CurveSweepService] " + exSilent4.Message); }
         }
 
         private static Helix TryBuildHelix(double baseRadius, double topRadius, double height, double turns, bool twist)
@@ -990,7 +988,7 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 if (!curve.IsDisposed) curve.Dispose();
             }
-            catch { }
+            catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[CurveSweepService] " + exSilent5.Message); }
         }
     }
 }

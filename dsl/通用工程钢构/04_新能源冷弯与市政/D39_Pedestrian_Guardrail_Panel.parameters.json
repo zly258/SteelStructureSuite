@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PanelHeight",
+      "label": "节间高度",
+      "description": "节间高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1100",
       "min": 950,

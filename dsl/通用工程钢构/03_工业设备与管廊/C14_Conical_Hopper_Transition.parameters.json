@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "TopRadius",
+      "label": "顶半径",
+      "description": "顶半径（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BottomRadius",
+      "label": "底半径",
+      "description": "底半径（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "450",
       "min": 300,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ConeHeight",
+      "label": "锥高度",
+      "description": "锥高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "2200",
       "min": 1500,
@@ -25,6 +37,10 @@
     },
     {
       "name": "RibSection",
+      "label": "肋截面",
+      "description": "肋截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C16a",
       "choices": [

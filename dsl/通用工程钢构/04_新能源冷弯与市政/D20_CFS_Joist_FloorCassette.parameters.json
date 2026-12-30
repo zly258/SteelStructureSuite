@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "CassetteWidth",
+      "label": "箱体宽度",
+      "description": "箱体宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "JoistSection",
+      "label": "搁栅截面",
+      "description": "搁栅截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "C200x70x20x2.5",
       "choices": [

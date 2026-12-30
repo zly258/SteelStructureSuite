@@ -25,7 +25,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (_templateCache == null) return;
             foreach (var kv in _templateCache)
             {
-                try { kv.Value?.Dispose(); } catch { }
+                try { kv.Value?.Dispose(); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent1.Message); }
             }
             _templateCache.Clear();
         }
@@ -70,7 +70,7 @@ namespace SteelStructureSuite.Services.Modeling
                     if (cached.Clone() is Solid3d cloned)
                         return cloned;
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent2.Message); }
             }
 
             Solid3d built = BuildExtrudedOrFallbackMember(sec, qLen);
@@ -81,7 +81,7 @@ namespace SteelStructureSuite.Services.Modeling
                     if (built.Clone() is Solid3d cachedCopy)
                         _templateCache[cacheKey] = cachedCopy;
                 }
-                catch { }
+                catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent3.Message); }
             }
 
             return built;
@@ -459,7 +459,7 @@ namespace SteelStructureSuite.Services.Modeling
                         if (innerReg != null)
                         {
                             try { outerReg.BooleanOperation(BooleanOperationType.BoolSubtract, innerReg); }
-                            catch { }
+                            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent4.Message); }
                         }
                     }
                 }
@@ -489,7 +489,7 @@ namespace SteelStructureSuite.Services.Modeling
                         if (innerReg != null)
                         {
                             try { outerReg.BooleanOperation(BooleanOperationType.BoolSubtract, innerReg); }
-                            catch { }
+                            catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent5.Message); }
                         }
                     }
                 }
@@ -514,7 +514,7 @@ namespace SteelStructureSuite.Services.Modeling
                     {
                         combined.BooleanOperation(BooleanOperationType.BoolUnite, reg);
                     }
-                    catch { }
+                    catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent6.Message); }
                     reg.Dispose();
                 }
             }
@@ -1178,7 +1178,7 @@ namespace SteelStructureSuite.Services.Modeling
                     {
                         outerCyl.BooleanOperation(BooleanOperationType.BoolSubtract, innerCyl);
                     }
-                    catch { }
+                    catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent7.Message); }
                 }
             }
             return outerCyl;
@@ -1198,7 +1198,7 @@ namespace SteelStructureSuite.Services.Modeling
                     {
                         outerBox.BooleanOperation(BooleanOperationType.BoolSubtract, innerBox);
                     }
-                    catch { }
+                    catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent8.Message); }
                 }
             }
             return outerBox;
@@ -1305,7 +1305,7 @@ namespace SteelStructureSuite.Services.Modeling
                     {
                         beamSolid.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
                     }
-                    catch { }
+                    catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent9.Message); }
                 }
             }
         }
@@ -1382,7 +1382,7 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 target.BooleanOperation(BooleanOperationType.BoolUnite, addition);
             }
-            catch { }
+            catch (System.Exception exSilent10) { System.Diagnostics.Trace.TraceWarning("[SectionSolidBuilder] " + exSilent10.Message); }
             finally
             {
                 addition.Dispose();

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "WalkwayWidth",
+      "label": "走道宽度",
+      "description": "走道宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "720",
       "min": 620,
@@ -11,6 +15,10 @@
     },
     {
       "name": "TotalRise",
+      "label": "总升高",
+      "description": "总升高（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "857.4",
       "min": 600,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C10",
       "choices": [
@@ -28,6 +40,10 @@
     },
     {
       "name": "BracketSection",
+      "label": "牛腿截面",
+      "description": "牛腿截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "SHS50x50x4",
       "choices": [
@@ -38,6 +54,10 @@
     },
     {
       "name": "TreadThickness",
+      "label": "踏板厚度",
+      "description": "踏板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 5,
       "type": "length",
       "defaultValue": "6",
       "min": 5,

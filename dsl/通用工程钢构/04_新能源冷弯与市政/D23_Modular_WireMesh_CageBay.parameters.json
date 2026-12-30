@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "CageHeight",
+      "label": "护笼高度",
+      "description": "护笼高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2200",
       "min": 1900,

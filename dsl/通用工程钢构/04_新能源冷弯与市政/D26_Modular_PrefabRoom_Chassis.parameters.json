@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ChassisWidth",
+      "label": "底盘宽度",
+      "description": "底盘宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2800",
       "min": 2200,

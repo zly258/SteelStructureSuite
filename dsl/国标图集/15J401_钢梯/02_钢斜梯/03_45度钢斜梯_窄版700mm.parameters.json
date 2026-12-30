@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "StairRise",
+      "label": "楼梯升高",
+      "description": "楼梯升高（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2700",
       "min": 2025.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "StairRun",
+      "label": "楼梯梯跑",
+      "description": "楼梯梯跑（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2700",
       "min": 2025.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StairWidth",
+      "label": "楼梯宽度",
+      "description": "楼梯宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "700",
       "min": 500.0,
@@ -25,6 +37,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C16a",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "PostSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "P38x3.5",
       "choices": [

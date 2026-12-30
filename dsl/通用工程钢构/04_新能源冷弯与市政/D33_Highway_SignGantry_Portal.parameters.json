@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PortalSpan",
+      "label": "门架跨度",
+      "description": "门架跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "9600",
       "min": 7000,

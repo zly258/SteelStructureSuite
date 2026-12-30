@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "SkidLength",
+      "label": "撬座长度",
+      "description": "撬座长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "SkidWidth",
+      "label": "撬座宽度",
+      "description": "撬座宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1100",
       "min": 850,
@@ -18,6 +26,10 @@
     },
     {
       "name": "FrameChannel",
+      "label": "框架槽钢",
+      "description": "框架槽钢（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C20a",
       "choices": [

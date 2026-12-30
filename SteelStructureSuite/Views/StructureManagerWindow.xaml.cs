@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -357,7 +357,7 @@ namespace SteelStructureSuite.Views
                     {
                         if (tr.GetObject(_lastHighlightedId, OpenMode.ForRead) is Entity prevEnt)
                         {
-                            try { prevEnt.Unhighlight(); } catch { }
+                            try { prevEnt.Unhighlight(); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[StructureManagerWindow.xaml] " + exSilent1.Message); }
                         }
                     }
 
@@ -388,7 +388,7 @@ namespace SteelStructureSuite.Views
                                 ent.Highlight();
                                 _lastHighlightedId = sid;
                             }
-                            catch { }
+                            catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[StructureManagerWindow.xaml] " + exSilent2.Message); }
                         }
                     }
 

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PostHeight",
+      "label": "立柱高度",
+      "description": "立柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "TableSpan",
+      "label": "台面跨度",
+      "description": "台面跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "3000",
       "min": 2200,
@@ -18,6 +26,10 @@
     },
     {
       "name": "PostSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P140x6",
       "choices": [

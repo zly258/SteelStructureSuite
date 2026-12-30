@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BasePlateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "24",
       "min": 16,
@@ -10,6 +14,10 @@
     },
     {
       "name": "GussetThickness",
+      "label": "节点板厚度",
+      "description": "节点板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "16",
       "min": 10,
@@ -17,6 +25,10 @@
     },
     {
       "name": "StubLength",
+      "label": "短柱长度",
+      "description": "短柱长度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1400",
       "min": 900,
@@ -24,6 +36,10 @@
     },
     {
       "name": "TopChordSection",
+      "label": "顶弦杆截面",
+      "description": "顶弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "2L125x125x10",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "BottomChordSection",
+      "label": "底弦杆截面",
+      "description": "底弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "2L100x100x8",
       "choices": [

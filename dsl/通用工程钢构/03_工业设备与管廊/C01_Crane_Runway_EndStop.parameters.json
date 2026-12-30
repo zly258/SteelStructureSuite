@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "RunwayLength",
+      "label": "轨道梁长度",
+      "description": "轨道梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RailGauge",
+      "label": "栏杆轨距",
+      "description": "栏杆轨距（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 900,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StopHeight",
+      "label": "挡块高度",
+      "description": "挡块高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "850",
       "min": 600,
@@ -25,6 +37,10 @@
     },
     {
       "name": "GirderSection",
+      "label": "大梁截面",
+      "description": "大梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN400x200x8x13",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "StopSection",
+      "label": "挡块截面",
+      "description": "挡块截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "HW200x200x8x12",
       "choices": [

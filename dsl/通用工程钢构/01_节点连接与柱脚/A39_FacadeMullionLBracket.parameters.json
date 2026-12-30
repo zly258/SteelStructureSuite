@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "MullionHeight",
+      "label": "竖梃高度",
+      "description": "竖梃高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "520",
       "min": 350.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "MullionSection",
+      "label": "竖梃截面",
+      "description": "竖梃截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "RHS140x80x6",
       "choices": [

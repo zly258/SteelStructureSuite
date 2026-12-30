@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "RodLength",
+      "label": "杆长度",
+      "description": "杆长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "460",
       "min": 300.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "SleeveLength",
+      "label": "套筒长度",
+      "description": "套筒长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "276",
       "min": 200.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "RodSection",
+      "label": "杆截面",
+      "description": "杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "D30",
       "choices": [

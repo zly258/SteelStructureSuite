@@ -88,7 +88,7 @@ namespace SteelStructureSuite.Services.Settings
                     map[m.Groups[1].Value] = Unescape(m.Groups[2].Value);
                 }
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[StartupNotice.Core] " + exSilent1.Message); }
             return map;
         }
 
@@ -133,7 +133,7 @@ namespace SteelStructureSuite.Services.Settings
                     if (!replaced)
                     {
                         File.Copy(tempFile, file, true);
-                        try { File.Delete(tempFile); } catch { }
+                        try { File.Delete(tempFile); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[StartupNotice.Core] " + exSilent2.Message); }
                     }
                 }
                 else
@@ -143,7 +143,7 @@ namespace SteelStructureSuite.Services.Settings
             }
             catch
             {
-                try { File.Delete(StateFile + ".tmp"); } catch { }
+                try { File.Delete(StateFile + ".tmp"); } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[StartupNotice.Core] " + exSilent3.Message); }
             }
         }
 

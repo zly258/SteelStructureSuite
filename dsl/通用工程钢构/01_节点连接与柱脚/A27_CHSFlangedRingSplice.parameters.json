@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LowerPipeHeight",
+      "label": "下管高度",
+      "description": "下管高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "520",
       "min": 350.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "UpperPipeHeight",
+      "label": "上管高度",
+      "description": "上管高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "520",
       "min": 350.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "PipeSection",
+      "label": "管截面",
+      "description": "管截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P219x8",
       "choices": [

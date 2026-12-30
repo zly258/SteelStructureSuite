@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PitDepth",
+      "label": "坑深度",
+      "description": "坑深度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "550",
       "min": 450,

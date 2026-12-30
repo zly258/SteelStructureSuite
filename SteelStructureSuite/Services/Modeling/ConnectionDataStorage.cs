@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -163,7 +163,7 @@ namespace SteelStructureSuite.Services.Modeling
                         oldBlockDefId = br.BlockTableRecord;
                     if (!obj.IsErased) obj.Erase();
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[ConnectionDataStorage] " + exSilent1.Message); }
             }
 
             if (!oldBlockDefId.IsNull && !oldBlockDefId.IsErased)
@@ -176,7 +176,7 @@ namespace SteelStructureSuite.Services.Modeling
                         btr.Erase();
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[ConnectionDataStorage] " + exSilent2.Message); }
             }
 
             if (!string.IsNullOrWhiteSpace(record.GroupName))

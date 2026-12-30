@@ -67,7 +67,7 @@ namespace SteelStructureSuite.Services.Interaction
                 RXClass targetClass = RXObject.GetClass(typeof(Solid3d));
                 Application.RemoveObjectContextMenuExtension(targetClass, _menuExt);
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelContextMenu] " + exSilent1.Message); }
             _menuExt = null;
         }
 

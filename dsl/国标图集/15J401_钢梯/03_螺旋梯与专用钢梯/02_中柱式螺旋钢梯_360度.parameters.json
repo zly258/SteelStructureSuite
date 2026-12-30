@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnHeight",
+      "label": "柱高度",
+      "description": "柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4650",
       "min": 4000,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P168x6",
       "choices": [
@@ -21,6 +29,10 @@
     },
     {
       "name": "BasePlateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "14",
       "min": 10,
@@ -28,6 +40,10 @@
     },
     {
       "name": "LandingThickness",
+      "label": "休息平台厚度",
+      "description": "休息平台厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "8",
       "min": 6,
@@ -35,6 +51,10 @@
     },
     {
       "name": "HelixRise",
+      "label": "螺旋升高",
+      "description": "螺旋升高（单位 mm）",
+      "group": "尺寸",
+      "order": 5,
       "type": "length",
       "defaultValue": "3600",
       "min": 3000,

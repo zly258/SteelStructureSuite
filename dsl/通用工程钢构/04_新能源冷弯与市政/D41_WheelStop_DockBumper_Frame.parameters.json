@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BumperHeight",
+      "label": "缓冲器高度",
+      "description": "缓冲器高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "950",
       "min": 750,

@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BayLength",
+      "label": "开间长度",
+      "description": "开间长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "800",
       "min": 600,
@@ -10,6 +14,10 @@
     },
     {
       "name": "BackingThickness",
+      "label": "背衬厚度",
+      "description": "背衬厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "12",
       "min": 8,
@@ -17,6 +25,10 @@
     },
     {
       "name": "ClampPitch",
+      "label": "夹具节距",
+      "description": "夹具节距（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "400",
       "min": 300,
@@ -24,6 +36,10 @@
     },
     {
       "name": "GirderSection",
+      "label": "大梁截面",
+      "description": "大梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "BH500x250x10x16",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "QU70",
       "choices": [

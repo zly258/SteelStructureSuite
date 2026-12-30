@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ladderWidth",
+      "label": "爬梯宽度",
+      "description": "爬梯宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "450",
       "min": 400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "standoffDepth",
+      "label": "间隔深度",
+      "description": "间隔深度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "200",
       "min": 150,
@@ -18,6 +26,10 @@
     },
     {
       "name": "bracketPitch",
+      "label": "牛腿节距",
+      "description": "牛腿节距（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "600",
       "min": 400,

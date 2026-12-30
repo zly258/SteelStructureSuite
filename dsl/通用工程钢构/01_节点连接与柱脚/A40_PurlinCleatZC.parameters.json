@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "RafterLength",
+      "label": "斜梁长度",
+      "description": "斜梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "800",
       "min": 500.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "PurlinSection",
+      "label": "檩条截面",
+      "description": "檩条截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "C200x70x20x2.5",
       "choices": [

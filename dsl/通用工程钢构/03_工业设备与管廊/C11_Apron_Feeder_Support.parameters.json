@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "FeederLength",
+      "label": "给料机长度",
+      "description": "给料机长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5200",
       "min": 3600,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FeederWidth",
+      "label": "给料机宽度",
+      "description": "给料机宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -18,6 +26,10 @@
     },
     {
       "name": "SupportHeight",
+      "label": "支撑高度",
+      "description": "支撑高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -25,6 +37,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN450x200x9x14",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "LegSection",
+      "label": "肢截面",
+      "description": "肢截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "HW250x250x9x14",
       "choices": [

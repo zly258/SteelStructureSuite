@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -201,9 +201,7 @@ namespace SteelStructureSuite.Views
             {
                 MainThreadDispatcher.Post(() => DwgExchangeService.WriteSummary(results));
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[DwgToDxfWindow.xaml] " + exSilent1.Message); }
         }
 
         /// <summary>把单文件进度回填到日志区。</summary>

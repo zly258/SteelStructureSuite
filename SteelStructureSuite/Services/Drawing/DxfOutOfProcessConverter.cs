@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -88,11 +88,11 @@ namespace SteelStructureSuite.Services.Drawing
                     if (!proc.WaitForExit(TimeoutMs))
                     {
                         try { proc.Kill(); }
-                        catch (Exception) { }
+                        catch (Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[DxfOutOfProcessConverter] " + exSilent1.Message); }
                         return "导出 DXF 超时（" + (TimeoutMs / 1000) + " 秒）。";
                     }
-                    try { outTask.Wait(5000); } catch (Exception) { }
-                    try { errTask.Wait(5000); } catch (Exception) { }
+                    try { outTask.Wait(5000); } catch (Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[DxfOutOfProcessConverter] " + exSilent2.Message); }
+                    try { errTask.Wait(5000); } catch (Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[DxfOutOfProcessConverter] " + exSilent3.Message); }
                 }
 
                 if (!File.Exists(tempOut)) return "核心控制台未生成 DXF 文件。";
@@ -109,9 +109,9 @@ namespace SteelStructureSuite.Services.Drawing
             finally
             {
                 try { if (File.Exists(tempOut)) File.Delete(tempOut); }
-                catch (Exception) { }
+                catch (Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[DxfOutOfProcessConverter] " + exSilent4.Message); }
                 try { if (Directory.Exists(workDir)) Directory.Delete(workDir, true); }
-                catch (Exception) { }
+                catch (Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[DxfOutOfProcessConverter] " + exSilent5.Message); }
             }
         }
 

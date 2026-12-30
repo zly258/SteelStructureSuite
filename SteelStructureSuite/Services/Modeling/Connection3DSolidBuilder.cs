@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.Colors;
@@ -65,6 +65,14 @@ namespace SteelStructureSuite.Services.Modeling
             public double PlateT;
             public double BoltDia;
             public double BoltLen;
+            /// <summary>是否挂接在已有真实主构件上（跳过节点内置主构件短段，避免与实体重叠）。</summary>
+            public bool HasHostMainMember =>
+                !string.IsNullOrWhiteSpace(XData?.MainHandle) &&
+                !XData.MainHandle.StartsWith("M-", StringComparison.OrdinalIgnoreCase);
+            /// <summary>是否挂接在已有真实次构件上（跳过节点内置次构件短段，避免与实体重叠）。</summary>
+            public bool HasHostSecondaryMember =>
+                !string.IsNullOrWhiteSpace(XData?.SecondaryHandle) &&
+                !XData.SecondaryHandle.StartsWith("S-", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -489,18 +497,24 @@ namespace SteelStructureSuite.Services.Modeling
             double epExt = extended ? Math.Max(95.0, ctx.BoltDia * 4.5) : 12.0;
             double epH = ctx.SecH + 2.0 * epExt;
 
-            // 1. 竖向 H 型钢柱段
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. 竖向 H 型钢柱段（已挂接真实柱时跳过，避免与原柱重叠）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
 
             // 2. 端板（紧贴柱翼缘外皮）
             Point3d epCenter = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + epT * 0.5);
             AddBox(ctx, epCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
 
-            // 3. 水平 H 型钢梁段（从端板外侧伸出）
+            // 3. 水平 H 型钢梁段（从端板外侧伸出；已挂接真实梁时跳过，避免与原梁重叠）
             Point3d beamStart = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + epT);
-            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen,
-                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+            {
+                AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen,
+                    ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            }
 
             // 4. 端板与梁翼缘/腹板角焊缝
             AddWeldBead(ctx, beamStart + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.48),
@@ -553,12 +567,18 @@ namespace SteelStructureSuite.Services.Modeling
             double tabW = Math.Max(120.0, ctx.BoltDia * 5.5);
             double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
 
-            // 1. 柱段 + 梁段（梁翼缘直接顶贴柱翼缘全熔透坡口焊）
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. 柱段 + 梁段（梁翼缘直接顶贴柱翼缘全熔透坡口焊；已挂接真实构件时跳过短段）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
             Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
-            AddHSection(ctx, colFace + ctx.SecDir * 4.0, colFace + ctx.SecDir * beamLen,
-                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+            {
+                AddHSection(ctx, colFace + ctx.SecDir * 4.0, colFace + ctx.SecDir * beamLen,
+                    ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            }
 
             // 2. 梁上下翼缘全熔透焊缝 + 衬垫板
             double backingT = 8.0;
@@ -596,9 +616,10 @@ namespace SteelStructureSuite.Services.Modeling
             double tabW = Math.Max(110.0, ctx.BoltDia * 5.2);
             double tabH = Math.Max(150.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
 
-            // 1. 箱形柱（4 块板围成箱形短段；贯通隔板时在梁翼缘标高插入隔板）
+            // 1. 箱形柱（4 块板围成箱形短段；贯通隔板时在梁翼缘标高插入隔板；已挂接真实柱时跳过）
             double halfCol = colLen * 0.5;
-            AddBox(ctx, ctx.Origin, ctx.SecDir, ctx.OutDir, ctx.MainDir, colH, colB, colLen);
+            if (!ctx.HasHostMainMember)
+                AddBox(ctx, ctx.Origin, ctx.SecDir, ctx.OutDir, ctx.MainDir, colH, colB, colLen);
             // 2. 上下贯通/内隔板（+Z 方向对应梁上下翼缘）
             double diaW = colH + 2.0 * ext;
             double diaB = colB + 2.0 * ext;
@@ -608,7 +629,8 @@ namespace SteelStructureSuite.Services.Modeling
 
             // 3. 水平 H 型钢梁 + 全熔透对接焊缝
             Point3d colFace = ctx.Origin + ctx.SecDir * (colH * 0.5 + ext);
-            AddHSection(ctx, colFace, colFace + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+                AddHSection(ctx, colFace, colFace + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
             AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5) - ctx.OutDir * (ctx.SecB * 0.5),
                 colFace + ctx.MainDir * (ctx.SecH * 0.5) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
             AddWeldBead(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5) - ctx.OutDir * (ctx.SecB * 0.5),
@@ -634,9 +656,12 @@ namespace SteelStructureSuite.Services.Modeling
             double tabW = Math.Max(120.0, ctx.BoltDia * 5.2);
             double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
 
-            // 1. H 柱（弱轴朝向 SecDir）
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. H 柱（弱轴朝向 SecDir；已挂接真实柱时跳过）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
             // 2. 伸出柱翼缘的横向加劲肋
             double stfLen = ctx.MainB * 0.5 + outreach;
             double zTop = ctx.SecH * 0.5 - ctx.SecTf * 0.5;
@@ -645,7 +670,8 @@ namespace SteelStructureSuite.Services.Modeling
 
             // 3. 梁段 + 腹板剪力板 + 螺栓
             Point3d beamStart = ctx.Origin + ctx.SecDir * stfLen;
-            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+                AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
             Point3d tabCenter = beamStart + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5);
             AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
             double pitch = Math.Max(60.0, (tabH - 60.0) / 3.0);
@@ -664,8 +690,11 @@ namespace SteelStructureSuite.Services.Modeling
             double hDep = Math.Max(120.0, ctx.Input.HaunchDepthMm);
             double hThk = Math.Max(10.0, ctx.Input.HaunchPlateThicknessMm);
 
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
             Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
             Point3d epCenter = colFace + ctx.SecDir * (epT * 0.5);
             double epH = ctx.SecH + (ctx.Input.HaunchMode == HaunchMode.Both ? 2.0 * hDep : hDep) + 120.0;
@@ -673,7 +702,8 @@ namespace SteelStructureSuite.Services.Modeling
             AddBox(ctx, epCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
 
             Point3d beamStart = colFace + ctx.SecDir * epT;
-            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+                AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
 
             // 楔形腋板（下加腋 / 上加腋 / 双侧）
             if (ctx.Input.HaunchMode != HaunchMode.Top)
@@ -1311,12 +1341,18 @@ namespace SteelStructureSuite.Services.Modeling
             double fpW = Math.Max(ctx.SecB + 20.0, ctx.SecB * 1.08);
             double gap = 15.0;
 
-            // 1. 柱段 + 梁段
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. 柱段 + 梁段（已挂接真实构件时跳过短段）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
             Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
-            AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
-                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+            {
+                AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
+                    ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            }
 
             // 2. 上下翼缘盖板（焊接于柱翼缘，高强螺栓栓接于梁翼缘）
             Point3d topPlate = colFace + ctx.SecDir * (fpLen * 0.5) + ctx.MainDir * (ctx.SecH * 0.5 + fpT * 0.5);
@@ -1357,22 +1393,28 @@ namespace SteelStructureSuite.Services.Modeling
             double colLen = Math.Max(920.0, ctx.SecH * 2.25);
             double beamLen = Math.Max(820.0, ctx.SecH * 2.0);
 
-            // 1. 柱段
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. 柱段（已挂接真实柱时跳过）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
 
             // 2. 梁段（上下翼缘带真实狗骨式圆弧削弱 RBS）
             Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
-            double webH = Math.Max(60.0, ctx.SecH - 2.0 * ctx.SecTf);
-            AddBox(ctx, colFace + ctx.SecDir * (beamLen * 0.5), ctx.SecDir, ctx.MainDir, ctx.OutDir, beamLen, webH, ctx.SecTw);
+            if (!ctx.HasHostSecondaryMember)
+            {
+                double webH = Math.Max(60.0, ctx.SecH - 2.0 * ctx.SecTf);
+                AddBox(ctx, colFace + ctx.SecDir * (beamLen * 0.5), ctx.SecDir, ctx.MainDir, ctx.OutDir, beamLen, webH, ctx.SecTw);
 
-            double rbsA = Math.Max(100.0, ctx.SecB * 0.65);
-            double rbsB = Math.Max(260.0, ctx.SecH * 0.72);
-            double rbsC = Math.Max(32.0, ctx.SecB * 0.22);
-            AddDogboneFlangePlate(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
-                ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
-            AddDogboneFlangePlate(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
-                ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
+                double rbsA = Math.Max(100.0, ctx.SecB * 0.65);
+                double rbsB = Math.Max(260.0, ctx.SecH * 0.72);
+                double rbsC = Math.Max(32.0, ctx.SecB * 0.22);
+                AddDogboneFlangePlate(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                    ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
+                AddDogboneFlangePlate(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                    ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
+            }
 
             // 3. 翼缘坡口焊缝 + 腹板剪力板 + 螺栓 + 柱腹板加劲肋
             AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.5),
@@ -1400,12 +1442,18 @@ namespace SteelStructureSuite.Services.Modeling
             double angT = Math.Max(10.0, ctx.PlateT * 0.75);
             double angH = Math.Max(180.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
 
-            // 1. 柱段 + 梁段
-            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
-                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 1. 柱段 + 梁段（已挂接真实构件时跳过短段）
+            if (!ctx.HasHostMainMember)
+            {
+                AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                    ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            }
             Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
-            AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
-                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            if (!ctx.HasHostSecondaryMember)
+            {
+                AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
+                    ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            }
 
             // 2. 梁腹板两侧双角钢（L 形肢分别紧贴梁腹板与柱翼缘）
             foreach (double sign in new[] { 1.0, -1.0 })
@@ -2897,7 +2945,7 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[Connection3DSolidBuilder] " + exSilent1.Message); }
                 finally
                 {
                     inner.Dispose();
@@ -2994,7 +3042,7 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 head.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, -len * 0.5)));
                 try { shank.BooleanOperation(BooleanOperationType.BoolUnite, head); }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[Connection3DSolidBuilder] " + exSilent2.Message); }
                 finally { head.Dispose(); }
             }
 
@@ -3004,7 +3052,7 @@ namespace SteelStructureSuite.Services.Modeling
                 double nutZ = Math.Min(len * 0.5 - nutHeight * 0.5, plateThicknessMm * 0.5 + nutHeight * 0.6);
                 nut.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, nutZ)));
                 try { shank.BooleanOperation(BooleanOperationType.BoolUnite, nut); }
-                catch { }
+                catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[Connection3DSolidBuilder] " + exSilent3.Message); }
                 finally { nut.Dispose(); }
             }
 

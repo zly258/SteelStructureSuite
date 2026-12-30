@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "spanMm",
+      "label": "跨度",
+      "description": "跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "12000",
       "min": 9000,
@@ -10,6 +14,10 @@
     },
     {
       "name": "heightMm",
+      "label": "高度",
+      "description": "高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -17,6 +25,10 @@
     },
     {
       "name": "chordSection",
+      "label": "弦杆截面",
+      "description": "弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "2L140x140x12",
       "choices": [
@@ -27,6 +39,10 @@
     },
     {
       "name": "vertSection",
+      "label": "竖向截面",
+      "description": "竖向截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "2L110x110x10",
       "choices": [
@@ -37,6 +53,10 @@
     },
     {
       "name": "diagSection",
+      "label": "斜截面",
+      "description": "斜截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "2L100x100x8",
       "choices": [

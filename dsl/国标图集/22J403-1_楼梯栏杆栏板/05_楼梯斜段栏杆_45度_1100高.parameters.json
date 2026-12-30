@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "RunSpan",
+      "label": "梯跑跨度",
+      "description": "梯跑跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1000",
       "min": 800,
@@ -10,6 +14,10 @@
     },
     {
       "name": "RiseHeight",
+      "label": "升高高度",
+      "description": "升高高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1000",
       "min": 800,
@@ -17,6 +25,10 @@
     },
     {
       "name": "RailHeight",
+      "label": "栏杆高度",
+      "description": "栏杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1100",
       "min": 1050,
@@ -24,6 +36,10 @@
     },
     {
       "name": "TubeSection",
+      "label": "管截面",
+      "description": "管截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "P48x3.5",
       "choices": [

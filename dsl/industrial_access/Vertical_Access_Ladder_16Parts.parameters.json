@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ClearWidth",
+      "label": "净宽度",
+      "description": "净宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "490",
       "min": 420,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RungPitch",
+      "label": "踏棍节距",
+      "description": "踏棍节距（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "300",
       "min": 260,
@@ -18,6 +26,10 @@
     },
     {
       "name": "LowerMountCenter",
+      "label": "下安装中心",
+      "description": "下安装中心（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "200",
       "min": 150,
@@ -25,6 +37,10 @@
     },
     {
       "name": "UpperMountCenter",
+      "label": "上安装中心",
+      "description": "上安装中心（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "2000",
       "min": 1800,
@@ -32,6 +48,10 @@
     },
     {
       "name": "RungSection",
+      "label": "踏棍截面",
+      "description": "踏棍截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "D30",
       "choices": [

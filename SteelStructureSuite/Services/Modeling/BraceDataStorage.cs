@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -140,7 +140,7 @@ namespace SteelStructureSuite.Services.Modeling
                     DBObject obj = tr.GetObject(id, OpenMode.ForWrite);
                     if (!obj.IsErased) obj.Erase();
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[BraceDataStorage] " + exSilent1.Message); }
             }
 
             if (!string.IsNullOrWhiteSpace(record.GroupName))

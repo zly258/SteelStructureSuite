@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "UpperShaftHeight",
+      "label": "上井道高度",
+      "description": "上井道高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3500",
       "min": 2500,

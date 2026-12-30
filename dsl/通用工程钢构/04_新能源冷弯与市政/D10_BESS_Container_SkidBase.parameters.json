@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "SkidLength",
+      "label": "撬座长度",
+      "description": "撬座长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6000",
       "min": 4000,
@@ -11,6 +15,10 @@
     },
     {
       "name": "SkidWidth",
+      "label": "撬座宽度",
+      "description": "撬座宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 2000,

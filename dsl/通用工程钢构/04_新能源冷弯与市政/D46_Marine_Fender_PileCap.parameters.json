@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PileSpan",
+      "label": "桩跨度",
+      "description": "桩跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2800",
       "min": 2200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "PileHeight",
+      "label": "桩高度",
+      "description": "桩高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2200",
       "min": 1800,

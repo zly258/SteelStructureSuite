@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "StiltHeight",
+      "label": "支腿高度",
+      "description": "支腿高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,

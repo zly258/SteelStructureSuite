@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ClearWidth",
+      "label": "净宽度",
+      "description": "净宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "480",
       "min": 420,
@@ -11,6 +15,10 @@
     },
     {
       "name": "LadderHeight",
+      "label": "爬梯高度",
+      "description": "爬梯高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "5250",
       "min": 4500,
@@ -18,6 +26,10 @@
     },
     {
       "name": "RungSection",
+      "label": "踏棍截面",
+      "description": "踏棍截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "D20",
       "choices": [
@@ -29,6 +41,10 @@
     },
     {
       "name": "LandingWidth",
+      "label": "休息平台宽度",
+      "description": "休息平台宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "900",
       "min": 750,
@@ -36,6 +52,10 @@
     },
     {
       "name": "LandingThickness",
+      "label": "休息平台厚度",
+      "description": "休息平台厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 5,
       "type": "length",
       "defaultValue": "6",
       "min": 5,

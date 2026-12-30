@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaseplateSize",
+      "label": "底板尺寸",
+      "description": "底板尺寸（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "620",
       "min": 540.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BaseplateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "30",
       "min": 22.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ColumnStubHeight",
+      "label": "柱短柱高度",
+      "description": "柱短柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1000",
       "min": 600.0,
@@ -25,6 +37,10 @@
     },
     {
       "name": "BoxColumnSection",
+      "label": "箱柱截面",
+      "description": "箱柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "BOX300x300x14x14",
       "choices": [

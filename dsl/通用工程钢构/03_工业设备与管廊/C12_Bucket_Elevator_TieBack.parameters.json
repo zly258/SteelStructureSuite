@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "StandOff",
+      "label": "支座偏",
+      "description": "支座偏（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "CasingWidth",
+      "label": "套管宽度",
+      "description": "套管宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 800,
@@ -18,6 +26,10 @@
     },
     {
       "name": "CasingDepth",
+      "label": "套管深度",
+      "description": "套管深度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "700",
       "min": 500,
@@ -25,6 +37,10 @@
     },
     {
       "name": "TieSection",
+      "label": "拉杆截面",
+      "description": "拉杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C16a",
       "choices": [
@@ -36,6 +52,10 @@
     },
     {
       "name": "BraceAngle",
+      "label": "支撑角钢",
+      "description": "支撑角钢（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L80x80x7",
       "choices": [

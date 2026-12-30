@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "MastHeight",
+      "label": "桅杆高度",
+      "description": "桅杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4200",
       "min": 3200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BoomReach",
+      "label": "吊臂外伸",
+      "description": "吊臂外伸（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "3600",
       "min": 2500,
@@ -18,6 +26,10 @@
     },
     {
       "name": "MastSection",
+      "label": "桅杆截面",
+      "description": "桅杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P426x12",
       "choices": [
@@ -29,6 +41,10 @@
     },
     {
       "name": "BoomSection",
+      "label": "吊臂截面",
+      "description": "吊臂截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN350x175x7x11",
       "choices": [

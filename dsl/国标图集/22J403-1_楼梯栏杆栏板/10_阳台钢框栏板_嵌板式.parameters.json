@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1200",
       "min": 900,
@@ -10,6 +14,10 @@
     },
     {
       "name": "RailHeight",
+      "label": "栏杆高度",
+      "description": "栏杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1100",
       "min": 1050,
@@ -17,6 +25,10 @@
     },
     {
       "name": "PanelThickness",
+      "label": "节间厚度",
+      "description": "节间厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "6",
       "min": 4,
@@ -24,6 +36,10 @@
     },
     {
       "name": "PostSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "SHS50x50x3",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "TopFrameSection",
+      "label": "顶框架截面",
+      "description": "顶框架截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "RHS60x40x3",
       "choices": [

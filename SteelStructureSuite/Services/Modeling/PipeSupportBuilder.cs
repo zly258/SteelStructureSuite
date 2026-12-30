@@ -638,7 +638,7 @@ namespace SteelStructureSuite.Services.Modeling
                                 legSolid.BooleanOperation(BooleanOperationType.BoolSubtract, pipeCutter);
                             }
                         }
-                        catch { }
+                        catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[PipeSupportBuilder] " + exSilent1.Message); }
 
                         parts.Add(new SteelStructureBuilder.SolidMemberPart
                         {
@@ -1412,7 +1412,7 @@ namespace SteelStructureSuite.Services.Modeling
                         outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[PipeSupportBuilder] " + exSilent2.Message); }
             }
             outer.TransformBy(Matrix3d.Displacement(bottomCenter + new Vector3d(0, 0, h * 0.5) - Point3d.Origin));
             return outer;

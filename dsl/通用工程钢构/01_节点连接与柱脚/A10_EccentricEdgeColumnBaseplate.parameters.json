@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaseplateWidth",
+      "label": "底板宽度",
+      "description": "底板宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "440",
       "min": 380.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BaseplateLength",
+      "label": "底板长度",
+      "description": "底板长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "380",
       "min": 320.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "BaseplateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "24",
       "min": 18.0,
@@ -25,6 +37,10 @@
     },
     {
       "name": "ColumnStubHeight",
+      "label": "柱短柱高度",
+      "description": "柱短柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "950",
       "min": 600.0,
@@ -32,6 +48,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "HW250x250x9x14",
       "choices": [

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -73,7 +73,8 @@ namespace SteelStructureSuite.Services.Takeoff
         {
             StandardBolt = 0,
             TensionControlHighStrengthBolt = 1,
-            AnchorBolt = 2
+            AnchorBolt = 2,
+            ShearStud = 3
         }
 
         /// <summary>判断明细项是否为混凝土构件（避免将带体积的钢板/花纹钢板误判为混凝土）。</summary>
@@ -115,15 +116,21 @@ namespace SteelStructureSuite.Services.Takeoff
             string role = x.PartRole ?? string.Empty;
             string section = x.SectionName ?? string.Empty;
             string grade = x.Material ?? string.Empty;
+            if (ContainsAnyIgnoreCase(shape, "栓钉", "剪力钉", "Stud") ||
+                ContainsAnyIgnoreCase(role, "栓钉", "剪力钉", "Stud") ||
+                ContainsAnyIgnoreCase(section, "栓钉", "剪力钉", "Stud"))
+            {
+                return FastenerCategory.ShearStud;
+            }
             if (ContainsAnyIgnoreCase(shape, "锚栓", "地脚", "Anchor") ||
                 ContainsAnyIgnoreCase(role, "锚栓", "地脚", "Anchor") ||
                 ContainsAnyIgnoreCase(section, "锚栓", "地脚", "Anchor"))
             {
                 return FastenerCategory.AnchorBolt;
             }
-            if ((ContainsAnyIgnoreCase(shape, "扭剪", "TC") ||
-                 ContainsAnyIgnoreCase(role, "扭剪", "TC") ||
-                 ContainsAnyIgnoreCase(section, "扭剪", "TC")) &&
+            if ((ContainsAnyIgnoreCase(shape, "扭剪", "TC型") ||
+                 ContainsAnyIgnoreCase(role, "扭剪", "TC型") ||
+                 ContainsAnyIgnoreCase(section, "扭剪", "TC型")) &&
                 grade.IndexOf("10.9", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return FastenerCategory.TensionControlHighStrengthBolt;
@@ -161,6 +168,10 @@ namespace SteelStructureSuite.Services.Takeoff
                 int washerCount;
                 switch (g.Key.Category)
                 {
+                    case FastenerCategory.ShearStud:
+                        nutCount = 0;
+                        washerCount = 0;
+                        break;
                     case FastenerCategory.AnchorBolt:
                         nutCount = order * 2;
                         washerCount = order;

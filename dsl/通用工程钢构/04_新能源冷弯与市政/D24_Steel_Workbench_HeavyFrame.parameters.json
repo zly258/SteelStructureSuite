@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BenchLength",
+      "label": "长凳长度",
+      "description": "长凳长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2000",
       "min": 1400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BenchHeight",
+      "label": "长凳高度",
+      "description": "长凳高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "850",
       "min": 750,

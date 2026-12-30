@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "RingHeight",
+      "label": "环高度",
+      "description": "环高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "650",
       "min": 400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FlangeThickness",
+      "label": "翼缘厚度",
+      "description": "翼缘厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "40",
       "min": 25,

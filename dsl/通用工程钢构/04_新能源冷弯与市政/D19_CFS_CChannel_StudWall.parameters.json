@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "WallHeight",
+      "label": "墙高度",
+      "description": "墙高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2700",
       "min": 2400,

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "TankRadius",
+      "label": "储罐半径",
+      "description": "储罐半径（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1600,
@@ -11,6 +15,10 @@
     },
     {
       "name": "GirderWidth",
+      "label": "大梁宽度",
+      "description": "大梁宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "650",
       "min": 450,

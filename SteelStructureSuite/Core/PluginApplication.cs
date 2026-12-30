@@ -63,7 +63,7 @@ namespace SteelStructureSuite.Core
                     }
                 }
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent1.Message); }
             return null;
         }
 
@@ -178,7 +178,7 @@ namespace SteelStructureSuite.Core
                     Services.Catalog.SectionCatalogService.GetByName("HW200x200x8x12");
                     _ = Domain.Standards.ComponentStandardRegistry.AllEntries;
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent2.Message); }
             }
 
             if (ComponentManager.Ribbon != null)
@@ -256,7 +256,7 @@ namespace SteelStructureSuite.Core
                 doc.CommandCancelled -= OnDocumentCommandClearCache;
                 doc.CommandFailed -= OnDocumentCommandClearCache;
             }
-            catch { }
+            catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent3.Message); }
         }
 
         private static void UnhookAllDocumentCacheCleanups()
@@ -276,7 +276,7 @@ namespace SteelStructureSuite.Core
                     docs[i].CommandCancelled -= OnDocumentCommandClearCache;
                     docs[i].CommandFailed -= OnDocumentCommandClearCache;
                 }
-                catch { }
+                catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent4.Message); }
             }
         }
 
@@ -351,12 +351,12 @@ namespace SteelStructureSuite.Core
                 {
                     if (_gripSolidRegistered)
                     {
-                        try { Overrule.RemoveOverrule(solidClass, _gripOverrule); } catch { }
+                        try { Overrule.RemoveOverrule(solidClass, _gripOverrule); } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent5.Message); }
                         _gripSolidRegistered = false;
                     }
                     if (_gripBlockRegistered)
                     {
-                        try { Overrule.RemoveOverrule(blockClass, _gripOverrule); } catch { }
+                        try { Overrule.RemoveOverrule(blockClass, _gripOverrule); } catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent6.Message); }
                         _gripBlockRegistered = false;
                     }
                     _gripOverrule = null;
@@ -365,12 +365,12 @@ namespace SteelStructureSuite.Core
                 {
                     if (_osnapSolidRegistered)
                     {
-                        try { Overrule.RemoveOverrule(solidClass, _osnapOverrule); } catch { }
+                        try { Overrule.RemoveOverrule(solidClass, _osnapOverrule); } catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent7.Message); }
                         _osnapSolidRegistered = false;
                     }
                     if (_osnapBlockRegistered)
                     {
-                        try { Overrule.RemoveOverrule(blockClass, _osnapOverrule); } catch { }
+                        try { Overrule.RemoveOverrule(blockClass, _osnapOverrule); } catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent8.Message); }
                         _osnapBlockRegistered = false;
                     }
                     _osnapOverrule = null;
@@ -424,7 +424,7 @@ namespace SteelStructureSuite.Core
                     tr.Commit();
                 }
             }
-            catch { }
+            catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[PluginApplication] " + exSilent9.Message); }
         }
     }
 }

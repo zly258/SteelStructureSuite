@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1200,
@@ -10,6 +14,10 @@
     },
     {
       "name": "RailHeight",
+      "label": "栏杆高度",
+      "description": "栏杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1050",
       "min": 1000,
@@ -17,6 +25,10 @@
     },
     {
       "name": "PostSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P48x3.5",
       "choices": [
@@ -27,6 +39,10 @@
     },
     {
       "name": "MidRailSection",
+      "label": "中栏杆截面",
+      "description": "中栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "P25x2.5",
       "choices": [

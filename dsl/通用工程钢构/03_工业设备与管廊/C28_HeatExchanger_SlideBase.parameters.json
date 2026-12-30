@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PierSpacing",
+      "label": "墩间距",
+      "description": "墩间距（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3800",
       "min": 2400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "SaddleWidth",
+      "label": "鞍座宽度",
+      "description": "鞍座宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1350",
       "min": 950,
@@ -18,6 +26,10 @@
     },
     {
       "name": "SaddleHeight",
+      "label": "鞍座高度",
+      "description": "鞍座高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "850",
       "min": 600,
@@ -25,6 +37,10 @@
     },
     {
       "name": "TieSection",
+      "label": "拉杆截面",
+      "description": "拉杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C16a",
       "choices": [

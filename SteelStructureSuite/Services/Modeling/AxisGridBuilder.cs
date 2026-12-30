@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
@@ -218,9 +218,7 @@ namespace SteelStructureSuite.Services.Modeling
                 var group = (Group)tr.GetObject(dict.GetAt(name), OpenMode.ForWrite);
                 group.Erase();
             }
-            catch
-            {
-            }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[AxisGridBuilder] " + exSilent1.Message); }
         }
 
         private static Point3d ToPoint(AxisGridPoint p) => new Point3d(p.X, p.Y, p.Z);

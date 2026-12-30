@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "TrussSpan",
+      "label": "桁架跨度",
+      "description": "桁架跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "21000",
       "min": 18000,
@@ -10,6 +14,10 @@
     },
     {
       "name": "EaveHeight",
+      "label": "檐口高度",
+      "description": "檐口高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1990",
       "min": 1600,
@@ -17,6 +25,10 @@
     },
     {
       "name": "RidgeHeight",
+      "label": "屋脊高度",
+      "description": "屋脊高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "3300",
       "min": 2700,
@@ -24,6 +36,10 @@
     },
     {
       "name": "BearingPlateThickness",
+      "label": "支承板厚度",
+      "description": "支承板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "20",
       "min": 16,
@@ -31,6 +47,10 @@
     },
     {
       "name": "TopChordSection",
+      "label": "顶弦杆截面",
+      "description": "顶弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "2L125x125x10",
       "choices": [
@@ -41,6 +61,10 @@
     },
     {
       "name": "BottomChordSection",
+      "label": "底弦杆截面",
+      "description": "底弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 6,
       "type": "section",
       "defaultValue": "2L100x100x8",
       "choices": [

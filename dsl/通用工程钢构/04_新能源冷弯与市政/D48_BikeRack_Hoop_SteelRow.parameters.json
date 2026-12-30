@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "HoopHeight",
+      "label": "箍高度",
+      "description": "箍高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "750",
       "min": 650,

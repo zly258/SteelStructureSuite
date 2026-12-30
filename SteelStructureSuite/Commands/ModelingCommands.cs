@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -66,7 +66,7 @@ namespace SteelStructureSuite.Commands
                     Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
                         $"\n[SteelStructureSuite] 命令 {commandName} 执行异常：{ex.Message}\n");
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[ModelingCommands] " + exSilent1.Message); }
             }
         }
 
@@ -289,7 +289,7 @@ namespace SteelStructureSuite.Commands
                     if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate))
                         return Path.GetFullPath(candidate);
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[ModelingCommands] " + exSilent2.Message); }
             }
             return null;
         }
@@ -2263,7 +2263,7 @@ namespace SteelStructureSuite.Commands
                             {
                                 if (tr.GetObject(targetId, OpenMode.ForWrite, false) is Entity ent && !ent.IsErased)
                                 {
-                                    try { ent.Layer = srcLayer; } catch { }
+                                    try { ent.Layer = srcLayer; } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[ModelingCommands] " + exSilent3.Message); }
                                 }
                                 tr.Commit();
                             }
@@ -4335,9 +4335,7 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
             }
-            catch
-            {
-            }
+            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[ModelingCommands] " + exSilent4.Message); }
             return null;
         }
 
@@ -5745,7 +5743,7 @@ namespace SteelStructureSuite.Commands
                         nextSeq = maxNum + 1;
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[ModelingCommands] " + exSilent5.Message); }
             }
 
             _typeTagSeqMap[type] = nextSeq;

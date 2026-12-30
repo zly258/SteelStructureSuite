@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "TrestleLength",
+      "label": "栈桥长度",
+      "description": "栈桥长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4800",
       "min": 3200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "TroughWidth",
+      "label": "槽宽度",
+      "description": "槽宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "900",
       "min": 650,
@@ -18,6 +26,10 @@
     },
     {
       "name": "SupportHeight",
+      "label": "支撑高度",
+      "description": "支撑高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1700",
       "min": 1200,
@@ -25,6 +37,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C18a",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "LegSection",
+      "label": "肢截面",
+      "description": "肢截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "SHS100x100x5",
       "choices": [

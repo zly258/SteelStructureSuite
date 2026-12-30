@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2700",
       "min": 2100,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FrameDepth",
+      "label": "框架深度",
+      "description": "框架深度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1000",
       "min": 800,

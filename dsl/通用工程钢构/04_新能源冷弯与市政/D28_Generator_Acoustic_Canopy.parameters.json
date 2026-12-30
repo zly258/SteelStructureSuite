@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "CanopyHeight",
+      "label": "雨篷高度",
+      "description": "雨篷高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2100",
       "min": 1600,

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "RidgeHeight",
+      "label": "屋脊高度",
+      "description": "屋脊高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "420",
       "min": 320,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FrameWidth",
+      "label": "框架宽度",
+      "description": "框架宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -18,6 +26,10 @@
     },
     {
       "name": "BallastSection",
+      "label": "压载截面",
+      "description": "压载截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "RHS80x40x4",
       "choices": [

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "TrussSpan",
+      "label": "桁架跨度",
+      "description": "桁架跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5600",
       "min": 4400,

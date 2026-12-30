@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BayLength",
+      "label": "开间长度",
+      "description": "开间长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6000",
       "min": 4500,
@@ -10,6 +14,10 @@
     },
     {
       "name": "BaySpacing",
+      "label": "开间间距",
+      "description": "开间间距（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "6000",
       "min": 4500,
@@ -17,6 +25,10 @@
     },
     {
       "name": "BraceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "L75x75x6",
       "choices": [

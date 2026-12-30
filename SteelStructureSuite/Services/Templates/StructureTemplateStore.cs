@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -365,7 +365,7 @@ namespace SteelStructureSuite.Services.Templates
                 {
                     addedAssembly = AssemblyTemplateStore.ImportFrom(filePath, out skippedAssembly);
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[StructureTemplateStore] " + exSilent1.Message); }
             }
         }
 
@@ -450,7 +450,7 @@ namespace SteelStructureSuite.Services.Templates
             if (!File.Exists(path))
             {
                 // 首次运行：自带 3 种预设已由 GetBuiltInForType 独立提供，真实用户模板库初始为空并落盘
-                try { Persist(); } catch { }
+                try { Persist(); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[StructureTemplateStore] " + exSilent2.Message); }
                 return;
             }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -1633,7 +1633,7 @@ namespace SteelStructureSuite.Services.Drawing
                         Hull = hull
                     });
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent1.Message); }
             }
 
             if (boxes.Count == 0)
@@ -2710,7 +2710,7 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 if (item?.Solid == null || item.Solid.IsDisposed) continue;
                 try { partExtents.Add(new KeyValuePair<SteelStructureBuilder.SolidMemberPart, Extents3d>(item, item.Solid.GeometricExtents)); }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent2.Message); }
             }
 
             foreach (var part in parts3d)
@@ -2768,7 +2768,7 @@ namespace SteelStructureSuite.Services.Drawing
                     minIsoY = Math.Min(minIsoY, minY);
                     maxIsoY = Math.Max(maxIsoY, maxY);
                 }
-                catch { }
+                catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent3.Message); }
             }
 
             if (isoParts.Count == 0)
@@ -4047,7 +4047,7 @@ namespace SteelStructureSuite.Services.Drawing
                 db.LoadLineTypeFile(name, "acad.lin");
                 if (ltt.Has(name)) return ltt[name];
             }
-            catch { }
+            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent4.Message); }
             return db.ContinuousLinetype;
         }
 
@@ -4117,7 +4117,7 @@ namespace SteelStructureSuite.Services.Drawing
                         if (ext.MaxPoint.Z > maxZ) maxZ = ext.MaxPoint.Z;
                         hasAny = true;
                     }
-                    catch { }
+                    catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent5.Message); }
                 }
                 tr.Commit();
             }
@@ -4291,10 +4291,10 @@ namespace SteelStructureSuite.Services.Drawing
                                     if (hull.Count >= 3) bgPolys.Add(hull);
                                 }
                             }
-                            catch { }
+                            catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent6.Message); }
                             finally
                             {
-                                try { part.Solid.Dispose(); } catch { }
+                                try { part.Solid.Dispose(); } catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent7.Message); }
                             }
                         }
                     }
@@ -4869,10 +4869,10 @@ namespace SteelStructureSuite.Services.Drawing
                                     if (hull.Count >= 3) bgPolys.Add(hull);
                                 }
                             }
-                            catch { }
+                            catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent8.Message); }
                             finally
                             {
-                                try { part.Solid.Dispose(); } catch { }
+                                try { part.Solid.Dispose(); } catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent9.Message); }
                             }
                         }
                     }
@@ -5150,7 +5150,7 @@ namespace SteelStructureSuite.Services.Drawing
                 hatch.AppendLoop(HatchLoopTypes.Outermost, new ObjectIdCollection { boundaryLoopId });
                 hatch.EvaluateHatch(true);
             }
-            catch { }
+            catch (System.Exception exSilent10) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent10.Message); }
         }
 
         private static void ExtractSolidSectionSegments(
@@ -5167,10 +5167,10 @@ namespace SteelStructureSuite.Services.Drawing
                 if (sectionRegion == null) return;
                 CollectEntitySegmentsRecursive(sectionRegion, toCut2d, output, 0);
             }
-            catch { }
+            catch (System.Exception exSilent11) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent11.Message); }
             finally
             {
-                try { sectionRegion?.Dispose(); } catch { }
+                try { sectionRegion?.Dispose(); } catch (System.Exception exSilent12) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent12.Message); }
             }
         }
 
@@ -5208,7 +5208,7 @@ namespace SteelStructureSuite.Services.Drawing
                         }
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent13) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent13.Message); }
                 return;
             }
             if (ent is Region reg)
@@ -5221,10 +5221,10 @@ namespace SteelStructureSuite.Services.Drawing
                     {
                         if (obj is Entity sub)
                             CollectEntitySegmentsRecursive(sub, toCut2d, output, depth + 1);
-                        try { obj.Dispose(); } catch { }
+                        try { obj.Dispose(); } catch (System.Exception exSilent14) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent14.Message); }
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent15) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent15.Message); }
             }
         }
 
@@ -5300,12 +5300,12 @@ namespace SteelStructureSuite.Services.Drawing
                         ThinPlate = part.IsPlate && part.ArcMeta == null && (maxX - minX < 35.0 || maxY - minY < 35.0)
                     });
                 }
-                catch { }
+                catch (System.Exception exSilent16) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent16.Message); }
             }
 
             if (boxes.Count == 0 || minU >= maxU || minV >= maxV)
             {
-                foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch { } }
+                foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch (System.Exception exSilent17) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent17.Message); } }
                 return createdIds;
             }
 
@@ -5434,13 +5434,13 @@ namespace SteelStructureSuite.Services.Drawing
                             grp.Append(idCol);
                         }
                     }
-                    catch { }
+                    catch (System.Exception exSilent18) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent18.Message); }
                 }
 
                 tr.Commit();
             }
 
-            foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch { } }
+            foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch (System.Exception exSilent19) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent19.Message); } }
             return createdIds;
         }
 

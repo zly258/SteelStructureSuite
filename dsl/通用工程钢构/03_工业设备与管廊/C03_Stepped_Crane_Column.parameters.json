@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LowerHeight",
+      "label": "下高度",
+      "description": "下高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5600",
       "min": 4200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "UpperHeight",
+      "label": "上高度",
+      "description": "上高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2800",
       "min": 2000,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ShaftSpacing",
+      "label": "井道间距",
+      "description": "井道间距（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "760",
       "min": 600,
@@ -25,6 +37,10 @@
     },
     {
       "name": "OuterShaft",
+      "label": "外井道",
+      "description": "外井道（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HW300x300x10x15",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "CraneShaft",
+      "label": "吊车井道",
+      "description": "吊车井道（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "HW250x250x9x14",
       "choices": [

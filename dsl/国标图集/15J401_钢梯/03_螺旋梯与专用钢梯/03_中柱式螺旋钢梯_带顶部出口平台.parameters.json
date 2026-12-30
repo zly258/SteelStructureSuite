@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnHeight",
+      "label": "柱高度",
+      "description": "柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3320",
       "min": 2700,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P159x6",
       "choices": [
@@ -22,6 +30,10 @@
     },
     {
       "name": "PlatformSize",
+      "label": "平台尺寸",
+      "description": "平台尺寸（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1000",
       "min": 800,
@@ -29,6 +41,10 @@
     },
     {
       "name": "PlatformThickness",
+      "label": "平台厚度",
+      "description": "平台厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "8",
       "min": 6,
@@ -36,6 +52,10 @@
     },
     {
       "name": "BraceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L63x63x6",
       "choices": [

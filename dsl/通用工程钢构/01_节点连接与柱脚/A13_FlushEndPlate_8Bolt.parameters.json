@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnHeight",
+      "label": "柱高度",
+      "description": "柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1100.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BeamStubLength",
+      "label": "梁短柱长度",
+      "description": "梁短柱长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "950",
       "min": 600.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "HW350x350x12x19",
       "choices": [
@@ -27,6 +39,10 @@
     },
     {
       "name": "BeamSection",
+      "label": "梁截面",
+      "description": "梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN500x200x10x16",
       "choices": [

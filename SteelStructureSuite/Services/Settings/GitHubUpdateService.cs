@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -65,8 +65,8 @@ namespace SteelStructureSuite.Services.Settings
                     EventHandler handler = null;
                     handler = delegate(object s, EventArgs e)
                     {
-                        try { AcadApp.Idle -= handler; } catch { }
-                        try { action(); } catch { }
+                        try { AcadApp.Idle -= handler; } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[GitHubUpdateService] " + exSilent1.Message); }
+                        try { action(); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[GitHubUpdateService] " + exSilent2.Message); }
                     };
                     AcadApp.Idle += handler;
                 };
@@ -89,7 +89,7 @@ namespace SteelStructureSuite.Services.Settings
                 _pendingInfo = null;
                 if (_idleHooked)
                 {
-                    try { AcadApp.Idle -= OnApplicationIdleShowUpdate; } catch { }
+                    try { AcadApp.Idle -= OnApplicationIdleShowUpdate; } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[GitHubUpdateService] " + exSilent3.Message); }
                     _idleHooked = false;
                 }
             }
@@ -180,7 +180,7 @@ namespace SteelStructureSuite.Services.Settings
                 // .NET Framework 4.8 默认可能未启用 TLS 1.2，访问 GitHub API 必须开启
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             }
-            catch { }
+            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[GitHubUpdateService] " + exSilent4.Message); }
 
             HttpWebRequest req = (HttpWebRequest)WebRequest.Create(LatestReleaseApiUrl);
             req.Method = "GET";
@@ -225,7 +225,7 @@ namespace SteelStructureSuite.Services.Settings
             {
                 if (_idleHooked)
                 {
-                    try { AcadApp.Idle -= OnApplicationIdleShowUpdate; } catch { }
+                    try { AcadApp.Idle -= OnApplicationIdleShowUpdate; } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[GitHubUpdateService] " + exSilent5.Message); }
                     _idleHooked = false;
                 }
                 info = _pendingInfo;

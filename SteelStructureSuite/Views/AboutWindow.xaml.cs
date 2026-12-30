@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -28,7 +28,7 @@ namespace SteelStructureSuite.Views
             };
             ApplyContent();
 
-            try { StartupNotice.CenterWindowOnScreen(this); } catch { }
+            try { StartupNotice.CenterWindowOnScreen(this); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent1.Message); }
         }
 
         private static bool Zh { get { return true; } }
@@ -158,7 +158,7 @@ namespace SteelStructureSuite.Views
                 EventHandler onIdle = null;
                 onIdle = delegate(object s, EventArgs args)
                 {
-                    try { AcadApp.Idle -= onIdle; } catch { }
+                    try { AcadApp.Idle -= onIdle; } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent2.Message); }
                     if (_isClosed) return;
                     try
                     {
@@ -179,9 +179,9 @@ namespace SteelStructureSuite.Views
                             UpdateCheckStatus(zh ? "检查失败（网络不可用或请求受限）" : "Check failed (offline or rate-limited)");
                         }
                     }
-                    catch { }
+                    catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent3.Message); }
                 };
-                try { AcadApp.Idle += onIdle; } catch { }
+                try { AcadApp.Idle += onIdle; } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent4.Message); }
             });
         }
 
@@ -202,7 +202,7 @@ namespace SteelStructureSuite.Views
                 bmp.Freeze();
                 QrImage.Source = bmp;
             }
-            catch { }
+            catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent5.Message); }
         }
 
         private static void SetLinks(System.Windows.Controls.TextBlock target,
@@ -238,7 +238,7 @@ namespace SteelStructureSuite.Views
         {
             if (string.IsNullOrWhiteSpace(url)) return;
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch { }
+            catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[AboutWindow.xaml] " + exSilent6.Message); }
         }
 
         private void Sponsor_Click(object sender, RoutedEventArgs e)

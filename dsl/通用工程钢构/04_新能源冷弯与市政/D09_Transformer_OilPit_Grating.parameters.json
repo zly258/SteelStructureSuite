@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PitWidth",
+      "label": "坑宽度",
+      "description": "坑宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BearerSection",
+      "label": "承重梁截面",
+      "description": "承重梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "I16",
       "choices": [

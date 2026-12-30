@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,

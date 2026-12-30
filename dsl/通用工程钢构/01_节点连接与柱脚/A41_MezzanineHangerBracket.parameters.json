@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "HangerRodLength",
+      "label": "吊架杆长度",
+      "description": "吊架杆长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "284",
       "min": 180.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RodSection",
+      "label": "杆截面",
+      "description": "杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "D30",
       "choices": [

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -105,7 +105,7 @@ namespace SteelStructureSuite.Views.Controls
         {
             double dpi = 1.0;
             try { dpi = VisualTreeHelper.GetDpi(new DrawingVisual()).PixelsPerDip; }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[WpfPropertyGridControl.xaml] " + exSilent1.Message); }
 
             var typeface = new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
             double width = 0;
@@ -350,7 +350,7 @@ namespace SteelStructureSuite.Views.Controls
             };
 
             bool current = false;
-            try { current = Convert.ToBoolean(spec.Get()); } catch { }
+            try { current = Convert.ToBoolean(spec.Get()); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[WpfPropertyGridControl.xaml] " + exSilent2.Message); }
             string groupName = "PG_BOOL_" + Guid.NewGuid().ToString("N");
 
             var rbYes = new RadioButton

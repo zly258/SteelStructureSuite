@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LaneDepth",
+      "label": "车道深度",
+      "description": "车道深度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "LaneHeight",
+      "label": "车道高度",
+      "description": "车道高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "4200",
       "min": 3600,

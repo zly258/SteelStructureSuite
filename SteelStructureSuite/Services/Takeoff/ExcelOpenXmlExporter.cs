@@ -457,7 +457,7 @@ namespace SteelStructureSuite.Services.Takeoff
                 sb.Append(MakeNumberCell("I" + rowIdx, item.UnitWeightKgPerM, 4));
                 sb.Append(MakeNumberCell("J" + rowIdx, item.TotalWeightKg, 4));
                 sb.Append(MakeNumberCell("K" + rowIdx, item.TotalSurfaceAreaM2, 4));
-                sb.Append(MakeNumberCell("L" + rowIdx, item.TotalVolumeM3, 4));
+                sb.Append(MakeNumberCell("L" + rowIdx, TakeoffDeepeningRules.IsConcreteItem(item) ? item.TotalVolumeM3 : 0.0, 4));
                 sb.Append(MakeStringCell("M" + rowIdx, item.MachiningInstructions??string.Empty,3));
                 sb.Append(@"</row>");
                 rowIdx++;

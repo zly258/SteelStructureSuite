@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -306,7 +306,7 @@ namespace SteelStructureSuite.Services.Drawing
                 {
                     foreach (DBObject obj in exploded)
                     {
-                        try { obj.Dispose(); } catch { }
+                        try { obj.Dispose(); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[ModelSpacePdfExporter] " + exSilent1.Message); }
                     }
                 }
             }

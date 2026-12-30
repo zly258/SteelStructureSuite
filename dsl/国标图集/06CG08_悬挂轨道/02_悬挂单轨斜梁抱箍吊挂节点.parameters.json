@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "RafterRise",
+      "label": "斜梁升高",
+      "description": "斜梁升高（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "120",
       "min": 60,
@@ -10,6 +14,10 @@
     },
     {
       "name": "RailSpan",
+      "label": "栏杆跨度",
+      "description": "栏杆跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "900",
       "min": 700,
@@ -17,6 +25,10 @@
     },
     {
       "name": "YokePlateThickness",
+      "label": "轭板厚度",
+      "description": "轭板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "16",
       "min": 12,
@@ -24,6 +36,10 @@
     },
     {
       "name": "RafterSection",
+      "label": "斜梁截面",
+      "description": "斜梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN300x150x6.5x9",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "I22a",
       "choices": [

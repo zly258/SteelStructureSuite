@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "bayLength",
+      "label": "开间长度",
+      "description": "开间长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2000",
       "min": 1200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "railHeight",
+      "label": "栏杆高度",
+      "description": "栏杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1050",
       "min": 950,

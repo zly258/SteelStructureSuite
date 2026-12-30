@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "gateWidth",
+      "label": "闸门宽度",
+      "description": "闸门宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "900",
       "min": 700,
@@ -11,6 +15,10 @@
     },
     {
       "name": "gateHeight",
+      "label": "闸门高度",
+      "description": "闸门高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1050",
       "min": 950,

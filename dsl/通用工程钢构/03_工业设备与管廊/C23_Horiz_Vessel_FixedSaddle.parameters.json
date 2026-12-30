@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "SaddleSpacing",
+      "label": "鞍座间距",
+      "description": "鞍座间距（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4200",
       "min": 2800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "SaddleWidth",
+      "label": "鞍座宽度",
+      "description": "鞍座宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1750",
       "min": 1300,
@@ -18,6 +26,10 @@
     },
     {
       "name": "CenterHeight",
+      "label": "中心高度",
+      "description": "中心高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1350",
       "min": 1000,

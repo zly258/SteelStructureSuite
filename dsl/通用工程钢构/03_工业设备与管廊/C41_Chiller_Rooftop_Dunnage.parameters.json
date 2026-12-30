@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ChillerLength",
+      "label": "冷水机组长度",
+      "description": "冷水机组长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4800",
       "min": 3200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ChillerWidth",
+      "label": "冷水机组宽度",
+      "description": "冷水机组宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 1600,
@@ -18,6 +26,10 @@
     },
     {
       "name": "DunnageHeight",
+      "label": "垫木高度",
+      "description": "垫木高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1150",
       "min": 850,
@@ -25,6 +37,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN300x150x6.5x9",
       "choices": [

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -164,14 +164,14 @@ namespace SteelStructureSuite.Commands
                 uint lightOle = (uint)ColorTranslator.ToOle(Color.FromArgb(248, 250, 252));
                 disp.GetType().InvokeMember("GraphicsWinModelBackgrndColor", BindingFlags.SetProperty, null, disp, new object[] { lightOle });
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent1.Message); }
 
             try
             {
                 _savedVsBg = Application.GetSystemVariable("VSBACKGROUNDS");
                 Application.SetSystemVariable("VSBACKGROUNDS", 0);
             }
-            catch { }
+            catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent2.Message); }
         }
 
         /// <summary>恢复原始模型空间背景色与三维渐变设置。</summary>
@@ -187,14 +187,14 @@ namespace SteelStructureSuite.Commands
                     disp.GetType().InvokeMember("GraphicsWinModelBackgrndColor", BindingFlags.SetProperty, null, disp, new object[] { _savedBgColor.Value });
                 }
             }
-            catch { }
+            catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent3.Message); }
 
             try
             {
                 if (_savedVsBg != null)
                     Application.SetSystemVariable("VSBACKGROUNDS", _savedVsBg);
             }
-            catch { }
+            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent4.Message); }
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace SteelStructureSuite.Commands
                     {
                         if (ConvertToLightCropped(png)) processed++;
                     }
-                    catch { }
+                    catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent5.Message); }
                 }
             }
 
@@ -369,7 +369,7 @@ namespace SteelStructureSuite.Commands
                                     {
                                         ent.Layer = GalleryLayerName;
                                         ent.Color = GalleryBlue;
-                                        try { extents.AddExtents(ent.GeometricExtents); } catch { }
+                                        try { extents.AddExtents(ent.GeometricExtents); } catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent6.Message); }
                                     }
                                 }
                             }
@@ -391,7 +391,7 @@ namespace SteelStructureSuite.Commands
                                     {
                                         ent.Layer = GalleryLayerName;
                                         ent.Color = GalleryBlue;
-                                        try { extents.AddExtents(ent.GeometricExtents); } catch { }
+                                        try { extents.AddExtents(ent.GeometricExtents); } catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent7.Message); }
                                     }
                                 }
                             }
@@ -450,7 +450,7 @@ namespace SteelStructureSuite.Commands
                 Directory.CreateDirectory(OutputDirectory);
                 File.WriteAllText(IndexPath, (current + 1).ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
             }
-            catch { }
+            catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent8.Message); }
         }
 
         /// <summary>
@@ -800,7 +800,7 @@ namespace SteelStructureSuite.Commands
             }
             finally
             {
-                try { win?.Close(); } catch { }
+                try { win?.Close(); } catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[GalleryCommands] " + exSilent9.Message); }
             }
         }
 

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "UpperFlightHeight",
+      "label": "上梯段高度",
+      "description": "上梯段高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4250",
       "min": 3200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "StileSection",
+      "label": "梯边梁截面",
+      "description": "梯边梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "-60x6",
       "choices": [
@@ -21,6 +29,10 @@
     },
     {
       "name": "RungSection",
+      "label": "踏棍截面",
+      "description": "踏棍截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "D20",
       "choices": [

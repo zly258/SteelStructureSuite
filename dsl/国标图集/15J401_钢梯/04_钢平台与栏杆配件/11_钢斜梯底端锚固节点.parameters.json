@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "baseLength",
+      "label": "底长度",
+      "description": "底长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "220",
       "min": 180,
@@ -11,6 +15,10 @@
     },
     {
       "name": "baseWidth",
+      "label": "底宽度",
+      "description": "底宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "150",
       "min": 130,
@@ -18,6 +26,10 @@
     },
     {
       "name": "stubRise",
+      "label": "短柱升高",
+      "description": "短柱升高（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "500",
       "min": 350,

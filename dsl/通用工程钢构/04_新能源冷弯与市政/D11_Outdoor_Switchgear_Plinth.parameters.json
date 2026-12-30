@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PlinthHeight",
+      "label": "底座高度",
+      "description": "底座高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "700",
       "min": 400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "PlinthLength",
+      "label": "底座长度",
+      "description": "底座长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "3200",
       "min": 2200,

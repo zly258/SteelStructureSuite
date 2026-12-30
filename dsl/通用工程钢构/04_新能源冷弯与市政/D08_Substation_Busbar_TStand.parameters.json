@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "StandHeight",
+      "label": "支座高度",
+      "description": "支座高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2600",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ArmSpan",
+      "label": "臂跨度",
+      "description": "臂跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2800",
       "min": 2000,
@@ -18,6 +26,10 @@
     },
     {
       "name": "MastSection",
+      "label": "桅杆截面",
+      "description": "桅杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P219x8",
       "choices": [

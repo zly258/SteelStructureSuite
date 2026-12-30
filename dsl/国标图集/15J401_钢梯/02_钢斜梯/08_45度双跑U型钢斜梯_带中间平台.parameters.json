@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "FlightRise",
+      "label": "梯段升高",
+      "description": "梯段升高（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2250",
       "min": 1800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FlightRun",
+      "label": "梯段梯跑",
+      "description": "梯段梯跑（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2250",
       "min": 1800,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C20a",
       "choices": [
@@ -28,6 +40,10 @@
     },
     {
       "name": "LandingColSection",
+      "label": "休息平台柱截面",
+      "description": "休息平台柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "SHS100x100x5",
       "choices": [

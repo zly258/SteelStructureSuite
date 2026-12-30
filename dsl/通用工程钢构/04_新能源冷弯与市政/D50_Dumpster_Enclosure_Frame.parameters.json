@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "EnclosureHeight",
+      "label": "围护高度",
+      "description": "围护高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1900",
       "min": 1500,

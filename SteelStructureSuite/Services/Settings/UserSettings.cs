@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -501,7 +501,7 @@ namespace SteelStructureSuite.Services.Settings
             IntPtr hwnd = IntPtr.Zero;
             if (window != null)
             {
-                try { hwnd = new WindowInteropHelper(window).Handle; } catch { }
+                try { hwnd = new WindowInteropHelper(window).Handle; } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent1.Message); }
             }
             if (hwnd == IntPtr.Zero) hwnd = GetAutoCadMainWindowHandle();
             return hwnd != IntPtr.Zero ? new Win32WindowOwner(hwnd) : null;
@@ -559,13 +559,13 @@ namespace SteelStructureSuite.Services.Settings
                         window.Close();
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent2.Message); }
             };
             window.KeyDown += escHandler;
 
             return new DelegateDisposable(() =>
             {
-                try { window.KeyDown -= escHandler; } catch { }
+                try { window.KeyDown -= escHandler; } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent3.Message); }
                 lock (_guardSync)
                 {
                     if (isModal) _activeModalWindows.Remove(window);
@@ -624,12 +624,12 @@ namespace SteelStructureSuite.Services.Settings
 
             if (_foregroundHook != IntPtr.Zero)
             {
-                try { UnhookWinEvent(_foregroundHook); } catch { }
+                try { UnhookWinEvent(_foregroundHook); } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent4.Message); }
                 _foregroundHook = IntPtr.Zero;
             }
             if (_minimizeEndHook != IntPtr.Zero)
             {
-                try { UnhookWinEvent(_minimizeEndHook); } catch { }
+                try { UnhookWinEvent(_minimizeEndHook); } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent5.Message); }
                 _minimizeEndHook = IntPtr.Zero;
             }
         }
@@ -682,7 +682,7 @@ namespace SteelStructureSuite.Services.Settings
                             System.Windows.Threading.DispatcherPriority.Background,
                             new Action(() => RestoreAndRaiseWindow(topModal, activate: true)));
                     }
-                    catch { }
+                    catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent6.Message); }
                     return;
                 }
 
@@ -728,7 +728,7 @@ namespace SteelStructureSuite.Services.Settings
                 IntPtr target = (popup != IntPtr.Zero && IsWindow(popup)) ? popup : hwnd;
                 RestoreAndRaiseHandle(target, activate);
             }
-            catch { }
+            catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent7.Message); }
         }
 
         private static void RestoreAndRaiseHandle(IntPtr hwnd, bool activate)
@@ -753,7 +753,7 @@ namespace SteelStructureSuite.Services.Settings
                 if (AcadApp.MainWindow != null && AcadApp.MainWindow.Handle != IntPtr.Zero)
                     return AcadApp.MainWindow.Handle;
             }
-            catch { }
+            catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent8.Message); }
 
             try
             {
@@ -787,14 +787,14 @@ namespace SteelStructureSuite.Services.Settings
             if (child == null) return false;
             if (owner != null && owner.IsLoaded && owner.IsVisible)
             {
-                try { child.Owner = owner; } catch { }
+                try { child.Owner = owner; } catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent9.Message); }
             }
             else
             {
                 IntPtr acadHwnd = GetAutoCadMainWindowHandle();
                 if (acadHwnd != IntPtr.Zero)
                 {
-                    try { new WindowInteropHelper(child).Owner = acadHwnd; } catch { }
+                    try { new WindowInteropHelper(child).Owner = acadHwnd; } catch (System.Exception exSilent10) { System.Diagnostics.Trace.TraceWarning("[UserSettings] " + exSilent10.Message); }
                 }
             }
 

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BeamLength",
+      "label": "梁长度",
+      "description": "梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1000.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BeamSection",
+      "label": "梁截面",
+      "description": "梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "HN400x200x8x13",
       "choices": [
@@ -21,6 +29,10 @@
     },
     {
       "name": "BraceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "SHS140x140x6",
       "choices": [

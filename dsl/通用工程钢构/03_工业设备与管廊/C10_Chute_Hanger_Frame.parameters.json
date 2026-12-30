@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ChuteWidth",
+      "label": "溜槽宽度",
+      "description": "溜槽宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1600",
       "min": 1100,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ChuteDepth",
+      "label": "溜槽深度",
+      "description": "溜槽深度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 900,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ChuteHeight",
+      "label": "溜槽高度",
+      "description": "溜槽高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -25,6 +37,10 @@
     },
     {
       "name": "RingSection",
+      "label": "环截面",
+      "description": "环截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C16a",
       "choices": [
@@ -36,6 +52,10 @@
     },
     {
       "name": "CornerAngle",
+      "label": "转角角钢",
+      "description": "转角角钢（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L100x100x8",
       "choices": [

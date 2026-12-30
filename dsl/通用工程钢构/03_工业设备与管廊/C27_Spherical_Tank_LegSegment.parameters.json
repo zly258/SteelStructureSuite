@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LegHeight",
+      "label": "肢高度",
+      "description": "肢高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4400",
       "min": 3200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "LegPipe",
+      "label": "肢管",
+      "description": "肢管（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P325x10",
       "choices": [
@@ -22,6 +30,10 @@
     },
     {
       "name": "GirtPipe",
+      "label": "墙梁管",
+      "description": "墙梁管（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P114x6",
       "choices": [

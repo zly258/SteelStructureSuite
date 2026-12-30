@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "RailHalfLength",
+      "label": "栏杆半长度",
+      "description": "栏杆半长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "517",
       "min": 350,
@@ -10,6 +14,10 @@
     },
     {
       "name": "SpliceLength",
+      "label": "拼接长度",
+      "description": "拼接长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "360",
       "min": 280,
@@ -17,6 +25,10 @@
     },
     {
       "name": "SpliceThickness",
+      "label": "拼接厚度",
+      "description": "拼接厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "12",
       "min": 8,
@@ -24,6 +36,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "I25a",
       "choices": [

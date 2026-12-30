@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -27,7 +27,7 @@ namespace SteelStructureSuite.Services.Diagnostics
                         return Path.Combine(appData, "SteelStructureSuite", "logs");
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[PluginDiagnosticsLog] " + exSilent1.Message); }
 
                 try
                 {

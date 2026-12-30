@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnLowerHeight",
+      "label": "柱下高度",
+      "description": "柱下高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "620",
       "min": 400.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ColumnUpperHeight",
+      "label": "柱上高度",
+      "description": "柱上高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "620",
       "min": 400.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "HW300x300x10x15",
       "choices": [

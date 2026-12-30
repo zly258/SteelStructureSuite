@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BollardHeight",
+      "label": "护柱高度",
+      "description": "护柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1100",
       "min": 800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BollardSection",
+      "label": "护柱截面",
+      "description": "护柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P168x8",
       "choices": [

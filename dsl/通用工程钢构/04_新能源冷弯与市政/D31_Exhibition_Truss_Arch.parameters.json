@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ArchHeight",
+      "label": "拱高度",
+      "description": "拱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3800",
       "min": 2800,

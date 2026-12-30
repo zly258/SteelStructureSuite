@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "chordStubLenMm",
+      "label": "弦杆短柱长",
+      "description": "弦杆短柱长（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1200,
@@ -10,6 +14,10 @@
     },
     {
       "name": "roofStubLenMm",
+      "label": "屋面短柱长",
+      "description": "屋面短柱长（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1400",
       "min": 900,
@@ -17,6 +25,10 @@
     },
     {
       "name": "seatThickMm",
+      "label": "座厚",
+      "description": "座厚（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "24",
       "min": 16,
@@ -24,6 +36,10 @@
     },
     {
       "name": "chordSection",
+      "label": "弦杆截面",
+      "description": "弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HW350x350x12x19",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "roofChordSection",
+      "label": "屋面弦杆截面",
+      "description": "屋面弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "2L125x125x10",
       "choices": [

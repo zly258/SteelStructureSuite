@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "OriginOffsetX",
+      "label": "原点偏移X",
+      "description": "原点偏移X（单位 mm）",
+      "group": "定位与基准",
+      "order": 1,
       "type": "length",
       "defaultValue": "0",
       "min": 0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "OriginOffsetY",
+      "label": "原点偏移Y",
+      "description": "原点偏移Y（单位 mm）",
+      "group": "定位与基准",
+      "order": 2,
       "type": "length",
       "defaultValue": "0",
       "min": 0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ElevationOffsetZ",
+      "label": "标高偏移Z",
+      "description": "标高偏移Z（单位 mm）",
+      "group": "定位与基准",
+      "order": 3,
       "type": "length",
       "defaultValue": "0",
       "min": 0,
@@ -25,6 +37,10 @@
     },
     {
       "name": "ReferenceSpan",
+      "label": "基准跨度",
+      "description": "基准跨度（单位 mm）",
+      "group": "定位与基准",
+      "order": 4,
       "type": "length",
       "defaultValue": "6000.0",
       "min": 4200.0,
@@ -32,6 +48,10 @@
     },
     {
       "name": "ReferenceHeight",
+      "label": "基准高度",
+      "description": "基准高度（单位 mm）",
+      "group": "定位与基准",
+      "order": 5,
       "type": "length",
       "defaultValue": "5000.0",
       "min": 3500.0,
@@ -39,6 +59,10 @@
     },
     {
       "name": "BasePlateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 6,
       "type": "length",
       "defaultValue": "20.0",
       "min": 12.0,
@@ -46,6 +70,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 7,
       "type": "section",
       "defaultValue": "HW200x200x8x12",
       "choices": [
@@ -57,6 +85,10 @@
     },
     {
       "name": "ChordBeamSection",
+      "label": "弦杆梁截面",
+      "description": "弦杆梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 8,
       "type": "section",
       "defaultValue": "HN300x150x6.5x9",
       "choices": [
@@ -68,6 +100,10 @@
     },
     {
       "name": "ChordBeamSectionAlt1",
+      "label": "弦杆梁截面备选1",
+      "description": "弦杆梁截面备选1（截面规格选择）",
+      "group": "截面",
+      "order": 9,
       "type": "section",
       "defaultValue": "C200x70x20x3.0",
       "choices": [
@@ -79,6 +115,10 @@
     },
     {
       "name": "WebBraceSection",
+      "label": "腹板支撑截面",
+      "description": "腹板支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 10,
       "type": "section",
       "defaultValue": "D28",
       "choices": [

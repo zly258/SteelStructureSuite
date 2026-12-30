@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnHeight",
+      "label": "柱高度",
+      "description": "柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5070",
       "min": 4200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "CenterColumnSection",
+      "label": "中心柱截面",
+      "description": "中心柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P219x8",
       "choices": [
@@ -21,6 +29,10 @@
     },
     {
       "name": "OuterColumnSection",
+      "label": "外柱截面",
+      "description": "外柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P102x4",
       "choices": [
@@ -31,6 +43,10 @@
     },
     {
       "name": "BasePlateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "16",
       "min": 12,
@@ -38,6 +54,10 @@
     },
     {
       "name": "TieSection",
+      "label": "拉杆截面",
+      "description": "拉杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L63x63x6",
       "choices": [

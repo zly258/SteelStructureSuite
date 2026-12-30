@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BayLength",
+      "label": "开间长度",
+      "description": "开间长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6000",
       "min": 4500,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BayWidth",
+      "label": "开间宽度",
+      "description": "开间宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "3200",
       "min": 2400,
@@ -18,6 +26,10 @@
     },
     {
       "name": "DeckHeight",
+      "label": "面板高度",
+      "description": "面板高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "4200",
       "min": 3200,
@@ -25,6 +37,10 @@
     },
     {
       "name": "GirderSection",
+      "label": "大梁截面",
+      "description": "大梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN400x200x8x13",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "ColSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "HW250x250x9x14",
       "choices": [

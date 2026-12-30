@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "StopHeight",
+      "label": "挡块高度",
+      "description": "挡块高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "320",
       "min": 250,
@@ -10,6 +14,10 @@
     },
     {
       "name": "BasePlateLength",
+      "label": "底板长度",
+      "description": "底板长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "340",
       "min": 280,
@@ -17,6 +25,10 @@
     },
     {
       "name": "GirderLength",
+      "label": "大梁长度",
+      "description": "大梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1000",
       "min": 800,
@@ -24,6 +36,10 @@
     },
     {
       "name": "GirderSection",
+      "label": "大梁截面",
+      "description": "大梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN400x200x8x13",
       "choices": [

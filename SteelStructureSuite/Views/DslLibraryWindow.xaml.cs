@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -263,7 +263,7 @@ namespace SteelStructureSuite.Views
                 if (!token.IsCancellationRequested && !_closed && image.IsLoaded &&
                     ReferenceEquals(image.DataContext,entry)) image.Source = bitmap;
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException exSilent1) { System.Diagnostics.Trace.TraceWarning("[DslLibraryWindow.xaml] " + exSilent1.Message); }
             catch (Exception) { /* unreadable/missing image gets a blank preview */ }
             finally { if (slot) _thumbnailSlots.Release(); }
         }

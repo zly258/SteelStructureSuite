@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaseplateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "24",
       "min": 18.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ColumnStubHeight",
+      "label": "柱短柱高度",
+      "description": "柱短柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "950",
       "min": 600.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "PipeSection",
+      "label": "管截面",
+      "description": "管截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P273x8",
       "choices": [

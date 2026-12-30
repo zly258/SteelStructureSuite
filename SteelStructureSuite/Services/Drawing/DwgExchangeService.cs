@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -179,7 +179,7 @@ namespace SteelStructureSuite.Services.Drawing
                     if (progress != null)
                     {
                         try { progress("成功  " + Path.GetFileName(path) + "  已写出"); }
-                        catch (System.Exception) { }
+                        catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent1.Message); }
                     }
                 }
                 catch (System.Exception ex)
@@ -188,7 +188,7 @@ namespace SteelStructureSuite.Services.Drawing
                     if (progress != null)
                     {
                         try { progress("失败  " + Path.GetFileName(path) + "  " + result.Message); }
-                        catch (System.Exception) { }
+                        catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent2.Message); }
                     }
                 }
                 results.Add(result);
@@ -345,7 +345,7 @@ namespace SteelStructureSuite.Services.Drawing
                 foreach (Database db in keepAlive)
                 {
                     try { db.Dispose(); }
-                    catch (System.Exception) { }
+                    catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent3.Message); }
                 }
                 keepAlive.Clear();
             }
@@ -411,7 +411,7 @@ namespace SteelStructureSuite.Services.Drawing
                     finally
                     {
                         try { if (File.Exists(dwgTemp)) File.Delete(dwgTemp); }
-                        catch (System.Exception) { }
+                        catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent4.Message); }
                     }
                     return;
                 }
@@ -456,7 +456,7 @@ namespace SteelStructureSuite.Services.Drawing
             finally
             {
                 try { if (File.Exists(temp)) File.Delete(temp); }
-                catch (System.Exception) { }
+                catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent5.Message); }
             }
         }
 
@@ -469,7 +469,7 @@ namespace SteelStructureSuite.Services.Drawing
         {
             if (string.IsNullOrEmpty(path)) return;
             try { if (File.Exists(path)) File.Delete(path); }
-            catch (System.Exception) { }
+            catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[DwgExchangeService] " + exSilent6.Message); }
         }
 
         /// <summary>

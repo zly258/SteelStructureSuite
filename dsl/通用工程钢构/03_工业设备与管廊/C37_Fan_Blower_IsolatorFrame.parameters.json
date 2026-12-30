@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "FrameLength",
+      "label": "框架长度",
+      "description": "框架长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2800",
       "min": 2000,
@@ -11,6 +15,10 @@
     },
     {
       "name": "FrameWidth",
+      "label": "框架宽度",
+      "description": "框架宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1600",
       "min": 1200,
@@ -18,6 +26,10 @@
     },
     {
       "name": "IsoHeight",
+      "label": "隔离高度",
+      "description": "隔离高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "560",
       "min": 420,
@@ -25,6 +37,10 @@
     },
     {
       "name": "TopBeam",
+      "label": "顶梁",
+      "description": "顶梁（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN250x125x6x9",
       "choices": [

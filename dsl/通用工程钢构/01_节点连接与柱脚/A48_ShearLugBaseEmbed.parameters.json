@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PlateWidth",
+      "label": "板宽度",
+      "description": "板宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "540",
       "min": 440.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "PlateLength",
+      "label": "板长度",
+      "description": "板长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "440",
       "min": 360.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "PlateThickness",
+      "label": "板厚度",
+      "description": "板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "26",
       "min": 18.0,

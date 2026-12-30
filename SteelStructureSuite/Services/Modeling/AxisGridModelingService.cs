@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -703,7 +703,7 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     else
                     {
-                        try { maxZ = Math.Max(maxZ, ent.GeometricExtents.MaxPoint.Z); } catch { }
+                        try { maxZ = Math.Max(maxZ, ent.GeometricExtents.MaxPoint.Z); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[AxisGridModelingService] " + exSilent1.Message); }
                     }
                 }
                 tr.Commit();

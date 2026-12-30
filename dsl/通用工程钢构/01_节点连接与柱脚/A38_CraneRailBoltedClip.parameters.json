@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "GirderLength",
+      "label": "大梁长度",
+      "description": "大梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1100",
       "min": 700.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "QU80",
       "choices": [

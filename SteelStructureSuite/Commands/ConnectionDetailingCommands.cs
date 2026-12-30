@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -1077,7 +1077,7 @@ namespace SteelStructureSuite.Commands
                         {
                             Process.Start(new ProcessStartInfo(htmlPath) { UseShellExecute = true });
                         }
-                        catch { }
+                        catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[ConnectionDetailingCommands] " + exSilent1.Message); }
                     }
                 }
 
@@ -1368,7 +1368,7 @@ namespace SteelStructureSuite.Commands
             ed.WriteMessage($"\n[计算中心] 共 {results.Count} 个构件：通过 {pass}，不通过 {results.Count - pass}；已输出 {written} 份 HTML 计算书（不含图纸；详图请用 SS_DRAWING / 构件详图命令生成）。");
             ed.WriteMessage($"\n  汇总报告: {batchPath}");
             ed.WriteMessage($"\n  输出目录: {outDir}\n");
-            try { Process.Start(new ProcessStartInfo(batchPath) { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo(batchPath) { UseShellExecute = true }); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[ConnectionDetailingCommands] " + exSilent2.Message); }
         }
 
         private static IEnumerable<ObjectId> GetModelSpaceIds(Transaction tr, Database db)
@@ -2218,7 +2218,7 @@ namespace SteelStructureSuite.Commands
                     {
                         foreach (SteelStructureBuilder.SolidMemberPart part in parts)
                         {
-                            try { part?.Solid?.Dispose(); } catch { }
+                            try { part?.Solid?.Dispose(); } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[ConnectionDetailingCommands] " + exSilent3.Message); }
                         }
                     }
                     SectionSolidBuilder.ClearTemplateCache();
@@ -2287,7 +2287,7 @@ namespace SteelStructureSuite.Commands
                         return results;
                     }
                 }
-                catch { }
+                catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[ConnectionDetailingCommands] " + exSilent4.Message); }
             }
 
             PickedMemberInfo fallback = BuildMemberFromExtents(ent, handle);

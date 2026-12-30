@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -46,9 +46,7 @@ namespace SteelStructureSuite.Services.Interaction
                 base.GetObjectSnapPoints(
                     entity, snapMode, gsSelectionMark, pickPoint, lastPoint, viewTransform, snapPoints, geometryIds);
             }
-            catch
-            {
-            }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelOsnapOverrule] " + exSilent1.Message); }
 
             if (entity == null || snapPoints == null) return;
             if (!(entity is Solid3d || entity is BlockReference)) return;

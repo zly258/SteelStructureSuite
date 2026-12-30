@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PoleHeight",
+      "label": "杆高度",
+      "description": "杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "4600",
       "min": 3600,

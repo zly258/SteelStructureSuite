@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -1218,7 +1218,7 @@ namespace SteelStructureSuite.Services.Modeling
                     return true;
                 }
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelJointService] " + exSilent1.Message); }
             return false;
         }
 

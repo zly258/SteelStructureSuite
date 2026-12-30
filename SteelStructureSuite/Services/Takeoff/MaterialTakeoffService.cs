@@ -268,7 +268,7 @@ namespace SteelStructureSuite.Services.Takeoff
                     TotalLengthM = Math.Round(sumLenM, 2),
                     TotalWeightKg = Math.Round(items.Sum(x => x.TotalWeightKg), 2),
                     TotalSurfaceAreaM2 = Math.Round(items.Sum(x => x.TotalSurfaceAreaM2), 2),
-                    TotalVolumeM3 = Math.Round(items.Sum(x => x.TotalVolumeM3), 3)
+                    TotalVolumeM3 = Math.Round(items.Where(TakeoffDeepeningRules.IsConcreteItem).Sum(x => x.TotalVolumeM3), 3)
                 });
             }
 
@@ -357,7 +357,7 @@ namespace SteelStructureSuite.Services.Takeoff
                     UnitWeightKgPerM = g.Key.UnitWeightKgPerM,
                     TotalWeightKg = Math.Round(g.Sum(x => x.TotalWeightKg), 2),
                     TotalSurfaceAreaM2 = Math.Round(g.Sum(x => x.TotalSurfaceAreaM2), 2),
-                    TotalVolumeM3 = Math.Round(g.Sum(x => x.TotalVolumeM3), 3)
+                    TotalVolumeM3 = Math.Round(g.Where(TakeoffDeepeningRules.IsConcreteItem).Sum(x => x.TotalVolumeM3), 3)
                 })
                 // 按型钢类别固定顺序（H型钢→槽钢→角钢→方矩管→圆钢管→钢板），再按规格排序
                 .OrderBy(r => ShapeOrder(r.ShapeTypeName))

@@ -2672,7 +2672,7 @@ namespace SteelStructureSuite.Views
 
             double sumKg = items.Sum(x => x.TotalWeightKg);
             double sumM2 = items.Sum(x => x.TotalSurfaceAreaM2);
-            double sumM3 = items.Sum(x => x.TotalVolumeM3);
+            double sumM3 = items.Where(SteelStructureSuite.Services.Takeoff.TakeoffDeepeningRules.IsConcreteItem).Sum(x => x.TotalVolumeM3);
             TxtLiveWeightSummary.Text =
                 $"总重: {sumKg:0.00} kg  |  刷漆面积: {sumM2:0.00} m²  |  零件种数: {items.Count}" +
                 (sumM3 > 0.0005 ? $"  |  混凝土: {sumM3:0.000} m³" : string.Empty);

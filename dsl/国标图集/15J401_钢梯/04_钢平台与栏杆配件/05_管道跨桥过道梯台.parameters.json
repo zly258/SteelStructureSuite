@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "deckLength",
+      "label": "面板长度",
+      "description": "面板长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "900",
       "min": 700,
@@ -11,6 +15,10 @@
     },
     {
       "name": "deckWidth",
+      "label": "面板宽度",
+      "description": "面板宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "700",
       "min": 600,

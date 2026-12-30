@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -43,7 +43,7 @@ namespace SteelStructureSuite.Services.Settings
                 }
             }
 #else
-            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent1.Message); }
             try
             {
                 HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
@@ -130,7 +130,7 @@ namespace SteelStructureSuite.Services.Settings
                             Window win = BuildWindow(showUpdate, showSponsor);
                             showWindow(win);
                         }
-                        catch { }
+                        catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent2.Message); }
                     });
                 }
                 catch { /* 断网/限流/解析失败静默忽略，绝不影响主程序 */ }
@@ -157,7 +157,7 @@ namespace SteelStructureSuite.Services.Settings
                     }
                 }
                 catch { ok = false; }
-                try { onDone(ok, info); } catch { }
+                try { onDone(ok, info); } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent3.Message); }
             });
         }
 
@@ -312,7 +312,7 @@ namespace SteelStructureSuite.Services.Settings
             win.WindowStartupLocation = WindowStartupLocation.Manual;
             RoutedEventHandler recenter = delegate(object s, RoutedEventArgs e)
             {
-                try { CenterWindowNow(win); } catch { }
+                try { CenterWindowNow(win); } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent4.Message); }
             };
             win.SourceInitialized += delegate(object s, EventArgs e)
             {
@@ -320,15 +320,15 @@ namespace SteelStructureSuite.Services.Settings
                 {
                     win.Dispatcher.BeginInvoke(new Action(delegate
                     {
-                        try { CenterWindowNow(win); } catch { }
+                        try { CenterWindowNow(win); } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent5.Message); }
                     }), System.Windows.Threading.DispatcherPriority.Loaded);
                 }
-                catch { }
+                catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent6.Message); }
             };
             win.Loaded += recenter;
             win.ContentRendered += delegate(object s, EventArgs e)
             {
-                try { CenterWindowNow(win); } catch { }
+                try { CenterWindowNow(win); } catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent7.Message); }
             };
         }
 
@@ -353,7 +353,7 @@ namespace SteelStructureSuite.Services.Settings
             IntPtr host = new System.Windows.Interop.WindowInteropHelper(win).Owner;
             if (host == IntPtr.Zero)
             {
-                try { host = Process.GetCurrentProcess().MainWindowHandle; } catch { }
+                try { host = Process.GetCurrentProcess().MainWindowHandle; } catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent8.Message); }
             }
             System.Windows.Forms.Screen scr = host != IntPtr.Zero
                 ? System.Windows.Forms.Screen.FromHandle(host)
@@ -381,7 +381,7 @@ namespace SteelStructureSuite.Services.Settings
                 var dict = (ResourceDictionary)XamlReader.Parse(UnifiedStylesXaml);
                 win.Resources.MergedDictionaries.Add(dict);
             }
-            catch { }
+            catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent9.Message); }
         }
 
         // ---------- WPF 窗口（柔和原生风格） ----------
@@ -645,7 +645,7 @@ namespace SteelStructureSuite.Services.Settings
                     bmp.Freeze();
                     qr.Source = bmp;
                 }
-                catch { }
+                catch (System.Exception exSilent10) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent10.Message); }
             }
             qrStack.Children.Add(qrBorder);
             qrStack.Children.Add(new TextBlock
@@ -707,7 +707,7 @@ namespace SteelStructureSuite.Services.Settings
         {
             if (string.IsNullOrWhiteSpace(url)) return;
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch { }
+            catch (System.Exception exSilent11) { System.Diagnostics.Trace.TraceWarning("[StartupNotice] " + exSilent11.Message); }
         }
     }
 }

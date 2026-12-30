@@ -144,6 +144,8 @@ namespace SteelStructureSuite.Tests
 
             var stud = rows.Single(r => r.Designation == "Φ19x100");
             Assert.Equal(20, stud.OrderBoltCount);
+            Assert.Equal(0, stud.NutCount);
+            Assert.Equal(0, stud.WasherCount);
         }
 
         [Fact]

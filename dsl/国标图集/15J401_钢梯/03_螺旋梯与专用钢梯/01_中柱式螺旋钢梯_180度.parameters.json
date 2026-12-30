@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnHeight",
+      "label": "柱高度",
+      "description": "柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3000",
       "min": 2400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P168x6",
       "choices": [
@@ -22,6 +30,10 @@
     },
     {
       "name": "BasePlateSize",
+      "label": "底板尺寸",
+      "description": "底板尺寸（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "400",
       "min": 320,
@@ -29,6 +41,10 @@
     },
     {
       "name": "BasePlateThickness",
+      "label": "底板厚度",
+      "description": "底板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "12",
       "min": 10,
@@ -36,6 +52,10 @@
     },
     {
       "name": "TopRailDiameter",
+      "label": "顶栏杆直径",
+      "description": "顶栏杆直径（单位 mm）",
+      "group": "尺寸",
+      "order": 5,
       "type": "length",
       "defaultValue": "42",
       "min": 32,

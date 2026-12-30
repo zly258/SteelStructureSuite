@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "RailLength",
+      "label": "栏杆长度",
+      "description": "栏杆长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1000,
@@ -10,6 +14,10 @@
     },
     {
       "name": "WallOffset",
+      "label": "墙偏移",
+      "description": "墙偏移（单位 mm）",
+      "group": "定位与基准",
+      "order": 2,
       "type": "length",
       "defaultValue": "90",
       "min": 70,
@@ -17,6 +25,10 @@
     },
     {
       "name": "HandrailSection",
+      "label": "扶手截面",
+      "description": "扶手截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P42.4x3.2",
       "choices": [

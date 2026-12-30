@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5000",
       "min": 4000,
@@ -11,6 +15,10 @@
     },
     {
       "name": "PostHeight",
+      "label": "立柱高度",
+      "description": "立柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1600",
       "min": 1200,
@@ -18,6 +26,10 @@
     },
     {
       "name": "TorqueSection",
+      "label": "扭矩截面",
+      "description": "扭矩截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "SHS120x120x5",
       "choices": [

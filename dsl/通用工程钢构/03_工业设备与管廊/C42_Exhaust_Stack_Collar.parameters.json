@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "CollarHeight",
+      "label": "套环高度",
+      "description": "套环高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2200",
       "min": 1500,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BaseRadius",
+      "label": "底半径",
+      "description": "底半径（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 1800,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StrutPipe",
+      "label": "撑杆管",
+      "description": "撑杆管（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "P140x6",
       "choices": [

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ContainerHeight",
+      "label": "集装箱高度",
+      "description": "集装箱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2591",
       "min": 2438,

@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "ColumnOffsetY",
+      "label": "柱偏移Y",
+      "description": "柱偏移Y（单位 mm）",
+      "group": "定位与基准",
+      "order": 1,
       "type": "length",
       "defaultValue": "460",
       "min": 380,
@@ -10,6 +14,10 @@
     },
     {
       "name": "TiePlateThickness",
+      "label": "拉杆板厚度",
+      "description": "拉杆板厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "16",
       "min": 12,
@@ -17,6 +25,10 @@
     },
     {
       "name": "TieElevation",
+      "label": "拉杆标高",
+      "description": "拉杆标高（单位 mm）",
+      "group": "定位与基准",
+      "order": 3,
       "type": "length",
       "defaultValue": "1000",
       "min": 850,
@@ -24,6 +36,10 @@
     },
     {
       "name": "ColSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HW300x300x10x15",
       "choices": [
@@ -33,6 +49,10 @@
     },
     {
       "name": "TieAngleSection",
+      "label": "拉杆角钢截面",
+      "description": "拉杆角钢截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L75x75x6",
       "choices": [

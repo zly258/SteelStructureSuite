@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BasinLength",
+      "label": "水池长度",
+      "description": "水池长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6000",
       "min": 4500,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BasinWidth",
+      "label": "水池宽度",
+      "description": "水池宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "4000",
       "min": 3000,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StubHeight",
+      "label": "短柱高度",
+      "description": "短柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "650",
       "min": 450,
@@ -25,6 +37,10 @@
     },
     {
       "name": "MainGirder",
+      "label": "主大梁",
+      "description": "主大梁（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN350x175x7x11",
       "choices": [

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LowerHeight",
+      "label": "下高度",
+      "description": "下高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "600",
       "min": 400.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "UpperHeight",
+      "label": "上高度",
+      "description": "上高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "600",
       "min": 400.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "BoxSection",
+      "label": "箱截面",
+      "description": "箱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "BOX300x300x14x14",
       "choices": [

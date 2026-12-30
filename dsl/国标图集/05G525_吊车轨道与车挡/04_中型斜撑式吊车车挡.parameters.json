@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "PostHeight",
+      "label": "立柱高度",
+      "description": "立柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "620",
       "min": 500,
@@ -10,6 +14,10 @@
     },
     {
       "name": "BaseLength",
+      "label": "底长度",
+      "description": "底长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "680",
       "min": 560,
@@ -17,6 +25,10 @@
     },
     {
       "name": "BufferElevation",
+      "label": "缓冲标高",
+      "description": "缓冲标高（单位 mm）",
+      "group": "定位与基准",
+      "order": 3,
       "type": "length",
       "defaultValue": "880",
       "min": 760,
@@ -24,6 +36,10 @@
     },
     {
       "name": "PostSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HW250x250x9x14",
       "choices": [
@@ -33,6 +49,10 @@
     },
     {
       "name": "BraceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L100x100x10",
       "choices": [

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ScreenHeight",
+      "label": "筛高度",
+      "description": "筛高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2000",
       "min": 1500,

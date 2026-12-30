@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "VesselRadius",
+      "label": "容器半径",
+      "description": "容器半径（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1100",
       "min": 800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RingHeight",
+      "label": "环高度",
+      "description": "环高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "560",
       "min": 400,

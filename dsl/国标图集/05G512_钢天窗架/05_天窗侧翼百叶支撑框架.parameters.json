@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "bayLengthMm",
+      "label": "开间长度",
+      "description": "开间长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6000",
       "min": 4500,
@@ -10,6 +14,10 @@
     },
     {
       "name": "heightMm",
+      "label": "高度",
+      "description": "高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 2000,
@@ -17,6 +25,10 @@
     },
     {
       "name": "stanchionSection",
+      "label": "立柱截面",
+      "description": "立柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C18a",
       "choices": [
@@ -27,6 +39,10 @@
     },
     {
       "name": "girtSection",
+      "label": "墙梁截面",
+      "description": "墙梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "C160x60x20x2.5",
       "choices": [
@@ -37,6 +53,10 @@
     },
     {
       "name": "braceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "L50x50x5",
       "choices": [

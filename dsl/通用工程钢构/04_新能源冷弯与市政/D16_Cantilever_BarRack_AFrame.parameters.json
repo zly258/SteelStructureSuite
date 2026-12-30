@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ColumnSpan",
+      "label": "柱跨度",
+      "description": "柱跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "2000",
       "min": 1500,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ArmLength",
+      "label": "臂长度",
+      "description": "臂长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "900",
       "min": 600,

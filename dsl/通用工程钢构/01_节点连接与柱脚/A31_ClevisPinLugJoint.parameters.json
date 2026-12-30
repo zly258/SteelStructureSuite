@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "TubeLength",
+      "label": "管长度",
+      "description": "管长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "520",
       "min": 350.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "TubeSection",
+      "label": "管截面",
+      "description": "管截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "P140x6",
       "choices": [
@@ -22,6 +30,10 @@
     },
     {
       "name": "PinSection",
+      "label": "销截面",
+      "description": "销截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "D50",
       "choices": [

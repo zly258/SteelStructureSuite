@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "SegmentLength",
+      "label": "分段长度",
+      "description": "分段长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "492",
       "min": 350,
@@ -10,6 +14,10 @@
     },
     {
       "name": "SeatThickness",
+      "label": "座厚度",
+      "description": "座厚度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "16",
       "min": 10,
@@ -17,6 +25,10 @@
     },
     {
       "name": "SpliceLength",
+      "label": "拼接长度",
+      "description": "拼接长度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "320",
       "min": 240,
@@ -24,6 +36,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "QU70",
       "choices": [

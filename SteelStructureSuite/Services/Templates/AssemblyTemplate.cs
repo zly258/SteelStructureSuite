@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
@@ -341,7 +341,7 @@ namespace SteelStructureSuite.Services.Templates
             {
                 IncludePt(s.Origin);
                 List<Tuple<Point3d, Point3d>> segs = null;
-                try { segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(s); } catch { }
+                try { segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(s); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[AssemblyTemplate] " + exSilent1.Message); }
                 if (segs != null && segs.Count > 0)
                 {
                     foreach (var seg in segs)

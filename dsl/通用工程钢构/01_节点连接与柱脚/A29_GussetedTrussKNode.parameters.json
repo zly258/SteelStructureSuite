@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ChordLength",
+      "label": "弦杆长度",
+      "description": "弦杆长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1000.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ChordSection",
+      "label": "弦杆截面",
+      "description": "弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 2,
       "type": "section",
       "defaultValue": "HW200x200x8x12",
       "choices": [
@@ -21,6 +29,10 @@
     },
     {
       "name": "BraceSection",
+      "label": "支撑截面",
+      "description": "支撑截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "L100x100x8",
       "choices": [

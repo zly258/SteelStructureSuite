@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "BaySpan",
+      "label": "开间跨度",
+      "description": "开间跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1500",
       "min": 1200,
@@ -10,6 +14,10 @@
     },
     {
       "name": "UpperHeight",
+      "label": "上高度",
+      "description": "上高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "900",
       "min": 850,
@@ -17,6 +25,10 @@
     },
     {
       "name": "LowerHeight",
+      "label": "下高度",
+      "description": "下高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "700",
       "min": 650,
@@ -24,6 +36,10 @@
     },
     {
       "name": "HandrailSection",
+      "label": "扶手截面",
+      "description": "扶手截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "P42.4x3.2",
       "choices": [

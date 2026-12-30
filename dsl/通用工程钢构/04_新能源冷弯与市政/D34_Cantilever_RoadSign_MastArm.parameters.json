@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "PoleHeight",
+      "label": "杆高度",
+      "description": "杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5800",
       "min": 4800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "ArmSpan",
+      "label": "臂跨度",
+      "description": "臂跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "4200",
       "min": 3000,

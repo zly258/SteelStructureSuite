@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "legX",
+      "label": "肢X",
+      "description": "肢X（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1200",
       "min": 800,
@@ -11,6 +15,10 @@
     },
     {
       "name": "legY",
+      "label": "肢Y",
+      "description": "肢Y（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 800,
@@ -18,6 +26,10 @@
     },
     {
       "name": "railHeight",
+      "label": "栏杆高度",
+      "description": "栏杆高度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "1050",
       "min": 950,

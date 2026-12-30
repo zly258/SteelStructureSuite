@@ -484,7 +484,7 @@ namespace SteelStructureSuite.Services.Catalog
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 ExportTablesToCsv(_tables, path);
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SectionCatalogService] " + exSilent1.Message); }
         }
 
         public static void ExportCatalogToCsv(string filePath)

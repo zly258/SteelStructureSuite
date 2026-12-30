@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -154,7 +154,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (!(obj is Solid3d || obj is BlockReference)) return false;
 
             long h = 0;
-            try { h = obj.Handle.Value; } catch { }
+            try { h = obj.Handle.Value; } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + exSilent1.Message); }
 
             if (h != 0 && PendingEdits.ContainsKey(h)) return true;
             if (h == 0 && _activeTransientDragParams != null) return true;
@@ -191,7 +191,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (!(obj is Solid3d || obj is BlockReference)) return false;
 
             long h = 0;
-            try { h = obj.Handle.Value; } catch { }
+            try { h = obj.Handle.Value; } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + exSilent2.Message); }
 
             if (h != 0 && PendingEdits.TryGetValue(h, out SteelStructureParams pending) && pending != null)
             {
@@ -263,7 +263,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (!(entity is Solid3d || entity is BlockReference)) return false;
 
             long h = 0;
-            try { h = entity.Handle.Value; } catch { }
+            try { h = entity.Handle.Value; } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + exSilent3.Message); }
 
             // 正在夹点拖拽编辑的实体直接基于 PendingEdits/瞬态参数实时计算，不读旧快照
             if ((h != 0 && PendingEdits.ContainsKey(h)) || (h == 0 && _activeTransientDragParams != null))
@@ -633,7 +633,7 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             long h = 0;
-            try { h = obj.Handle.Value; } catch { }
+            try { h = obj.Handle.Value; } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + exSilent4.Message); }
 
             if (h != 0)
             {
@@ -665,7 +665,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (obj == null) return false;
 
             long h = 0;
-            try { h = obj.Handle.Value; } catch { }
+            try { h = obj.Handle.Value; } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + exSilent5.Message); }
 
             // 1. 优先读取正在进行夹点编辑的 PendingEdits
             if (h != 0 && PendingEdits.TryGetValue(h, out SteelStructureParams pending) && pending != null)

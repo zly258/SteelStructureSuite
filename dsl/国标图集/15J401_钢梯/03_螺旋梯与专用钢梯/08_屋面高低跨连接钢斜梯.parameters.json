@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "StairWidth",
+      "label": "楼梯宽度",
+      "description": "楼梯宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "836",
       "min": 730,
@@ -11,6 +15,10 @@
     },
     {
       "name": "RiseHeight",
+      "label": "升高高度",
+      "description": "升高高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2230",
       "min": 1700,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C14a",
       "choices": [
@@ -28,6 +40,10 @@
     },
     {
       "name": "LandingLength",
+      "label": "休息平台长度",
+      "description": "休息平台长度（单位 mm）",
+      "group": "尺寸",
+      "order": 4,
       "type": "length",
       "defaultValue": "800",
       "min": 650,
@@ -35,6 +51,10 @@
     },
     {
       "name": "ColumnSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "SHS60x60x4",
       "choices": [

@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "spanMm",
+      "label": "跨度",
+      "description": "跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "9000",
       "min": 7500,
@@ -10,6 +14,10 @@
     },
     {
       "name": "eaveHeightMm",
+      "label": "檐口高度",
+      "description": "檐口高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2400",
       "min": 1900,
@@ -17,6 +25,10 @@
     },
     {
       "name": "ridgeRiseMm",
+      "label": "屋脊升高",
+      "description": "屋脊升高（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "450",
       "min": 250,
@@ -24,6 +36,10 @@
     },
     {
       "name": "chordSection",
+      "label": "弦杆截面",
+      "description": "弦杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "2L90x90x8",
       "choices": [
@@ -34,6 +50,10 @@
     },
     {
       "name": "webSection",
+      "label": "腹板截面",
+      "description": "腹板截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "2L75x75x6",
       "choices": [
@@ -44,6 +64,10 @@
     },
     {
       "name": "diagSection",
+      "label": "斜截面",
+      "description": "斜截面（截面规格选择）",
+      "group": "截面",
+      "order": 6,
       "type": "section",
       "defaultValue": "L70x70x6",
       "choices": [

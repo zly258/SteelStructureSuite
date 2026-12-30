@@ -3404,8 +3404,8 @@ namespace SteelStructureSuite.Services.Modeling
 
                     botReg = botRegs[0] as Region;
                     topReg = topRegs[0] as Region;
-                    for (int i = 1; i < botRegs.Count; i++) try { botRegs[i].Dispose(); } catch { }
-                    for (int i = 1; i < topRegs.Count; i++) try { topRegs[i].Dispose(); } catch { }
+                    for (int i = 1; i < botRegs.Count; i++) try { botRegs[i].Dispose(); } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent1.Message); }
+                    for (int i = 1; i < topRegs.Count; i++) try { topRegs[i].Dispose(); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent2.Message); }
                     if (botReg == null || topReg == null) return null;
 
                     Solid3d solid = new Solid3d();
@@ -3420,8 +3420,8 @@ namespace SteelStructureSuite.Services.Modeling
             }
             finally
             {
-                try { botReg?.Dispose(); } catch { }
-                try { topReg?.Dispose(); } catch { }
+                try { botReg?.Dispose(); } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent3.Message); }
+                try { topReg?.Dispose(); } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent4.Message); }
             }
         }
 
@@ -3456,7 +3456,7 @@ namespace SteelStructureSuite.Services.Modeling
             Solid3d inner = TryCreateRectFrustumLoft(bwIn, blIn, -ext, twIn, tlIn, hh + ext);
             if (inner == null)
             {
-                try { outer.Dispose(); } catch { }
+                try { outer.Dispose(); } catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent5.Message); }
                 return null;
             }
 
@@ -3468,8 +3468,8 @@ namespace SteelStructureSuite.Services.Modeling
             }
             catch
             {
-                try { inner.Dispose(); } catch { }
-                try { outer.Dispose(); } catch { }
+                try { inner.Dispose(); } catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent6.Message); }
+                try { outer.Dispose(); } catch (System.Exception exSilent7) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent7.Message); }
                 return null;
             }
         }
@@ -8581,7 +8581,7 @@ namespace SteelStructureSuite.Services.Modeling
             Database db = br.Database;
             if (db == null) return false;
             Transaction top = null;
-            try { top = db.TransactionManager.TopTransaction; } catch { }
+            try { top = db.TransactionManager.TopTransaction; } catch (System.Exception exSilent8) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent8.Message); }
             if (top != null) return RewriteWireframe(top, br, p);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -8600,9 +8600,9 @@ namespace SteelStructureSuite.Services.Modeling
             EnsureLayerExists(tr, br.Database, cadCfg.LayerModelWire, cadCfg.ColorModelWire);
             if (!br.IsWriteEnabled) br.UpgradeOpen();
             EnsureUniqueWireDefinition(tr, br);
-            try { br.BlockTransform = Matrix3d.Identity; } catch { }
+            try { br.BlockTransform = Matrix3d.Identity; } catch (System.Exception exSilent9) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent9.Message); }
             br.Visible = true;
-            try { br.Layer = cadCfg.LayerModelWire; } catch { }
+            try { br.Layer = cadCfg.LayerModelWire; } catch (System.Exception exSilent10) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent10.Message); }
 
             BlockTableRecord btr = (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForWrite);
             var oldIds = new List<ObjectId>();
@@ -8613,7 +8613,7 @@ namespace SteelStructureSuite.Services.Modeling
                     child.Erase();
             }
             AddWireSegments(tr, btr, p);
-            try { br.RecordGraphicsModified(true); } catch { }
+            try { br.RecordGraphicsModified(true); } catch (System.Exception exSilent11) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent11.Message); }
             return true;
         }
 
@@ -8706,11 +8706,11 @@ namespace SteelStructureSuite.Services.Modeling
             target.CopyFrom(source);
 
             if (!captured) return;
-            try { if (!string.IsNullOrEmpty(layer)) target.Layer = layer; } catch { }
-            try { if (color != null) target.Color = color; } catch { }
-            try { if (!linetypeId.IsNull) target.LinetypeId = linetypeId; } catch { }
-            try { target.LineWeight = lineWeight; } catch { }
-            try { target.Transparency = transparency; } catch { }
+            try { if (!string.IsNullOrEmpty(layer)) target.Layer = layer; } catch (System.Exception exSilent12) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent12.Message); }
+            try { if (color != null) target.Color = color; } catch (System.Exception exSilent13) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent13.Message); }
+            try { if (!linetypeId.IsNull) target.LinetypeId = linetypeId; } catch (System.Exception exSilent14) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent14.Message); }
+            try { target.LineWeight = lineWeight; } catch (System.Exception exSilent15) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent15.Message); }
+            try { target.Transparency = transparency; } catch (System.Exception exSilent16) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent16.Message); }
         }
 
         private static void BuildArcSteelMemberParts(
@@ -8835,7 +8835,7 @@ namespace SteelStructureSuite.Services.Modeling
             }
             finally
             {
-                try { path?.Dispose(); } catch { }
+                try { path?.Dispose(); } catch (System.Exception exSilent17) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + exSilent17.Message); }
             }
 
             if (solid != null && samples != null && samples.Count >= 2)

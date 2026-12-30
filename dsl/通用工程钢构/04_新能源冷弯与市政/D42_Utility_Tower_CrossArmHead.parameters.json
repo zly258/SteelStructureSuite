@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LowerArmSpan",
+      "label": "下臂跨度",
+      "description": "下臂跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "5400",
       "min": 4200,

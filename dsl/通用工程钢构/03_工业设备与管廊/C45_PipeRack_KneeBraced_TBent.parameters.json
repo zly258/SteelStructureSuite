@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "ArmTotalWidth",
+      "label": "臂总宽度",
+      "description": "臂总宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "3600",
       "min": 2400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "BentHeight",
+      "label": "排架高度",
+      "description": "排架高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "4200",
       "min": 3000,
@@ -18,6 +26,10 @@
     },
     {
       "name": "ColSection",
+      "label": "柱截面",
+      "description": "柱截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "HW300x300x10x15",
       "choices": [
@@ -28,6 +40,10 @@
     },
     {
       "name": "ArmSection",
+      "label": "臂截面",
+      "description": "臂截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "HN350x175x7x11",
       "choices": [

@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "platformLength",
+      "label": "平台长度",
+      "description": "平台长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1600",
       "min": 1200,
@@ -11,6 +15,10 @@
     },
     {
       "name": "platformHeight",
+      "label": "平台高度",
+      "description": "平台高度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "2000",
       "min": 1500,

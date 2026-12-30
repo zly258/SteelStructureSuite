@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "LandingBeamLength",
+      "label": "休息平台梁长度",
+      "description": "休息平台梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "800",
       "min": 500.0,
@@ -11,6 +15,10 @@
     },
     {
       "name": "StringerLength",
+      "label": "梯梁长度",
+      "description": "梯梁长度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "800",
       "min": 500.0,
@@ -18,6 +26,10 @@
     },
     {
       "name": "StringerSection",
+      "label": "梯梁截面",
+      "description": "梯梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "C25a",
       "choices": [

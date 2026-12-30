@@ -3,6 +3,10 @@
   "parameters": [
     {
       "name": "RailSpan",
+      "label": "栏杆跨度",
+      "description": "栏杆跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "1800",
       "min": 1400,
@@ -10,6 +14,10 @@
     },
     {
       "name": "HangerSpacing",
+      "label": "吊架间距",
+      "description": "吊架间距（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 800,
@@ -17,6 +25,10 @@
     },
     {
       "name": "HangerLength",
+      "label": "吊架长度",
+      "description": "吊架长度（单位 mm）",
+      "group": "尺寸",
+      "order": 3,
       "type": "length",
       "defaultValue": "598",
       "min": 400,
@@ -24,6 +36,10 @@
     },
     {
       "name": "RailSection",
+      "label": "栏杆截面",
+      "description": "栏杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "I25a",
       "choices": [
@@ -35,6 +51,10 @@
     },
     {
       "name": "RodSection",
+      "label": "杆截面",
+      "description": "杆截面（截面规格选择）",
+      "group": "截面",
+      "order": 5,
       "type": "section",
       "defaultValue": "D22",
       "choices": [

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -429,7 +429,7 @@ namespace SteelStructureSuite.Services.Interaction
             }
 
             long h = 0;
-            try { h = entity.Handle.Value; } catch { }
+            try { h = entity.Handle.Value; } catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent1.Message); }
             ApplyGripMove(entity, kinds, offset, h, p);
         }
 
@@ -437,7 +437,7 @@ namespace SteelStructureSuite.Services.Interaction
         {
             if (db == null) return;
             Document doc = null;
-            try { doc = Application.DocumentManager.GetDocument(db); } catch { }
+            try { doc = Application.DocumentManager.GetDocument(db); } catch (System.Exception exSilent2) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent2.Message); }
             if (doc == null || !HookedDocs.Add(doc)) return;
             doc.CommandEnded += OnGripCommandFinished;
             doc.CommandCancelled += OnGripCommandCancelled;
@@ -512,7 +512,7 @@ namespace SteelStructureSuite.Services.Interaction
             if (!SteelDataStorage.TryReadParams(entity, out p) || p == null)
                 return false;
 
-            try { handle = entity.Handle.Value; } catch { }
+            try { handle = entity.Handle.Value; } catch (System.Exception exSilent3) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent3.Message); }
             SteelDataStorage.CacheParamsByHandle(entity, p);
             HookDocument(entity.Database);
 
@@ -749,7 +749,7 @@ namespace SteelStructureSuite.Services.Interaction
                 return null;
 
             long handle = 0;
-            try { handle = ent.Handle.Value; } catch { }
+            try { handle = ent.Handle.Value; } catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent4.Message); }
             if (handle == 0) handle = fallbackHandle;
 
             SteelStructureParams origParams = null;
@@ -907,7 +907,7 @@ namespace SteelStructureSuite.Services.Interaction
                             ent.Visible = false;
                         }
                     }
-                    catch { }
+                    catch (System.Exception exSilent5) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent5.Message); }
                 }
             }
             else if (ent is Solid3d solid)
@@ -938,7 +938,7 @@ namespace SteelStructureSuite.Services.Interaction
                     if (topTr != null && ent.IsWriteEnabled)
                         SteelDataStorage.WriteParams(topTr, ent, p);
                 }
-                catch { }
+                catch (System.Exception exSilent6) { System.Diagnostics.Trace.TraceWarning("[SteelGripOverrule] " + exSilent6.Message); }
             }
 
             return p;

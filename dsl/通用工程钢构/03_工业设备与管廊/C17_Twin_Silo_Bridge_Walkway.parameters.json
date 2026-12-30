@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BridgeSpan",
+      "label": "桥跨度",
+      "description": "桥跨度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "6400",
       "min": 4400,
@@ -11,6 +15,10 @@
     },
     {
       "name": "WalkwayWidth",
+      "label": "走道宽度",
+      "description": "走道宽度（单位 mm）",
+      "group": "尺寸",
+      "order": 2,
       "type": "length",
       "defaultValue": "1200",
       "min": 900,
@@ -18,6 +26,10 @@
     },
     {
       "name": "GirderSection",
+      "label": "大梁截面",
+      "description": "大梁截面（截面规格选择）",
+      "group": "截面",
+      "order": 3,
       "type": "section",
       "defaultValue": "HN350x175x7x11",
       "choices": [
@@ -28,6 +40,10 @@
     },
     {
       "name": "RailPipe",
+      "label": "栏杆管",
+      "description": "栏杆管（截面规格选择）",
+      "group": "截面",
+      "order": 4,
       "type": "section",
       "defaultValue": "P48x3.5",
       "choices": [

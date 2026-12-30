@@ -4,6 +4,10 @@
   "parameters": [
     {
       "name": "BollardHeight",
+      "label": "护柱高度",
+      "description": "护柱高度（单位 mm）",
+      "group": "尺寸",
+      "order": 1,
       "type": "length",
       "defaultValue": "720",
       "min": 550,

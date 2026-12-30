@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -341,7 +341,7 @@ namespace SteelStructureSuite.Views
                 Clipboard.SetText(cmd);
                 TxtStatus.Text = $"已复制命令：{cmd}";
             }
-            catch { }
+            catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[HelpManualWindow.xaml] " + exSilent1.Message); }
         }
 
         private static string ResolveImagesDirectory()

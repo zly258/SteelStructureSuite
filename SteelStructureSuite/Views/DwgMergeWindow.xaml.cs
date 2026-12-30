@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -240,9 +240,7 @@ namespace SteelStructureSuite.Views
                     Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
                         "\n[SteelStructureSuite] 合并完成，但打开输出图纸失败：" + ex.Message + "\n");
                 }
-                catch (System.Exception)
-                {
-                }
+                catch (System.Exception exSilent1) { System.Diagnostics.Trace.TraceWarning("[DwgMergeWindow.xaml] " + exSilent1.Message); }
             }
         }
 
