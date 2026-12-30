@@ -133,6 +133,7 @@ namespace SteelStructureSuite.Views
         {
             if (def == null) return "参数";
             if (!string.IsNullOrWhiteSpace(def.Label)) return def.Label.Trim();
+            if (!string.IsNullOrWhiteSpace(def.DisplayName)) return def.DisplayName.Trim();
             string rawName = def.Name;
             if (string.IsNullOrWhiteSpace(rawName)) return "参数";
             string trimmed = rawName.Trim();
@@ -199,64 +200,139 @@ namespace SteelStructureSuite.Views
         private readonly string _sourceJson;
         private readonly string _recipeJson;
         private readonly AssemblyParameterRecipe _recipe;
+        private readonly string _focusGroup;
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
+        private bool _applyingPreset;
 
         public Dictionary<string, string> SelectedValues { get; private set; }
         public string ResolvedJson { get; private set; }
         public string EffectiveRecipeJson { get; private set; }
+        public bool PlaceAtOriginalOrigin => RbOriginalOrigin?.IsChecked == true;
 
         public DslParameterDialog(
             string modelName,
             string sourceJson,
             string recipeJson,
             IReadOnlyDictionary<string, string> initialValues = null,
-            bool isEditMode = false)
+            bool isEditMode = false,
+            string focusGroup = null,
+            bool allowOriginalOrigin = true)
         {
             InitializeComponent();
             _sourceJson = sourceJson ?? throw new ArgumentNullException(nameof(sourceJson));
             _recipeJson = recipeJson ?? throw new ArgumentNullException(nameof(recipeJson));
             _recipe = DslAssemblyParameters.ReadRecipe(_recipeJson);
+            _focusGroup = focusGroup;
 
             Title = isEditMode ? "编辑总成参数" : "参数设置";
             TxtModelName.Text = string.IsNullOrWhiteSpace(modelName) ? "参数化 DSL 总成" : modelName;
             if (isEditMode)
             {
-                TxtSubtitle.Text = "修改参数后点击确定执行整体事务重建（未经工程校核）。";
+                string grpHint = !string.IsNullOrWhiteSpace(focusGroup) ? $"（已定位分组：{focusGroup}）" : string.Empty;
+                TxtSubtitle.Text = $"修改参数后点击确定执行整体事务重建{grpHint}（未经工程校核）。";
                 BtnOk.Content = "确定重建";
+                PlacementModePanel.Visibility = Visibility.Collapsed;
+            }
+            else if (!allowOriginalOrigin)
+            {
+                PlacementModePanel.Visibility = Visibility.Collapsed;
             }
 
+            BindPresets();
             ResetValues(initialValues);
             BindPropertyGrid();
-            PropGrid.PropertyValueChanged += _ => RefreshSchematic();
-            RefreshSchematic();
+            PropGrid.PropertyValueChanged += _ => OnLiveParameterChanged();
+            OnLiveParameterChanged();
         }
 
-        private void RefreshSchematic()
+        private void BindPresets()
+        {
+            var presets = _recipe?.Presets;
+            if (presets == null || presets.Count == 0)
+            {
+                PresetBar.Visibility = Visibility.Collapsed;
+                return;
+            }
+            PresetBar.Visibility = Visibility.Visible;
+            CmbPreset.Items.Clear();
+            CmbPreset.Items.Add(new PresetItem { Display = "当前 / 自定义", Preset = null });
+            foreach (var pr in presets)
+            {
+                if (pr == null || string.IsNullOrWhiteSpace(pr.Name)) continue;
+                string disp = string.IsNullOrWhiteSpace(pr.Label) ? pr.Name : pr.Label;
+                if (!string.IsNullOrWhiteSpace(pr.Description))
+                    disp = $"{disp} — {pr.Description}";
+                CmbPreset.Items.Add(new PresetItem { Display = disp, Preset = pr });
+            }
+            CmbPreset.DisplayMemberPath = nameof(PresetItem.Display);
+            CmbPreset.SelectedIndex = 0;
+        }
+
+        private sealed class PresetItem
+        {
+            public string Display { get; set; }
+            public AssemblyParameterPreset Preset { get; set; }
+            public override string ToString() => Display ?? string.Empty;
+        }
+
+        private void OnPresetChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (_applyingPreset) return;
+            var item = CmbPreset.SelectedItem as PresetItem;
+            if (item?.Preset?.Values == null) return;
+            _applyingPreset = true;
+            try
+            {
+                foreach (var kv in item.Preset.Values)
+                {
+                    if (_values.ContainsKey(kv.Key) && kv.Value != null)
+                        _values[kv.Key] = kv.Value.Trim();
+                }
+                BindPropertyGrid();
+                OnLiveParameterChanged();
+            }
+            finally
+            {
+                _applyingPreset = false;
+            }
+        }
+
+        private void OnLiveParameterChanged()
         {
             try
             {
                 var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
                 string effectiveRecipe = BuildEffectiveRecipeJson(values);
-                string candidateJson = _sourceJson;
+                string candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
+                var report = DslGeometryGate.DryRun(candidateJson, out var plan);
+                var dims = BuildSchematicDimLabels(values);
+                if (report != null && report.CanExecuteGeometry)
+                {
+                    TxtError.Visibility = Visibility.Collapsed;
+                    BtnOk.IsEnabled = true;
+                    SchematicView?.RenderPlan(plan, dims, "DSL 自动示意（轴测）");
+                }
+                else
+                {
+                    ShowError(DslDisplayText.FailureSummary(report, true));
+                    BtnOk.IsEnabled = false;
+                    if (plan == null) DslGeometryGate.DryRun(_sourceJson, out plan);
+                    SchematicView?.RenderPlan(plan, dims, "DSL 示意（当前参数待修正）");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError(DslDisplayText.OneLine(ex.Message));
+                BtnOk.IsEnabled = false;
                 try
                 {
-                    candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
+                    DslGeometryGate.DryRun(_sourceJson, out var fallbackPlan);
+                    SchematicView?.RenderPlan(fallbackPlan, BuildSchematicDimLabels(_values), "DSL 示意（当前参数待修正）");
                 }
                 catch
                 {
-                    // 当前参数越界或尚未完成时，回退用原始 DSL 预览几何外形，避免示意图空白。
+                    SchematicView?.RenderPlan(null, null, "DSL 自动示意");
                 }
-
-                var report = DslGeometryGate.DryRun(candidateJson, out var plan);
-                if (plan == null && candidateJson != _sourceJson)
-                    DslGeometryGate.DryRun(_sourceJson, out plan);
-
-                var dims = BuildSchematicDimLabels(values);
-                SchematicView?.RenderPlan(plan, dims, report != null && report.CanExecuteGeometry ? "DSL 自动示意（轴测）" : "DSL 示意（当前参数待修正）");
-            }
-            catch
-            {
-                SchematicView?.RenderPlan(null, null, "DSL 自动示意");
             }
         }
 
@@ -313,7 +389,8 @@ namespace SteelStructureSuite.Views
             var ordered = (_recipe.Parameters ?? new List<AssemblyParameterDefinition>())
                 .Select((p, idx) => new { Param = p, Index = idx })
                 .Where(x => x.Param != null && !string.IsNullOrWhiteSpace(x.Param.Name))
-                .OrderBy(x => x.Param.Order ?? int.MaxValue)
+                .OrderBy(x => !string.IsNullOrWhiteSpace(_focusGroup) && string.Equals(InferGroup(x.Param), _focusGroup, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenBy(x => x.Param.Order ?? int.MaxValue)
                 .ThenBy(x => x.Index)
                 .ToList();
 
@@ -399,7 +476,7 @@ namespace SteelStructureSuite.Views
             TxtError.Visibility = Visibility.Collapsed;
             ResetValues(null);
             BindPropertyGrid();
-            RefreshSchematic();
+            OnLiveParameterChanged();
         }
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)

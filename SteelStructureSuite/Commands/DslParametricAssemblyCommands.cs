@@ -56,7 +56,9 @@ namespace SteelStructureSuite.Commands
                 var parsed = SteelStructureSuite.Domain.Dsl.DslDocumentParser.Parse(rec.Source);
                 if (parsed.IsSuccess && !string.IsNullOrWhiteSpace(parsed.Document?.Metadata?.DisplayName))
                     title = parsed.Document.Metadata.DisplayName.Trim();
-                var values = PromptValuesWithDialog(ed, title, rec.Source, rec.Recipe, rec.Values, isEditMode: true, out _, out string effectiveRecipe);
+                string focusGroup = ResolveFocusGroupForEntity(rec, selectedId);
+                var values = PromptValuesWithDialog(ed, title, rec.Source, rec.Recipe, rec.Values, isEditMode: true,
+                    focusGroup: focusGroup, allowOriginalOrigin: false, out _, out string effectiveRecipe, out _);
                 if (values == null) return true;
                 if (!string.IsNullOrEmpty(effectiveRecipe)) rec.Recipe = effectiveRecipe;
                 var delta = DslParametricAssemblyCad.DescribeChanges(rec, values);
@@ -78,7 +80,34 @@ namespace SteelStructureSuite.Commands
             return true;
         }
 
-        internal static void PlaceInteractive(Document doc,Editor ed,string path)
+        private static string ResolveFocusGroupForEntity(ParametricAssemblyRecord rec, Autodesk.AutoCAD.DatabaseServices.ObjectId selectedId)
+        {
+            try
+            {
+                string handle = selectedId.Handle.ToString();
+                string nodeId = rec?.Handles?.FirstOrDefault(kv => string.Equals(kv.Value, handle, StringComparison.OrdinalIgnoreCase)).Key;
+                if (string.IsNullOrWhiteSpace(nodeId) || string.IsNullOrWhiteSpace(rec?.Recipe)) return null;
+                var recipe = DslAssemblyParameters.ReadRecipe(rec.Recipe);
+                var paramNames = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var b in recipe.Bindings ?? new List<AssemblyParameterBinding>())
+                {
+                    if (!string.Equals(b?.NodeId, nodeId, StringComparison.Ordinal)) continue;
+                    if (!string.IsNullOrWhiteSpace(b.Parameter)) paramNames.Add(b.Parameter);
+                    if (b.Terms != null)
+                        foreach (var t in b.Terms)
+                            if (!string.IsNullOrWhiteSpace(t?.Parameter)) paramNames.Add(t.Parameter);
+                }
+                var matched = (recipe.Parameters ?? new List<AssemblyParameterDefinition>())
+                    .FirstOrDefault(p => p != null && paramNames.Contains(p.Name) && !string.IsNullOrWhiteSpace(p.Group));
+                return matched?.Group?.Trim();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        internal static void PlaceInteractive(Document doc,Editor ed,string path,bool allowOriginalOrigin=true)
         {
             string recipePath=DslAssemblyParameters.SidecarPath(path);
             if(!File.Exists(recipePath))throw new InvalidOperationException("该 DSL 尚无经过定义的整体参数侧车；不将静态散件误称为参数化整体。");
@@ -86,30 +115,43 @@ namespace SteelStructureSuite.Commands
             // 交互前预校验源文件与参数侧车，避免无效输入弹出窗口。
             DslAssemblyParameters.Resolve(source,recipe);
             string displayName=Path.GetFileNameWithoutExtension(path).Replace(".dsl",string.Empty);
-            var values=PromptValuesWithDialog(ed,displayName,source,recipe,null,isEditMode:false,out string resolvedJson,out string effectiveRecipe);
+            var values=PromptValuesWithDialog(ed,displayName,source,recipe,null,isEditMode:false,
+                focusGroup:null,allowOriginalOrigin:allowOriginalOrigin,
+                out string resolvedJson,out string effectiveRecipe,out bool placeAtOriginalOrigin);
             if(values==null)return;
             if(!string.IsNullOrEmpty(effectiveRecipe))recipe=effectiveRecipe;
-            // 基于确认后的参数构建单线预览计划，使用 DrawJig 动态放置（支持 R 旋转 90°、E 指定标高）。
             if(string.IsNullOrEmpty(resolvedJson))
                 resolvedJson=DslAssemblyParameters.Resolve(source,recipe,values);
             var previewReport=DslGeometryGate.DryRun(resolvedJson,out var previewPlan);
             if(!previewReport.CanExecuteGeometry||previewPlan==null)
                 throw new InvalidOperationException(DslDisplayText.FailureSummary(previewReport,true));
+
+            if(placeAtOriginalOrigin)
+            {
+                using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,Autodesk.AutoCAD.Geometry.Point3d.Origin,0.0);
+                ed.Regen();
+                ed.WriteMessage("\n整体按原图坐标放置完成（选中任意构件执行 SS_DSL_EDIT_PARAMETRIC 或 SS_EDIT 可编辑参数；未经工程校核）。\n");
+                return;
+            }
+
+            // 基于确认后的参数构建单线预览计划，使用 DrawJig 动态放置（支持 R 旋转 90°、E 指定标高）。
             var jig=new DslPlacementJig(previewPlan,displayName);
             var dragRes=ed.Drag(jig);
             if(dragRes.Status!=PromptStatus.OK)return;
             using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,jig.PickedOrigin,jig.RotationRad);
-            ed.Regen();ed.WriteMessage("\n整体放置完成（选中任意构件执行 SS_EDIT 或右键「修改钢结构参数」可再次编辑整体参数；未经工程校核）。\n");
+            ed.Regen();ed.WriteMessage("\n整体放置完成（选中任意构件执行 SS_DSL_EDIT_PARAMETRIC / SS_EDIT 或右键「修改钢结构参数」可再次编辑参数；未经工程校核）。\n");
         }
-        private static Dictionary<string,string> PromptValuesWithDialog(Editor ed,string modelName,string source,string recipe,Dictionary<string,string> previous,bool isEditMode,out string resolvedJson,out string effectiveRecipe)
+        private static Dictionary<string,string> PromptValuesWithDialog(Editor ed,string modelName,string source,string recipe,Dictionary<string,string> previous,bool isEditMode,string focusGroup,bool allowOriginalOrigin,out string resolvedJson,out string effectiveRecipe,out bool placeAtOriginalOrigin)
         {
             resolvedJson=null;
             effectiveRecipe=null;
-            var dlg=new DslParameterDialog(modelName,source,recipe,previous,isEditMode);
+            placeAtOriginalOrigin=false;
+            var dlg=new DslParameterDialog(modelName,source,recipe,previous,isEditMode,focusGroup,allowOriginalOrigin);
             bool? ok=UserSettings.ShowModalWindowOnAutoCad(dlg);
             if(ok!=true)return null;
             resolvedJson=dlg.ResolvedJson;
             effectiveRecipe=dlg.EffectiveRecipeJson;
+            placeAtOriginalOrigin=dlg.PlaceAtOriginalOrigin;
             return dlg.SelectedValues;
         }
         private static Dictionary<string,string> PromptValues(Editor ed,string recipe,Dictionary<string,string> previous)

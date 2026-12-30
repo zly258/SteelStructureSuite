@@ -69,7 +69,7 @@ namespace SteelStructureSuite.Commands
         [CommandMethod(DslCommandNames.ApplyGeometry, CommandFlags.Modal)]
         public void ApplyGeometryDsl() => RunGeometryDsl(true);
 
-        /// <summary>打开一个 DSL，使用文件定义的绝对世界坐标与方向直接建立几何，不拾点或自动工程校核。</summary>
+        /// <summary>打开一个 DSL：若存在同名 .parameters.json 则弹出参数设置与交互放置/原坐标选项；否则按原坐标直接建立几何。</summary>
         [CommandMethod(DslCommandNames.Build, CommandFlags.Modal)]
         public void BuildDsl()
         {
@@ -78,8 +78,20 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             try
             {
-                string filePath = PickOpenDslFile("选择要直接创建的 SteelStructureDSL 文件");
+                string filePath = PickOpenDslFile("选择要创建的 SteelStructureDSL 模型文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
+
+                // 若存在配对的 .parameters.json，优先拉起 DslParameterDialog（支持预设、局部改参、交互拾点/原坐标放置）
+                if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    var recipePath = DslAssemblyParameters.SidecarPath(filePath);
+                    if (File.Exists(recipePath))
+                    {
+                        DslParametricAssemblyCommands.PlaceInteractive(doc, ed, filePath, allowOriginalOrigin: true);
+                        return;
+                    }
+                }
+
                 using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
                 {
                     loading.Report("正在读取 DSL 文件…");
@@ -87,23 +99,6 @@ namespace SteelStructureSuite.Commands
                     loading.Report("正在执行几何预检…");
                     var report = DslGeometryGate.DryRun(json, out var plan, text => loading.Report(text));
                     if (!CheckForCreation(ed, filePath, report, plan, geometryOnly: true)) return;
-
-                    // For a supported parameter recipe, direct creation also preserves
-                    // the whole assembly's editable dimensions and member identity.
-                    if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var recipePath = DslAssemblyParameters.SidecarPath(filePath);
-                        if (File.Exists(recipePath))
-                        {
-                            loading.Report("正在创建整体参数化模型…");
-                            var recipe = File.ReadAllText(recipePath, Encoding.UTF8);
-                            using (doc.LockDocument())
-                                DslParametricAssemblyCad.Place(doc.Database, json, recipe, null, Point3d.Origin, 0.0);
-                            ed.Regen();
-                            ed.WriteMessage("\n[SteelStructureSuite] 整体创建完成（可编辑；接口仅包围盒筛选，实际贴合待核验；未经工程校核）。\n");
-                            return;
-                        }
-                    }
 
                     // The file already specifies absolute world positions and orientations.
                     // Do not offset or rotate them a second time, or prompt for a placement transform.
@@ -357,7 +352,7 @@ namespace SteelStructureSuite.Commands
             var dlg = new OpenFileDialog
             {
                 Title = title,
-                Filter = "SteelStructureDSL JSON (*.json)|*.json|所有文件 (*.*)|*.*",
+                Filter = "DSL 模型 (*.dsl.json)|*.dsl.json",
                 CheckFileExists = true,
                 Multiselect = false
             };

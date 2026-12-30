@@ -60,8 +60,12 @@ namespace SteelStructureSuite.Services.Dsl
         {
             // Reject misspelled and duplicated recipe keys rather than silently ignoring them.
             var root = ParseXml(json).DocumentElement;
-            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays");
-            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices label description group order");
+            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays presets");
+            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices label displayName description group order");
+            foreach(XmlElement pr in Elements(Child(root,"presets")))
+            {
+                Keys(pr,"name label displayName description values");
+            }
             foreach(XmlElement b in Elements(Child(root,"bindings")))
             {
                 Keys(b,"nodeId target parameter constant terms op args");
@@ -726,6 +730,15 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="contacts",EmitDefaultValue=false)] public List<List<string>> Contacts{get;set;}
         [DataMember(Name="repeats",EmitDefaultValue=false)] public List<AssemblyLinearRepeat> Repeats{get;set;}
         [DataMember(Name="holeArrays",EmitDefaultValue=false)] public List<AssemblyCenteredHoleArray> HoleArrays{get;set;}
+        [DataMember(Name="presets",EmitDefaultValue=false)] public List<AssemblyParameterPreset> Presets{get;set;}
+    }
+    [DataContract] public sealed class AssemblyParameterPreset
+    {
+        [DataMember(Name="name")] public string Name{get;set;}
+        [DataMember(Name="label",EmitDefaultValue=false)] public string Label{get;set;}
+        [DataMember(Name="displayName",EmitDefaultValue=false)] public string DisplayName{get;set;}
+        [DataMember(Name="description",EmitDefaultValue=false)] public string Description{get;set;}
+        [DataMember(Name="values")] public Dictionary<string,string> Values{get;set;}
     }
     /// <summary>Safe, bounded, non-Turing-complete expression: affine (default) or op in {hypot, atan2, min, max, floor}.</summary>
     [DataContract] public sealed class AssemblyAffineExpression
@@ -772,6 +785,7 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="max",EmitDefaultValue=false)] public double? Max{get;set;}
         [DataMember(Name="choices",EmitDefaultValue=false)] public List<string> Choices{get;set;}
         [DataMember(Name="label",EmitDefaultValue=false)] public string Label{get;set;}
+        [DataMember(Name="displayName",EmitDefaultValue=false)] public string DisplayName{get;set;}
         [DataMember(Name="description",EmitDefaultValue=false)] public string Description{get;set;}
         [DataMember(Name="group",EmitDefaultValue=false)] public string Group{get;set;}
         [DataMember(Name="order",EmitDefaultValue=false)] public int? Order{get;set;}

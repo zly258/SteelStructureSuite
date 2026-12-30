@@ -31,8 +31,17 @@
         <Border Grid.Row="0" Style="{StaticResource Panel.Header}" Margin="0,0,0,8">
             <StackPanel>
                 <TextBlock x:Name="TxtModelName" Text="参数化 DSL" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="TxtSubtitle" Text="确认参数后将进入单线动态预览放置（按 R 旋转 90°，按 E 指定标高）。"
+                <TextBlock x:Name="TxtSubtitle" Text="确认参数后可选择按原坐标放置或交互拾点放置（按 R 旋转 90°，按 E 指定标高）。"
                            Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap" />
+                <Grid x:Name="PresetBar" Margin="0,6,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="规格预设" VerticalAlignment="Center" FontSize="12" />
+                    <ComboBox x:Name="CmbPreset" Grid.Column="2" MinHeight="24" SelectionChanged="OnPresetChanged" />
+                </Grid>
             </StackPanel>
         </Border>
 
@@ -72,7 +81,14 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="恢复默认" MinWidth="84" Click="OnResetClick" />
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="恢复默认" MinWidth="78" Margin="0,0,12,0" Click="OnResetClick" />
+                <StackPanel x:Name="PlacementModePanel" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="放置方式：" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="12" />
+                    <RadioButton x:Name="RbInteractive" GroupName="DslPlaceMode" Content="交互拾点+旋转" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <RadioButton x:Name="RbOriginalOrigin" GroupName="DslPlaceMode" Content="按原图坐标" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="BtnOk" Content="确定并放置" Style="{StaticResource Button.Primary}"
                         MinWidth="96" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
