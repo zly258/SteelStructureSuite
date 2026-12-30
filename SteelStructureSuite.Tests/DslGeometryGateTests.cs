@@ -244,10 +244,51 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void GeometryGate_SectionKeyMisplacedInBeamSection_ExplainsColumnSection()
+        {
+            string raw = Rod.Replace("\"columnSection\":\"D16\"", "\"beamSection\":\"D16\"");
+            var report = DslGeometryGate.DryRun(raw, out _);
+            Assert.False(report.CanExecuteGeometry);
+            Assert.Contains(report.Diagnostics, d => d.Code == "DSL-GEOM-001" &&
+                d.Path == "$.structures[0].sections.columnSection" &&
+                d.Message.Contains("columnSection") && d.Message.Contains("beamSection"));
+        }
+
+        [Fact]
         public void GeometryGate_RejectsWeakPolicy()
         {
             var raw=Rod.Replace("\"structures\"","\"validationPolicy\":{\"mode\":\"warn\",\"allowSectionFallback\":true},\"structures\"");
             Assert.False(DslGeometryGate.DryRun(raw,out _).CanExecuteGeometry);
+        }
+
+        [Theory]
+        [InlineData("\"dslVersion\":\"1.0.0\"", "\"dslVersion\":\"1.0.0\",\"fakeRoot\":1")]
+        [InlineData("\"id\":\"R\"", "\"id\":\"R\",\"unknownField\":1")]
+        [InlineData("\"baseType\":\"None\"", "\"baseType\":\"None\",\"bogusOption\":1")]
+        [InlineData("\"origin\":[0,0,0]", "\"origin\":[0,0,0],\"hostRef\":\"X\"")]
+        public void Parser_RejectsUnknownOrIncompatibleFieldsWithStrictSchema(string from, string to)
+        {
+            string raw = Rod.Replace(from, to);
+            var parse = DslDocumentParser.Parse(raw);
+            Assert.False(parse.IsSuccess);
+            Assert.Contains(parse.Diagnostics, d => d.Code == "DSL-SCHEMA-001" && d.Severity == CheckSeverity.Fail);
+            Assert.False(DslGeometryGate.DryRun(raw, out _).CanExecuteGeometry);
+        }
+
+        [Fact]
+        public void Parser_AcceptsLegacyAxisGridNameAndLabelMode()
+        {
+            const string raw = @"{""dslVersion"":""1.0.0"",""axisGrids"":[{
+              ""id"":""G1"",""name"":""主轴网"",""mode"":""TwoDimensional"",""origin"":[0,0,0],
+              ""xAxis"":{""labelMode"":""Numeric"",""startNumber"":1,""spacings"":[6000]},
+              ""yAxis"":{""labelMode"":""Alphabetic"",""startLetter"":""A"",""spacings"":[6000]},
+              ""levels"":[0]}],
+              ""structures"":[{""id"":""R"",""structureType"":""LinearSteelMember"",
+                ""placement"":{""mode"":""world"",""origin"":[0,0,0],""rotationDeg"":0},
+                ""geometry"":{""span"":3000},""sections"":{""columnSection"":""D16""},""options"":{""baseType"":""None""}}]}";
+            var parse = DslDocumentParser.Parse(raw);
+            Assert.True(parse.IsSuccess, string.Join(";", parse.Diagnostics.Select(d => d.Message)));
+            Assert.Equal("主轴网", parse.Document.AxisGrids[0].Name);
         }
 
         [Fact]

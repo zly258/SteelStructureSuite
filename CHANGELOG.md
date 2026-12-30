@@ -19,6 +19,8 @@
 - **版本号统一同步**：升级版本号至 `2.6.3`（`SteelStructureSuite.csproj`、`SteelStructureSuite.Tests.csproj`、`installer/PackageContents.xml`、`installer/SteelStructureSuite.iss`、`installer/SteelStructureSuite-Zwcad.iss`、`tools/Publish.ps1`、`DslCapabilityCatalogExporter.cs`）。
 - **Skills 严格自检与自动修复工具**：新增 `skills/steelstructure-dsl/tools/selfcheck.py`（`--fix` / `--geometry` / `--scope`），可执行校验 Skills 资源一致性、能力清单版本与计数、型钢/螺栓目录、JSON Schema、示例与 `dsl/` 全部案例及 `.parameters.json` 配方；严格检查 `LinearSteelMember` 截面字段、钢板模式、显式轮廓自交/相切与孔位、向量容差、未知字段与引用完整性；新增空心方/矩管拆双 U 半管 `HOLLOW-SPLIT` 检测；自动修复 sourceSha256、截面迁移、缺失中文元数据、弱化策略与向量舍入偏差；补全 24+ 个案例中文元数据并同步 Skills/Workbench Schema。
 - **Skills 踩坑约束与强制复核**：`SKILL.md` 与 `references/DRAWING_VALIDATION.md` 明确空心方/矩管禁止拆双 U 半管（须单实体带真实内孔或标准型钢），并要求出图前必看楼梯与转角局部放大图，逐项核对扶手坡度、踏步搭接、转角护栏连续、梁柱包合及柱顶封板。
+- **DSL Schema 严格字段校验**：`dsl-v1.0.schema.json` 全面补充 `additionalProperties: false`、完整结构与连接子字段白名单（axisGrids/gridModelings/placement/geometry/sections/options/engineering/connections/assemblyGroups/customSections 等）；新增 `DslStrictFieldValidator` 在解析前拒绝未知/重复/不兼容字段（`DSL-SCHEMA-001` / `DSL-FIELD-DUP`，精确到字段路径），并兼容 `axisGrids[].name` 与 `xAxis.labelMode` 旧字段；同步清理示例中的 `hostRef`、`levelIndex` 等无效字段。
+- **独立杆/柱截面键名防呆与踩坑记录**：`LinearSteelMember`/`SteelColumn` 截面键固定为 `sections.columnSection`，语义校验新增 `DSL-SEC-002`、几何门禁报错明确提示迁移 `beamSection/braceSection` 或给出目录缺失说明；`selfcheck.py` 目录未命中时给出相近可用截面建议；`SKILL.md` 与 `DRAWING_VALIDATION.md` 新增对应踩坑记录（含 `MB_X_001` 案例）。
 
 ---
 

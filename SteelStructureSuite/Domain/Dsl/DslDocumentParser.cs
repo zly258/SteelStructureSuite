@@ -61,6 +61,7 @@ namespace SteelStructureSuite.Domain.Dsl
             }
 
             NormalizeNullCollections(doc);
+            DslStrictFieldValidator.Validate(json, result.Diagnostics);
             ValidateVersion(doc, result.Diagnostics);
             ValidateUnits(doc, result.Diagnostics);
             ValidateIdsAndReferences(doc, result.Diagnostics);

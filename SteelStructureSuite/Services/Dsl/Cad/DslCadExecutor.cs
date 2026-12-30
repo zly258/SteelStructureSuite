@@ -43,7 +43,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             ModelingExecutionPlan plan,
             string sourceDslJson = null,
             DslPlacementTransform transform = null,
-            bool collisionWarnOnly = false)
+            bool collisionWarnOnly = false,
+            Action<string, int, int> progress = null)
         {
             if (doc == null) throw new ArgumentNullException(nameof(doc));
             if (plan == null) throw new ArgumentNullException(nameof(plan));
@@ -77,6 +78,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     {
                         IModelingIrOp op = plan.Operations[i];
                         if (op == null) continue;
+                        progress?.Invoke($"正在创建三维模型 {i + 1}/{plan.Operations.Count}：{DescribeOperation(op)}", i, plan.Operations.Count);
 
                         if (op is CreateAxisGridOp gridOp)
                         {
@@ -133,12 +135,17 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         }
 
                         result.ExecutedOpCount++;
+                        progress?.Invoke($"已完成 {result.ExecutedOpCount}/{plan.Operations.Count}：{DescribeOperation(op)}", result.ExecutedOpCount, plan.Operations.Count);
                     }
 
                     // 几何入口碰撞分层：仅在显式开启“碰撞仅告警不回滚”时执行，任何结果都不回滚已建实体。
                     if (collisionWarnOnly && plan.GeometryOnlyUnreviewed && createdObjectIds.Count > 1)
+                    {
+                        progress?.Invoke("正在执行碰撞分层检查（仅告警不回滚）…", plan.Operations.Count, plan.Operations.Count);
                         CheckGeometryOnlyCollisions(db, createdObjectIds, result);
+                    }
 
+                    progress?.Invoke("正在写入 DSL 溯源记录…", plan.Operations.Count, plan.Operations.Count);
                     // 写入只读 NOD 溯源（SS_DSL_TRACE_V1）
                     DslTraceRecord trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
                     WriteReadOnlyNodTrace(db, trace);
@@ -419,6 +426,29 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.RollbackLedger.RecordEntities(op.OpId, op.SourceNodeId, handles);
             result.CreatedStructureCount++;
             result.CreatedEntityCount += ids.Count;
+        }
+
+        private static string DescribeOperation(IModelingIrOp op)
+        {
+            if (op == null) return string.Empty;
+            string label;
+            if (op is CreateAxisGridOp) label = "轴网";
+            else if (op is GenerateGridMembersOp) label = "轴网联动构件";
+            else if (op is CreateStructureOp st) label = st.StructureType.ToString();
+            else if (op is CreateProfileExtrusionOp) label = "显式轮廓挤出";
+            else if (op is CreateProfileRevolutionOp) label = "旋转体";
+            else if (op is CreateSphericalCapOp) label = "球冠";
+            else if (op is CreateEllipsoidalHeadOp) label = "椭球封头";
+            else if (op is CreateSphericalJointOp) label = "球形节点";
+            else if (op is CreateWeldedGratingOp) label = "焊接格栅";
+            else if (op is CreateCircularTubePathOp) label = "圆管路径";
+            else if (op is CreateClippedSteelStockOp) label = "裁切型钢";
+            else if (op is CreateThroughBoltOp) label = "贯穿螺栓";
+            else if (op is CreateConnectionOp cn) label = "节点 " + cn.ConnectionType;
+            else if (op is AssignAssemblyGroupOp) label = "编组";
+            else label = op.Kind.ToString();
+            string node = op.SourceNodeId ?? op.OpId;
+            return string.IsNullOrWhiteSpace(node) ? label : label + " · " + node;
         }
 
         /// <summary>

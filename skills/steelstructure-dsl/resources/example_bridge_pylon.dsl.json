@@ -55,8 +55,7 @@
           0,
           0,
           72000
-        ],
-        "hostRef": "@struct:ST-PYLON-01"
+        ]
       },
       "frame": {
         "mainAxis": [

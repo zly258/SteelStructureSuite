@@ -31,13 +31,18 @@ namespace SteelStructureSuite.Services.Dsl
         }
 
         public static DslValidationReport DryRun(string json, out ModelingExecutionPlan plan)
+            => DryRun(json, out plan, null);
+
+        public static DslValidationReport DryRun(string json, out ModelingExecutionPlan plan, Action<string> progress)
         {
             plan = null;
+            progress?.Invoke("正在解析 DSL 文件…");
             var report = new DslValidationReport { PolicyMode=Mode, EngineeringReviewStatus=Status };
             var parse = DslDocumentParser.Parse(json);
             report.Diagnostics.AddRange(parse.Diagnostics);
             if (!parse.IsSuccess) return Finish(report);
             var raw = parse.Document;
+            progress?.Invoke("正在校验 DSL 字段与策略…");
             // 与 Schema 对齐：缺省按 strict；只有真正弱化检查的子字段才拦截，并逐项指出违规子字段。
             var policy = raw.ValidationPolicy;
             if (policy != null)
@@ -146,11 +151,14 @@ namespace SteelStructureSuite.Services.Dsl
                     if(node!=null){preceding.Add(node.Id);if(node.StructureType==DslCircularTubePath.Type)tubePaths.Add(node.Id);}
                 }
                 var vectorAdjustments = new List<string>();
+                progress?.Invoke($"正在校验显式几何构件 0/{explicitNodes.Count}…");
                 using (DslVectorMath.CaptureAdjustments(vectorAdjustments.Add))
                 {
                     foreach(var node in explicitNodes)
                     {
                         int ni = raw.Structures.IndexOf(node);
+                        if (progress != null && ((ni & 31) == 0 || ni == explicitNodes.Count - 1))
+                            progress($"正在校验显式几何构件 {Math.Min(ni + 1, explicitNodes.Count)}/{explicitNodes.Count}：{node?.Id}");
                         try
                         {
                             var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node);
@@ -211,6 +219,8 @@ namespace SteelStructureSuite.Services.Dsl
             for (int i=0;i<raw.Structures.Count;i++)
             {
                 var s=raw.Structures[i]; if(s==null) continue;
+                if (progress != null && ((i & 31) == 0 || i == raw.Structures.Count - 1))
+                    progress($"正在校验构件 {i + 1}/{raw.Structures.Count}：{s.Id}");
                 string path=$"$.structures[{i}]";
                 bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate"),spiral=Eq(s.StructureType,"SpiralStair"), circular=Eq(s.StructureType,"ArcSteelMember");
                 bool isRegisteredNative = DslSemanticValidator.TryParseEnumStrict(s.StructureType, out ParametricStructureType parsedNativeType)
@@ -255,7 +265,16 @@ namespace SteelStructureSuite.Services.Dsl
                     Fail(report,s.Id,path+".geometry.height","无柱脚独立竖向型钢必须提供 1~1000000 mm 的实际高度，不允许自动加长。");
                 if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
-                    Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");
+                {
+                    string secDetail;
+                    if (!string.IsNullOrWhiteSpace(s.Sections?.ColumnSection))
+                        secDetail = $"sections.columnSection=\"{s.Sections.ColumnSection}\" 不在标准型钢库中，请从 catalog-sections.compact.json 选择真实截面代号。";
+                    else if (!string.IsNullOrWhiteSpace(s.Sections?.BeamSection) || !string.IsNullOrWhiteSpace(s.Sections?.BraceSection))
+                        secDetail = $"{s.StructureType} 的实际截面必须写入 sections.columnSection（当前仅提供 beamSection/braceSection，几何/工程入口不会读取这些键作为柱截面）；请将截面代号迁移到 sections.columnSection 后重试。";
+                    else
+                        secDetail = $"{s.StructureType} 必须在 sections.columnSection 提供标准型钢库中的真实截面代号，禁止默认替代。";
+                    Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。"+secDetail);
+                }
                 if ((linear||column)&&!string.IsNullOrWhiteSpace(s.Sections?.ColumnSection)&&
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)?.HasRoundedColdFormedProfile==true&&
                     ((!string.IsNullOrWhiteSpace(s.Options?.SectionAlign)&&!Eq(s.Options.SectionAlign,"Center"))||
@@ -331,6 +350,7 @@ namespace SteelStructureSuite.Services.Dsl
             }
             if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
             raw.Connections=new List<DslConnectionSpec>();
+            progress?.Invoke("正在执行语义校验与执行计划编译…");
             var semantic=DslSemanticValidator.ValidateAndHydrate(raw);
             report.Diagnostics.AddRange(semantic.Diagnostics);
             if (!semantic.IsValid) return Finish(report);

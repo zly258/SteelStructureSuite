@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import math
@@ -51,7 +52,7 @@ STRUCTURE_KEYS = {
     "decomposeToMembers", "options", "engineering", "trimToHost", "hostConstraint",
     "pattern", *EXPLICIT_TYPES.values(),
 }
-PLACEMENT_KEYS = {"mode", "origin", "rotationDeg", "gridId", "xIndex", "yIndex", "levelIndex"}
+PLACEMENT_KEYS = {"mode", "origin", "gridId", "xAxis", "yAxis", "level", "levelLabel", "offset", "rotationDeg"}
 GEOMETRY_KEYS = {
     "span", "length", "height", "subHeight", "bayCount", "wallThicknessMm",
     "diameterMm", "plateThicknessMm",
@@ -516,7 +517,11 @@ def check_native_structure(node, path, reporter: Reporter, fix: bool, catalog_se
         if not isinstance(col, str) or not col.strip():
             reporter.fail(path, "SEC-REQUIRED", f"{stype} 必须提供 sections.columnSection")
         elif catalog_sections and col not in catalog_sections:
-            reporter.fail(path, "SEC-CATALOG", f"截面 {col} 不在 catalog-sections.compact.json 中")
+            close = difflib.get_close_matches(col, sorted(catalog_sections), n=3, cutoff=0.5)
+            hint = f"；相近可用截面：{', '.join(close)}" if close else ""
+            reporter.fail(path, "SEC-CATALOG",
+                          f"截面 {col} 不在 catalog-sections.compact.json 中{hint}；"
+                          "必须使用真实目录代号，禁止用相近规格或默认截面替代")
         if stype == "LinearSteelMember":
             span = geometry.get("span")
             if not finite(span) or span < 50 or span > 1e6:

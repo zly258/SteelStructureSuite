@@ -197,6 +197,7 @@
     <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
     <Compile Include="Domain\Dsl\DslDocument.cs" />
     <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
+    <Compile Include="Domain\Dsl\DslStrictFieldValidator.cs" />
     <Compile Include="Services\Dsl\DslJsonCodec.cs" />
     <Compile Include="Services\Dsl\DslAssemblyParameters.cs" />
     <Compile Include="Services\Dsl\DslPlacementResolver.cs" />
@@ -463,6 +464,7 @@
     <Compile Include="Views\DslLibraryWindow.xaml.cs">
       <DependentUpon>DslLibraryWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\DslLoadingOverlay.cs" />
     <Page Include="Views\DslParameterDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

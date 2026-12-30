@@ -199,6 +199,12 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public string Id { get; set; }
 
+        [DataMember(Name = "name", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("name")]
+#endif
+        public string Name { get; set; }
+
         [DataMember(Name = "mode", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("mode")]
@@ -275,6 +281,12 @@ namespace SteelStructureSuite.Domain.Dsl
     [DataContract]
     public sealed class DslAxisXSpec
     {
+        [DataMember(Name = "labelMode", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("labelMode")]
+#endif
+        public string LabelMode { get; set; }
+
         [DataMember(Name = "startNumber", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("startNumber")]

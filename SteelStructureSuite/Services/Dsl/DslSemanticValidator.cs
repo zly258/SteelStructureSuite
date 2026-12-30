@@ -194,6 +194,22 @@ namespace SteelStructureSuite.Services.Dsl
                     ValidateSectionIfPresent(st.Sections.BeamSection, st.Id, path + ".sections.beamSection", allowSectionFallback, result.Diagnostics);
                     ValidateSectionIfPresent(st.Sections.BraceSection, st.Id, path + ".sections.braceSection", allowSectionFallback, result.Diagnostics);
                 }
+                if ((stType == ParametricStructureType.LinearSteelMember || stType == ParametricStructureType.SteelColumn) &&
+                    string.IsNullOrWhiteSpace(st.Sections?.ColumnSection))
+                {
+                    bool hasOther = !string.IsNullOrWhiteSpace(st.Sections?.BeamSection) || !string.IsNullOrWhiteSpace(st.Sections?.BraceSection);
+                    result.Diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-SEC-002",
+                        Severity = allowSectionFallback ? CheckSeverity.Warning : CheckSeverity.Fail,
+                        NodeId = st.Id ?? string.Empty,
+                        Path = path + ".sections.columnSection",
+                        Message = hasOther
+                            ? $"{stType} 实际截面键为 sections.columnSection；当前仅填写 beamSection/braceSection 不会生效，请迁移到 columnSection。"
+                            : $"{stType} 必须在 sections.columnSection 提供标准型钢库中的真实截面代号，禁止默认替代。",
+                        Suggestion = "从 skill resources/catalog-sections.compact.json 选择真实截面代号，并同步更新 .parameters.json 绑定与 sourceSha256。"
+                    });
+                }
 
                 if (st.Options != null)
                 {

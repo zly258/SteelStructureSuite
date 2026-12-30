@@ -47,7 +47,7 @@
       "options": {
         "sectionName": "HW400x400x13x21",
         "material": "Q355B",
-        "levelIndex": 0
+        "levelIndices": [0]
       }
     },
     {
@@ -57,7 +57,7 @@
       "options": {
         "sectionName": "HN500x200x10x16",
         "material": "Q355B",
-        "levelIndex": 1
+        "levelIndices": [1]
       }
     }
   ],

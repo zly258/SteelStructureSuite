@@ -42,12 +42,19 @@ namespace SteelStructureSuite.Commands
                 string filePath = PickOpenDslFile("选择要执行的 SteelStructureDSL JSON 文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
 
-                string json = File.ReadAllText(filePath, Encoding.UTF8);
-                DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
-                if (!CheckForCreation(ed, filePath, report, plan, geometryOnly: false)) return;
+                using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
+                {
+                    loading.Report("正在读取 DSL 文件…");
+                    string json = File.ReadAllText(filePath, Encoding.UTF8);
+                    loading.Report("正在执行工程校核与语义验证…");
+                    DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                    if (!CheckForCreation(ed, filePath, report, plan, geometryOnly: false)) return;
 
-                DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json);
-                PrintExecutionResult(ed, exec, "DSL 建模", geometryOnly: false, warning: DslDisplayText.HasActionableWarning(report));
+                    loading.Report("正在创建三维模型…", 0, Math.Max(1, plan.Operations.Count));
+                    DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json,
+                        progress: (text, done, total) => loading.Report(text, done, total));
+                    PrintExecutionResult(ed, exec, "DSL 建模", geometryOnly: false, warning: DslDisplayText.HasActionableWarning(report));
+                }
             }
             catch (System.Exception ex)
             {
@@ -73,31 +80,39 @@ namespace SteelStructureSuite.Commands
             {
                 string filePath = PickOpenDslFile("选择要直接创建的 SteelStructureDSL 文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
-                string json = File.ReadAllText(filePath, Encoding.UTF8);
-                var report = DslGeometryGate.DryRun(json, out var plan);
-                if (!CheckForCreation(ed, filePath, report, plan, geometryOnly: true)) return;
-
-                // For a supported parameter recipe, direct creation also preserves
-                // the whole assembly's editable dimensions and member identity.
-                if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
+                using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
                 {
-                    var recipePath = DslAssemblyParameters.SidecarPath(filePath);
-                    if (File.Exists(recipePath))
-                    {
-                        var recipe = File.ReadAllText(recipePath, Encoding.UTF8);
-                        using (doc.LockDocument())
-                            DslParametricAssemblyCad.Place(doc.Database, json, recipe, null, Point3d.Origin, 0.0);
-                        ed.Regen();
-                        ed.WriteMessage("\n[SteelStructureSuite] 整体创建完成（可编辑；接口仅包围盒筛选，实际贴合待核验；未经工程校核）。\n");
-                        return;
-                    }
-                }
+                    loading.Report("正在读取 DSL 文件…");
+                    string json = File.ReadAllText(filePath, Encoding.UTF8);
+                    loading.Report("正在执行几何预检…");
+                    var report = DslGeometryGate.DryRun(json, out var plan, text => loading.Report(text));
+                    if (!CheckForCreation(ed, filePath, report, plan, geometryOnly: true)) return;
 
-                // The file already specifies absolute world positions and orientations.
-                // Do not offset or rotate them a second time, or prompt for a placement transform.
-                // 碰撞仅告警不回滚：避免微小贴合/弦差导致整座模型整体回滚。
-                var exec = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true);
-                PrintExecutionResult(ed, exec, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                    // For a supported parameter recipe, direct creation also preserves
+                    // the whole assembly's editable dimensions and member identity.
+                    if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var recipePath = DslAssemblyParameters.SidecarPath(filePath);
+                        if (File.Exists(recipePath))
+                        {
+                            loading.Report("正在创建整体参数化模型…");
+                            var recipe = File.ReadAllText(recipePath, Encoding.UTF8);
+                            using (doc.LockDocument())
+                                DslParametricAssemblyCad.Place(doc.Database, json, recipe, null, Point3d.Origin, 0.0);
+                            ed.Regen();
+                            ed.WriteMessage("\n[SteelStructureSuite] 整体创建完成（可编辑；接口仅包围盒筛选，实际贴合待核验；未经工程校核）。\n");
+                            return;
+                        }
+                    }
+
+                    // The file already specifies absolute world positions and orientations.
+                    // Do not offset or rotate them a second time, or prompt for a placement transform.
+                    // 碰撞仅告警不回滚：避免微小贴合/弦差导致整座模型整体回滚。
+                    loading.Report("正在创建三维模型…", 0, Math.Max(1, plan.Operations.Count));
+                    var exec = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true,
+                        progress: (text, done, total) => loading.Report(text, done, total));
+                    PrintExecutionResult(ed, exec, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                }
             }
             catch (System.Exception ex)
             {
@@ -115,8 +130,16 @@ namespace SteelStructureSuite.Commands
             {
                 string file=PickOpenDslFile(apply?"选择真实图纸 DSL（几何建模，未经工程校核）":"选择 DSL 几何预检");
                 if(string.IsNullOrWhiteSpace(file))return;
-                string json=File.ReadAllText(file,Encoding.UTF8);
-                var report=DslGeometryGate.DryRun(json,out var plan);
+                DslValidationReport report;
+                ModelingExecutionPlan plan;
+                string json;
+                using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
+                {
+                    loading.Report("正在读取 DSL 文件…");
+                    json=File.ReadAllText(file,Encoding.UTF8);
+                    loading.Report("正在执行几何预检…");
+                    report=DslGeometryGate.DryRun(json,out plan, text => loading.Report(text));
+                }
                 if (!apply)
                 {
                     PrintValidationSummary(ed, file, report, plan);
@@ -126,8 +149,12 @@ namespace SteelStructureSuite.Commands
                 var confirm=new PromptKeywordOptions("\n仅建立几何，未执行任何荷载、承载力或结构规范审查。继续 [Yes/No] <No>: ","Yes No"){AllowNone=true};
                 var selected=ed.GetKeywords(confirm);
                 if(selected.Status!=PromptStatus.OK||!string.Equals(selected.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
-                var exec=DslCadExecutor.Execute(doc,plan,json, collisionWarnOnly:true);
-                PrintExecutionResult(ed, exec, "几何创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                using (var loading = DslLoadingOverlay.ShowFor("正在创建三维模型…"))
+                {
+                    var exec=DslCadExecutor.Execute(doc,plan,json, collisionWarnOnly:true,
+                        progress: (text, done, total) => loading.Report(text, done, total));
+                    PrintExecutionResult(ed, exec, "几何创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                }
             }
             catch(System.Exception ex)
             {
@@ -148,10 +175,15 @@ namespace SteelStructureSuite.Commands
                 string filePath = PickOpenDslFile("选择要预检（Dry-Run）的 SteelStructureDSL JSON 文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
 
-                string json = File.ReadAllText(filePath, Encoding.UTF8);
-                DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
-                PrintValidationSummary(ed, filePath, report, plan);
-                ed.WriteMessage("\n[SteelStructureSuite] Dry-Run 预检完成（未修改当前图形）。\n");
+                using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
+                {
+                    loading.Report("正在读取 DSL 文件…");
+                    string json = File.ReadAllText(filePath, Encoding.UTF8);
+                    loading.Report("正在执行工程校核与语义验证…");
+                    DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                    PrintValidationSummary(ed, filePath, report, plan);
+                    ed.WriteMessage("\n[SteelStructureSuite] Dry-Run 预检完成（未修改当前图形）。\n");
+                }
             }
             catch (System.Exception ex)
             {
@@ -269,17 +301,30 @@ namespace SteelStructureSuite.Commands
                 DslParametricAssemblyCommands.PlaceInteractive(doc, ed, filePath);
                 return;
             }
-            string json = File.ReadAllText(filePath, Encoding.UTF8);
+            string json;
             ModelingExecutionPlan plan;
-            DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
+            DslValidationReport report;
+            using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
+            {
+                loading.Report("正在读取 DSL 文件…");
+                json = File.ReadAllText(filePath, Encoding.UTF8);
+                loading.Report("正在执行 DSL 预检…");
+                report = geometryOnly
+                    ? DslGeometryGate.DryRun(json, out plan, text => loading.Report(text))
+                    : DslEngineeringGate.DryRun(json, out plan);
+            }
             if (!CheckForCreation(ed, filePath, report, plan, geometryOnly)) return;
 
             // 智能分流：非参数化且全部显式声明绝对世界坐标的 DSL 直接按源坐标生成，不再提示选点/转角。
             bool hasAbsoluteWorldCoords = IsExplicitAbsoluteWorldDsl(json);
             if (hasAbsoluteWorldCoords && geometryOnly)
             {
-                var execDirect = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true);
-                PrintExecutionResult(ed, execDirect, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                using (var loading = DslLoadingOverlay.ShowFor("正在创建三维模型…"))
+                {
+                    var execDirect = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true,
+                        progress: (text, done, total) => loading.Report(text, done, total));
+                    PrintExecutionResult(ed, execDirect, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                }
                 return;
             }
 
@@ -299,8 +344,12 @@ namespace SteelStructureSuite.Commands
                 AutoUniqueTag = true
             };
 
-            DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform);
-            PrintExecutionResult(ed, exec, "DSL 放置", geometryOnly, warning: DslDisplayText.HasActionableWarning(report));
+            using (var loading = DslLoadingOverlay.ShowFor("正在创建三维模型…"))
+            {
+                DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform,
+                    progress: (text, done, total) => loading.Report(text, done, total));
+                PrintExecutionResult(ed, exec, "DSL 放置", geometryOnly, warning: DslDisplayText.HasActionableWarning(report));
+            }
         }
 
         private static string PickOpenDslFile(string title)

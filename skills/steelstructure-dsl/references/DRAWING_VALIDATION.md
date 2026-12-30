@@ -180,7 +180,12 @@ The native four profile poses are `Vertical`, `Flat90`, `Vertical180`, and `Flat
    - 现象：辅助柱（如 `GZ2`）顶部无封板，直接显示为空心开口方管立在板边。
    - 强制纠正：所有独立空心柱顶/外露管口必须按来源配置端板/封板或明确注明图纸本身为开口；放大图逐个检查敞口与孤立构件。
 
-5. **强制出图复核清单**
+5. **独立杆/柱截面键名写错（`beamSection`/`braceSection` 代替 `columnSection`）**
+   - 现象：几何预检报 `DSL-GEOM-001：必须提供存在的实际截面；禁止默认替代`，例如 410 个 `LinearSteelMember` 全写成 `sections.beamSection`，而 `sections.columnSection` 为空。
+   - 原因：`LinearSteelMember`/`SteelColumn` 的实际截面唯一读取 `sections.columnSection`；`beamSection`/`braceSection` 只用于框架/桁架等成套结构的多截面槽位，不会作为独立杆/柱截面生效。该问题可能通过 JSON Schema（键名合法）却仍被几何门禁拒绝。
+   - 强制纠正：所有 `LinearSteelMember`/`SteelColumn` 必须写 `sections.columnSection`，且代号须逐字命中 `catalog-sections.compact.json`（如 `HN400x200x8x13`、`SHS150x150x6`）；目录缺失时记录缺失/扩展能力，禁止用相近规格或默认截面替代。生成后运行 `python skills/steelstructure-dsl/tools/selfcheck.py --fix` 自动迁移并校验目录命中（报错会给出相近可用截面）。
+
+6. **强制出图复核清单**
    - 必看：楼梯局部放大图、转角局部放大图；必要时加柱脚、门洞、梁柱端部放大图。
    - 逐项核对：截面是否闭合单实体（无通长拼缝）、端部是否封板、杆件坡度/包合/连续性、是否存在孤立或悬空断头、同一构件编号体系下是否成对残留 A/B 半件。
    - 仅“零干涉 + 零无效实体 + 数值包络”不能作为构造正确或可交付证明。
