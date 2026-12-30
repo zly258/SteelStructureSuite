@@ -40,6 +40,16 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_DSL_BATCH_GEOMETRY_TEST", CommandFlags.Modal)]
         public static void RunGeometry() => RunMode(true);
 
+        /// <summary>手动批量测试入口：弹出 UI 选择 DSL 目录与结果目录，支持实时进度、导出所有 PNG 与错误日志。</summary>
+        [CommandMethod("SS_DSL_MANUAL_BATCH_TEST", CommandFlags.Modal)]
+        public static void RunManualUi()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null || _running) return;
+            var dlg = new SteelStructureSuite.Views.DslBatchTestWindow(doc.Editor);
+            SteelStructureSuite.Services.Settings.UserSettings.ShowModalWindowOnAutoCad(dlg);
+        }
+
         private static void RunMode(bool geometryOnly)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -82,28 +92,46 @@ namespace SteelStructureSuite.Commands
             RunTests(ed, source, root, geometryOnly);
         }
 
-        private static void RunTests(Editor ed, string source, string root, bool geometryOnly)
+        internal static void RunTests(
+            Editor ed,
+            string source,
+            string root,
+            bool geometryOnly,
+            Action<int, int, string, string, string> progressCallback = null,
+            bool savePng = false,
+            Func<bool> cancelRequested = null)
         {
             bool oldStrict = SectionCatalogService.ThrowOnMissingSection;
             var oldBuildWarnings = SteelStructureBuilder.LastBuildWarnings.ToArray();
             var oldZoneWarnings = ZoneAssemblyBuilder.LastBuildWarnings.ToArray();
             var reports = new List<CaseReport>();
+            var errorLogLines = new List<string>();
             _running = true;
             try
             {
                 string prefix = source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                     + Path.DirectorySeparatorChar;
-                string[] files = Directory.GetFiles(source, "*.json", SearchOption.AllDirectories)
-                    .Where(f => !f.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase))
+                string[] dslOnly = Directory.GetFiles(source, "*.dsl.json", SearchOption.AllDirectories)
                     .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
+                string[] files = dslOnly.Length > 0
+                    ? dslOnly
+                    : Directory.GetFiles(source, "*.json", SearchOption.AllDirectories)
+                        .Where(f => !f.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
                 if (files.Length == 0)
-                { ed.WriteMessage("\n[DSL 批量测试] 未找到 JSON 文件。"); return; }
+                { ed.WriteMessage("\n[DSL 批量测试] 未找到 .dsl.json 文件。"); return; }
                 Directory.CreateDirectory(Path.Combine(root, "dwg"));
                 Directory.CreateDirectory(Path.Combine(root, "reports"));
+                if (savePng) Directory.CreateDirectory(Path.Combine(root, "png"));
                 WriteSummary(root, files.Length, reports);
                 SectionCatalogService.ThrowOnMissingSection = true;
                 for (int i = 0; i < files.Length; i++)
                 {
+                    if (cancelRequested != null && cancelRequested())
+                    {
+                        ed.WriteMessage("\n[DSL 批量测试] 用户已取消。");
+                        break;
+                    }
                     string relative = files[i].Substring(prefix.Length).Replace('\\', '/');
                     string name = Path.GetFileNameWithoutExtension(files[i]);
                     if (name.Length > 80) name = name.Substring(0, 80);
@@ -112,6 +140,23 @@ namespace SteelStructureSuite.Commands
                     reports.Add(report);
                     WriteJson(Path.Combine(root, "reports", id + ".json"), report);
                     WriteSummary(root, files.Length, reports);
+
+                    if (savePng)
+                    {
+                        TryExportPreviewPng(files[i], Path.Combine(root, "png", id + ".png"), relative);
+                    }
+
+                    string detail = report.Errors.Count > 0 ? report.Errors[0] : string.Empty;
+                    if (report.Status != "pass")
+                    {
+                        errorLogLines.Add($"[{i + 1}/{files.Length}] [{report.Status}] {relative}");
+                        foreach (var err in report.Errors) errorLogLines.Add("  ERROR: " + err);
+                        foreach (var finding in report.GateFindings.Where(x => x.StartsWith("Fail:", StringComparison.OrdinalIgnoreCase)))
+                            errorLogLines.Add("  GATE:  " + finding);
+                    }
+                    File.WriteAllLines(Path.Combine(root, "errors.log"), errorLogLines, Encoding.UTF8);
+
+                    progressCallback?.Invoke(i + 1, files.Length, relative, report.Status, detail);
                     ed.WriteMessage($"\n[DSL 批量测试 {i + 1}/{files.Length}] {relative} => {report.Status}"
                         + (report.Errors.Count > 0 ? " | " + report.Errors[0] : string.Empty));
                 }
@@ -129,6 +174,38 @@ namespace SteelStructureSuite.Commands
                 ZoneAssemblyBuilder.LastBuildWarnings.AddRange(oldZoneWarnings);
                 SectionSolidBuilder.ClearTemplateCache();
                 _running = false;
+            }
+        }
+
+        private static void TryExportPreviewPng(string dslPath, string pngOutPath, string title)
+        {
+            try
+            {
+                string json = File.ReadAllText(dslPath, Encoding.UTF8);
+                DslGeometryGate.DryRun(json, out var plan);
+                if (plan == null || plan.Operations.Count == 0) return;
+
+                const int w = 800, h = 600;
+                var ctrl = new SteelStructureSuite.Views.Controls.DslSchematicControl
+                {
+                    Width = w,
+                    Height = h
+                };
+                ctrl.RenderPlan(plan, null, title);
+                ctrl.Measure(new System.Windows.Size(w, h));
+                ctrl.Arrange(new System.Windows.Rect(0, 0, w, h));
+                ctrl.UpdateLayout();
+
+                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                rtb.Render(ctrl);
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                using (var fs = new FileStream(pngOutPath, FileMode.Create, FileAccess.Write))
+                    enc.Save(fs);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[DSL 批量测试] 导出 PNG 失败: " + ex.Message);
             }
         }
 

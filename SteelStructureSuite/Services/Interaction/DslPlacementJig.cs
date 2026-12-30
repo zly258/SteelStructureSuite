@@ -129,33 +129,97 @@ namespace SteelStructureSuite.Services.Interaction
 
             if (op is CreateProfileExtrusionOp ext && ext.Spec != null)
             {
+                if (_localSegments.Count >= 800) return;
+                var sp = ext.Spec;
                 Point3d a = ToPt(ext.Source?.Placement?.Origin);
-                Vector3d dir = ToVec(ext.Spec.Direction, Vector3d.ZAxis);
+                Vector3d dir = ToVec(sp.Direction, Vector3d.ZAxis);
                 if (dir.Length < 1e-6) dir = Vector3d.ZAxis;
                 dir = dir.GetNormal();
-                double len = Math.Max(10.0, ext.Spec.LengthMm);
-                _localSegments.Add(Tuple.Create(a, a + dir * len));
+                double len = Math.Max(10.0, sp.LengthMm);
+                if (sp.Profile != null && sp.Profile.Count >= 3 && sp.AxisX?.Count >= 3 && sp.AxisY?.Count >= 3)
+                {
+                    Vector3d ax = ToVec(sp.AxisX, Vector3d.XAxis);
+                    Vector3d ay = ToVec(sp.AxisY, Vector3d.YAxis);
+                    int n = sp.Profile.Count;
+                    int step = Math.Max(1, n / 12);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var p0 = sp.Profile[i];
+                        var p1 = sp.Profile[(i + 1) % n];
+                        if (p0?.Count < 2 || p1?.Count < 2) continue;
+                        Point3d b0 = a + ax * p0[0] + ay * p0[1];
+                        Point3d b1 = a + ax * p1[0] + ay * p1[1];
+                        _localSegments.Add(Tuple.Create(b0, b1));
+                        _localSegments.Add(Tuple.Create(b0 + dir * len, b1 + dir * len));
+                        if (i % step == 0) _localSegments.Add(Tuple.Create(b0, b0 + dir * len));
+                    }
+                }
+                else
+                {
+                    _localSegments.Add(Tuple.Create(a, a + dir * len));
+                }
+                return;
+            }
+
+            if (op is CreateEllipsoidalHeadOp eh && eh.Source?.EllipsoidalHead != null)
+            {
+                if (_localSegments.Count >= 800) return;
+                var s = eh.Source.EllipsoidalHead;
+                Point3d c = ToPt(eh.Source.Placement?.Origin);
+                Vector3d axis = ToVec(s.Axis, Vector3d.ZAxis).GetNormal();
+                AddJigRing(c, axis, s.OuterDiameterMm * 0.5, 0, Math.PI * 2.0, 16);
                 return;
             }
 
             if (op is CreateSphericalJointOp sj && sj.Source?.SphericalJoint != null)
             {
+                if (_localSegments.Count >= 800) return;
                 Point3d c = ToPt(sj.Source.Placement?.Origin);
-                AddCrosshair(c, Math.Max(50.0, sj.Source.SphericalJoint.OuterDiameterMm * 0.5));
+                double r = Math.Max(50.0, sj.Source.SphericalJoint.OuterDiameterMm * 0.5);
+                AddJigRing(c, Vector3d.ZAxis, r, 0, Math.PI * 2.0, 12);
+                AddJigRing(c, Vector3d.XAxis, r, 0, Math.PI * 2.0, 12);
                 return;
             }
 
             if (op is CreateSphericalCapOp cap && cap.Source?.SphericalCap != null)
             {
+                if (_localSegments.Count >= 800) return;
                 Point3d c = ToPt(cap.Source.Placement?.Origin);
-                AddCrosshair(c, Math.Max(50.0, cap.Source.SphericalCap.BaseDiameterMm * 0.5));
+                AddJigRing(c, Vector3d.ZAxis, Math.Max(50.0, cap.Source.SphericalCap.BaseDiameterMm * 0.5), 0, Math.PI * 2.0, 16);
                 return;
             }
 
             if (op is CreateProfileRevolutionOp rev && rev.Source?.ProfileRevolution != null)
             {
+                if (_localSegments.Count >= 800) return;
+                var rs = rev.Source.ProfileRevolution;
                 Point3d c = ToPt(rev.Source.Placement?.Origin);
-                AddCrosshair(c, Math.Max(80.0, rev.Source.ProfileRevolution.RadiusMm));
+                Vector3d axis = ToVec(rs.Axis, Vector3d.ZAxis).GetNormal();
+                double rBase = rs.RadiusMm;
+                double rOut = rs.Profile != null && rs.Profile.Count > 0 ? rs.Profile.Max(pt => rBase + pt[0]) : rBase;
+                double z0 = rs.Profile != null && rs.Profile.Count > 0 ? rs.Profile.Min(pt => pt[1]) : 0;
+                double z1 = rs.Profile != null && rs.Profile.Count > 0 ? rs.Profile.Max(pt => pt[1]) : 0;
+                double sweep = (rs.SweepDeg > 0 && rs.SweepDeg <= 360.0 ? rs.SweepDeg : 360.0) * Math.PI / 180.0;
+                AddJigRing(c + axis * z0, axis, Math.Max(50.0, rOut), 0, sweep, 16);
+                if (Math.Abs(z1 - z0) > 1.0)
+                    AddJigRing(c + axis * z1, axis, Math.Max(50.0, rOut), 0, sweep, 16);
+            }
+        }
+
+        private void AddJigRing(Point3d center, Vector3d axis, double radius, double axialOffset, double sweepRad, int segs)
+        {
+            if (radius < 1.0 || segs < 4) return;
+            Vector3d refV = Math.Abs(axis.Z) < 0.9 ? Vector3d.ZAxis : Vector3d.XAxis;
+            Vector3d u = axis.CrossProduct(refV).GetNormal();
+            Vector3d v = axis.CrossProduct(u).GetNormal();
+            Point3d o = center + axis * axialOffset;
+            Point3d prev = o + u * radius;
+            for (int i = 1; i <= segs; i++)
+            {
+                double ang = sweepRad * i / segs;
+                Point3d cur = o + (u * Math.Cos(ang) + v * Math.Sin(ang)) * radius;
+                _localSegments.Add(Tuple.Create(prev, cur));
+                prev = cur;
             }
         }
 

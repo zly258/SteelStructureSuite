@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SteelStructureSuite assembly parameter recipe v1/v2",
+  "description": "Shape contract only. Runtime also validates source hash, bounds, catalogue entries, original repeat identity and exact contacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      },
+      "minItems": 1,
+      "maxItems": 20000
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint"
+      },
+      "minItems": 0,
+      "maxItems": 20000
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "uniqueItems": true
+      },
+      "minItems": 0,
+      "maxItems": 20000
+    },
+    "repeats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repeat"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "holeArrays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/centeredHoleArray"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/preset"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    }
+  },
+  "required": [
+    "version",
+    "sourceSha256",
+    "parameters",
+    "bindings"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "repeats"
+        ],
+        "not": {
+          "required": [
+            "holeArrays"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "repeats"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "required": [ "name", "values" ]
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parameter": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "coefficient": {
+          "type": "number",
+          "minimum": -1000000.0,
+          "maximum": 1000000.0
+        },
+        "dimension": {
+          "enum": [
+            "H",
+            "B",
+            "Tw",
+            "Tf"
+          ]
+        }
+      },
+      "required": [
+        "parameter",
+        "coefficient"
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "type": {
+          "enum": [
+            "length",
+            "integer",
+            "section",
+            "angle"
+          ]
+        },
+        "defaultValue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "min": {
+          "type": "number",
+          "minimum": -359.999,
+          "maximum": 1000000.0
+        },
+        "max": {
+          "type": "number",
+          "minimum": -359.999,
+          "maximum": 1000000.0
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "label": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "defaultValue"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "section"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "choices"
+            ]
+          },
+          "else": {
+            "required": [
+              "min",
+              "max"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "angle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "min": {
+                "maximum": 359.999
+              },
+              "max": {
+                "maximum": 359.999
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "min": {
+                "minimum": 0
+              },
+              "max": {
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "constant": {
+          "type": "number",
+          "minimum": -100000000.0,
+          "maximum": 100000000.0
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "terms"
+      ]
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "constant": {
+          "type": "number",
+          "minimum": -100000000.0,
+          "maximum": 100000000.0
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "description",
+        "minimum",
+        "terms"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "anyOf": [
+            {
+              "enum": [
+                "originX",
+                "originY",
+                "originZ",
+                "span",
+                "length",
+                "height",
+                "plateThicknessMm",
+                "bayCount",
+                "endPointOffsetZ",
+                "columnSection",
+                "beamSection",
+                "braceSection",
+                "gratingLengthMm",
+                "gratingWidthMm",
+                "gratingBearingDepthMm",
+                "gratingBearingThicknessMm",
+                "gratingBearingPitchMm",
+                "gratingCrossbarDiameterMm",
+                "gratingCrossbarDepthMm",
+                "gratingCrossbarThicknessMm",
+                "gratingCrossbarPitchMm",
+                "gratingBandThicknessMm",
+                "sphericalCap.baseDiameterMm",
+                "sphericalCap.riseMm",
+                "sphericalCap.wallThicknessMm",
+                "ellipsoidalHead.outerDiameterMm",
+                "ellipsoidalHead.crownHeightMm",
+                "ellipsoidalHead.straightFlangeMm",
+                "ellipsoidalHead.wallThicknessMm",
+                "clippedStockSection",
+                "gratingNoseProjectionMm",
+                "gratingNoseThicknessMm"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^profileExtrusion\\.(?:lengthMm|profile\\[(?:0|[1-9][0-9]{0,2})\\]\\[[01]\\]|holes\\[(?:0|[1-9][0-9]{0,2})\\]\\[[012]\\])$"
+            },
+            {
+              "type": "string",
+              "pattern": "^profileRevolution\\.(?:radiusMm|sweepDeg|circularTube\\.(?:outerDiameterMm|wallThicknessMm)|profile\\[(?:0|[1-9][0-9]{0,2})\\]\\[[01]\\])$"
+            },
+            {
+              "pattern": "^options\\.memberMachining\\[(0|[1-9][0-9]{0,2})\\]\\.(?:station|fishmouthEndStation)$",
+              "type": "string"
+            },
+            {
+              "type": "string",
+              "pattern": "^circularTubePath\\.(?:outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|helixRadiusMm|helixRiseMm|helixSweepDeg|points\\[(?:0|[1-9][0-9]?)\\]\\[[01]\\]|cornerRadiiMm\\[(?:0|[1-9][0-9]?)\\])$"
+            },
+            {
+              "type": "string",
+              "pattern": "^clippedSteelStock\\.(?:spanMm|deltaZMm|sectionRollDeg|clipPlanes\\[[0-7]\\]\\.point\\[[012]\\])$"
+            },
+            {
+              "type": "string",
+              "pattern": "^clippedSteelStock\\.memberMachining\\[(?:0|[1-9][0-9]{0,2})\\]\\.(?:station|offset)$"
+            },
+            {
+              "type": "string",
+              "pattern": "^profileExtrusion\\.(?:clipPlanes\\[[0-7]\\]\\.point|transverseBores\\[(?:0|[1-9][0-9]{0,2})\\]\\.center)\\[[012]\\]$"
+            }
+          ]
+        },
+        "parameter": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "constant": {
+          "type": "number",
+          "minimum": -100000000.0,
+          "maximum": 100000000.0
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "nodeId",
+        "target"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "enum": [
+                  "columnSection",
+                  "beamSection",
+                  "braceSection"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameter"
+            ],
+            "not": {
+              "required": [
+                "terms"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "terms"
+            ],
+            "not": {
+              "required": [
+                "parameter"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodePrefix": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "idDigits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "countParameter": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "axis": {
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/expression"
+        },
+        "end": {
+          "$ref": "#/$defs/expression"
+        },
+        "minimumSpacing": {
+          "$ref": "#/$defs/expression"
+        },
+        "contactTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "nodePrefix",
+        "idDigits",
+        "countParameter",
+        "axis",
+        "start",
+        "end",
+        "minimumSpacing",
+        "contactTargets"
+      ]
+    },
+    "centeredHoleArray": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "diameterMm",
+        "pitchUMm",
+        "pitchVMm",
+        "rowCount",
+        "columnLengthMm"
+      ],
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diameterMm": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 200
+        },
+        "pitchUMm": {
+          "type": "number",
+          "exclusiveMinimum": 0.1,
+          "maximum": 1000000
+        },
+        "pitchVMm": {
+          "type": "number",
+          "exclusiveMinimum": 0.1,
+          "maximum": 1000000
+        },
+        "rowCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "columnLengthMm": {
+          "$ref": "#/$defs/expression"
+        },
+        "exclusions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/holeExclusion"
+          }
+        }
+      }
+    },
+    "holeExclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minU",
+        "maxU",
+        "minV",
+        "maxV"
+      ],
+      "properties": {
+        "minU": {
+          "$ref": "#/$defs/expression"
+        },
+        "maxU": {
+          "$ref": "#/$defs/expression"
+        },
+        "minV": {
+          "$ref": "#/$defs/expression"
+        },
+        "maxV": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    }
+  }
+}

@@ -476,6 +476,13 @@
     <Compile Include="Views\DslParameterDialog.xaml.cs">
       <DependentUpon>DslParameterDialog.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\DslBatchTestWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\DslBatchTestWindow.xaml.cs">
+      <DependentUpon>DslBatchTestWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\AssemblyLibraryWindow.xaml.cs">
       <DependentUpon>AssemblyLibraryWindow.xaml</DependentUpon>
     </Compile>

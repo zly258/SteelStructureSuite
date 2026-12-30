@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 from pathlib import Path
 
@@ -691,7 +692,6 @@ def _check_host_constraint_geometry(st: dict, spath: str, seen_by_id: dict, repo
 def _check_default_bindings(dsl_path, doc: dict, reporter: Reporter) -> None:
     """若存在同名 .parameters.json，同步核对 sourceSha256 与 1e-7 默认绑定精确复现。"""
     import hashlib
-    import os
     p = str(dsl_path)
     if not p.lower().endswith(".dsl.json"):
         return

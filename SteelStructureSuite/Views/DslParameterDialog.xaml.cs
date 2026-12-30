@@ -203,6 +203,7 @@ namespace SteelStructureSuite.Views
         private readonly string _focusGroup;
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
         private bool _applyingPreset;
+        private System.Windows.Threading.DispatcherTimer _refreshTimer;
 
         public Dictionary<string, string> SelectedValues { get; private set; }
         public string ResolvedJson { get; private set; }
@@ -238,11 +239,44 @@ namespace SteelStructureSuite.Views
                 PlacementModePanel.Visibility = Visibility.Collapsed;
             }
 
+            _refreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _refreshTimer.Tick += (_, __) => { _refreshTimer.Stop(); OnLiveParameterChanged(); };
+
             BindPresets();
             ResetValues(initialValues);
             BindPropertyGrid();
-            PropGrid.PropertyValueChanged += _ => OnLiveParameterChanged();
+            PropGrid.PropertyValueChanged += _ => ScheduleLiveRefresh();
             OnLiveParameterChanged();
+        }
+
+        private void ScheduleLiveRefresh()
+        {
+            if (_refreshTimer == null) { OnLiveParameterChanged(); return; }
+            _refreshTimer.Stop();
+            _refreshTimer.Start();
+        }
+
+        private HashSet<string> ResolveHighlightNodeIds()
+        {
+            if (string.IsNullOrWhiteSpace(_focusGroup) || _recipe?.Parameters == null || _recipe.Bindings == null)
+                return null;
+            var groupParams = new HashSet<string>(
+                _recipe.Parameters
+                    .Where(p => p != null && string.Equals(InferGroup(p), _focusGroup, StringComparison.OrdinalIgnoreCase))
+                    .Select(p => p.Name),
+                StringComparer.Ordinal);
+            if (groupParams.Count == 0) return null;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var b in _recipe.Bindings)
+            {
+                if (b == null || string.IsNullOrWhiteSpace(b.NodeId)) continue;
+                if ((!string.IsNullOrWhiteSpace(b.Parameter) && groupParams.Contains(b.Parameter)) ||
+                    (b.Terms != null && b.Terms.Any(t => t != null && groupParams.Contains(t.Parameter))))
+                {
+                    ids.Add(b.NodeId);
+                }
+            }
+            return ids.Count > 0 ? ids : null;
         }
 
         private void BindPresets()
@@ -310,14 +344,14 @@ namespace SteelStructureSuite.Views
                 {
                     TxtError.Visibility = Visibility.Collapsed;
                     BtnOk.IsEnabled = true;
-                    SchematicView?.RenderPlan(plan, dims, "DSL 自动示意（轴测）");
+                    SchematicView?.RenderPlan(plan, dims, "DSL 交互示意（拖拽旋转 / 滚轮缩放）", ResolveHighlightNodeIds());
                 }
                 else
                 {
                     ShowError(DslDisplayText.FailureSummary(report, true));
                     BtnOk.IsEnabled = false;
                     if (plan == null) DslGeometryGate.DryRun(_sourceJson, out plan);
-                    SchematicView?.RenderPlan(plan, dims, "DSL 示意（当前参数待修正）");
+                    SchematicView?.RenderPlan(plan, dims, "DSL 示意（当前参数待修正）", ResolveHighlightNodeIds());
                 }
             }
             catch (Exception ex)

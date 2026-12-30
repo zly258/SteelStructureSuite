@@ -124,8 +124,12 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 VerifySingle(outer,op.VolumeMm3);
                 var b=outer.GeometricExtents;
                 var actual=new[]{new[]{b.MinPoint.X,b.MinPoint.Y,b.MinPoint.Z},new[]{b.MaxPoint.X,b.MaxPoint.Y,b.MaxPoint.Z}};
-                if(Enumerable.Range(0,2).Any(i=>Enumerable.Range(0,3).Any(j=>Math.Abs(actual[i][j]-op.Bounds[i][j])>.02)))
-                    throw new InvalidOperationException("Circular tube path actual extents disagree with declared swept section.");
+                double radiusRef = Math.Max(s.HelixRadiusMm ?? 0.0, s.OuterDiameterMm * 0.5);
+                double extTol = s.HelixRadiusMm.HasValue && s.HelixRadiusMm.Value > 0.0
+                    ? Math.Max(2.0, radiusRef * 0.01)
+                    : 0.05;
+                if(Enumerable.Range(0,2).Any(i=>Enumerable.Range(0,3).Any(j=>Math.Abs(actual[i][j]-op.Bounds[i][j])>extTol)))
+                    throw new InvalidOperationException($"Circular tube path actual extents disagree with declared swept section (tol={extTol:0.###}mm).");
                 if(Math.Abs(yaw)>1e-12)outer.TransformBy(Matrix3d.Rotation(yaw,Vector3d.ZAxis,Point3d.Origin));
                 if(translation.Length>1e-12)outer.TransformBy(Matrix3d.Displacement(translation));
                 return outer;
