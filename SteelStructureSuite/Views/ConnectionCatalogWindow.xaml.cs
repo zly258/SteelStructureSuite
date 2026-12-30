@@ -36,9 +36,10 @@ namespace SteelStructureSuite.Views
             new ConcurrentDictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
 
         private readonly HashSet<string> _favorites;
-        private readonly List<RibbonMenuGroupSpec> _catalogGroups;
+        private List<RibbonMenuGroupSpec> _catalogGroups = new List<RibbonMenuGroupSpec>();
         private StandardCatalogEntry _selectedEntry;
         private string _activeGroupId = "ALL";
+        private bool _hasLoaded;
 
         public ConnectionType? SelectedConnectionType { get; private set; }
         public string SelectedCommandName { get; private set; }
@@ -47,24 +48,44 @@ namespace SteelStructureSuite.Views
         {
             InitializeComponent();
             _favorites = UserSettings.GetFavoriteConnectionTypes();
-
-            List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
-            RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
-            _catalogGroups = (connectionPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
-                .Select(g => new RibbonMenuGroupSpec
-                {
-                    GroupId = g.GroupId,
-                    Title = g.Title,
-                    Glyph = g.Glyph,
-                    Items = (g.Items ?? new List<StandardCatalogEntry>())
-                        .Where(e => e.ConnectionType.HasValue)
-                        .ToList()
-                })
-                .Where(g => g.Items.Count > 0)
-                .ToList();
-
-            RebuildTreeAndCards();
             UserSettings.AlignWindowToAutoCadScreen(this);
+
+            // 先显示界面与加载提示，再异步构建节点目录与缩略图，避免打开卡顿。
+            Loaded += async (s, e) =>
+            {
+                if (_hasLoaded) return;
+                _hasLoaded = true;
+                try
+                {
+                    var groups = await System.Threading.Tasks.Task.Run(() =>
+                    {
+                        List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+                        RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
+                        return (connectionPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
+                            .Select(g => new RibbonMenuGroupSpec
+                            {
+                                GroupId = g.GroupId,
+                                Title = g.Title,
+                                Glyph = g.Glyph,
+                                Items = (g.Items ?? new List<StandardCatalogEntry>())
+                                    .Where(it => it.ConnectionType.HasValue)
+                                    .ToList()
+                            })
+                            .Where(g => g.Items.Count > 0)
+                            .ToList();
+                    });
+                    _catalogGroups = groups;
+                    await Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        RebuildTreeAndCards();
+                        if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                    }), System.Windows.Threading.DispatcherPriority.Background);
+                }
+                catch
+                {
+                    if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         private void RebuildTreeAndCards()

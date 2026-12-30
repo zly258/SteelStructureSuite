@@ -95,7 +95,7 @@ def resolve(source_json,recipe_json,overrides=None):
     if not isinstance(parameters,list) or not 1<=len(parameters)<=64 or not isinstance(bindings,list) or not 1<=len(bindings)<=20000:raise ValueError("invalid parameter/binding count")
     overrides=overrides or {};defs={};values={}
     for p in parameters:
-        _keys(p,"name type defaultValue min max choices")
+        _keys(p,"name type defaultValue min max choices label description group order")
         name=p.get("name","");kind=p.get("type");default=p.get("defaultValue");value=overrides.get(name,default)
         if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}",name) or name in defs:raise ValueError("invalid or duplicate parameter name")
         if not isinstance(default,str) or not isinstance(value,str):raise ValueError("values must be invariant strings")

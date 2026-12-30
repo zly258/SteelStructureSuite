@@ -2302,6 +2302,9 @@ namespace SteelStructureSuite.Commands
                 if (EditBraceSystemEntity(db, ed, targetId))
                     return;
 
+                if (DslParametricAssemblyCommands.EditParametricEntity(doc, ed, targetId))
+                    return;
+
                 SteelStructureParams currentParams = null;
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {

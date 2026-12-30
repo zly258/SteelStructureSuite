@@ -1,0 +1,2433 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "带中间休息平台折返梯 / Switchback Stair with Large Intermediate Landing",
+    "displayName": "带中间休息平台折返梯 / Switchback Stair with Large Intermediate Landing",
+    "description": "不等高双跑折返工业钢梯（7+8级），配备1.4×2.6m加宽中间检修休息平台与加强次梁。",
+    "category": "工业钢楼梯",
+    "complexity": "复杂",
+    "tags": [
+      "batch2",
+      "industrial-stairs-crossovers",
+      "geometry-reference",
+      "switchback",
+      "intermediate-landing"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; no project-specific structural loads supplied. Strict validationPolicy retained. Independent parametric geometry reference for Manifold offline verification; CAD native check separate.",
+    "expectedConnections": [],
+    "nominalAssemblyLinks": [
+      [
+        "F1_StrL",
+        "F1_BotBpL"
+      ],
+      [
+        "F1_StrR",
+        "F1_BotBpR"
+      ],
+      [
+        "F1_Tread01",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread01",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread02",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread02",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread03",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread03",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread04",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread04",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread05",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread05",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread06",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread06",
+        "F1_StrR"
+      ],
+      [
+        "F1_Tread07",
+        "F1_StrL"
+      ],
+      [
+        "F1_Tread07",
+        "F1_StrR"
+      ],
+      [
+        "F1_RailL_Post1",
+        "F1_RailL_TopRail"
+      ],
+      [
+        "F1_RailL_Post2",
+        "F1_RailL_TopRail"
+      ],
+      [
+        "F1_RailL_Post3",
+        "F1_RailL_TopRail"
+      ],
+      [
+        "F1_RailR_Post1",
+        "F1_RailR_TopRail"
+      ],
+      [
+        "F1_RailR_Post2",
+        "F1_RailR_TopRail"
+      ],
+      [
+        "F1_RailR_Post3",
+        "F1_RailR_TopRail"
+      ],
+      [
+        "MidL_Grating_1_1",
+        "MidL_BmS"
+      ],
+      [
+        "MidL_Grating_1_1",
+        "MidL_BmN"
+      ],
+      [
+        "MidL_Grating_1_2",
+        "MidL_BmS"
+      ],
+      [
+        "MidL_Grating_1_2",
+        "MidL_BmN"
+      ],
+      [
+        "MidL_Col1",
+        "MidL_Col1_BP"
+      ],
+      [
+        "MidL_Col2",
+        "MidL_Col2_BP"
+      ],
+      [
+        "MidL_Col3",
+        "MidL_Col3_BP"
+      ],
+      [
+        "MidL_Col4",
+        "MidL_Col4_BP"
+      ],
+      [
+        "MidE_Hr_Post1",
+        "MidE_Hr_TopRail"
+      ],
+      [
+        "MidE_Hr_Post2",
+        "MidE_Hr_TopRail"
+      ],
+      [
+        "MidE_Hr_Post3",
+        "MidE_Hr_TopRail"
+      ],
+      [
+        "MidE_Hr_Post4",
+        "MidE_Hr_TopRail"
+      ],
+      [
+        "MidS_Hr_Post1",
+        "MidS_Hr_TopRail"
+      ],
+      [
+        "MidS_Hr_Post2",
+        "MidS_Hr_TopRail"
+      ],
+      [
+        "MidS_Hr_Post3",
+        "MidS_Hr_TopRail"
+      ],
+      [
+        "MidN_Hr_Post1",
+        "MidN_Hr_TopRail"
+      ],
+      [
+        "MidN_Hr_Post2",
+        "MidN_Hr_TopRail"
+      ],
+      [
+        "MidN_Hr_Post3",
+        "MidN_Hr_TopRail"
+      ],
+      [
+        "F2_Tread01",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread01",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread02",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread02",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread03",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread03",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread04",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread04",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread05",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread05",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread06",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread06",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread07",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread07",
+        "F2_StrR"
+      ],
+      [
+        "F2_Tread08",
+        "F2_StrL"
+      ],
+      [
+        "F2_Tread08",
+        "F2_StrR"
+      ],
+      [
+        "F2_RailL_Post1",
+        "F2_RailL_TopRail"
+      ],
+      [
+        "F2_RailL_Post2",
+        "F2_RailL_TopRail"
+      ],
+      [
+        "F2_RailL_Post3",
+        "F2_RailL_TopRail"
+      ],
+      [
+        "F2_RailR_Post1",
+        "F2_RailR_TopRail"
+      ],
+      [
+        "F2_RailR_Post2",
+        "F2_RailR_TopRail"
+      ],
+      [
+        "F2_RailR_Post3",
+        "F2_RailR_TopRail"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "F1_StrL",
+      "tag": "楼梯左侧斜梁 C20a",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          61.92,
+          -138.5,
+          -107.76
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1578.08
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1092.52
+      }
+    },
+    {
+      "id": "F1_StrR",
+      "tag": "楼梯右侧斜梁 C20a",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          61.92,
+          -1261.5,
+          -107.76
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1578.08
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1092.52
+      }
+    },
+    {
+      "id": "F1_BotBpL",
+      "tag": "梯脚锚固板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          61.92,
+          -138.5,
+          -205.98
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 133.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "F1_BotBpR",
+      "tag": "梯脚锚固板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          61.92,
+          -1261.5,
+          -205.98
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 133.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "F1_Tread01",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7.0,
+          -1223.0,
+          155.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread02",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          267.0,
+          -1223.0,
+          335.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread03",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          527.0,
+          -1223.0,
+          515.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread04",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          787.0,
+          -1223.0,
+          695.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread05",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1047.0,
+          -1223.0,
+          875.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread06",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1307.0,
+          -1223.0,
+          1055.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_Tread07",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1567.0,
+          -1223.0,
+          1235.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F1_RailL_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          86.92,
+          -138.5,
+          48.85
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailL_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.96,
+          -138.5,
+          577.8
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailL_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1615.0,
+          -138.5,
+          1106.75
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailL_TopRail",
+      "tag": "护栏顶扶手 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          86.92,
+          -138.5,
+          1081.18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1528.08
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1057.9
+      }
+    },
+    {
+      "id": "F1_RailL_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          126.8,
+          -138.5,
+          578.78
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 684.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 473.74
+      }
+    },
+    {
+      "id": "F1_RailL_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          890.84,
+          -138.5,
+          1107.73
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 684.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 473.74
+      }
+    },
+    {
+      "id": "F1_RailR_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          86.92,
+          -1261.5,
+          48.85
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailR_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.96,
+          -1261.5,
+          577.8
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailR_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1615.0,
+          -1261.5,
+          1106.75
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F1_RailR_TopRail",
+      "tag": "护栏顶扶手 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          86.92,
+          -1261.5,
+          1081.18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1528.08
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1057.9
+      }
+    },
+    {
+      "id": "F1_RailR_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          126.8,
+          -1261.5,
+          578.78
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 684.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 473.74
+      }
+    },
+    {
+      "id": "F1_RailR_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          890.84,
+          -1261.5,
+          1107.73
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 684.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 473.74
+      }
+    },
+    {
+      "id": "MidL_BmS",
+      "tag": "平台南边梁 HN200x100x5.5x8",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          -1300.0,
+          1128.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_BmN",
+      "tag": "平台北边梁 HN200x100x5.5x8",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          1300.0,
+          1128.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_BmW",
+      "tag": "平台西端梁 HN200x100x5.5x8",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          -1247.0,
+          1128.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2494.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_BmE",
+      "tag": "平台东端梁 HN200x100x5.5x8",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1247.0,
+          1128.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2494.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_Joist1",
+      "tag": "平台次梁 HN200x100x5.5x8",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2520.0,
+          -1247.0,
+          1128.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2494.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_Grating_1_1",
+      "tag": "开孔焊接钢格栅平台板",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1822.0,
+          -1298.0,
+          1230.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔焊接钢格栅平台板",
+        "lengthMm": 1396.0,
+        "widthMm": 1296.0,
+        "bearingDepthMm": 30.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "MidL_Grating_1_2",
+      "tag": "开孔焊接钢格栅平台板",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1822.0,
+          2.0,
+          1230.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔焊接钢格栅平台板",
+        "lengthMm": 1396.0,
+        "widthMm": 1296.0,
+        "bearingDepthMm": 30.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "MidL_Col1_BP",
+      "tag": "平台支撑柱地脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          -1300.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 210.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidL_Col1",
+      "tag": "平台支撑柱 SHS120x120x5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          -1300.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1010.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_Col2_BP",
+      "tag": "平台支撑柱地脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1300.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 210.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidL_Col2",
+      "tag": "平台支撑柱 SHS120x120x5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1300.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1010.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_Col3_BP",
+      "tag": "平台支撑柱地脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          1300.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 210.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidL_Col3",
+      "tag": "平台支撑柱 SHS120x120x5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1820.0,
+          1300.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1010.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidL_Col4_BP",
+      "tag": "平台支撑柱地脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          1300.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 210.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidL_Col4",
+      "tag": "平台支撑柱 SHS120x120x5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          1300.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1010.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Kp",
+      "tag": "踢脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3250.0,
+          0.0,
+          1262.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2330.0,
+        "height": 120.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidE_Hr_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1220.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -406.67,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1024.8
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          406.67,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1024.8
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_Post4",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          1220.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_TopRail",
+      "tag": "护栏连续弯回顶扶手",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1220.0,
+          1262.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            890.0
+          ],
+          [
+            0.0,
+            1050.0
+          ],
+          [
+            2440.0,
+            1050.0
+          ],
+          [
+            2440.0,
+            890.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          80.0,
+          80.0
+        ],
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "护栏连续弯回顶扶手"
+      }
+    },
+    {
+      "id": "MidE_Hr_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -1194.8,
+          1782.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 762.93
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          -381.47,
+          1782.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 762.93
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidE_Hr_Mid3",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3220.0,
+          431.87,
+          1782.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 762.93
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidS_Kp",
+      "tag": "踢脚板",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2520.0,
+          -1330.0,
+          1262.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1130.0,
+        "height": 120.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "MidS_Hr_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900.0,
+          -1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidS_Hr_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2520.0,
+          -1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1024.8
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidS_Hr_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3140.0,
+          -1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidS_Hr_TopRail",
+      "tag": "护栏连续弯回顶扶手",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900.0,
+          -1300.0,
+          1262.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            890.0
+          ],
+          [
+            0.0,
+            1050.0
+          ],
+          [
+            1240.0,
+            1050.0
+          ],
+          [
+            1240.0,
+            890.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          80.0,
+          80.0
+        ],
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "护栏连续弯回顶扶手"
+      }
+    },
+    {
+      "id": "MidS_Hr_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1925.2,
+          -1300.0,
+          1782.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 569.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidS_Hr_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2545.2,
+          -1300.0,
+          1782.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 569.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidN_Hr_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900.0,
+          1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidN_Hr_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2430.0,
+          1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1024.8
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidN_Hr_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2960.0,
+          1300.0,
+          1264.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 886.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidN_Hr_TopRail",
+      "tag": "护栏连续弯回顶扶手",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900.0,
+          1300.0,
+          1262.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            890.0
+          ],
+          [
+            0.0,
+            1050.0
+          ],
+          [
+            1060.0,
+            1050.0
+          ],
+          [
+            1060.0,
+            890.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          80.0,
+          80.0
+        ],
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "护栏连续弯回顶扶手"
+      }
+    },
+    {
+      "id": "MidN_Hr_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1925.2,
+          1300.0,
+          1782.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 479.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "MidN_Hr_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2455.2,
+          1300.0,
+          1782.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 479.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_StrL",
+      "tag": "楼梯左侧斜梁 C20a",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1620.0,
+          138.5,
+          1247.84
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1818.08
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1258.67
+      }
+    },
+    {
+      "id": "F2_StrR",
+      "tag": "楼梯右侧斜梁 C20a",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1620.0,
+          1261.5,
+          1247.84
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1818.08
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1258.67
+      }
+    },
+    {
+      "id": "F2_Tread01",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1813.0,
+          1223.0,
+          1415.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread02",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1553.0,
+          1223.0,
+          1595.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread03",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1293.0,
+          1223.0,
+          1775.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread04",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1033.0,
+          1223.0,
+          1955.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread05",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          773.0,
+          1223.0,
+          2135.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread06",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          513.0,
+          1223.0,
+          2315.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread07",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          253.0,
+          1223.0,
+          2495.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_Tread08",
+      "tag": "开孔格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -7.0,
+          1223.0,
+          2675.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "weldedGratingPanel": {
+        "role": "开孔格栅踏步",
+        "lengthMm": 246.0,
+        "widthMm": 1046.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "F2_RailL_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1595.0,
+          138.5,
+          1404.45
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailL_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          710.96,
+          138.5,
+          2016.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailL_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -173.08,
+          138.5,
+          2628.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailL_TopRail",
+      "tag": "护栏顶扶手 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1595.0,
+          138.5,
+          2436.77
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1768.08
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1224.05
+      }
+    },
+    {
+      "id": "F2_RailL_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1555.12,
+          138.5,
+          1934.38
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 804.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 556.81
+      }
+    },
+    {
+      "id": "F2_RailL_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          671.08,
+          138.5,
+          2546.4
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 804.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 556.81
+      }
+    },
+    {
+      "id": "F2_RailR_Post1",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1595.0,
+          1261.5,
+          1404.45
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailR_Post2",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          710.96,
+          1261.5,
+          2016.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailR_Post3",
+      "tag": "护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -173.08,
+          1261.5,
+          2628.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 987.86
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "F2_RailR_TopRail",
+      "tag": "护栏顶扶手 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1595.0,
+          1261.5,
+          2436.77
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1768.08
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1224.05
+      }
+    },
+    {
+      "id": "F2_RailR_Mid1",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1555.12,
+          1261.5,
+          1934.38
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 804.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 556.81
+      }
+    },
+    {
+      "id": "F2_RailR_Mid2",
+      "tag": "护栏中横杆 P42.4x3.2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          671.08,
+          1261.5,
+          2546.4
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 804.29
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 556.81
+      }
+    }
+  ]
+}

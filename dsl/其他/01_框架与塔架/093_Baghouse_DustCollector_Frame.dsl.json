@@ -1,0 +1,67 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "093_Baghouse_DustCollector_Frame 布袋除尘器支撑钢架",
+    "displayName": "布袋除尘器支撑钢架 / Baghouse Dust Collector Support Steel Frame",
+    "description": "14m×10m×18m高（3开间）布袋除尘器/脱硝反应器重型支撑钢架，含箱形钢柱、多层横梁、灰斗支承梁与交叉支撑体系。",
+    "category": "设备框架与塔架厂房 / Frames, Towers & Plant Steel",
+    "complexity": "复杂",
+    "tags": [
+      "batch5",
+      "strict",
+      "parametric",
+      "steel-structure",
+      "baghouse",
+      "dust-collector",
+      "reactor-frame"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored complete parametric steel structure system using SteelStructureSuite v2.6.0 native types and catalogue sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BAG-093",
+      "structureType": "EspScrReactorSteelFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 14000,
+        "length": 10000,
+        "height": 18000,
+        "subHeight": 1800,
+        "bayCount": 3
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "BOX500x300x14x20",
+        "beamSection": "HN450x200x9x14",
+        "braceSection": "HW200x200x8x12"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1.0,
+        "windPressureKnPerM2": 0.5
+      }
+    }
+  ]
+}

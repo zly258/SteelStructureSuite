@@ -43,9 +43,10 @@ namespace SteelStructureSuite.Views
 
         private readonly string _initialGroupId;
         private readonly HashSet<string> _favorites;
-        private readonly List<RibbonMenuGroupSpec> _catalogGroups;
+        private List<RibbonMenuGroupSpec> _catalogGroups = new List<RibbonMenuGroupSpec>();
         private StandardCatalogEntry _selectedEntry;
         private string _activeGroupId;
+        private bool _hasLoaded;
 
         public ParametricStructureType? SelectedStructureType { get; private set; }
         public string SelectedCommandName { get; private set; }
@@ -55,25 +56,45 @@ namespace SteelStructureSuite.Views
             InitializeComponent();
             _initialGroupId = initialGroupId;
             _favorites = UserSettings.GetFavoriteStructureTypes();
-
-            List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
-            RibbonMenuPanelSpec paramPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_PARAMETRIC");
-            _catalogGroups = (paramPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
-                .Select(g => new RibbonMenuGroupSpec
-                {
-                    GroupId = g.GroupId,
-                    Title = g.Title,
-                    Glyph = g.Glyph,
-                    Items = (g.Items ?? new List<StandardCatalogEntry>())
-                        .Where(e => e.StructureType.HasValue)
-                        .ToList()
-                })
-                .Where(g => g.Items.Count > 0)
-                .ToList();
-
             _activeGroupId = string.IsNullOrWhiteSpace(_initialGroupId) ? "ALL" : _initialGroupId;
-            RebuildTreeAndCards();
             UserSettings.AlignWindowToAutoCadScreen(this);
+
+            // 先立即显示窗口与加载提示，再异步构建目录与卡片缩略图，避免界面打开卡顿。
+            Loaded += async (s, e) =>
+            {
+                if (_hasLoaded) return;
+                _hasLoaded = true;
+                try
+                {
+                    var groups = await System.Threading.Tasks.Task.Run(() =>
+                    {
+                        List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+                        RibbonMenuPanelSpec paramPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_PARAMETRIC");
+                        return (paramPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
+                            .Select(g => new RibbonMenuGroupSpec
+                            {
+                                GroupId = g.GroupId,
+                                Title = g.Title,
+                                Glyph = g.Glyph,
+                                Items = (g.Items ?? new List<StandardCatalogEntry>())
+                                    .Where(it => it.StructureType.HasValue)
+                                    .ToList()
+                            })
+                            .Where(g => g.Items.Count > 0)
+                            .ToList();
+                    });
+                    _catalogGroups = groups;
+                    await Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        RebuildTreeAndCards();
+                        if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                    }), System.Windows.Threading.DispatcherPriority.Background);
+                }
+                catch
+                {
+                    if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         private void RebuildTreeAndCards()

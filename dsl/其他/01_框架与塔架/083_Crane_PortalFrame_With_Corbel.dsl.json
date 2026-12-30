@@ -1,0 +1,413 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "083_Crane_PortalFrame_With_Corbel 带牛腿吊车梁门式厂房",
+    "displayName": "带牛腿吊车梁门式厂房 / Crane Portal Frame Hall with Corbels",
+    "description": "18m跨×18m长×9.2m檐高（3开间）带牛腿吊车梁门式刚架厂房，含4榀吊车门架、双侧吊车梁与QU80轨道、屋面檩条与柱间交叉支撑。",
+    "category": "设备框架与塔架厂房 / Frames, Towers & Plant Steel",
+    "complexity": "复杂",
+    "tags": [
+      "batch5",
+      "strict",
+      "parametric",
+      "steel-structure",
+      "crane-portal",
+      "corbel",
+      "runway-girder",
+      "industrial-hall"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored complete parametric steel structure system using SteelStructureSuite v2.6.0 native types and catalogue sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "CPF-01",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 9200,
+        "subHeight": 1600,
+        "bayCount": 1
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "HN600x200x11x17",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      }
+    },
+    {
+      "id": "CPF-02",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 9200,
+        "subHeight": 1600,
+        "bayCount": 1
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "HN600x200x11x17",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      }
+    },
+    {
+      "id": "CPF-03",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          12000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 9200,
+        "subHeight": 1600,
+        "bayCount": 1
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "HN600x200x11x17",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      }
+    },
+    {
+      "id": "CPF-04",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          18000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 9200,
+        "subHeight": 1600,
+        "bayCount": 1
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "HN600x200x11x17",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      }
+    },
+    {
+      "id": "CRG-S1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750,
+          0,
+          6400
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "HN550x200x10x16"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RAIL-S1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750,
+          0,
+          6720
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "QU80"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "CRG-S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17250,
+          0,
+          6400
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "HN550x200x10x16"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RAIL-S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17250,
+          0,
+          6720
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "QU80"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RP-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          9100
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RP-2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          0,
+          9900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RP-3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000,
+          0,
+          10700
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RP-4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          13500,
+          0,
+          9900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "RP-5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          0,
+          9100
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 18000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "CXB-S1-A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          200
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5900
+      }
+    },
+    {
+      "id": "CXB-S1-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6100
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -5900
+      }
+    },
+    {
+      "id": "CXB-S2-A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          0,
+          200
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5900
+      }
+    },
+    {
+      "id": "CXB-S2-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          0,
+          6100
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -5900
+      }
+    }
+  ]
+}

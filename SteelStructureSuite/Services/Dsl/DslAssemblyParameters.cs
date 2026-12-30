@@ -61,7 +61,7 @@ namespace SteelStructureSuite.Services.Dsl
             // Reject misspelled and duplicated recipe keys rather than silently ignoring them.
             var root = ParseXml(json).DocumentElement;
             Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays");
-            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices");
+            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices label description group order");
             foreach(XmlElement b in Elements(Child(root,"bindings")))
             {
                 Keys(b,"nodeId target parameter constant terms op args");
@@ -765,6 +765,10 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="min",EmitDefaultValue=false)] public double? Min{get;set;}
         [DataMember(Name="max",EmitDefaultValue=false)] public double? Max{get;set;}
         [DataMember(Name="choices",EmitDefaultValue=false)] public List<string> Choices{get;set;}
+        [DataMember(Name="label",EmitDefaultValue=false)] public string Label{get;set;}
+        [DataMember(Name="description",EmitDefaultValue=false)] public string Description{get;set;}
+        [DataMember(Name="group",EmitDefaultValue=false)] public string Group{get;set;}
+        [DataMember(Name="order",EmitDefaultValue=false)] public int? Order{get;set;}
     }
     [DataContract] public sealed class AssemblyParameterTerm
     {

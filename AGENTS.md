@@ -18,10 +18,13 @@
 - 全项目单一强调色 `#2F6F9F` + 系统灰阶；禁止渐变、阴影、彩色徽标和彩色图标底。
 - 构件/节点图片卡片使用纯白底 `#FFFFFF`、边框 `#E2E8F0`，选中态用 `#2F6F9F` 描边。
 - 保持现有字号、行高、圆角、边框与间距，不得整体换肤或大改布局。
+- 截面与参数输入界面**必须**复用项目封装的 `WpfPropertyGridControl`（截面自动使用 `SectionTypePickerControl` + `SectionPickerControl` 可搜索双下拉，材质/枚举使用 `SearchableComboBox` 或单选组），禁止另起炉灶手写临时表单或裸 `ComboBox`。
+- 列表/目录/模型库窗口打开时须先立即显示界面并呈现白底 Loading 遮罩，数据与缩略图异步加载，避免阻塞主线程。
 
 ## 功能与数据
 
 - 不得修改 XData 存储格式；旧图必须向后兼容。
+- 参数化 DSL `.parameters.json` 参数定义支持可选中文元数据 `label`（显示名）、`description`（说明）、`group`（分组）、`order`（排序），向后兼容旧配方；所有参数化 DSL 创建后必须支持通过 `SS_EDIT` / 右键菜单整体再编辑。
 - 轴网 `SS_GRID` / `SS_GRID_EDIT` / MOVE 位移修正不得回归，`AxisGridBuilder`、`AxisGridStorage` 不做无关改动。
 - 新增构件/节点必须具备真实三维外形、可创建/编辑/导出，预览图必须由本地脚本生成。
 - 新增节点必须包含主构件、连接板、螺栓等完整装配，不允许只画一块板。

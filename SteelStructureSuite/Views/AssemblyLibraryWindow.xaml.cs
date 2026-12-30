@@ -82,15 +82,36 @@ namespace SteelStructureSuite.Views
         }
 
         private List<AssemblyRow> _allRows = new List<AssemblyRow>();
+        private bool _hasLoaded;
 
         public AssemblyLibraryWindow()
         {
             InitializeComponent();
             UserSettings.RestoreWindowState(this, "AssemblyLibraryWindow");
             Closed += (s, e) => UserSettings.SaveWindowState(this, "AssemblyLibraryWindow");
-
-            ReloadList();
             SetStatus(string.Empty);
+
+            // 先显示界面与加载提示，再后台读取组合模板文件，避免打开卡顿。
+            Loaded += async (s, e) =>
+            {
+                if (_hasLoaded) return;
+                _hasLoaded = true;
+                try
+                {
+                    var rows = await System.Threading.Tasks.Task.Run(() =>
+                        AssemblyTemplateStore.GetAll().Select(AssemblyRow.FromTemplate).ToList());
+                    _allRows = rows;
+                    ApplyFilter();
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("加载组合库失败：" + ex.Message);
+                }
+                finally
+                {
+                    if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         private void SetStatus(string text)

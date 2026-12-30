@@ -1,26 +1,209 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
-using System.Windows.Controls;
+using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Dsl;
+using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
     /// <summary>
-    /// 参数化 DSL 参数输入对话框：依据 .parameters.json 动态生成截面下拉与数值输入框，
-    /// 提交前执行 DslAssemblyParameters.Resolve 校验约束与范围。
+    /// 参数化 DSL 参数输入对话框：
+    /// 统一复用项目封装的 <see cref="WpfPropertyGridControl"/>（可折叠分组、底部说明区、可搜索两级截面选择器）。
+    /// 优先读取 .parameters.json 中定义的 label / description / group / order 元数据，旧配方自动回退内置中文词典。
     /// </summary>
     public partial class DslParameterDialog : Window
     {
+        private static readonly Dictionary<string, string> ExactLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "LadderHeight", "梯高" },
+            { "ClearWidth", "净宽" },
+            { "StileSection", "梯梁截面" },
+            { "RungSection", "踏棍截面" },
+            { "StringerSection", "梯梁截面" },
+            { "StairWidth", "梯宽" },
+            { "StairRun", "水平投影长度" },
+            { "StairRise", "楼梯总高" },
+            { "BasePlateThickness", "底板厚度" },
+            { "BasePlateLength", "底板长度" },
+            { "BasePlateWidth", "底板宽度" },
+            { "BearingPlateThickness", "支座板厚度" },
+            { "PlateThickness", "钢板厚度" },
+            { "PlateWidth", "钢板宽度" },
+            { "PlateLength", "钢板长度" },
+            { "ColumnSection", "钢柱截面" },
+            { "ColSection", "钢柱截面" },
+            { "BeamSection", "主梁截面" },
+            { "GirderSection", "主梁截面" },
+            { "BraceSection", "支撑截面" },
+            { "ChordSection", "弦杆截面" },
+            { "ChordBeamSection", "弦杆/主梁截面" },
+            { "ChordBeamSectionAlt1", "次弦杆/副梁截面" },
+            { "TopChordSection", "上弦杆截面" },
+            { "BottomChordSection", "下弦杆截面" },
+            { "WebSection", "腹杆截面" },
+            { "WebBraceSection", "腹杆/斜撑截面" },
+            { "WebBraceSectionAlt1", "次腹杆/斜撑截面" },
+            { "ColumnSectionAlt1", "副柱截面" },
+            { "DiagSection", "斜腹杆截面" },
+            { "TieSection", "系杆截面" },
+            { "PostSection", "立柱截面" },
+            { "LegSection", "支腿截面" },
+            { "RailSection", "栏杆/扶手截面" },
+            { "HandrailSection", "扶手截面" },
+            { "CurbSection", "护边/踢脚截面" },
+            { "TubeSection", "管材截面" },
+            { "ColumnHeight", "柱高" },
+            { "PostHeight", "立柱高度" },
+            { "RailHeight", "栏杆高度" },
+            { "PlatformHeight", "平台高度" },
+            { "EaveHeight", "檐口高度" },
+            { "RidgeHeight", "屋脊高度" },
+            { "BaySpan", "开间跨度" },
+            { "BayLength", "开间长度" },
+            { "BayCount", "开间数量" },
+            { "PortalSpan", "刚架跨度" },
+            { "TrussSpan", "屋架/桁架跨度" },
+            { "TrenchWidth", "地沟宽度" },
+            { "FrameWidth", "框架宽度" },
+            { "SkidWidth", "撬块宽度" },
+            { "ModuleLength", "模块长度" },
+            { "BeamStubLength", "梁端悬伸长度" },
+            { "ColumnStubHeight", "柱段高度" },
+            { "OriginOffsetX", "X 方向偏移" },
+            { "OriginOffsetY", "Y 方向偏移" },
+            { "ElevationOffsetZ", "Z 标高偏移" },
+            { "ReferenceSpan", "参考跨度" },
+            { "ReferenceHeight", "参考高度" },
+            { "SpanMm", "跨度" },
+            { "HeightMm", "高度" },
+            { "LengthMm", "长度" },
+            { "WidthMm", "宽度" },
+            { "Span", "跨度" },
+            { "Length", "长度" },
+            { "Height", "高度" },
+            { "Width", "宽度" },
+            { "Depth", "深度" },
+            { "Spacing", "间距" },
+            { "Radius", "半径" },
+            { "Angle", "角度" },
+            { "RungPitch", "踏棍间距" },
+            { "LowerMountCenter", "下部安装中心高" },
+            { "UpperMountCenter", "上部安装中心高" },
+            { "RafterSection", "屋面斜梁截面" },
+            { "RafterRise", "斜梁抬高" },
+            { "RowDepth", "排架进深" },
+            { "FrontHeight", "前柱高度" },
+            { "RearHeight", "后柱高度" },
+            { "PurlinYaw", "檩条偏转角" },
+            { "GirderElev", "主梁标高" }
+        };
+
+        private static readonly Dictionary<string, string> TokenLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "section", "截面" }, { "height", "高度" }, { "width", "宽度" }, { "length", "长度" },
+            { "span", "跨度" }, { "depth", "深度" }, { "thickness", "厚度" }, { "thick", "厚度" },
+            { "offset", "偏移" }, { "origin", "原点" }, { "elevation", "标高" }, { "elev", "标高" },
+            { "reference", "参考" }, { "base", "底部" }, { "baseplate", "底板" }, { "plate", "钢板" },
+            { "chord", "弦杆" }, { "top", "上" }, { "bottom", "下" }, { "upper", "上部" }, { "lower", "下部" },
+            { "beam", "梁" }, { "girder", "主梁" }, { "column", "柱" }, { "col", "柱" }, { "post", "立柱" },
+            { "brace", "支撑" }, { "web", "腹杆" }, { "diag", "斜撑" }, { "tie", "系杆" }, { "leg", "支腿" },
+            { "rail", "栏杆" }, { "handrail", "扶手" }, { "stair", "楼梯" }, { "ladder", "直梯" },
+            { "stringer", "梯梁" }, { "stile", "梯梁" }, { "rung", "踏棍" }, { "step", "踏步" },
+            { "tread", "踏步" }, { "clear", "净" }, { "rise", "总高" }, { "run", "投影长" },
+            { "bay", "开间" }, { "pitch", "间距" }, { "spacing", "间距" }, { "count", "数量" },
+            { "radius", "半径" }, { "diameter", "直径" }, { "dia", "直径" }, { "angle", "角度" },
+            { "yaw", "偏转角" }, { "slope", "坡度" }, { "stub", "悬伸" }, { "platform", "平台" },
+            { "landing", "休息平台" }, { "frame", "框架" }, { "portal", "门架" }, { "truss", "桁架" },
+            { "pipe", "管道" }, { "tube", "管" }, { "channel", "槽钢" }, { "box", "箱形" },
+            { "curb", "护边" }, { "bearing", "支座" }, { "saddle", "鞍座" }, { "skid", "撬块" },
+            { "trench", "地沟" }, { "ridge", "屋脊" }, { "eave", "檐口" }, { "rafter", "斜梁" },
+            { "purlin", "檩条" }, { "module", "模块" }, { "rod", "拉杆" }, { "flight", "梯跑" },
+            { "bridge", "桥" }, { "deck", "桥面/铺板" }, { "main", "主" }, { "stop", "车挡" },
+            { "hanger", "吊架" }, { "shaft", "轴" }, { "boom", "悬臂" }, { "arm", "悬臂" },
+            { "stand", "支架" }, { "rim", "边缘" }, { "front", "前" }, { "rear", "后" },
+            { "row", "排" }, { "left", "左" }, { "right", "右" }, { "alt", "备选" },
+            { "x", "X" }, { "y", "Y" }, { "z", "Z" }, { "mm", "" }
+        };
+
+        private static string FormatParameterDisplayName(AssemblyParameterDefinition def)
+        {
+            if (def == null) return "参数";
+            if (!string.IsNullOrWhiteSpace(def.Label)) return def.Label.Trim();
+            string rawName = def.Name;
+            if (string.IsNullOrWhiteSpace(rawName)) return "参数";
+            string trimmed = rawName.Trim();
+            if (ExactLabels.TryGetValue(trimmed, out string exact)) return exact;
+
+            var parts = Regex.Matches(trimmed, @"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+")
+                .Cast<Match>()
+                .Select(m => m.Value)
+                .ToList();
+            if (parts.Count == 0) return trimmed;
+
+            var mapped = new List<string>();
+            bool anyChinese = false;
+            foreach (var part in parts)
+            {
+                if (TokenLabels.TryGetValue(part, out string zh))
+                {
+                    if (!string.IsNullOrEmpty(zh))
+                    {
+                        mapped.Add(zh);
+                        if (zh.Any(c => c > 127)) anyChinese = true;
+                    }
+                }
+                else
+                {
+                    mapped.Add(part);
+                }
+            }
+            return anyChinese ? string.Join(string.Empty, mapped) : trimmed;
+        }
+
+        private static string InferGroup(AssemblyParameterDefinition def)
+        {
+            if (!string.IsNullOrWhiteSpace(def?.Group)) return def.Group.Trim();
+            switch ((def?.Type ?? string.Empty).ToLowerInvariant())
+            {
+                case "section": return "截面规格";
+                case "length":
+                case "angle": return "几何尺寸";
+                case "integer": return "数量与构造";
+                default: return "基本参数";
+            }
+        }
+
+        private static string BuildDescription(AssemblyParameterDefinition def, string displayLabel)
+        {
+            var lines = new List<string>();
+            if (!string.IsNullOrWhiteSpace(def.Description))
+                lines.Add(def.Description.Trim());
+            else if (string.Equals(def.Type, "section", StringComparison.OrdinalIgnoreCase))
+                lines.Add($"{displayLabel}：左侧选择型钢分类，右侧搜索选择具体规格。");
+            else if (def.Min.HasValue && def.Max.HasValue)
+            {
+                string unit = def.Type == "length" ? " mm" : def.Type == "angle" ? " °" : string.Empty;
+                lines.Add($"{displayLabel}：允许范围 {def.Min:G}～{def.Max:G}{unit}。");
+            }
+
+            if (string.Equals(def.Type, "section", StringComparison.OrdinalIgnoreCase) && def.Choices != null && def.Choices.Count > 0)
+                lines.Add("推荐规格：" + string.Join(" / ", def.Choices));
+            lines.Add($"参数键：{def.Name}");
+            return string.Join(" ", lines);
+        }
+
         private readonly string _sourceJson;
         private readonly string _recipeJson;
         private readonly AssemblyParameterRecipe _recipe;
-        private readonly Dictionary<string, Control> _inputs = new Dictionary<string, Control>(StringComparer.Ordinal);
-        private readonly Dictionary<string, AssemblyParameterDefinition> _defs = new Dictionary<string, AssemblyParameterDefinition>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
 
         public Dictionary<string, string> SelectedValues { get; private set; }
         public string ResolvedJson { get; private set; }
+        public string EffectiveRecipeJson { get; private set; }
 
         public DslParameterDialog(
             string modelName,
@@ -42,104 +225,123 @@ namespace SteelStructureSuite.Views
                 BtnOk.Content = "确定重建";
             }
 
-            BuildParameterRows(initialValues);
+            ResetValues(initialValues);
+            BindPropertyGrid();
         }
 
-        private void BuildParameterRows(IReadOnlyDictionary<string, string> initialValues)
+        private void ResetValues(IReadOnlyDictionary<string, string> initialValues)
         {
-            ParamsPanel.Children.Clear();
-            _inputs.Clear();
-            _defs.Clear();
-
-            var parameters = _recipe.Parameters ?? new List<AssemblyParameterDefinition>();
-            for (int i = 0; i < parameters.Count; i++)
+            _values.Clear();
+            foreach (var def in _recipe.Parameters ?? new List<AssemblyParameterDefinition>())
             {
-                AssemblyParameterDefinition def = parameters[i];
                 if (def == null || string.IsNullOrWhiteSpace(def.Name)) continue;
-                _defs[def.Name] = def;
+                string val = initialValues != null && initialValues.TryGetValue(def.Name, out string oldVal) && !string.IsNullOrWhiteSpace(oldVal)
+                    ? oldVal.Trim()
+                    : (def.DefaultValue ?? string.Empty).Trim();
+                _values[def.Name] = val;
+            }
+        }
 
-                string current = initialValues != null && initialValues.TryGetValue(def.Name, out var oldVal) && !string.IsNullOrWhiteSpace(oldVal)
-                    ? oldVal
-                    : def.DefaultValue;
+        private void BindPropertyGrid()
+        {
+            var ordered = (_recipe.Parameters ?? new List<AssemblyParameterDefinition>())
+                .Select((p, idx) => new { Param = p, Index = idx })
+                .Where(x => x.Param != null && !string.IsNullOrWhiteSpace(x.Param.Name))
+                .OrderBy(x => x.Param.Order ?? int.MaxValue)
+                .ThenBy(x => x.Index)
+                .ToList();
 
-                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var specs = new List<StructureParameterModel.FieldSpec>();
+            foreach (var item in ordered)
+            {
+                var def = item.Param;
+                string key = def.Name;
+                string label = FormatParameterDisplayName(def);
+                string group = InferGroup(def);
+                string desc = BuildDescription(def, label);
+                string pType = (def.Type ?? string.Empty).ToLowerInvariant();
 
-                string hint = def.Type == "section"
-                    ? "型钢截面"
-                    : $"{def.Min}~{def.Max}" + (def.Type == "length" ? " mm" : def.Type == "angle" ? " °" : "");
-
-                var labelStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-                labelStack.Children.Add(new TextBlock
+                if (pType == "section")
                 {
-                    Text = def.Name,
-                    FontWeight = FontWeights.Medium,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    ToolTip = def.Name
-                });
-                labelStack.Children.Add(new TextBlock
-                {
-                    Text = hint,
-                    FontSize = 11,
-                    Foreground = SystemColors.GrayTextBrush
-                });
-                Grid.SetColumn(labelStack, 0);
-                row.Children.Add(labelStack);
-
-                Control input;
-                if (string.Equals(def.Type, "section", StringComparison.OrdinalIgnoreCase) && def.Choices != null && def.Choices.Count > 0)
-                {
-                    var combo = new ComboBox
+                    specs.Add(new StructureParameterModel.FieldSpec
                     {
-                        ItemsSource = def.Choices,
-                        SelectedItem = def.Choices.FirstOrDefault(c => string.Equals(c, current, StringComparison.OrdinalIgnoreCase)) ?? def.Choices[0],
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-                    input = combo;
+                        Label = label,
+                        Category = group,
+                        Description = desc,
+                        ValueType = typeof(string),
+                        IsSection = true,
+                        Get = () => _values.TryGetValue(key, out string v) ? v : string.Empty,
+                        Set = v => _values[key] = (v as string ?? string.Empty).Trim()
+                    });
+                }
+                else if (pType == "integer")
+                {
+                    specs.Add(new StructureParameterModel.FieldSpec
+                    {
+                        Label = label,
+                        Category = group,
+                        Description = desc,
+                        ValueType = typeof(int),
+                        Get = () => _values.TryGetValue(key, out string v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? n : 0,
+                        Set = v => _values[key] = Convert.ToInt32(v, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)
+                    });
                 }
                 else
                 {
-                    var tb = new TextBox
+                    string unitLabel = pType == "length" ? $"{label} (mm)" : pType == "angle" ? $"{label} (°)" : label;
+                    specs.Add(new StructureParameterModel.FieldSpec
                     {
-                        Text = current ?? string.Empty,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-                    input = tb;
+                        Label = unitLabel,
+                        Category = group,
+                        Description = desc,
+                        ValueType = typeof(double),
+                        Get = () => _values.TryGetValue(key, out string v) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : 0.0,
+                        Set = v => _values[key] = Convert.ToDouble(v, CultureInfo.InvariantCulture).ToString("G15", CultureInfo.InvariantCulture)
+                    });
                 }
-
-                Grid.SetColumn(input, 1);
-                row.Children.Add(input);
-                _inputs[def.Name] = input;
-                ParamsPanel.Children.Add(row);
             }
+
+            // 分组顺序：若未显式指定 order，保持基本参数 → 几何尺寸 → 截面规格 → 数量与构造的自然顺序
+            PropGrid.BindFields(specs);
         }
 
-        private Dictionary<string, string> CollectValues()
+        private string BuildEffectiveRecipeJson(IReadOnlyDictionary<string, string> values)
         {
-            var result = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var pair in _inputs)
+            // 若用户从完整截面库选择了原侧车 choices 外的合法规格，仅在内存副本中放行该规格，不改写源 DSL 文件。
+            bool changed = false;
+            var cloned = DslAssemblyParameters.ReadRecipe(_recipeJson);
+            if (cloned?.Parameters != null)
             {
-                if (pair.Value is ComboBox cb)
-                    result[pair.Key] = (cb.SelectedItem as string ?? string.Empty).Trim();
-                else if (pair.Value is TextBox tb)
-                    result[pair.Key] = (tb.Text ?? string.Empty).Trim();
+                foreach (var p in cloned.Parameters)
+                {
+                    if (p == null || !string.Equals(p.Type, "section", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!values.TryGetValue(p.Name, out string chosen) || string.IsNullOrWhiteSpace(chosen)) continue;
+                    if (SectionCatalogService.TryFindByName(chosen) == null) continue;
+                    if (p.Choices == null) p.Choices = new List<string>();
+                    if (!p.Choices.Any(c => string.Equals(c, chosen, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        p.Choices.Add(chosen);
+                        changed = true;
+                    }
+                }
             }
-            return result;
+            return changed ? DslJsonCodec.SerializeWithDataContract(cloned) : _recipeJson;
         }
 
         private void OnResetClick(object sender, RoutedEventArgs e)
         {
             TxtError.Visibility = Visibility.Collapsed;
-            BuildParameterRows(null);
+            ResetValues(null);
+            BindPropertyGrid();
         }
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
             try
             {
-                var values = CollectValues();
-                string resolved = DslAssemblyParameters.Resolve(_sourceJson, _recipeJson, values);
+                var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
+                string effectiveRecipe = BuildEffectiveRecipeJson(values);
+                string resolved = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
                 var report = DslGeometryGate.DryRun(resolved, out _);
                 if (!report.CanExecuteGeometry)
                 {
@@ -149,6 +351,7 @@ namespace SteelStructureSuite.Views
 
                 SelectedValues = values;
                 ResolvedJson = resolved;
+                EffectiveRecipeJson = effectiveRecipe;
                 DialogResult = true;
                 Close();
             }

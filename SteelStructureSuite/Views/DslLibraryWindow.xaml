@@ -27,65 +27,50 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,10">
-            <StackPanel>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="150" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="90" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="*" MinWidth="180" />
-                        <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" MinWidth="180" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="分类" VerticalAlignment="Center" />
-                    <ComboBox x:Name="CmbCategory" Grid.Column="2" SelectionChanged="OnFilterChanged"
-                              ToolTip="快捷分类筛选（与左侧分类树联动）" />
+                <TextBlock Grid.Column="0" Text="分类" VerticalAlignment="Center" />
+                <ComboBox x:Name="CmbCategory" Grid.Column="2" SelectionChanged="OnFilterChanged"
+                          ToolTip="快捷分类筛选（与左侧分类树联动）" />
 
-                    <TextBlock Grid.Column="4" Text="来源" VerticalAlignment="Center" />
-                    <ComboBox x:Name="CmbSource" Grid.Column="6" SelectionChanged="OnFilterChanged">
-                        <ComboBoxItem Content="全部" IsSelected="True" />
-                        <ComboBoxItem Content="内置" />
-                        <ComboBoxItem Content="用户" />
-                    </ComboBox>
+                <TextBlock Grid.Column="4" Text="来源" VerticalAlignment="Center" />
+                <ComboBox x:Name="CmbSource" Grid.Column="6" SelectionChanged="OnFilterChanged">
+                    <ComboBoxItem Content="全部" IsSelected="True" />
+                    <ComboBoxItem Content="内置" />
+                    <ComboBoxItem Content="用户" />
+                </ComboBox>
 
-                    <TextBlock Grid.Column="8" Text="检索" VerticalAlignment="Center" />
-                    <TextBox x:Name="TxtFilter" Grid.Column="10"
-                             InputMethod.IsInputMethodEnabled="True"
-                             ToolTip="按名称、分类、标签或说明模糊检索，按 Enter 触发搜索"
-                             PreviewKeyDown="OnFilterPreviewKeyDown" />
-                    <Border Grid.Column="12" Style="{StaticResource Panel.Badge}">
-                        <TextBlock x:Name="TxtCount" Text="0 项" />
-                    </Border>
-                </Grid>
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="*" MinWidth="120" />
-                        <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" x:Name="TxtUserLibraryLabel" Text="用户库目录" VerticalAlignment="Center" />
-                    <TextBox Grid.Column="2" x:Name="TxtUserLibraryPath" IsReadOnly="True"
-                             ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                    <Button Grid.Column="4" Content="选择目录" Click="OnChooseUserFolderClick" />
-                    <Button Grid.Column="6" x:Name="BtnResetUserFolder" Content="恢复默认" Click="OnResetUserFolderClick"
-                            ToolTip="恢复默认用户库路径，不删除任何 DSL 或图片" />
-                    <Button Grid.Column="8" Content="刷新" Click="OnRefreshClick" />
-                </Grid>
-            </StackPanel>
+                <TextBlock Grid.Column="8" Text="检索" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtFilter" Grid.Column="10"
+                         InputMethod.IsInputMethodEnabled="True"
+                         ToolTip="按名称、分类、标签或说明模糊检索，按 Enter 触发搜索"
+                         PreviewKeyDown="OnFilterPreviewKeyDown" />
+                <Border Grid.Column="12" Style="{StaticResource Panel.Badge}">
+                    <TextBlock x:Name="TxtCount" Text="0 项" />
+                </Border>
+                <Button x:Name="BtnOpenUserFolder" Grid.Column="14" Content="打开目录"
+                        Click="OnOpenUserFolderClick" ToolTip="在资源管理器中打开用户案例库目录" />
+                <Button Grid.Column="16" Content="刷新" Click="OnRefreshClick" />
+            </Grid>
         </Border>
 
         <!-- 主体两栏布局：左侧分类树导航 + 右侧模型卡片列表 -->
@@ -142,19 +127,8 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="TxtListHeader" Text="模型列表（双击创建）" FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <StackPanel x:Name="PaginationPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
-                                <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
-                                <TextBlock x:Name="TxtPage" Text="0 / 0" VerticalAlignment="Center" Margin="10,0" />
-                                <Button x:Name="BtnNextPage" Content="下一页" Click="OnNextPageClick" IsEnabled="False" MinWidth="58" />
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock x:Name="TxtListHeader" Text="模型列表（双击创建）" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </Border>
                     <ListBox x:Name="LstEntries"
                              Grid.Row="1"

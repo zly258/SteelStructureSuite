@@ -116,7 +116,6 @@ namespace SteelStructureSuite.Services.Dsl
         /// 仅有空目录、索引或缩略图的迁移残留不能遮挡实际构件库。
         /// </summary>
         public const string BuiltInManifestName = "library-root.txt";
-        public const string CategoryManifestName = "library-categories.json";
 
         public static string ResolveBuiltInLibraryRoot(string applicationDirectory, string assemblyDirectory)
         {
@@ -153,7 +152,6 @@ namespace SteelStructureSuite.Services.Dsl
         {
             string name = Path.GetFileName(file);
             return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
-                   !string.Equals(name, CategoryManifestName, StringComparison.OrdinalIgnoreCase) &&
                    !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase) &&
                    !name.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase);
         }
@@ -357,11 +355,20 @@ namespace SteelStructureSuite.Services.Dsl
                     else
                     {
                         DslDocument doc = parsed.Document;
-                        if (!string.IsNullOrWhiteSpace(doc.Metadata?.Category))
-                            entry.Category = doc.Metadata.Category.Trim();
-                        // 左侧分类树优先基于目录层级稳定归类（若为根目录散落文件则回退到 metadata.Category）
+                        // 分类优先与目录层级树保持一致；仅根目录散落文件回退到 metadata.Category
                         if (string.IsNullOrWhiteSpace(entry.CategoryPath) || entry.CategoryPath == "通用")
-                            entry.CategoryPath = entry.Category;
+                        {
+                            if (!string.IsNullOrWhiteSpace(doc.Metadata?.Category))
+                            {
+                                entry.Category = doc.Metadata.Category.Trim();
+                                entry.CategoryPath = entry.Category;
+                            }
+                        }
+                        else
+                        {
+                            int slash = entry.CategoryPath.LastIndexOf('/');
+                            entry.Category = slash >= 0 ? entry.CategoryPath.Substring(slash + 1) : entry.CategoryPath;
+                        }
                         if (!string.IsNullOrWhiteSpace(doc.Metadata?.DisplayName))
                             entry.Name = doc.Metadata.DisplayName.Trim();
                         else if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName))
@@ -463,8 +470,6 @@ namespace SteelStructureSuite.Services.Dsl
             if (string.IsNullOrWhiteSpace(folder)) return "通用";
             switch (folder.Trim())
             {
-                case "国标图集_StandardAtlas": return "国标图集系列";
-                case "通用工程钢构_EngineeringLibrary": return "通用参数化钢结构库";
                 case "15J401_钢梯": return "15J401 钢梯";
                 case "22J403-1_楼梯栏杆栏板": return "22J403-1 楼梯栏杆栏板";
                 case "02J331_地沟及盖板": return "02J331 地沟及盖板";

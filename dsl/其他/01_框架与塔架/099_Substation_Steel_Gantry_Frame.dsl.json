@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "099_Substation_Steel_Gantry_Frame 变电站钢构构架门架",
+    "displayName": "变电站钢构构架门架 / Substation Steel Gantry Frame",
+    "description": "12m跨×2.4m宽×11.5m高变电站钢构构架门架，含双侧圆管人字柱、角钢格构挂线横梁、避雷线柱及斜向腹杆体系。",
+    "category": "设备框架与塔架厂房 / Frames, Towers & Plant Steel",
+    "complexity": "复杂",
+    "tags": [
+      "batch5",
+      "strict",
+      "parametric",
+      "steel-structure",
+      "substation-gantry",
+      "power-grid",
+      "lattice-beam"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored complete parametric steel structure system using SteelStructureSuite v2.6.0 native types and catalogue sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "SUB-099",
+      "structureType": "SubstationGantryFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 2400,
+        "height": 11500,
+        "subHeight": 2500
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "L100x100x8",
+        "braceSection": "L63x63x6"
+      }
+    }
+  ]
+}

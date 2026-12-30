@@ -33,9 +33,7 @@ namespace SteelStructureSuite.Views
         private CancellationTokenSource _reloadCts;
         private CancellationTokenSource _thumbnailCts;
         private readonly SemaphoreSlim _thumbnailSlots = new SemaphoreSlim(3);
-        private const int PageSize = 24;
         private List<DslLibraryEntry> _filteredEntries = new List<DslLibraryEntry>();
-        private int _pageIndex;
         private int _folderChoiceVersion;
         private string _scanNotice = string.Empty;
         private string _selectedCategoryPath = string.Empty;
@@ -73,19 +71,15 @@ namespace SteelStructureSuite.Views
             _isLoading = true;
             _allEntries = new List<DslLibraryEntry>();
             _filteredEntries = new List<DslLibraryEntry>();
-            _pageIndex = 0;
-            if(PaginationPanel!=null)PaginationPanel.Visibility=Visibility.Collapsed;
             _thumbnailCts?.Cancel();
             LstEntries.ItemsSource = null;
             if (TvCategories != null) TvCategories.ItemsSource = null;
             TxtCount.Text = "加载中";
-            TxtPage.Text = "0 / 0";
             TxtLoading.Text = "正在扫描案例库…";
             _scanNotice = string.Empty;
             TxtStatus.Text = string.Empty;
             LoadingPanel.Visibility = Visibility.Visible;
             LoadingBar.IsIndeterminate = true;
-            BtnPrevPage.IsEnabled = BtnNextPage.IsEnabled = false;
             UpdateButtons();
             var progress = new Progress<DslLibraryScanProgress>(p =>
             {
@@ -115,19 +109,29 @@ namespace SteelStructureSuite.Views
                 _builtInLibraryRoot = result.BuiltIn;
                 _userLibraryRoot = result.User;
                 _unavailableUserLibraryRoot = result.Fallback ? configured : null;
-                TxtUserLibraryPath.Text = _userLibraryRoot;
-                TxtUserLibraryLabel.Text = result.Fallback ? "用户库目录（临时默认）" : "用户库目录";
-                TxtUserLibraryPath.ToolTip = result.Fallback
-                    ? $"保存的目录不可访问：{configured}\n当前临时目录：{_userLibraryRoot}" : _userLibraryRoot;
-                BtnResetUserFolder.IsEnabled = !string.IsNullOrWhiteSpace(configured);
+                if (BtnOpenUserFolder != null)
+                {
+                    BtnOpenUserFolder.ToolTip = result.Fallback
+                        ? $"保存的目录不可访问：{configured}\n当前打开目录：{_userLibraryRoot}"
+                        : $"在资源管理器中打开用户案例库目录：{_userLibraryRoot}";
+                }
                 _allEntries = result.Entries;
                 var treeNodes = DslLibraryService.BuildCategoryTree(_allEntries);
                 if (TvCategories != null) TvCategories.ItemsSource = treeNodes;
-                var cats = new List<string> { "全部分类" };
-                cats.AddRange(_allEntries.Select(e => e.Category).Where(c => !string.IsNullOrWhiteSpace(c))
-                    .Distinct(StringComparer.CurrentCulture).OrderBy(c => c, StringComparer.CurrentCulture));
-                CmbCategory.ItemsSource = cats;
-                CmbCategory.SelectedItem = !string.IsNullOrEmpty(prevCat) && cats.Contains(prevCat) ? prevCat : "全部分类";
+                var catOptions = new List<DslLibraryCategoryNode>();
+                void FlattenTree(IEnumerable<DslLibraryCategoryNode> nodes)
+                {
+                    foreach (var n in nodes)
+                    {
+                        catOptions.Add(n);
+                        if (n.Children.Count > 0) FlattenTree(n.Children);
+                    }
+                }
+                FlattenTree(treeNodes);
+                CmbCategory.DisplayMemberPath = "Label";
+                CmbCategory.SelectedValuePath = "CategoryPath";
+                CmbCategory.ItemsSource = catOptions;
+                CmbCategory.SelectedIndex = 0;
                 _selectedCategoryPath = string.Empty;
                 _updatingFilters = false;
                 _isLoading = false;
@@ -192,10 +196,6 @@ namespace SteelStructureSuite.Views
             if (!string.IsNullOrEmpty(_selectedCategoryPath))
                 rows = rows.Where(e => DslLibraryService.MatchesCategoryPath(e, _selectedCategoryPath));
 
-            string cat = CmbCategory?.SelectedItem as string;
-            if (!string.IsNullOrEmpty(cat) && cat != "全部分类")
-                rows = rows.Where(e => string.Equals(e.Category, cat, StringComparison.CurrentCulture));
-
             string src = (CmbSource?.SelectedItem as ComboBoxItem)?.Content as string;
             if (src == "内置" || src == "用户")
                 rows = rows.Where(e => string.Equals(e.Source, src, StringComparison.Ordinal));
@@ -212,7 +212,6 @@ namespace SteelStructureSuite.Views
             }
 
             _filteredEntries = rows.ToList();
-            _pageIndex = 0;
             if (TxtListHeader != null)
             {
                 string title = string.IsNullOrEmpty(_selectedCategoryPath)
@@ -222,28 +221,19 @@ namespace SteelStructureSuite.Views
             }
             TxtCount.Text = $"{_filteredEntries.Count} 项";
             TxtCount.ToolTip = $"案例库共 {_allEntries.Count} 项";
-            ShowCurrentPage();
+            BindFilteredEntries();
         }
 
-        private void ShowCurrentPage()
+        private void BindFilteredEntries()
         {
             if (_isLoading || _closed) return;
-            int pages = Math.Max(1, (_filteredEntries.Count + PageSize - 1) / PageSize);
-            _pageIndex = Math.Max(0, Math.Min(_pageIndex, pages - 1));
             var old = _thumbnailCts;
             _thumbnailCts = new CancellationTokenSource();
             if (old != null) { old.Cancel(); old.Dispose(); }
-            LstEntries.ItemsSource = _filteredEntries.Skip(_pageIndex * PageSize).Take(PageSize).ToList();
+            LstEntries.ItemsSource = _filteredEntries;
             LstEntries.SelectedIndex = -1;
-            TxtPage.Text = $"{_pageIndex+1} / {pages}";
-            BtnPrevPage.IsEnabled = _pageIndex > 0;
-            BtnNextPage.IsEnabled = _pageIndex + 1 < pages;
-            PaginationPanel.Visibility = pages>1?Visibility.Visible:Visibility.Collapsed;
             UpdateButtons();
         }
-
-        private void OnPrevPageClick(object sender, RoutedEventArgs e) { _pageIndex--; ShowCurrentPage(); }
-        private void OnNextPageClick(object sender, RoutedEventArgs e) { _pageIndex++; ShowCurrentPage(); }
 
         private async void OnThumbnailLoaded(object sender, RoutedEventArgs e)
         {
@@ -315,12 +305,12 @@ namespace SteelStructureSuite.Views
             if (_updatingFilters || _isLoading || _closed) return;
             var node = e.NewValue as DslLibraryCategoryNode;
             _selectedCategoryPath = node == null || node.IsAll ? string.Empty : (node.CategoryPath ?? string.Empty);
-            // 选择树节点时重置顶部扁平分类下拉，避免冲突筛选导致空结果
+            // 与顶部「分类」下拉框双向同步，保持单一筛选口径
             _updatingFilters = true;
             try
             {
                 if (CmbCategory != null && CmbCategory.Items.Count > 0)
-                    CmbCategory.SelectedIndex = 0;
+                    CmbCategory.SelectedValue = _selectedCategoryPath;
             }
             finally { _updatingFilters = false; }
             ApplyFilter();
@@ -329,11 +319,10 @@ namespace SteelStructureSuite.Views
         private void OnFilterChanged(object sender, EventArgs e)
         {
             if (_updatingFilters) return;
-            if (ReferenceEquals(sender, CmbCategory) && !string.IsNullOrEmpty(_selectedCategoryPath))
+            if (ReferenceEquals(sender, CmbCategory))
             {
-                string cat = CmbCategory?.SelectedItem as string;
-                if (!string.IsNullOrEmpty(cat) && cat != "全部分类")
-                    _selectedCategoryPath = string.Empty;
+                var node = CmbCategory?.SelectedItem as DslLibraryCategoryNode;
+                _selectedCategoryPath = node == null || node.IsAll ? string.Empty : (node.CategoryPath ?? string.Empty);
             }
             ApplyFilter();
         }
@@ -361,6 +350,26 @@ namespace SteelStructureSuite.Views
             if (_isLoading || _closed || !(LstEntries?.SelectedItem is DslLibraryEntry sel) || !string.IsNullOrEmpty(sel.LoadError))return;
             SelectedEntry = sel;
             DialogResult = true;
+        }
+
+        private void OnOpenUserFolderClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string dir = !string.IsNullOrWhiteSpace(_userLibraryRoot)
+                    ? _userLibraryRoot
+                    : DslLibraryService.GetUserLibraryRoot();
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = dir,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "无法打开用户目录：" + ex.Message;
+            }
         }
 
         private async void OnChooseUserFolderClick(object sender, RoutedEventArgs e)

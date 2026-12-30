@@ -140,5 +140,12 @@
 
             <Button Grid.Column="2" Content="关闭" MinWidth="84" IsCancel="True" Click="OnCloseClick" />
         </Grid>
+
+        <Border x:Name="LoadingPanel" Grid.Row="1" Background="{StaticResource Brush.SurfaceWhite}" Visibility="Visible">
+            <StackPanel Width="260" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="正在加载组合库…" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <ProgressBar Height="6" IsIndeterminate="True" />
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

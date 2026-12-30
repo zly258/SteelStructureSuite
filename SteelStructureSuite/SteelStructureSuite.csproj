@@ -224,10 +224,6 @@
       <Link>Library\Dsl\library-root.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\dsl\library-categories.json">
-      <Link>Library\Dsl\library-categories.json</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Include="..\dsl\**\*.dsl.json">
       <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

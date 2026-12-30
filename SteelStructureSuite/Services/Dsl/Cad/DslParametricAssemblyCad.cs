@@ -84,6 +84,40 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             return DslJsonCodec.SerializeWithDataContract(actual)==DslJsonCodec.SerializeWithDataContract(expected);
         }
 
+        public static bool TryRead(Database db, ObjectId selected, out ParametricAssemblyRecord record)
+        {
+            record = null;
+            if (db == null || selected.IsNull) return false;
+            try
+            {
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    var solid = tr.GetObject(selected, OpenMode.ForRead) as Solid3d;
+                    string groupId = solid == null ? null : ReadGroup(tr, solid);
+                    if (string.IsNullOrWhiteSpace(groupId)) return false;
+                    var nod = (DBDictionary)tr.GetObject(db.NamedObjectsDictionaryId, OpenMode.ForRead);
+                    if (!nod.Contains(DictionaryName)) return false;
+                    var dict = (DBDictionary)tr.GetObject(nod.GetAt(DictionaryName), OpenMode.ForRead);
+                    if (!dict.Contains(groupId)) return false;
+                    var rec = (Xrecord)tr.GetObject(dict.GetAt(groupId), OpenMode.ForRead);
+                    ParametricAssemblyRecord value;
+                    using (var data = rec.Data)
+                        value = DslJsonCodec.DeserializeWithDataContract<ParametricAssemblyRecord>(
+                            Encoding.UTF8.GetString(Convert.FromBase64String(string.Concat(data.AsArray().Select(x => (string)x.Value)))));
+                    if (value == null || value.GroupId != groupId || value.Handles == null || !value.Handles.Values.Contains(selected.Handle.ToString()))
+                        return false;
+                    record = value;
+                    tr.Commit();
+                    return true;
+                }
+            }
+            catch
+            {
+                record = null;
+                return false;
+            }
+        }
+
         public static ParametricAssemblyRecord Read(Database db,ObjectId selected)
         {
             using(var tr=db.TransactionManager.StartTransaction())

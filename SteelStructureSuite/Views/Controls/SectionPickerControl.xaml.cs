@@ -93,6 +93,20 @@ namespace SteelStructureSuite.Views.Controls
             set => SetValue(FilterShapeTypeProperty, value);
         }
 
+        public static readonly DependencyProperty AllowedSectionNamesProperty =
+            DependencyProperty.Register(
+                nameof(AllowedSectionNames),
+                typeof(IEnumerable<string>),
+                typeof(SectionPickerControl),
+                new PropertyMetadata(null, OnFilterChanged));
+
+        /// <summary>可选：仅允许展示指定截面代号白名单（供参数化 DSL 等受限规格选择使用）；为空表示不限制。</summary>
+        public IEnumerable<string> AllowedSectionNames
+        {
+            get => (IEnumerable<string>)GetValue(AllowedSectionNamesProperty);
+            set => SetValue(AllowedSectionNamesProperty, value);
+        }
+
         /// <summary>当前选中截面的完整定义（未选择时为 null）。</summary>
         public SectionProfile SelectedProfile { get; private set; }
 
@@ -225,9 +239,17 @@ namespace SteelStructureSuite.Views.Controls
             else
                 profiles = SectionCatalogService.GetAllSections();
 
+            HashSet<string> allowed = AllowedSectionNames == null
+                ? null
+                : new HashSet<string>(
+                    AllowedSectionNames.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()),
+                    StringComparer.OrdinalIgnoreCase);
+
             var items = new List<SectionListItem>();
             foreach (SectionProfile p in profiles)
             {
+                if (allowed != null && !allowed.Contains(p.Name))
+                    continue;
                 if (keyword.Length > 0 &&
                     !Contains(p.Name, keyword) &&
                     !Contains(p.ShapeDisplayName, keyword) &&
