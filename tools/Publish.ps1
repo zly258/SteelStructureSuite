@@ -201,6 +201,27 @@ Write-Host "已校验内置 DSL 与预览图配套：$($dslFiles.Count) 个 DSL�
 $dslThumbDst = Join-Path $dslLibraryDst 'Thumbnails'
 New-Item -ItemType Directory -Force -Path $dslThumbDst | Out-Null
 if (Test-Path (Join-Path $root 'images\*.png')) { Copy-Item (Join-Path $root 'images\*.png') $dslThumbDst -Force }
+# 独立 Manifold 精确 HLR 消隐 CLI（零 Python 依赖，仅提取外形）必须随包发布与部署
+$hlrCliSrc = Join-Path $root 'dist\SteelHlrCli'
+$hlrCliExe = Join-Path $hlrCliSrc 'SteelHlrCli.exe'
+if (-not (Test-Path -LiteralPath $hlrCliExe)) {
+    $hlrBuildScript = Join-Path $root 'tools\build_hlr_cli.ps1'
+    if (-not (Test-Path -LiteralPath $hlrBuildScript)) {
+        throw "未找到 SteelHlrCli.exe 且缺少打包脚本：$hlrBuildScript"
+    }
+    Write-Host '未检测到 dist\SteelHlrCli\SteelHlrCli.exe，正在自动打包...' -ForegroundColor Cyan
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $hlrBuildScript
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $hlrCliExe)) {
+        throw 'SteelHlrCli.exe 自动打包失败，已终止发布。'
+    }
+}
+$hlrCliDst = Join-Path $contents 'SteelHlrCli'
+New-Item -ItemType Directory -Force -Path $hlrCliDst | Out-Null
+Copy-Item (Join-Path $hlrCliSrc '*') $hlrCliDst -Recurse -Force
+if (-not (Test-Path -LiteralPath (Join-Path $hlrCliDst 'SteelHlrCli.exe'))) {
+    throw 'SteelHlrCli.exe 复制到 Bundle 失败，已终止发布。'
+}
+Write-Host "已随包纳入独立 HLR 提取器：Contents\SteelHlrCli\SteelHlrCli.exe" -ForegroundColor Green
 # 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green

@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="参数设置"
-        Width="680"
-        Height="560"
-        MinWidth="560"
-        MinHeight="380"
+        Width="920"
+        Height="580"
+        MinWidth="720"
+        MinHeight="420"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         ShowInTaskbar="False"
@@ -36,10 +36,28 @@
             </StackPanel>
         </Border>
 
-        <!-- 统一复用项目封装的 WpfPropertyGridControl（分组折叠 + 底部说明 + 可搜索双下拉截面选择器） -->
-        <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="4">
-            <controls:WpfPropertyGridControl x:Name="PropGrid" />
-        </Border>
+        <!-- 左：根据 DSL 自动生成的三维轴测与尺寸示意图；右：复用项目封装的 WpfPropertyGridControl -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" MinWidth="260" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="1.0*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <controls:DslSchematicControl x:Name="SchematicView" Grid.Column="0" />
+
+            <GridSplitter Grid.Column="1"
+                          Width="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="Transparent"
+                          ResizeBehavior="PreviousAndNext"
+                          Cursor="SizeWE" />
+
+            <Border Grid.Column="2" Style="{StaticResource Panel.Card}" Padding="2">
+                <controls:WpfPropertyGridControl x:Name="PropGrid" />
+            </Border>
+        </Grid>
 
         <TextBlock x:Name="TxtError"
                    Grid.Row="2"

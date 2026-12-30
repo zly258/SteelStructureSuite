@@ -227,6 +227,72 @@ namespace SteelStructureSuite.Views
 
             ResetValues(initialValues);
             BindPropertyGrid();
+            PropGrid.PropertyValueChanged += _ => RefreshSchematic();
+            RefreshSchematic();
+        }
+
+        private void RefreshSchematic()
+        {
+            try
+            {
+                var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
+                string effectiveRecipe = BuildEffectiveRecipeJson(values);
+                string candidateJson = _sourceJson;
+                try
+                {
+                    candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
+                }
+                catch
+                {
+                    // 当前参数越界或尚未完成时，回退用原始 DSL 预览几何外形，避免示意图空白。
+                }
+
+                var report = DslGeometryGate.DryRun(candidateJson, out var plan);
+                if (plan == null && candidateJson != _sourceJson)
+                    DslGeometryGate.DryRun(_sourceJson, out plan);
+
+                var dims = BuildSchematicDimLabels(values);
+                SchematicView?.RenderPlan(plan, dims, report != null && report.CanExecuteGeometry ? "DSL 自动示意（轴测）" : "DSL 示意（当前参数待修正）");
+            }
+            catch
+            {
+                SchematicView?.RenderPlan(null, null, "DSL 自动示意");
+            }
+        }
+
+        private List<DslSchematicControl.DimLabel> BuildSchematicDimLabels(IReadOnlyDictionary<string, string> values)
+        {
+            var list = new List<DslSchematicControl.DimLabel>();
+            if (_recipe?.Parameters == null) return list;
+
+            foreach (var p in _recipe.Parameters)
+            {
+                if (p == null || string.IsNullOrWhiteSpace(p.Name)) continue;
+                string pType = (p.Type ?? string.Empty).ToLowerInvariant();
+                if (pType != "length" && pType != "angle") continue;
+                if (!values.TryGetValue(p.Name, out string raw) || string.IsNullOrWhiteSpace(raw)) continue;
+
+                string label = FormatParameterDisplayName(p);
+                string unit = pType == "length" ? " mm" : "°";
+                string axis = InferAxisHint(p.Name);
+                list.Add(new DslSchematicControl.DimLabel
+                {
+                    Label = label,
+                    ValueText = raw.Trim() + unit,
+                    AxisHint = axis
+                });
+            }
+            return list;
+        }
+
+        private static string InferAxisHint(string paramName)
+        {
+            if (string.IsNullOrWhiteSpace(paramName)) return string.Empty;
+            string n = paramName.ToLowerInvariant();
+            if (n.Contains("height") || n.Contains("rise") || n.Contains("elev") || n.EndsWith("z")) return "Z";
+            if (n.Contains("width") || n.Contains("depth") || n.Contains("row") || n.EndsWith("y")) return "Y";
+            if (n.Contains("span") || n.Contains("length") || n.Contains("run") || n.Contains("bay") || n.EndsWith("x")) return "X";
+            return string.Empty;
         }
 
         private void ResetValues(IReadOnlyDictionary<string, string> initialValues)
@@ -333,6 +399,7 @@ namespace SteelStructureSuite.Views
             TxtError.Visibility = Visibility.Collapsed;
             ResetValues(null);
             BindPropertyGrid();
+            RefreshSchematic();
         }
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)

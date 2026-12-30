@@ -420,8 +420,8 @@ namespace SteelStructureSuite.Views
                 {
                     Label = "截面标高对齐", Category = catGeo, ValueType = typeof(SectionAlignment),
                     ConverterType = typeof(SectionAlignmentConverter),
-                    Description = "中心/顶面(TOS)/底面(BOS)相对目标标高的对齐基准。",
-                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Description = "直线型钢为相对标高(中心/TOS/BOS)；型钢立柱为截面腹板方向(中心/上缘/下缘)对齐基点。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
                     Get = () => Data.SectionAlign, Set = v => Data.SectionAlign = v is SectionAlignment a ? a : SectionAlignment.Center
                 },
                 new StructureParameterModel.FieldSpec
@@ -429,7 +429,7 @@ namespace SteelStructureSuite.Views
                     Label = "型钢放置方向", Category = catGeo, ValueType = typeof(SectionPlacementOrientation),
                     ConverterType = typeof(SectionPlacementOrientationConverter),
                     Description = "控制型钢绕纵轴的放置姿态：侧立 0°、平放 90° 及 180°/270° 翻转。",
-                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
                     Get = () => Data.SectionOrientation, Set = v => { Data.SectionOrientation = v is SectionPlacementOrientation o ? o : SectionPlacementOrientation.Vertical; Data.SectionRollDeg=null; }
                 },
                 new StructureParameterModel.FieldSpec
@@ -530,7 +530,7 @@ namespace SteelStructureSuite.Views
                     Label = "平面基线对齐", Category = catGeo, ValueType = typeof(PlanBaselineAlignment),
                     ConverterType = typeof(PlanBaselineAlignmentConverter),
                     Description = "控制型钢在平面内相对绘制基线的横向对齐：中心/左侧/右侧对齐。",
-                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
                     Get = () => Data.PlanAlign, Set = v => Data.PlanAlign = v is PlanBaselineAlignment pa ? pa : PlanBaselineAlignment.Center
                 },
                 new StructureParameterModel.FieldSpec

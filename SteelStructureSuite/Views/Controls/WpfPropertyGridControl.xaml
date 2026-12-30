@@ -109,34 +109,10 @@
     </UserControl.Resources>
 
     <Grid Background="{x:Static SystemColors.WindowBrush}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <ScrollViewer Grid.Row="0"
-                      VerticalScrollBarVisibility="Auto"
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       Padding="2">
             <StackPanel x:Name="RootCategoriesPanel"/>
         </ScrollViewer>
-
-        <Border Grid.Row="1"
-                Background="{x:Static SystemColors.ControlBrush}"
-                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="8,4">
-            <StackPanel>
-                <TextBlock x:Name="TxtHelpTitle"
-                           Text="参数说明"
-                           FontWeight="SemiBold"
-                           Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                <TextBlock x:Name="TxtHelpDesc"
-                           Text="聚焦参数行查看说明；选型不超过 10 项的参数可直接点选。"
-                           Foreground="{x:Static SystemColors.GrayTextBrush}"
-                           TextWrapping="Wrap"
-                           Margin="0,1,0,0"/>
-            </StackPanel>
-        </Border>
     </Grid>
 </UserControl>

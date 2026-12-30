@@ -146,6 +146,8 @@
     <Compile Include="Services\Drawing\SheetSizeResolver.cs" />
     <Compile Include="Services\Drawing\CalculationSheetLayout.cs" />
     <Compile Include="Services\Drawing\SteelHlrDrawingService.cs" />
+    <Compile Include="Services\Drawing\ManifoldHlrCliClient.cs" />
+    <Compile Include="Services\Drawing\ManifoldHlrAdapter.cs" />
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
     <Compile Include="Services\Drawing\VectorPdfDocument.cs" />
@@ -274,6 +276,7 @@
 
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
+    <Compile Include="Views\Controls\DslSchematicControl.cs" />
     <Compile Include="Views\Controls\ConnectionSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridParameterConverters.cs" />
@@ -575,6 +578,10 @@
     </Reference>
     <Reference Include="AcDbMgd">
       <HintPath>$(AutoCADDir)\AcDbMgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AcDbMgdBrep">
+      <HintPath>$(AutoCADDir)\AcDbMgdBrep.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="AcMgd">

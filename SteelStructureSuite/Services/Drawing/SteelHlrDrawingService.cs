@@ -184,7 +184,8 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 double dx = b.X - a.X, dy = b.Y - a.Y;
                 double len = Math.Sqrt(dx * dx + dy * dy);
-                if (len < 1e-6) return;
+                // 过滤极短毛刺碎线（C# 兜底去噪）
+                if (len < 0.25) return;
 
                 bool hidden = Occluders.Count > 0 && IsMostlyOccluded(a, b, len);
                 _segments.Add(new Seg { A = a, B = b, Hidden = hidden });
@@ -201,8 +202,26 @@ namespace SteelStructureSuite.Services.Drawing
 
             public void AddArc(Point2d center, double radius, double startAngle, double endAngle, bool isFullCircle)
             {
-                if (radius < 1e-4) return;
+                if (radius < 0.15) return;
                 bool hidden = Occluders.Count > 0 && IsArcMostlyOccluded(center, radius, startAngle, endAngle, isFullCircle);
+                // 同圆/同弧去重，消除兜底模式下重复圆孔叠线
+                for (int i = 0; i < _arcs.Count; i++)
+                {
+                    var ex = _arcs[i];
+                    if (Math.Abs(ex.Center.X - center.X) <= 0.3 &&
+                        Math.Abs(ex.Center.Y - center.Y) <= 0.3 &&
+                        Math.Abs(ex.Radius - radius) <= 0.3 &&
+                        ex.IsFullCircle == isFullCircle &&
+                        (isFullCircle || (Math.Abs(ex.StartAngle - startAngle) <= 0.02 && Math.Abs(ex.EndAngle - endAngle) <= 0.02)))
+                    {
+                        if (ex.Hidden && !hidden)
+                        {
+                            ex.Hidden = false;
+                            _arcs[i] = ex;
+                        }
+                        return;
+                    }
+                }
                 _arcs.Add(new ArcItem
                 {
                     Center = center,
@@ -248,15 +267,17 @@ namespace SteelStructureSuite.Services.Drawing
                 return hits >= samples * 0.6;
             }
 
-            /// <summary>合并共线重叠线段并输出原生圆弧/整圆后落笔（高精度容差，避免圆弧/斜线产生锯齿与断口）。</summary>
+            /// <summary>合并共线重叠线段并输出原生圆弧/整圆后落笔（兜底优化：放宽共线合并与短隐藏线去噪）。</summary>
             public void Emit(Transaction tr, BlockTableRecord ms, Point3d basePt, double textH, List<ObjectId> createdIds = null)
             {
                 if (_segments.Count == 0 && _arcs.Count == 0) return;
 
-                double tol = 0.15;
+                double tol = 0.25;
                 List<Seg> visible = Merge(_segments.Where(s => !s.Hidden), tol);
                 List<Seg> hidden = Merge(_segments.Where(s => s.Hidden), tol);
-                hidden = RemoveCovered(hidden, visible, tol);
+                hidden = RemoveCovered(hidden, visible, tol)
+                    .Where(s => s.A.GetDistanceTo(s.B) >= 0.8)
+                    .ToList();
 
                 foreach (Seg seg in visible)
                     EmitSegment(tr, ms, basePt, seg, LayerVisible, createdIds);
@@ -944,6 +965,22 @@ namespace SteelStructureSuite.Services.Drawing
 
                     double cursorX = leftStartX;
 
+                    // 优先调用独立 SteelHlrCli.exe（Manifold 精确消隐，一次提取四视图外形）；失败或未部署时无感回退原 C# 兜底
+                    Dictionary<string, ManifoldHlrCliClient.HlrView2D> manifoldViews = null;
+                    var hlrSw = System.Diagnostics.Stopwatch.StartNew();
+                    bool usedManifold = ManifoldHlrAdapter.TryComputeFourViews(parts3d, p?.Tag ?? "Model", out manifoldViews, out string hlrReason);
+                    hlrSw.Stop();
+                    if (usedManifold)
+                    {
+                        LogHlrEngine($"[HLR] 引擎: SteelHlrCli (Manifold 精确消隐) | 视图: {manifoldViews.Count} | 耗时: {hlrSw.ElapsedMilliseconds} ms | 图号: {p?.Tag}");
+                    }
+                    else
+                    {
+                        LogHlrEngine($"[HLR] 引擎: C# LineBatch (兜底) | 原因: {hlrReason ?? "未知"} | 耗时: {hlrSw.ElapsedMilliseconds} ms | 图号: {p?.Tag}");
+                    }
+                    ManifoldHlrCliClient.HlrView2D TryGetManifoldView(string key)
+                        => manifoldViews != null && manifoldViews.TryGetValue(key, out var mv) ? mv : null;
+
                     if (hasFront)
                     {
                         double frontX = cursorX + dimPad;
@@ -956,7 +993,7 @@ namespace SteelStructureSuite.Services.Drawing
                             frontBounds.Width, frontBounds.Height,
                             isFrontView: true, isSideView: false, isPlanView: false,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, leaderOnFront);
+                            bomRows, leaderOnFront, null, TryGetManifoldView("front"));
                         cursorX = frontX + frontW + frontRightReserve + colGap + extraColGap * 0.45;
                     }
 
@@ -972,7 +1009,7 @@ namespace SteelStructureSuite.Services.Drawing
                             sideBounds.Width, sideBounds.Height,
                             isFrontView: false, isSideView: true, isPlanView: false,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, drawPartLeaders: false);
+                            bomRows, drawPartLeaders: false, axisGridPlan: null, manifoldView: TryGetManifoldView("side"));
                         cursorX = sideX + sideW + gap;
                     }
 
@@ -993,7 +1030,7 @@ namespace SteelStructureSuite.Services.Drawing
                             planBounds.Width, planBounds.Height,
                             isFrontView: false, isSideView: false, isPlanView: true,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, leaderOnPlan, axisGridPlan);
+                            bomRows, leaderOnPlan, axisGridPlan, TryGetManifoldView("plan"));
                     }
 
                     // 右上区：西南等轴测图（严格控制在 [rightTableTop + IsoFloorReserve, innerY1 - margin - IsoCeilReserve] 与左右引线安全边距内，绝不穿出图框！）
@@ -1020,7 +1057,7 @@ namespace SteelStructureSuite.Services.Drawing
                         Point3d isoBase = new Point3d(isoLeft - isoBounds.MinX, isoBottom - isoBounds.MinY, 0);
                         DrawIsometricHlrView(
                             tr, ms, p, parts3d, bomRows, roleToPartNo, isoBase,
-                            options, simSunTextStyleId, textH, leaderOnIso);
+                            options, simSunTextStyleId, textH, leaderOnIso, TryGetManifoldView("iso"));
                     }
 
                     // 国标 A1~A4 标准图框与右下角紧凑标题栏
@@ -1558,6 +1595,111 @@ namespace SteelStructureSuite.Services.Drawing
         /// <summary>
         /// 正立面、侧立面、平面消隐图：绘制真实截面轮廓、翼缘线、中心轴线，并标注准确的设计轴网尺寸（绝不标引线）
         /// </summary>
+        /// <summary>
+        /// 将 SteelHlrCli.exe 输出的精确二维外形图元（直线/原生圆/圆弧/椭圆）按当前视图包围盒对齐后落笔到 CAD 图层。
+        /// 任一异常或空数据安全返回 false，交由原 C# LineBatch 兜底。
+        /// </summary>
+        private static bool EmitManifoldHlrView(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d viewBase,
+            ManifoldHlrCliClient.HlrView2D view,
+            double minViewX,
+            double maxViewX,
+            double minViewY,
+            double maxViewY)
+        {
+            if (view == null) return false;
+            int total = view.Visible.Count + view.Hidden.Count +
+                        view.VisibleArcs.Count + view.HiddenArcs.Count +
+                        view.VisibleEllipses.Count + view.HiddenEllipses.Count;
+            if (total == 0) return false;
+
+            try
+            {
+                double cliW = view.MaxX - view.MinX;
+                double cliH = view.MaxY - view.MinY;
+                double targetW = maxViewX - minViewX;
+                double targetH = maxViewY - minViewY;
+                if (cliW <= 1e-3 || cliH <= 1e-3 || targetW <= 1e-3 || targetH <= 1e-3)
+                    return false;
+
+                double sx = targetW / cliW;
+                double sy = targetH / cliH;
+                double scale = Math.Abs(sx - sy) / Math.Max(sx, sy) < 0.12 ? (sx + sy) * 0.5 : Math.Min(sx, sy);
+                double cliCx = (view.MinX + view.MaxX) * 0.5;
+                double cliCy = (view.MinY + view.MaxY) * 0.5;
+                double dstCx = viewBase.X + (minViewX + maxViewX) * 0.5;
+                double dstCy = viewBase.Y + (minViewY + maxViewY) * 0.5;
+
+                Point3d MapPt(double x, double y) => new Point3d(dstCx + (x - cliCx) * scale, dstCy + (y - cliCy) * scale, 0);
+
+                void EmitSegs(IEnumerable<ManifoldHlrCliClient.HlrSegment2D> segs, string layer)
+                {
+                    foreach (var s in segs)
+                    {
+                        var p0 = MapPt(s.X0, s.Y0);
+                        var p1 = MapPt(s.X1, s.Y1);
+                        if (p0.DistanceTo(p1) < 0.05) continue;
+                        var ln = new Line(p0, p1) { Layer = layer };
+                        ms.AppendEntity(ln);
+                        tr.AddNewlyCreatedDBObject(ln, true);
+                    }
+                }
+
+                void EmitArcs(IEnumerable<ManifoldHlrCliClient.HlrArc2D> arcs, string layer)
+                {
+                    foreach (var a in arcs)
+                    {
+                        double r = a.Radius * scale;
+                        if (r < 0.05) continue;
+                        var center = MapPt(a.Cx, a.Cy);
+                        if (a.IsFullCircle)
+                        {
+                            var cir = new Circle(center, Vector3d.ZAxis, r) { Layer = layer };
+                            ms.AppendEntity(cir);
+                            tr.AddNewlyCreatedDBObject(cir, true);
+                        }
+                        else
+                        {
+                            double sa = a.StartDeg * Math.PI / 180.0;
+                            double ea = a.EndDeg * Math.PI / 180.0;
+                            var arc = new Arc(center, Vector3d.ZAxis, r, sa, ea) { Layer = layer };
+                            ms.AppendEntity(arc);
+                            tr.AddNewlyCreatedDBObject(arc, true);
+                        }
+                    }
+                }
+
+                void EmitEllipses(IEnumerable<ManifoldHlrCliClient.HlrEllipse2D> ellipses, string layer)
+                {
+                    foreach (var e in ellipses)
+                    {
+                        double majLen = Math.Sqrt(e.MajorDx * e.MajorDx + e.MajorDy * e.MajorDy) * scale;
+                        if (majLen < 0.05 || e.Ratio <= 1e-4 || e.Ratio > 1.0) continue;
+                        var center = MapPt(e.Cx, e.Cy);
+                        var majVec = new Vector3d(e.MajorDx * scale, e.MajorDy * scale, 0);
+                        var ell = new Ellipse(center, Vector3d.ZAxis, majVec, e.Ratio, e.StartParam, e.EndParam) { Layer = layer };
+                        ms.AppendEntity(ell);
+                        tr.AddNewlyCreatedDBObject(ell, true);
+                    }
+                }
+
+                EmitSegs(view.Visible, LayerVisible);
+                EmitSegs(view.Hidden, LayerHidden);
+                EmitArcs(view.VisibleArcs, LayerVisible);
+                EmitArcs(view.HiddenArcs, LayerHidden);
+                EmitEllipses(view.VisibleEllipses, LayerVisible);
+                EmitEllipses(view.HiddenEllipses, LayerHidden);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] EmitManifoldHlrView 回退 C#: " + ex.Message);
+                return false;
+            }
+        }
+
         private static void DrawOrthographicHlrView(
             Transaction tr,
             BlockTableRecord ms,
@@ -1582,7 +1724,8 @@ namespace SteelStructureSuite.Services.Drawing
             bool overallOnly = false,
             List<MemberPartBillItem> billItems = null,
             bool drawPartLeaders = false,
-            AxisGridDetailPlan axisGridPlan = null)
+            AxisGridDetailPlan axisGridPlan = null,
+            ManifoldHlrCliClient.HlrView2D manifoldView = null)
         {
             var boxes = new List<ProjectedPart2D>();
             double minViewX = double.MaxValue, maxViewX = double.MinValue;
@@ -1676,7 +1819,10 @@ namespace SteelStructureSuite.Services.Drawing
                 DrawAxisGridPlan(tr, ms, viewBase, axisGridPlan, textH, textStyleId);
             }
 
-            batch.Emit(tr, ms, viewBase, textH);
+            if (!EmitManifoldHlrView(tr, ms, viewBase, manifoldView, minViewX, maxViewX, minViewY, maxViewY))
+            {
+                batch.Emit(tr, ms, viewBase, textH);
+            }
 
             // 非轴测图仅在用户指定（或无轴测图自动回退）时才在当前视图安全避让区标注件号
             if (drawPartLeaders && boxes.Count > 0)
@@ -2697,7 +2843,8 @@ namespace SteelStructureSuite.Services.Drawing
             DrawingGenerationOptions options,
             ObjectId textStyleId,
             double textH,
-            bool drawLeaders = true)
+            bool drawLeaders = true,
+            ManifoldHlrCliClient.HlrView2D manifoldView = null)
         {
             Func<Point3d, Point2d> isoProj = IsoProject;
 
@@ -2784,7 +2931,10 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 DrawIsoMember2D(isoBatch, cur, isoProj, isoCamera);
             }
-            isoBatch.Emit(tr, ms, isoBase, textH);
+            if (!EmitManifoldHlrView(tr, ms, isoBase, manifoldView, minIsoX, maxIsoX, minIsoY, maxIsoY))
+            {
+                isoBatch.Emit(tr, ms, isoBase, textH);
+            }
 
             if (drawLeaders && options.IncludeLeaderAnnotations && isoParts.Count > 0)
             {
@@ -3572,8 +3722,22 @@ namespace SteelStructureSuite.Services.Drawing
                 sumKg.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.96, LayerFrame);
         }
 
+        private static void LogHlrEngine(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message)) return;
+            System.Diagnostics.Trace.TraceInformation(message);
+            try
+            {
+                var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager?.MdiActiveDocument;
+                doc?.Editor?.WriteMessage($"\n{message}\n");
+            }
+            catch
+            {
+            }
+        }
+
         /// <summary>
-        /// 绘制标准国家制图图框 (A1 / A2 / A3 / A4) 及右下角紧凑标题栏
+        /// 绘制标准国家制图图框 (A1 / A2 / A3 / A4) 及右下角 3 行清晰分格标题栏（防文字重叠）
         /// </summary>
         public static void DrawStandardSheetFrameAndTitleBlock(
             Transaction tr,
@@ -3597,46 +3761,74 @@ namespace SteelStructureSuite.Services.Drawing
             // 内图框（装订边 25mm，其余 10mm）
             DrawRectangle2D(tr, ms, origin, borderLeft, borderOther, frameW - borderOther, frameH - borderOther, LayerFrame);
 
-            // 国标右下角紧凑标题栏 (180mm x 32mm * scale)
+            // 国标右下角紧凑标题栏 (180mm x 32mm * scale，保持与上方材料明细表零缝隙共线对齐)
             double tbW = 180.0 * scale;
             double tbH = 32.0 * scale;
+            double splitX = tbW * 0.64;
+            double row1Y = tbH * 0.32;
+            double row2Y = tbH * 0.64;
             Point3d tbMin = origin + new Vector3d(frameW - borderOther - tbW, borderOther, 0);
+
             DrawRectangle2D(tr, ms, tbMin, 0, 0, tbW, tbH, LayerFrame);
-            AppendLine2D(tr, ms, tbMin, 0, tbH * 0.5, tbW, tbH * 0.5, LayerFrame);
-            AppendLine2D(tr, ms, tbMin, tbW * 0.64, 0, tbW * 0.64, tbH, LayerFrame);
+            // 三行横向分隔线
+            AppendLine2D(tr, ms, tbMin, 0, row1Y, tbW, row1Y, LayerFrame);
+            AppendLine2D(tr, ms, tbMin, 0, row2Y, tbW, row2Y, LayerFrame);
+            // 主竖向分隔线（左 64% / 右 36%）
+            AppendLine2D(tr, ms, tbMin, splitX, 0, splitX, tbH, LayerFrame);
+            // 下左行 3 格独立签字栏分隔线（设计 / 校对 / 审核）
+            double signW = splitX / 3.0;
+            AppendLine2D(tr, ms, tbMin, signW, 0, signW, row1Y, LayerFrame);
+            AppendLine2D(tr, ms, tbMin, signW * 2.0, 0, signW * 2.0, row1Y, LayerFrame);
 
-            double leftPad = Math.Min(1.2 * textH, tbW * 0.03);
-            double leftMaxW = Math.Max(20.0 * scale, tbW * 0.64 - leftPad * 2.0);
-            double rightPad = Math.Min(1.0 * textH, tbW * 0.025);
-            double rightMaxW = Math.Max(16.0 * scale, tbW * 0.36 - rightPad * 2.0);
+            double padX = Math.Min(0.9 * textH, tbW * 0.022);
+            double leftMaxW = Math.Max(18.0 * scale, splitX - padX * 2.0);
+            double rightMaxW = Math.Max(14.0 * scale, (tbW - splitX) - padX * 2.0);
+            double signMaxW = Math.Max(10.0 * scale, signW - padX * 1.6);
 
+            double r0TextH = textH * 0.80;
+            double r1TextH = textH * 0.82;
+            double r2TextH = textH * 0.92;
+            double yRow2 = row2Y + ((tbH - row2Y) - r2TextH) * 0.5;
+            double yRow1 = row1Y + ((row2Y - row1Y) - r1TextH) * 0.5;
+            double yRow0 = (row1Y - r0TextH) * 0.5;
+
+            // 上行：图名 | 图号
             string projPrefix = !string.IsNullOrWhiteSpace(options?.ProjectName) ? $"[{options.ProjectName.Trim()}] " : string.Empty;
             string captionLine = projPrefix + (sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
-            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(leftPad, tbH * 0.62, 0),
-                captionLine, textStyleId, textH * 0.96, LayerFrame, leftMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX, yRow2, 0),
+                captionLine, textStyleId, r2TextH, LayerFrame, leftMaxW);
 
-            var signParts = new List<string>();
-            if (!string.IsNullOrWhiteSpace(options?.Designer)) signParts.Add($"设计:{options.Designer.Trim()}");
-            if (!string.IsNullOrWhiteSpace(options?.Reviewer)) signParts.Add($"校对:{options.Reviewer.Trim()}");
-            if (!string.IsNullOrWhiteSpace(options?.Approver)) signParts.Add($"审核:{options.Approver.Trim()}");
-            string signSuffix = signParts.Count > 0 ? ("  " + string.Join(" ", signParts)) : string.Empty;
+            string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
+                ? $"{options.DrawingNoPrefix.Trim()}{p.Tag}"
+                : (p?.Tag ?? string.Empty);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow2, 0),
+                $"图号: {drawNo}", textStyleId, r1TextH, LayerFrame, rightMaxW);
 
+            // 中行：主材 | 图幅与比例
             string defaultMat = p.StructureType == ParametricStructureType.SteelPlate
                 ? $"{p.PrimarySectionDisplayName} ({p.Material})"
                 : $"{p.ColumnSection} / {p.BeamSection} ({p.Material})";
             string matLine = string.IsNullOrWhiteSpace(materialSummary)
                 ? $"主材: {defaultMat}"
                 : $"主材: {materialSummary}";
-            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(leftPad, tbH * 0.16, 0),
-                matLine + signSuffix, textStyleId, textH * 0.84, LayerFrame, leftMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX, yRow1, 0),
+                matLine, textStyleId, r1TextH, LayerFrame, leftMaxW);
 
-            string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
-                ? $"{options.DrawingNoPrefix.Trim()}{p.Tag}  "
-                : string.Empty;
-            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.64 + rightPad, tbH * 0.62, 0),
-                $"{drawNo}图幅: {sheetSizeName} 1:{scale:0.#}", textStyleId, textH * 0.88, LayerFrame, rightMaxW);
-            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.64 + rightPad, tbH * 0.16, 0),
-                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.88, LayerFrame, rightMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow1, 0),
+                $"图幅: {sheetSizeName}   比例: 1:{scale:0.#}", textStyleId, r1TextH, LayerFrame, rightMaxW);
+
+            // 下行：设计 / 校对 / 审核（独立分格，互不重叠） | 日期
+            string designer = string.IsNullOrWhiteSpace(options?.Designer) ? "-" : options.Designer.Trim();
+            string reviewer = string.IsNullOrWhiteSpace(options?.Reviewer) ? "-" : options.Reviewer.Trim();
+            string approver = string.IsNullOrWhiteSpace(options?.Approver) ? "-" : options.Approver.Trim();
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX * 0.8, yRow0, 0),
+                $"设计: {designer}", textStyleId, r0TextH, LayerFrame, signMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(signW + padX * 0.8, yRow0, 0),
+                $"校对: {reviewer}", textStyleId, r0TextH, LayerFrame, signMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(signW * 2.0 + padX * 0.8, yRow0, 0),
+                $"审核: {approver}", textStyleId, r0TextH, LayerFrame, signMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow0, 0),
+                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, r0TextH, LayerFrame, rightMaxW);
         }
 
         private static string ResolveCommonAssemblyGroupName(IList<SteelStructureParams> structures)
@@ -3883,14 +4075,17 @@ namespace SteelStructureSuite.Services.Drawing
             if (maxWidth > 1.0 && estW > maxWidth)
             {
                 double ratio = maxWidth / estW;
-                if (ratio >= 0.62)
+                if (ratio >= 0.60)
                 {
-                    wf = Math.Max(0.50, 0.80 * ratio);
+                    wf = Math.Max(0.45, 0.80 * ratio);
                 }
                 else
                 {
-                    wf = 0.55;
-                    fitH = Math.Max(height * 0.60, height * (maxWidth / Math.Max(1.0, estW * (wf / 0.80))));
+                    wf = 0.50;
+                    fitH = Math.Max(height * 0.35, height * (maxWidth / Math.Max(1.0, estW * (wf / 0.80))));
+                    double reEst = EstimateSimSunTextWidth(text, fitH) * (wf / 0.80);
+                    if (reEst > maxWidth)
+                        wf = Math.Max(0.32, wf * (maxWidth / reEst));
                 }
             }
             DBText txt = new DBText();

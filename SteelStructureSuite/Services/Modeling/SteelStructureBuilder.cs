@@ -802,24 +802,27 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
                     double top = p.BaseType == ColumnBaseType.None ? h : Math.Max(h, th + 100.0);
+                    double alignX = GetSectionAlignOffset(p, colSec);
+                    double alignY = GetPlanBaselineOffset(p, colSec);
+                    var basePt = new Point3d(alignX, alignY, 0);
                     // 底部与顶部真实截面轮廓 + 中心轴线 + 4 条竖向包络棱线
                     SectionSolidBuilder.GetMemberAxes(Vector3d.ZAxis,SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p),out var colX,out var colY,out _);
-                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), colX,colY);
-                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, top), colX,colY);
-                    addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, top));
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(alignX, alignY, th), colX,colY);
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(alignX, alignY, top), colX,colY);
+                    addSeg(basePt, new Point3d(alignX, alignY, top));
                     double hh = Math.Max(15.0, colSec.H * 0.5);
                     double hb = Math.Max(10.0, colSec.B * 0.5);
                     foreach (double sx in new[] { -hh, hh })
                     {
                         foreach (double sy in new[] { -hb, hb })
                         {
-                            addSeg(new Point3d(0,0,th)+colX*sx+colY*sy, new Point3d(0,0,top)+colX*sx+colY*sy);
+                            addSeg(new Point3d(alignX,alignY,th)+colX*sx+colY*sy, new Point3d(alignX,alignY,top)+colX*sx+colY*sy);
                         }
                     }
 
                     if (p.BaseType != ColumnBaseType.None)
                     {
-                        AddColumnBaseWireframe(addSeg, Point3d.Origin, colSec, p);
+                        AddColumnBaseWireframe(addSeg, basePt, colSec, p);
                     }
                     break;
                 }
@@ -3049,18 +3052,21 @@ namespace SteelStructureSuite.Services.Modeling
         {
             double plateT = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
             double top = p.BaseType == ColumnBaseType.None ? height : Math.Max(height, plateT + 100.0);
+            double alignX = GetSectionAlignOffset(p, mainProf);
+            double alignY = GetPlanBaselineOffset(p, mainProf);
+            var colBasePt = new Point3d(alignX, alignY, 0);
             var preferred=SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p);
-            if(p.MemberTaperEndDiameterMm.HasValue)AddTaperedPipe(parts,"型钢立柱",mainProf,new Point3d(0,0,plateT),new Point3d(0,0,top),p,preferred);
+            if(p.MemberTaperEndDiameterMm.HasValue)AddTaperedPipe(parts,"型钢立柱",mainProf,new Point3d(alignX,alignY,plateT),new Point3d(alignX,alignY,top),p,preferred);
             else
             {
-                AddMember(parts, "型钢立柱", mainProf,new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
+                AddMember(parts, "型钢立柱", mainProf,new Point3d(alignX, alignY, plateT), new Point3d(alignX, alignY, top),preferred);
                 ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferred);
                 ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferred);
             }
 
             if (p.BaseType != ColumnBaseType.None)
             {
-                ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+                ColumnBaseBuilder.AddColumnBase(parts, colBasePt, mainProf, p);
             }
         }
 
@@ -4110,11 +4116,11 @@ namespace SteelStructureSuite.Services.Modeling
             return result;
         }
 
-        /// <summary>截面基准对齐：Top 时构件整体下移半高，使顶面贴合目标标高；Bottom 反之（平放时按旋转后有效高度 B 计算）。</summary>
+        /// <summary>截面基准对齐：Top 时构件整体下移半高，使顶面贴合目标标高；Bottom 反之（平放时按旋转后有效高度 B 计算）。立柱时沿截面腹板方向对齐基点。</summary>
         public static double GetSectionAlignOffset(SteelStructureParams p, SectionProfile prof)
         {
             if (p == null || prof == null) return 0.0;
-            if (p.StructureType != ParametricStructureType.LinearSteelMember) return 0.0;
+            if (p.StructureType != ParametricStructureType.LinearSteelMember && p.StructureType != ParametricStructureType.SteelColumn) return 0.0;
             double effH = SectionSolidBuilder.IsFlatOrientation(p.SectionOrientation) ? prof.B : prof.H;
             switch (p.SectionAlign)
             {
@@ -4124,11 +4130,11 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
-        /// <summary>平面基线横向对齐偏移（沿构件局部 +Y 左法向）：Left 时基线贴左边缘，Right 时基线贴右边缘。</summary>
+        /// <summary>平面基线横向对齐偏移（沿构件局部 +Y 左法向）：Left 时基线贴左边缘，Right 时基线贴右边缘。立柱时沿翼缘方向对齐基点。</summary>
         public static double GetPlanBaselineOffset(SteelStructureParams p, SectionProfile prof)
         {
             if (p == null || prof == null) return 0.0;
-            if (p.StructureType != ParametricStructureType.LinearSteelMember) return 0.0;
+            if (p.StructureType != ParametricStructureType.LinearSteelMember && p.StructureType != ParametricStructureType.SteelColumn) return 0.0;
             double effB = SectionSolidBuilder.IsFlatOrientation(p.SectionOrientation) ? prof.H : prof.B;
             switch (p.PlanAlign)
             {

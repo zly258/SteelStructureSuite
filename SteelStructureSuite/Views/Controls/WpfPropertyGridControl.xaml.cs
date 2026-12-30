@@ -139,8 +139,6 @@ namespace SteelStructureSuite.Views.Controls
                 Background = Brushes.Transparent
             };
 
-            rowBorder.MouseEnter += (_, __) => ShowHelp(spec);
-
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(labelWidth) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
@@ -273,9 +271,6 @@ namespace SteelStructureSuite.Views.Controls
                 }
             };
 
-            typePicker.GotFocus += (_, __) => ShowHelp(spec);
-            specPicker.GotFocus += (_, __) => ShowHelp(spec);
-
             Grid.SetColumn(typePicker, 0);
             Grid.SetColumn(specPicker, 2);
             panel.Children.Add(typePicker);
@@ -327,7 +322,6 @@ namespace SteelStructureSuite.Views.Controls
                     VerticalContentAlignment = VerticalAlignment.Center,
                     ToolTip = opt.Display
                 };
-                rb.GotFocus += (_, __) => ShowHelp(spec);
                 rb.Checked += (_, __) =>
                 {
                     if (_isBinding || spec.ReadOnly) return;
@@ -370,8 +364,6 @@ namespace SteelStructureSuite.Views.Controls
                 VerticalContentAlignment = VerticalAlignment.Center
             };
 
-            rbYes.GotFocus += (_, __) => ShowHelp(spec);
-            rbNo.GotFocus += (_, __) => ShowHelp(spec);
             rbYes.Checked += (_, __) =>
             {
                 if (_isBinding || spec.ReadOnly) return;
@@ -426,7 +418,6 @@ namespace SteelStructureSuite.Views.Controls
             if (matched != null)
                 cmb.SelectedItem = matched;
 
-            cmb.GotFocus += (_, __) => ShowHelp(spec);
             cmb.SelectionChanged += (_, __) =>
             {
                 if (_isBinding || spec.ReadOnly) return;
@@ -503,7 +494,6 @@ namespace SteelStructureSuite.Views.Controls
                 }
             }
 
-            tb.GotFocus += (_, __) => ShowHelp(spec);
             tb.LostFocus += (_, __) => Commit();
             tb.KeyDown += (_, e) =>
             {
@@ -515,15 +505,6 @@ namespace SteelStructureSuite.Views.Controls
             };
 
             return tb;
-        }
-
-        private void ShowHelp(StructureParameterModel.FieldSpec spec)
-        {
-            if (TxtHelpTitle == null || TxtHelpDesc == null || spec == null) return;
-            TxtHelpTitle.Text = spec.Label ?? "参数说明";
-            TxtHelpDesc.Text = string.IsNullOrWhiteSpace(spec.Description)
-                ? "修改后即时同步参数与左侧三维示意图。"
-                : spec.Description;
         }
 
         private void NotifyChanged(StructureParameterModel.FieldSpec spec)
