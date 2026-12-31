@@ -220,6 +220,103 @@ def point_segment_distance(p, a, b):
     return math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
 
 
+def _edge_arc(a, b, bulge):
+    """把带凸度 bulge 的轮廓边转为圆弧描述 (cx, cy, radius, start, sweep)；直线返回 None。"""
+    if not isinstance(bulge, (int, float)) or isinstance(bulge, bool) or not math.isfinite(bulge) or abs(bulge) < 1e-10:
+        return None
+    if abs(bulge) > 1.0 + 1e-9:
+        return None
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    t = 4.0 * math.atan(max(-1.0, min(1.0, bulge)))
+    if abs(abs(t) - math.pi) < 1e-9:
+        cx, cy = mx, my
+    else:
+        k = 1.0 / (2.0 * math.tan(t / 2.0))
+        cx, cy = mx - dy * k, my + dx * k
+    radius = math.hypot(a[0] - cx, a[1] - cy)
+    return (cx, cy, radius, math.atan2(a[1] - cy, a[0] - cx), t)
+
+
+def _arc_contains_angle(arc, px, py, tol=1e-9):
+    cx, cy, radius, start, sweep = arc
+    ang = math.atan2(py - cy, px - cx)
+    sign = 1.0 if sweep >= 0 else -1.0
+    d = (sign * (ang - start)) % (2.0 * math.pi)
+    if d > 2.0 * math.pi - 1e-10:
+        d = 0.0
+    return d <= abs(sweep) + tol / max(radius, 1e-12)
+
+
+def _point_bulged_distance(p, profile, bulges):
+    """点到可能带凸度圆弧轮廓边界的最小距离。"""
+    n = len(profile)
+    best = float("inf")
+    for k in range(n):
+        a, b = profile[k], profile[(k + 1) % n]
+        bulge = bulges[k] if isinstance(bulges, list) and k < len(bulges) else 0
+        arc = _edge_arc(a, b, bulge)
+        if arc is None:
+            best = min(best, point_segment_distance(p, a, b))
+            continue
+        cx, cy, radius, _start, _sweep = arc
+        if _arc_contains_angle(arc, p[0], p[1]):
+            best = min(best, abs(math.hypot(p[0] - cx, p[1] - cy) - radius))
+        else:
+            best = min(best, math.hypot(p[0] - a[0], p[1] - a[1]),
+                       math.hypot(p[0] - b[0], p[1] - b[1]))
+    return best
+
+
+def point_on_bulged_polygon(profile, bulges, pt):
+    """点是否位于（可带凸度圆弧的）轮廓内部或边界上。"""
+    n = len(profile)
+    px, py = pt[0], pt[1]
+    for k in range(n):
+        a, b = profile[k], profile[(k + 1) % n]
+        bulge = bulges[k] if isinstance(bulges, list) and k < len(bulges) else 0
+        if _edge_arc(a, b, bulge) is None:
+            if on_segment(a, b, pt):
+                return True
+            continue
+        arc = _edge_arc(a, b, bulge)
+        cx, cy, radius, _start, _sweep = arc
+        if _arc_contains_angle(arc, px, py) and abs(math.hypot(px - cx, py - cy) - radius) <= 1e-8:
+            return True
+    # 对水平射线做微小扰动，避免射线恰好穿过顶点或圆弧象限点时重复计数
+    yy = py
+    for i in range(1, 17):
+        test = py + 1e-5 * i / 16.0
+        if all(abs(test - profile[j][1]) >= 1e-10 for j in range(n)):
+            arcs = [_edge_arc(profile[j], profile[(j + 1) % n],
+                              bulges[j] if isinstance(bulges, list) and j < len(bulges) else 0)
+                    for j in range(n)]
+            if all(a is None or (abs(test - (a[1] - a[2])) >= 1e-10 and abs(test - (a[1] + a[2])) >= 1e-10)
+                   for a in arcs):
+                yy = test
+                break
+    inside = False
+    for k in range(n):
+        a, b = profile[k], profile[(k + 1) % n]
+        bulge = bulges[k] if isinstance(bulges, list) and k < len(bulges) else 0
+        arc = _edge_arc(a, b, bulge)
+        if arc is None:
+            if (a[1] > yy) != (b[1] > yy):
+                x = a[0] + (b[0] - a[0]) * (yy - a[1]) / (b[1] - a[1])
+                if x > px:
+                    inside = not inside
+            continue
+        cx, cy, radius, _start, _sweep = arc
+        dy = yy - cy
+        if abs(dy) >= radius:
+            continue
+        dx = math.sqrt(radius * radius - dy * dy)
+        for xx in (cx - dx, cx + dx):
+            if xx > px and _arc_contains_angle(arc, xx, yy):
+                inside = not inside
+    return inside
+
+
 def check_simple_polygon(points, path, reporter: Reporter, label="profile", require_ccw=True):
     """严格边对边检查：重复顶点、非相邻边相交/相切/重叠、零面积及（默认）逆时针绕向。"""
     n = len(points) if isinstance(points, list) else 0
@@ -390,10 +487,10 @@ def _check_profile_extrusion(node, path, reporter: Reporter, contract):
                 continue
             center = [h[0], h[1]]
             radius = h[2] / 2.0
-            if not point_on_polygon(profile, center):
+            bulges = p.get("profileBulges")
+            if not point_on_bulged_polygon(profile, bulges, center):
                 reporter.fail(f"{path}.profileExtrusion.holes[{i}]", "PE-008", f"holes[{i}] 圆心位于轮廓外")
-            min_d = min(point_segment_distance(center, profile[k], profile[(k + 1) % len(profile)])
-                        for k in range(len(profile)))
+            min_d = _point_bulged_distance(center, profile, bulges)
             if min_d <= radius + 0.005:
                 reporter.fail(f"{path}.profileExtrusion.holes[{i}]", "PE-009",
                               f"holes[{i}] 与轮廓相切或越界（净距 {min_d:.4f} <= 半径 {radius:.4f}）")

@@ -178,7 +178,7 @@
         "mode": "world",
         "origin": [
           0.0,
-          -62.0,
+          -45.5,
           686.0
         ],
         "rotationDeg": 0.0
@@ -209,7 +209,7 @@
         "mode": "world",
         "origin": [
           0.0,
-          62.0,
+          45.5,
           686.0
         ],
         "rotationDeg": 0.0

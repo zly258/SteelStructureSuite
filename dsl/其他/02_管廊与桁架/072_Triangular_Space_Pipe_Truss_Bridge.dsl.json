@@ -18,7 +18,8 @@
       "length": "mm",
       "angle": "deg"
     },
-    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+    "designReview": "NotEvaluated. Geometry reference model without design load certification.",
+    "validationStatus": "connectivity-fixed-geometry"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -66,7 +67,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 122.0
+        "height": 122.5
       },
       "sections": {
         "columnSection": "HW250x250x9x14"
@@ -116,7 +117,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 122.0
+        "height": 122.5
       },
       "sections": {
         "columnSection": "HW250x250x9x14"
@@ -130,1429 +131,2890 @@
     {
       "id": "BC_0",
       "tag": "BC_0",
-      "structureType": "LinearSteelMember",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          60.0,
+          0.0,
           0.0,
           260.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
       }
     },
     {
       "id": "TC_0_0",
       "tag": "TC_0_0",
-      "structureType": "LinearSteelMember",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          60.0,
+          0.0,
           -1200.0,
           2460.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_0",
-      "tag": "WD1_0_0",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          199.611,
-          -119.766,
-          479.572
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
         ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_0",
-      "tag": "WD2_0_0",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          2199.611,
-          -1080.234,
-          2240.428
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
         ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
       }
     },
     {
       "id": "TC_1_0",
       "tag": "TC_1_0",
-      "structureType": "LinearSteelMember",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          60.0,
+          0.0,
           1200.0,
           2460.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_0",
-      "tag": "WD1_1_0",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          199.611,
-          119.766,
-          479.572
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
         ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_0",
-      "tag": "WD2_1_0",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          2199.611,
-          1080.234,
-          2240.428
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
         ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
       }
     },
     {
       "id": "BC_1",
       "tag": "BC_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4060.0,
-          0.0,
-          260.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_0_1",
-      "tag": "TC_0_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4060.0,
-          -1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_1",
-      "tag": "WD1_0_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4199.611,
-          -119.766,
-          479.572
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_1",
-      "tag": "WD2_0_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6199.611,
-          -1080.234,
-          2240.428
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TC_1_1",
-      "tag": "TC_1_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4060.0,
-          1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_1",
-      "tag": "WD1_1_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4199.611,
-          119.766,
-          479.572
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_1",
-      "tag": "WD2_1_1",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6199.611,
-          1080.234,
-          2240.428
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "BC_2",
-      "tag": "BC_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          8060.0,
-          0.0,
-          260.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_0_2",
-      "tag": "TC_0_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          8060.0,
-          -1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_2",
-      "tag": "WD1_0_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          8199.611,
-          -119.766,
-          479.572
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_2",
-      "tag": "WD2_0_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          10199.611,
-          -1080.234,
-          2240.428
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TC_1_2",
-      "tag": "TC_1_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          8060.0,
-          1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_2",
-      "tag": "WD1_1_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          8199.611,
-          119.766,
-          479.572
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_2",
-      "tag": "WD2_1_2",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          10199.611,
-          1080.234,
-          2240.428
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "BC_3",
-      "tag": "BC_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12060.0,
-          0.0,
-          260.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_0_3",
-      "tag": "TC_0_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12060.0,
-          -1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_3",
-      "tag": "WD1_0_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12199.611,
-          -119.766,
-          479.572
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_3",
-      "tag": "WD2_0_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          14199.611,
-          -1080.234,
-          2240.428
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TC_1_3",
-      "tag": "TC_1_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12060.0,
-          1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_3",
-      "tag": "WD1_1_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12199.611,
-          119.766,
-          479.572
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_3",
-      "tag": "WD2_1_3",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          14199.611,
-          1080.234,
-          2240.428
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "BC_4",
-      "tag": "BC_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          16060.0,
-          0.0,
-          260.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_0_4",
-      "tag": "TC_0_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          16060.0,
-          -1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_4",
-      "tag": "WD1_0_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          16199.611,
-          -119.766,
-          479.572
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_4",
-      "tag": "WD2_0_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          18199.611,
-          -1080.234,
-          2240.428
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TC_1_4",
-      "tag": "TC_1_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          16060.0,
-          1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_4",
-      "tag": "WD1_1_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          16199.611,
-          119.766,
-          479.572
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_4",
-      "tag": "WD2_1_4",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          18199.611,
-          1080.234,
-          2240.428
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "BC_5",
-      "tag": "BC_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          20060.0,
-          0.0,
-          260.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P219x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_0_5",
-      "tag": "TC_0_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          20060.0,
-          -1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_0_5",
-      "tag": "WD1_0_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          20199.611,
-          -119.766,
-          479.572
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_0_5",
-      "tag": "WD2_0_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          22199.611,
-          -1080.234,
-          2240.428
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TC_1_5",
-      "tag": "TC_1_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          20060.0,
-          1200.0,
-          2460.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3880.0
-      },
-      "sections": {
-        "columnSection": "P168x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "WD1_1_5",
-      "tag": "WD1_1_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          20199.611,
-          119.766,
-          479.572
-        ],
-        "rotationDeg": 30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1760.857
-      }
-    },
-    {
-      "id": "WD2_1_5",
-      "tag": "WD2_1_5",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          22199.611,
-          1080.234,
-          2240.428
-        ],
-        "rotationDeg": -30.964
-      },
-      "geometry": {
-        "span": 1866.813
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1760.857
-      }
-    },
-    {
-      "id": "TS_0",
-      "tag": "TS_0",
-      "structureType": "LinearSteelMember",
-      "material": "UNSPECIFIED",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          -1100.0,
-          2460.0
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 2200.0
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TS_1",
-      "tag": "TS_1",
-      "structureType": "LinearSteelMember",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           4000.0,
-          -1100.0,
-          2460.0
+          0.0,
+          260.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
       }
     },
     {
-      "id": "TS_2",
-      "tag": "TS_2",
-      "structureType": "LinearSteelMember",
+      "id": "TC_0_1",
+      "tag": "TC_0_1",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          -1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TC_1_1",
+      "tag": "TC_1_1",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "BC_2",
+      "tag": "BC_2",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           8000.0,
-          -1100.0,
-          2460.0
+          0.0,
+          260.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
       }
     },
     {
-      "id": "TS_3",
-      "tag": "TS_3",
-      "structureType": "LinearSteelMember",
+      "id": "TC_0_2",
+      "tag": "TC_0_2",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          -1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TC_1_2",
+      "tag": "TC_1_2",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "BC_3",
+      "tag": "BC_3",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           12000.0,
-          -1100.0,
-          2460.0
+          0.0,
+          260.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
       }
     },
     {
-      "id": "TS_4",
-      "tag": "TS_4",
-      "structureType": "LinearSteelMember",
+      "id": "TC_0_3",
+      "tag": "TC_0_3",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          -1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TC_1_3",
+      "tag": "TC_1_3",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "BC_4",
+      "tag": "BC_4",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           16000.0,
-          -1100.0,
-          2460.0
+          0.0,
+          260.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
-      },
-      "sections": {
-        "columnSection": "P114x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
       }
     },
     {
-      "id": "TS_5",
-      "tag": "TS_5",
-      "structureType": "LinearSteelMember",
+      "id": "TC_0_4",
+      "tag": "TC_0_4",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000.0,
+          -1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TC_1_4",
+      "tag": "TC_1_4",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000.0,
+          1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "BC_5",
+      "tag": "BC_5",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           20000.0,
-          -1100.0,
+          0.0,
+          260.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 219.0,
+        "wallThicknessMm": 8.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "底弦圆管"
+      }
+    },
+    {
+      "id": "TC_0_5",
+      "tag": "TC_0_5",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20000.0,
+          -1200.0,
           2460.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TC_1_5",
+      "tag": "TC_1_5",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20000.0,
+          1200.0,
+          2460.0
+        ],
+        "rotationDeg": 0
       },
-      "sections": {
-        "columnSection": "P114x6"
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4000.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 168.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦圆管"
+      }
+    },
+    {
+      "id": "TS_0",
+      "tag": "TS_0",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "TS_1",
+      "tag": "TS_1",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "TS_2",
+      "tag": "TS_2",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "TS_3",
+      "tag": "TS_3",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "TS_4",
+      "tag": "TS_4",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "TS_5",
+      "tag": "TS_5",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20000.0,
+          -1116.0,
+          2460.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
       }
     },
     {
       "id": "TS_6",
       "tag": "TS_6",
-      "structureType": "LinearSteelMember",
+      "structureType": "CircularTubePath",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
           24000.0,
-          -1100.0,
+          -1116.0,
           2460.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 2200.0
+      "circularTubePath": {
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2232.0,
+            0.0
+          ]
+        ],
+        "cornerRadiiMm": [],
+        "outerDiameterMm": 114.0,
+        "wallThicknessMm": 6.0,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "上弦横撑圆管"
+      }
+    },
+    {
+      "id": "WD1_0_0",
+      "tag": "WD1_0_0",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          44.56044692447844,
+          -51.17926256813109,
+          309.3506949688599
+        ],
+        "rotationDeg": 0.0
       },
-      "sections": {
-        "columnSection": "P114x6"
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3135.8523314830304,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "BC_0",
+          "TC_0_0"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_0",
+      "tag": "WD2_0_0",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
       },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_0",
+          "BC_1",
+          "BC_0"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_0",
+      "tag": "WD1_1_0",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          44.56044692447844,
+          51.17926256813109,
+          309.3506949688599
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3135.8523314830304,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "BC_0",
+          "TC_1_0"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_0",
+      "tag": "WD2_1_0",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_0",
+          "BC_1",
+          "BC_0"
+        ]
+      }
+    },
+    {
+      "id": "WD1_0_1",
+      "tag": "WD1_0_1",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          -25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_1",
+          "BC_0",
+          "BC_1"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_1",
+      "tag": "WD2_0_1",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_1",
+          "BC_2",
+          "BC_1"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_1",
+      "tag": "WD1_1_1",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_1",
+          "BC_0",
+          "BC_1"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_1",
+      "tag": "WD2_1_1",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_1",
+          "BC_2",
+          "BC_1"
+        ]
+      }
+    },
+    {
+      "id": "WD1_0_2",
+      "tag": "WD1_0_2",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          -25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_2",
+          "BC_1",
+          "BC_2"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_2",
+      "tag": "WD2_0_2",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_2",
+          "BC_3",
+          "BC_2"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_2",
+      "tag": "WD1_1_2",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_2",
+          "BC_1",
+          "BC_2"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_2",
+      "tag": "WD2_1_2",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_2",
+          "BC_3",
+          "BC_2"
+        ]
+      }
+    },
+    {
+      "id": "WD1_0_3",
+      "tag": "WD1_0_3",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          -25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_3",
+          "BC_2",
+          "BC_3"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_3",
+      "tag": "WD2_0_3",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_3",
+          "BC_4",
+          "BC_3"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_3",
+      "tag": "WD1_1_3",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_3",
+          "BC_2",
+          "BC_3"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_3",
+      "tag": "WD2_1_3",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_3",
+          "BC_4",
+          "BC_3"
+        ]
+      }
+    },
+    {
+      "id": "WD1_0_4",
+      "tag": "WD1_0_4",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000.0,
+          -25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_4",
+          "BC_3",
+          "BC_4"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_4",
+      "tag": "WD2_0_4",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_4",
+          "BC_5",
+          "BC_4"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_4",
+      "tag": "WD1_1_4",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000.0,
+          25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_4",
+          "BC_3",
+          "BC_4"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_4",
+      "tag": "WD2_1_4",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_4",
+          "BC_5",
+          "BC_4"
+        ]
+      }
+    },
+    {
+      "id": "WD1_0_5",
+      "tag": "WD1_0_5",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20000.0,
+          -25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_5",
+          "BC_4",
+          "BC_5"
+        ]
+      }
+    },
+    {
+      "id": "WD2_0_5",
+      "tag": "WD2_0_5",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22000.0,
+          -1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          -0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3135.8523314830304,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_5",
+          "BC_5"
+        ]
+      }
+    },
+    {
+      "id": "WD1_1_5",
+      "tag": "WD1_1_5",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20000.0,
+          25.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          -0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          -0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          0.3663503940852215,
+          0.6906094662968219
+        ],
+        "lengthMm": 3207.3119586345197,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_5",
+          "BC_4",
+          "BC_5"
+        ]
+      }
+    },
+    {
+      "id": "WD2_1_5",
+      "tag": "WD2_1_5",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22000.0,
+          1200.0,
+          2475.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            57.0,
+            0.0
+          ],
+          [
+            0.0,
+            57.0
+          ],
+          [
+            -57.0,
+            0.0
+          ],
+          [
+            0.0,
+            -57.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            102.0
+          ]
+        ],
+        "axisX": [
+          0.5103392469216234,
+          0.8599607810990042,
+          0.004616061422987354
+        ],
+        "axisY": [
+          0.5922059601495483,
+          -0.355323576089729,
+          0.7232131477221346
+        ],
+        "direction": [
+          0.6235751388684622,
+          -0.3663503940852215,
+          -0.6906094662968219
+        ],
+        "lengthMm": 3135.8523314830304,
+        "role": "斜腹杆(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_1_5",
+          "BC_5"
+        ]
       }
     },
     {
       "id": "TXB_0_XA",
       "tag": "TXB_0_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          222.948,
-          -1066.231,
+          128.62393885688164,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_0",
+          "TC_1_0"
+        ]
       }
     },
     {
       "id": "TXB_0_XB",
       "tag": "TXB_0_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          3777.052,
-          -1066.231,
-          2504.0
+          3871.3760611431185,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_0",
+          "TC_1_0"
+        ]
       }
     },
     {
@@ -1563,15 +3025,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          150.0,
+          0.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -1586,57 +3048,139 @@
     {
       "id": "TXB_1_XA",
       "tag": "TXB_1_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          4222.948,
-          -1066.231,
+          4128.623938856882,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_1",
+          "TC_1_1"
+        ]
       }
     },
     {
       "id": "TXB_1_XB",
       "tag": "TXB_1_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          7777.052,
-          -1066.231,
-          2504.0
+          7871.376061143118,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_1",
+          "TC_1_1"
+        ]
       }
     },
     {
@@ -1647,15 +3191,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4150.0,
+          4000.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -1670,57 +3214,139 @@
     {
       "id": "TXB_2_XA",
       "tag": "TXB_2_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          8222.948,
-          -1066.231,
+          8128.623938856882,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_2",
+          "TC_1_2"
+        ]
       }
     },
     {
       "id": "TXB_2_XB",
       "tag": "TXB_2_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          11777.052,
-          -1066.231,
-          2504.0
+          11871.376061143119,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_2",
+          "TC_1_2"
+        ]
       }
     },
     {
@@ -1731,15 +3357,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8150.0,
+          8000.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -1754,57 +3380,139 @@
     {
       "id": "TXB_3_XA",
       "tag": "TXB_3_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          12222.948,
-          -1066.231,
+          12128.623938856881,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_3",
+          "TC_1_3"
+        ]
       }
     },
     {
       "id": "TXB_3_XB",
       "tag": "TXB_3_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          15777.052,
-          -1066.231,
-          2504.0
+          15871.376061143119,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_3",
+          "TC_1_3"
+        ]
       }
     },
     {
@@ -1815,15 +3523,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12150.0,
+          12000.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -1838,57 +3546,139 @@
     {
       "id": "TXB_4_XA",
       "tag": "TXB_4_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          16222.948,
-          -1066.231,
+          16128.623938856881,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_4",
+          "TC_1_4"
+        ]
       }
     },
     {
       "id": "TXB_4_XB",
       "tag": "TXB_4_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          19777.052,
-          -1066.231,
-          2504.0
+          19871.376061143117,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_4",
+          "TC_1_4"
+        ]
       }
     },
     {
@@ -1899,15 +3689,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          16150.0,
+          16000.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -1922,57 +3712,139 @@
     {
       "id": "TXB_5_XA",
       "tag": "TXB_5_XA",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          20222.948,
-          -1066.231,
+          20128.623938856883,
+          -1122.825636685871,
           2416.0
         ],
-        "rotationDeg": 30.964
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "direction": [
+          0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_5",
+          "TC_1_5"
+        ]
       }
     },
     {
       "id": "TXB_5_XB",
       "tag": "TXB_5_XB",
-      "structureType": "LinearSteelMember",
+      "structureType": "ProfileExtrusion",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          23777.052,
-          -1066.231,
-          2504.0
+          23871.376061143117,
+          -1122.825636685871,
+          2487.0
         ],
-        "rotationDeg": 149.036
+        "rotationDeg": 0.0
       },
-      "geometry": {
-        "span": 4144.762
-      },
-      "sections": {
-        "columnSection": "P60x4"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "profileExtrusion": {
+        "profile": [
+          [
+            30.0,
+            0.0
+          ],
+          [
+            0.0,
+            30.0
+          ],
+          [
+            -30.0,
+            0.0
+          ],
+          [
+            0.0,
+            -30.0
+          ]
+        ],
+        "profileBulges": [
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503,
+          0.41421356237309503
+        ],
+        "holes": [
+          [
+            0.0,
+            0.0,
+            52.0
+          ]
+        ],
+        "axisX": [
+          -0.5144957554275266,
+          -0.8574929257125442,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.8574929257125442,
+          0.5144957554275266,
+          0.0
+        ],
+        "lengthMm": 4496.761231063842,
+        "role": "上弦交叉支撑(相贯裁切)",
+        "trimTubeOuterEnvelopeAgainst": [
+          "TC_0_5",
+          "TC_1_5"
+        ]
       }
     },
     {
@@ -1983,15 +3855,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          20150.0,
+          20000.0,
           -1050.0,
-          2548.0
+          2517.0
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "WalkwayGrating",
-        "lengthMm": 3700.0,
+        "lengthMm": 4000.0,
         "widthMm": 2100.0,
         "bearingDepthMm": 32,
         "bearingThicknessMm": 5.0,
@@ -2013,7 +3885,7 @@
         "origin": [
           150.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2039,7 +3911,7 @@
         "origin": [
           2125.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2065,7 +3937,7 @@
         "origin": [
           4100.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2091,7 +3963,7 @@
         "origin": [
           6075.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2117,7 +3989,7 @@
         "origin": [
           8050.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2143,7 +4015,7 @@
         "origin": [
           10025.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2169,7 +4041,7 @@
         "origin": [
           12000.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2195,7 +4067,7 @@
         "origin": [
           13975.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2221,7 +4093,7 @@
         "origin": [
           15950.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2247,7 +4119,7 @@
         "origin": [
           17925.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2273,7 +4145,7 @@
         "origin": [
           19900.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2299,7 +4171,7 @@
         "origin": [
           21875.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2325,7 +4197,7 @@
         "origin": [
           23850.0,
           -1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -2349,14 +4221,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          188.0,
+          174.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2377,14 +4249,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          188.0,
+          174.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2405,14 +4277,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          180.0,
+          174.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2429,14 +4301,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2163.0,
+          2149.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2457,14 +4329,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2163.0,
+          2149.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2485,14 +4357,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2155.0,
+          2149.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2509,14 +4381,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4138.0,
+          4124.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2537,14 +4409,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4138.0,
+          4124.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2565,14 +4437,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4130.0,
+          4124.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2589,14 +4461,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6113.0,
+          6099.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2617,14 +4489,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6113.0,
+          6099.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2645,14 +4517,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6105.0,
+          6099.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2669,14 +4541,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8088.0,
+          8074.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2697,14 +4569,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8088.0,
+          8074.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2725,14 +4597,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8080.0,
+          8074.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2749,14 +4621,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10063.0,
+          10049.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2777,14 +4649,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10063.0,
+          10049.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2805,14 +4677,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10055.0,
+          10049.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2829,14 +4701,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12038.0,
+          12024.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2857,14 +4729,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12038.0,
+          12024.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2885,14 +4757,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12030.0,
+          12024.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2909,14 +4781,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14013.0,
+          13999.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2937,14 +4809,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14013.0,
+          13999.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -2965,14 +4837,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14005.0,
+          13999.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -2989,14 +4861,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15988.0,
+          15974.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3017,14 +4889,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15988.0,
+          15974.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3045,14 +4917,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15980.0,
+          15974.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3069,14 +4941,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17963.0,
+          17949.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3097,14 +4969,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17963.0,
+          17949.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3125,14 +4997,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17955.0,
+          17949.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3149,14 +5021,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19938.0,
+          19924.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3177,14 +5049,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19938.0,
+          19924.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3205,14 +5077,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19930.0,
+          19924.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3229,14 +5101,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21913.0,
+          21899.0,
           -1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3257,14 +5129,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21913.0,
+          21899.0,
           -1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3285,14 +5157,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21905.0,
+          21899.0,
           -1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3311,7 +5183,7 @@
         "origin": [
           150.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3337,7 +5209,7 @@
         "origin": [
           2125.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3363,7 +5235,7 @@
         "origin": [
           4100.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3389,7 +5261,7 @@
         "origin": [
           6075.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3415,7 +5287,7 @@
         "origin": [
           8050.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3441,7 +5313,7 @@
         "origin": [
           10025.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3467,7 +5339,7 @@
         "origin": [
           12000.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3493,7 +5365,7 @@
         "origin": [
           13975.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3519,7 +5391,7 @@
         "origin": [
           15950.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3545,7 +5417,7 @@
         "origin": [
           17925.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3571,7 +5443,7 @@
         "origin": [
           19900.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3597,7 +5469,7 @@
         "origin": [
           21875.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3623,7 +5495,7 @@
         "origin": [
           23850.0,
           1050.0,
-          2580.0
+          2549.0
         ],
         "rotationDeg": 0.0
       },
@@ -3647,14 +5519,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          188.0,
+          174.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3675,14 +5547,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          188.0,
+          174.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3703,14 +5575,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          180.0,
+          174.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3727,14 +5599,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2163.0,
+          2149.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3755,14 +5627,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2163.0,
+          2149.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3783,14 +5655,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2155.0,
+          2149.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3807,14 +5679,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4138.0,
+          4124.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3835,14 +5707,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4138.0,
+          4124.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3863,14 +5735,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4130.0,
+          4124.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3887,14 +5759,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6113.0,
+          6099.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3915,14 +5787,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6113.0,
+          6099.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3943,14 +5815,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6105.0,
+          6099.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -3967,14 +5839,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8088.0,
+          8074.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -3995,14 +5867,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8088.0,
+          8074.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4023,14 +5895,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8080.0,
+          8074.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4047,14 +5919,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10063.0,
+          10049.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4075,14 +5947,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10063.0,
+          10049.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4103,14 +5975,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10055.0,
+          10049.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4127,14 +5999,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12038.0,
+          12024.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4155,14 +6027,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12038.0,
+          12024.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4183,14 +6055,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12030.0,
+          12024.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4207,14 +6079,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14013.0,
+          13999.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4235,14 +6107,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14013.0,
+          13999.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4263,14 +6135,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          14005.0,
+          13999.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4287,14 +6159,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15988.0,
+          15974.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4315,14 +6187,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15988.0,
+          15974.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4343,14 +6215,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          15980.0,
+          15974.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4367,14 +6239,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17963.0,
+          17949.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4395,14 +6267,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17963.0,
+          17949.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4423,14 +6295,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          17955.0,
+          17949.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4447,14 +6319,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19938.0,
+          19924.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4475,14 +6347,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19938.0,
+          19924.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4503,14 +6375,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          19930.0,
+          19924.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },
@@ -4527,14 +6399,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21913.0,
+          21899.0,
           1050.0,
-          3650.0
+          3619.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4555,14 +6427,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21913.0,
+          21899.0,
           1050.0,
-          3152.0
+          3121.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1899.0
+        "span": 1927.0
       },
       "sections": {
         "columnSection": "P42x3.5"
@@ -4583,14 +6455,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          21905.0,
+          21899.0,
           1050.0,
-          2584.0
+          2553.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1915.0,
+        "span": 1927.0,
         "height": 120.0,
         "plateThicknessMm": 6.0
       },

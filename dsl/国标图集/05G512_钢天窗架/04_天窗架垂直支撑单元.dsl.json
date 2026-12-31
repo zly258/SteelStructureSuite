@@ -264,246 +264,6 @@
       }
     },
     {
-      "id": "POST_L_A",
-      "tag": "POST_L_A",
-      "structureType": "ProfileExtrusion",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -37.5,
-          5.0,
-          71.0
-        ],
-        "rotationDeg": 0
-      },
-      "material": "Q235B",
-      "profileExtrusion": {
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            75.0,
-            0.0
-          ],
-          [
-            75.0,
-            6.0
-          ],
-          [
-            6.0,
-            6.0
-          ],
-          [
-            6.0,
-            75.0
-          ],
-          [
-            0.0,
-            75.0
-          ]
-        ],
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1958.0,
-        "role": "支撑立柱"
-      }
-    },
-    {
-      "id": "POST_L_B",
-      "tag": "POST_L_B",
-      "structureType": "ProfileExtrusion",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -37.5,
-          -5.0,
-          71.0
-        ],
-        "rotationDeg": 0
-      },
-      "material": "Q235B",
-      "profileExtrusion": {
-        "profile": [
-          [
-            0.0,
-            -75.0
-          ],
-          [
-            6.0,
-            -75.0
-          ],
-          [
-            6.0,
-            -6.0
-          ],
-          [
-            75.0,
-            -6.0
-          ],
-          [
-            75.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ],
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1958.0,
-        "role": "支撑立柱"
-      }
-    },
-    {
-      "id": "POST_R_A",
-      "tag": "POST_R_A",
-      "structureType": "ProfileExtrusion",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          5962.5,
-          5.0,
-          71.0
-        ],
-        "rotationDeg": 0
-      },
-      "material": "Q235B",
-      "profileExtrusion": {
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            75.0,
-            0.0
-          ],
-          [
-            75.0,
-            6.0
-          ],
-          [
-            6.0,
-            6.0
-          ],
-          [
-            6.0,
-            75.0
-          ],
-          [
-            0.0,
-            75.0
-          ]
-        ],
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1958.0,
-        "role": "支撑立柱"
-      }
-    },
-    {
-      "id": "POST_R_B",
-      "tag": "POST_R_B",
-      "structureType": "ProfileExtrusion",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          5962.5,
-          -5.0,
-          71.0
-        ],
-        "rotationDeg": 0
-      },
-      "material": "Q235B",
-      "profileExtrusion": {
-        "profile": [
-          [
-            0.0,
-            -75.0
-          ],
-          [
-            6.0,
-            -75.0
-          ],
-          [
-            6.0,
-            -6.0
-          ],
-          [
-            75.0,
-            -6.0
-          ],
-          [
-            75.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ],
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1958.0,
-        "role": "支撑立柱"
-      }
-    },
-    {
       "id": "GS_MID",
       "tag": "GS_MID",
       "structureType": "ProfileExtrusion",
@@ -796,15 +556,255 @@
       }
     },
     {
+      "id": "POST_L_A",
+      "tag": "POST_L_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -37.5,
+          5.0,
+          71.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            75.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            75.0
+          ],
+          [
+            0.0,
+            75.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1958.0,
+        "role": "支撑立柱"
+      }
+    },
+    {
+      "id": "POST_L_B",
+      "tag": "POST_L_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -37.5,
+          -5.0,
+          71.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            75.0,
+            -6.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1958.0,
+        "role": "支撑立柱"
+      }
+    },
+    {
+      "id": "POST_R_A",
+      "tag": "POST_R_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5962.5,
+          5.0,
+          71.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            75.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            75.0
+          ],
+          [
+            0.0,
+            75.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1958.0,
+        "role": "支撑立柱"
+      }
+    },
+    {
+      "id": "POST_R_B",
+      "tag": "POST_R_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5962.5,
+          -5.0,
+          71.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            75.0,
+            -6.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1958.0,
+        "role": "支撑立柱"
+      }
+    },
+    {
       "id": "XB_01",
       "tag": "XB_01",
       "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          396.4205,
+          283.15749723608,
           5.0,
-          138.7472
+          99.10514903263999
         ],
         "rotationDeg": 0
       },
@@ -851,8 +851,19 @@
           0.0,
           0.330350424728
         ],
-        "lengthMm": 5516.886,
-        "role": "X形斜撑"
+        "lengthMm": 5756.886,
+        "role": "X形斜撑",
+        "trimAgainst": [
+          "ST_BOT_A",
+          "ST_BOT_B",
+          "ST_TOP_A",
+          "ST_TOP_B",
+          "GS_MID",
+          "GS_BL",
+          "GS_BR",
+          "GS_TL",
+          "GS_TR"
+        ]
       }
     },
     {
@@ -862,9 +873,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          396.4205,
+          283.15749723608,
           -5.0,
-          1961.2528
+          2000.89485096736
         ],
         "rotationDeg": 0
       },
@@ -911,8 +922,19 @@
           0.0,
           -0.330350424728
         ],
-        "lengthMm": 5516.886,
-        "role": "X形斜撑"
+        "lengthMm": 5756.886,
+        "role": "X形斜撑",
+        "trimAgainst": [
+          "ST_BOT_A",
+          "ST_BOT_B",
+          "ST_TOP_A",
+          "ST_TOP_B",
+          "GS_MID",
+          "GS_BL",
+          "GS_BR",
+          "GS_TL",
+          "GS_TR"
+        ]
       }
     }
   ]
