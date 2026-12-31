@@ -5,8 +5,8 @@
     "name": "06_吊车梁防倾侧向水平拉结件",
     "description": "05G525 吊车梁防倾侧向水平拉结件（拉结板、节点板与斜拉角钢）",
     "atlas": "05G525",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "05G525 吊车梁防倾侧向水平拉结件精修（对标 15J401 A6 标准）；修正左右斜拉角钢(L75x75x6)旋转角反向问题(rot 110°↔70°)，使其对称向内收敛于拉结板中心；同步居中柱侧加劲肋(X=[-6,6]mm)。未见原页的拉结板孔距(±65/±80mm, Ø22)为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -150,7 +150,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          -6.0,
           220.0,
           824.0
         ],
@@ -180,14 +180,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -110.0,
-          190.0,
+          -100.0,
+          220.0,
           1053.5
         ],
-        "rotationDeg": 110.0
+        "rotationDeg": 70.0
       },
       "geometry": {
-        "span": 280.0
+        "span": 180.0
       },
       "sections": {
         "columnSection": "L75x75x6"
@@ -207,14 +207,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          110.0,
-          190.0,
+          100.0,
+          220.0,
           1053.5
         ],
-        "rotationDeg": 70.0
+        "rotationDeg": 110.0
       },
       "geometry": {
-        "span": 280.0
+        "span": 180.0
       },
       "sections": {
         "columnSection": "L75x75x6"

@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "sourceSha256": "cc5feb6013b00c3594b7f3f11a24772a8e6f0d01839cea70c2f20c26546a76bd",
+  "parameters": [
+    {
+      "name": "StairWidth",
+      "label": "梯宽",
+      "displayName": "梯宽",
+      "type": "length",
+      "defaultValue": "800.0",
+      "min": 600.0,
+      "max": 1000.0,
+      "group": "尺寸参数",
+      "order": 1
+    },
+    {
+      "name": "StepRise",
+      "label": "踏步高 h",
+      "displayName": "踏步高 h",
+      "type": "length",
+      "defaultValue": "200.0",
+      "min": 190.0,
+      "max": 210.0,
+      "group": "H = n × h 高度组",
+      "order": 2
+    },
+    {
+      "name": "StepCount",
+      "label": "踏步级数 n",
+      "displayName": "踏步级数 n",
+      "type": "integer",
+      "defaultValue": "12",
+      "min": 6,
+      "max": 24,
+      "group": "H = n × h 高度组",
+      "order": 3
+    },
+    {
+      "name": "StairRise",
+      "label": "梯高 H",
+      "displayName": "梯高 H",
+      "type": "length",
+      "defaultValue": "2400.0",
+      "min": 1200.0,
+      "max": 4800.0,
+      "group": "H = n × h 高度组",
+      "order": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "T2A06",
+      "label": "T2A06（梯宽 600）",
+      "description": "15J401 A6 窄梯宽预设 600",
+      "values": {
+        "StairWidth": "600.0"
+      }
+    },
+    {
+      "name": "T2A08",
+      "label": "T2A08（梯宽 800）",
+      "description": "15J401 A6 标准梯宽预设 800",
+      "values": {
+        "StairWidth": "800.0"
+      }
+    },
+    {
+      "name": "T2A10",
+      "label": "T2A10（梯宽 1000）",
+      "description": "15J401 A6 宽梯宽预设 1000",
+      "values": {
+        "StairWidth": "1000.0"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "STR_L",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STR_R",
+      "target": "originY",
+      "constant": 10.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_01",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_01",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_02",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_02",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_03",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_03",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_04",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_04",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_05",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_05",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_06",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_06",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_07",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_07",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_08",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_08",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_09",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_09",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_10",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_10",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_11",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_11",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_A1",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -2.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TRD_A1",
+      "target": "originY",
+      "constant": -1.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HR_L",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HR_R",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_01",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_01",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_02",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_02",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_03",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_03",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_04",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_04",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_05",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_05",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_06",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_06",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_07",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_07",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_08",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_08",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_09",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_09",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_10",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_10",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_L_11",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL_R_11",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PPOST_L_1",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PPOST_R_1",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PPOST_L_2",
+      "target": "originY",
+      "constant": -5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PPOST_R_2",
+      "target": "originY",
+      "constant": 5.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CONN_TOP_L",
+      "target": "originY",
+      "constant": -11.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CONN_TOP_R",
+      "target": "originY",
+      "constant": 91.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CONN_BOT_L",
+      "target": "originY",
+      "constant": -11.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CONN_BOT_R",
+      "target": "originY",
+      "constant": 91.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ]
+}

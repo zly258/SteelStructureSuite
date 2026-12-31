@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "BaySpan",
-      "label": "开间跨度",
-      "description": "开间跨度（单位 mm）",
+      "label": "总跨度",
+      "description": "左右端立柱中心距（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -15,7 +15,7 @@
     {
       "name": "RailHeight",
       "label": "栏杆高度",
-      "description": "栏杆高度（单位 mm）",
+      "description": "完成面至扶手顶面高度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -26,29 +26,14 @@
     {
       "name": "PostSection",
       "label": "立柱截面",
-      "description": "立柱截面（截面规格选择）",
+      "description": "圆管立柱规格",
       "group": "截面",
       "order": 3,
       "type": "section",
       "defaultValue": "P48x3.5",
       "choices": [
-        "P42x3.5",
         "P48x3.5",
-        "P57x3.5"
-      ]
-    },
-    {
-      "name": "MidRailSection",
-      "label": "中栏杆截面",
-      "description": "中栏杆截面（截面规格选择）",
-      "group": "截面",
-      "order": 4,
-      "type": "section",
-      "defaultValue": "P25x2.5",
-      "choices": [
-        "P20x2.5",
-        "P25x2.5",
-        "P32x3.2"
+        "P42.4x3.2"
       ]
     }
   ],
@@ -56,7 +41,18 @@
     {
       "nodeId": "BP_M",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_M",
+      "target": "originX",
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "BaySpan",
@@ -67,81 +63,66 @@
     {
       "nodeId": "BP_R",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "BaySpan",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "POST_M",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_R",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "BaySpan",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_L",
       "target": "height",
-      "constant": -8,
+      "constant": -56.0,
       "terms": [
         {
           "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_M",
       "target": "height",
-      "constant": -8,
+      "constant": -56.0,
       "terms": [
         {
           "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_R",
       "target": "height",
-      "constant": -8,
+      "constant": -56.0,
       "terms": [
         {
           "parameter": "RailHeight",
-          "coefficient": 1
-        },
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TOE_PLATE",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
         {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "parameter": "BaySpan",
+          "coefficient": 1.0
         }
       ]
     },
@@ -159,399 +140,109 @@
       "nodeId": "POST_R",
       "target": "columnSection",
       "parameter": "PostSection"
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "originZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "columnSection",
-      "parameter": "PostSection"
-    },
-    {
-      "nodeId": "MID_1_L",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_1_L",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_1_R",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_1_R",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_1_L",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "MID_1_R",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "MID_2_L",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_2_L",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_2_R",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_2_R",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_2_L",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "MID_2_R",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "MID_3_L",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_3_L",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_3_R",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_3_R",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_3_L",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "MID_3_R",
-      "target": "columnSection",
-      "parameter": "MidRailSection"
-    },
-    {
-      "nodeId": "BOT_L",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "BOT_L",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "BOT_R",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "BOT_R",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
     }
   ],
   "contacts": [
     [
+      "BP_L",
+      "POST_L"
+    ],
+    [
+      "BP_M",
+      "POST_M"
+    ],
+    [
+      "BP_R",
+      "POST_R"
+    ],
+    [
       "POST_L",
-      "BP_L"
+      "RAIL_TOP"
     ],
     [
       "POST_M",
-      "BP_M"
+      "RAIL_TOP"
     ],
     [
       "POST_R",
-      "BP_R"
+      "RAIL_TOP"
     ],
     [
-      "RAIL_TOP",
-      "POST_L"
+      "POST_L",
+      "TOE_PLATE"
     ],
     [
-      "RAIL_TOP",
-      "POST_M"
+      "POST_M",
+      "TOE_PLATE"
     ],
     [
-      "RAIL_TOP",
-      "POST_R"
+      "POST_R",
+      "TOE_PLATE"
     ],
     [
-      "MID_1_L",
-      "POST_L"
+      "POST_L",
+      "MID_1_L"
     ],
     [
-      "MID_1_L",
-      "POST_M"
+      "POST_M",
+      "MID_1_L"
     ],
     [
-      "MID_1_R",
-      "POST_M"
+      "POST_M",
+      "MID_1_R"
     ],
     [
-      "MID_1_R",
-      "POST_R"
+      "POST_R",
+      "MID_1_R"
     ],
     [
-      "MID_2_L",
-      "POST_L"
+      "POST_L",
+      "MID_2_L"
     ],
     [
-      "MID_2_L",
-      "POST_M"
+      "POST_M",
+      "MID_2_L"
     ],
     [
-      "MID_2_R",
-      "POST_M"
+      "POST_M",
+      "MID_2_R"
     ],
     [
-      "MID_2_R",
-      "POST_R"
+      "POST_R",
+      "MID_2_R"
     ],
     [
-      "MID_3_L",
-      "POST_L"
+      "POST_L",
+      "MID_3_L"
     ],
     [
-      "MID_3_L",
-      "POST_M"
+      "POST_M",
+      "MID_3_L"
     ],
     [
-      "MID_3_R",
-      "POST_M"
+      "POST_M",
+      "MID_3_R"
     ],
     [
-      "MID_3_R",
-      "POST_R"
+      "POST_R",
+      "MID_3_R"
     ],
     [
-      "BOT_L",
-      "POST_L"
+      "POST_L",
+      "BOT_L"
     ],
     [
-      "BOT_L",
-      "POST_M"
+      "POST_M",
+      "BOT_L"
     ],
     [
-      "BOT_R",
-      "POST_M"
+      "POST_M",
+      "BOT_R"
     ],
     [
-      "BOT_R",
-      "POST_R"
+      "POST_R",
+      "BOT_R"
     ]
   ],
-  "sourceSha256": "e2e80ac97d6cfd3cdd90fa14b6b458f8febf0000997e24b054e070b03ab2efea"
+  "sourceSha256": "729d360b14864889edf70e6659deeb5a85fcd892da7c7c6ade2747020f412bbc"
 }

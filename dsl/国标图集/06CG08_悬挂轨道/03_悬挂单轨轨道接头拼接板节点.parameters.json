@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "RailHalfLength",
-      "label": "栏杆半长度",
-      "description": "栏杆半长度（单位 mm）",
+      "label": "单段轨长",
+      "description": "接头两侧单段工字钢轨道长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "SpliceLength",
-      "label": "拼接长度",
-      "description": "拼接长度（单位 mm）",
+      "label": "拼接板长度",
+      "description": "腹板与上翼缘拼接板总长（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "SpliceThickness",
-      "label": "拼接厚度",
-      "description": "拼接厚度（单位 mm）",
+      "label": "拼接板厚度",
+      "description": "腹板与翼缘拼接板厚度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "轨道截面",
+      "description": "悬挂单轨工字钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -164,5 +164,5 @@
       ]
     }
   ],
-  "sourceSha256": "ddd0b23490250b2ba7cabd0a38ca8a95de114ccec055c5a3b4b1598ffe696d9a"
+  "sourceSha256": "db02a90d413f3ba3764611ae3cf44815f659596be81a73a72b4cb88d9be22e2d"
 }

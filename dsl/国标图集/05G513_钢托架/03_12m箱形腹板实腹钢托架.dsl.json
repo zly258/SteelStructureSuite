@@ -1,7 +1,5 @@
 {
-  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
   "dslVersion": "1.0.0",
-  "minSuiteVersion": "2.6.0",
   "metadata": {
     "name": "12m箱形腹板实腹钢托架",
     "atlas": "05G513",
@@ -18,450 +16,1702 @@
     "skillBaselineCommit": "bf6289dcd3d340525954c9f245defe83ccf539dc",
     "windowsAutoCad2026Status": "Pending",
     "displayName": "12m箱形腹板实腹钢托架",
-    "projectName": "12m箱形腹板实腹钢托架"
+    "projectName": "12m箱形腹板实腹钢托架",
+    "refinementBatch": "Batch3-41a14c5-A6",
+    "geometryMode": "explicit-profile-extrusion",
+    "designReview": "NotEvaluated; nominal geometry only (no load certification)",
+    "gussetAssumption": "节点板外轮廓及孔距按国标图集常规构造惯例推定，后续如补充原页扫描件可1:1精确校核螺栓孔距。"
   },
-  "validationPolicy": {
-    "mode": "strict",
-    "enforceConstructionBounds": true,
-    "enforceEngineeringReview": true,
-    "allowSectionFallback": false
-  },
-  "axisGrids": [],
-  "gridModelings": [],
   "structures": [
     {
       "id": "FL_BOT",
-      "structureType": "SteelPlate",
+      "tag": "FL_BOT",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          -240.0,
+          0.0,
           0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 24.0,
-        "span": 12000.0,
-        "length": 480.0
-      },
-      "options": {
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "下翼缘板"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -240.0
+          ],
+          [
+            12000.0,
+            -240.0
+          ],
+          [
+            12000.0,
+            240.0
+          ],
+          [
+            0.0,
+            240.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 24.0,
+        "role": "下翼缘板"
+      }
     },
     {
       "id": "FL_TOP",
-      "structureType": "SteelPlate",
+      "tag": "FL_TOP",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          -240.0,
+          0.0,
           1376.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 24.0,
-        "span": 12000.0,
-        "length": 480.0
-      },
-      "options": {
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "上翼缘板"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -240.0
+          ],
+          [
+            12000.0,
+            -240.0
+          ],
+          [
+            12000.0,
+            240.0
+          ],
+          [
+            0.0,
+            240.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 24.0,
+        "role": "上翼缘板"
+      }
     },
     {
       "id": "WEB_F",
-      "structureType": "SteelPlate",
+      "tag": "WEB_F",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
           -190.0,
-          24.0
+          0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 16.0,
-        "span": 12000.0,
-        "height": 1352.0
-      },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "前腹板"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -24.0
+          ],
+          [
+            0.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 16.0,
+        "role": "前腹板"
+      }
     },
     {
       "id": "WEB_B",
-      "structureType": "SteelPlate",
+      "tag": "WEB_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
           174.0,
-          24.0
+          0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 16.0,
-        "span": 12000.0,
-        "height": 1352.0
-      },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "后腹板"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -24.0
+          ],
+          [
+            0.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 16.0,
+        "role": "后腹板"
+      }
     },
     {
       "id": "RIB_01",
-      "structureType": "SteelPlate",
+      "tag": "RIB_01",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          -240.0,
-          24.0
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -24.0
+          ],
+          [
+            0.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_01",
+      "tag": "RIB_OUT_F_01",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -24.0
+          ],
+          [
+            0.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_01",
+      "tag": "RIB_OUT_B_01",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_1"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -1376.0
+          ],
+          [
+            14.0,
+            -24.0
+          ],
+          [
+            0.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_02",
-      "structureType": "SteelPlate",
+      "tag": "RIB_02",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          2000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            1993.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -24.0
+          ],
+          [
+            1993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_02",
+      "tag": "RIB_OUT_F_02",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            1993.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -24.0
+          ],
+          [
+            1993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_02",
+      "tag": "RIB_OUT_B_02",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_2"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            1993.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -1376.0
+          ],
+          [
+            2007.0,
+            -24.0
+          ],
+          [
+            1993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_03",
-      "structureType": "SteelPlate",
+      "tag": "RIB_03",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          4000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            3993.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -24.0
+          ],
+          [
+            3993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_03",
+      "tag": "RIB_OUT_F_03",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            3993.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -24.0
+          ],
+          [
+            3993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_03",
+      "tag": "RIB_OUT_B_03",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_3"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            3993.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -1376.0
+          ],
+          [
+            4007.0,
+            -24.0
+          ],
+          [
+            3993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_04",
-      "structureType": "SteelPlate",
+      "tag": "RIB_04",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5993.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -24.0
+          ],
+          [
+            5993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_04",
+      "tag": "RIB_OUT_F_04",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5993.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -24.0
+          ],
+          [
+            5993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_04",
+      "tag": "RIB_OUT_B_04",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_4"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5993.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -1376.0
+          ],
+          [
+            6007.0,
+            -24.0
+          ],
+          [
+            5993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_05",
-      "structureType": "SteelPlate",
+      "tag": "RIB_05",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          8000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            7993.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -24.0
+          ],
+          [
+            7993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_05",
+      "tag": "RIB_OUT_F_05",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            7993.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -24.0
+          ],
+          [
+            7993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_05",
+      "tag": "RIB_OUT_B_05",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_5"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            7993.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -1376.0
+          ],
+          [
+            8007.0,
+            -24.0
+          ],
+          [
+            7993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_06",
-      "structureType": "SteelPlate",
+      "tag": "RIB_06",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          10000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            9993.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -24.0
+          ],
+          [
+            9993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_F_06",
+      "tag": "RIB_OUT_F_06",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -238.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            9993.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -24.0
+          ],
+          [
+            9993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
+    },
+    {
+      "id": "RIB_OUT_B_06",
+      "tag": "RIB_OUT_B_06",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          191.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "横向加劲肋_6"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            9993.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -1376.0
+          ],
+          [
+            10007.0,
+            -24.0
+          ],
+          [
+            9993.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "RIB_07",
-      "structureType": "SteelPlate",
+      "tag": "RIB_07",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          12000.0,
-          -240.0,
-          24.0
+          0.0,
+          -173.0,
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 14.0,
-        "span": 480.0,
-        "height": 1352.0
-      },
-      "options": {
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "横向加劲肋_7"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11986.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -24.0
+          ],
+          [
+            11986.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 346.0,
+        "role": "内部横向加劲肋"
+      }
     },
     {
-      "id": "BP_01",
-      "structureType": "SteelPlate",
+      "id": "RIB_OUT_F_07",
+      "tag": "RIB_OUT_F_07",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          -260.0,
-          -280.0,
-          -30.0
+          0.0,
+          -238.0,
+          0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 30.0,
-        "span": 520.0,
-        "length": 560.0
-      },
-      "options": {
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "端支座垫板_1"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11986.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -24.0
+          ],
+          [
+            11986.0,
+            -24.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
-      "id": "BP_02",
-      "structureType": "SteelPlate",
+      "id": "RIB_OUT_B_07",
+      "tag": "RIB_OUT_B_07",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          11740.0,
-          -280.0,
-          -30.0
+          0.0,
+          191.0,
+          0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "plateThicknessMm": 30.0,
-        "span": 520.0,
-        "length": 560.0
-      },
-      "options": {
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "端支座垫板_2"
-    },
-    {
-      "id": "SEAT_MID",
-      "structureType": "SteelPlate",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          5740.0,
-          -260.0,
-          1400.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11986.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -1376.0
+          ],
+          [
+            12000.0,
+            -24.0
+          ],
+          [
+            11986.0,
+            -24.0
+          ]
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "plateThicknessMm": 26.0,
-        "span": 520.0,
-        "length": 520.0
-      },
-      "options": {
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "planAlign": "Center",
-        "baseType": "None",
-        "plateShapeMode": "Rectangle"
-      },
-      "material": "Q235B",
-      "tag": "跨中承重托座"
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 47.0,
+        "role": "外侧加劲肋"
+      }
     },
     {
       "id": "TIE_01",
-      "structureType": "SteelColumn",
+      "tag": "TIE_01",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           3000.0,
           0.0,
-          24.0
+          25.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "height": 1352.0
-      },
-      "sections": {
-        "columnSection": "HW200x200x8x12"
-      },
-      "options": {
-        "sectionOrientation": "Vertical",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "baseType": "None"
-      },
-      "material": "Q235B",
-      "tag": "内撑劲柱_1"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -100.0,
+            -100.0
+          ],
+          [
+            -88.0,
+            -100.0
+          ],
+          [
+            -88.0,
+            -4.0
+          ],
+          [
+            88.0,
+            -4.0
+          ],
+          [
+            88.0,
+            -100.0
+          ],
+          [
+            100.0,
+            -100.0
+          ],
+          [
+            100.0,
+            100.0
+          ],
+          [
+            88.0,
+            100.0
+          ],
+          [
+            88.0,
+            4.0
+          ],
+          [
+            -88.0,
+            4.0
+          ],
+          [
+            -88.0,
+            100.0
+          ],
+          [
+            -100.0,
+            100.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1350.0,
+        "role": "内部支撑短柱"
+      }
     },
     {
       "id": "TIE_02",
-      "structureType": "SteelColumn",
+      "tag": "TIE_02",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           9000.0,
           0.0,
-          24.0
+          25.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "height": 1352.0
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -100.0,
+            -100.0
+          ],
+          [
+            -88.0,
+            -100.0
+          ],
+          [
+            -88.0,
+            -4.0
+          ],
+          [
+            88.0,
+            -4.0
+          ],
+          [
+            88.0,
+            -100.0
+          ],
+          [
+            100.0,
+            -100.0
+          ],
+          [
+            100.0,
+            100.0
+          ],
+          [
+            88.0,
+            100.0
+          ],
+          [
+            88.0,
+            4.0
+          ],
+          [
+            -88.0,
+            4.0
+          ],
+          [
+            -88.0,
+            100.0
+          ],
+          [
+            -100.0,
+            100.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1350.0,
+        "role": "内部支撑短柱"
+      }
+    },
+    {
+      "id": "BP_01",
+      "tag": "BP_01",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -30.0
+        ],
+        "rotationDeg": 0
       },
-      "sections": {
-        "columnSection": "HW200x200x8x12"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -260.0,
+            -280.0
+          ],
+          [
+            260.0,
+            -280.0
+          ],
+          [
+            260.0,
+            280.0
+          ],
+          [
+            -260.0,
+            280.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 30.0,
+        "role": "端支座底板",
+        "holes": [
+          [
+            -180.0,
+            -200.0,
+            30.0
+          ],
+          [
+            180.0,
+            -200.0,
+            30.0
+          ],
+          [
+            180.0,
+            200.0,
+            30.0
+          ],
+          [
+            -180.0,
+            200.0,
+            30.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BP_02",
+      "tag": "BP_02",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -30.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "sectionOrientation": "Vertical",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "baseType": "None"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11740.0,
+            -280.0
+          ],
+          [
+            12260.0,
+            -280.0
+          ],
+          [
+            12260.0,
+            280.0
+          ],
+          [
+            11740.0,
+            280.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 30.0,
+        "role": "端支座底板",
+        "holes": [
+          [
+            11820.0,
+            -200.0,
+            30.0
+          ],
+          [
+            12180.0,
+            -200.0,
+            30.0
+          ],
+          [
+            12180.0,
+            200.0,
+            30.0
+          ],
+          [
+            11820.0,
+            200.0,
+            30.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "SEAT_MID",
+      "tag": "SEAT_MID",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1400.0
+        ],
+        "rotationDeg": 0
       },
-      "material": "Q235B",
-      "tag": "内撑劲柱_2"
+      "material": "Q345B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5740.0,
+            -260.0
+          ],
+          [
+            6260.0,
+            -260.0
+          ],
+          [
+            6260.0,
+            260.0
+          ],
+          [
+            5740.0,
+            260.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 26.0,
+        "role": "跨中屋架托座板",
+        "holes": [
+          [
+            5820.0,
+            -180.0,
+            26.0
+          ],
+          [
+            6180.0,
+            -180.0,
+            26.0
+          ],
+          [
+            6180.0,
+            180.0,
+            26.0
+          ],
+          [
+            5820.0,
+            180.0,
+            26.0
+          ]
+        ]
+      }
     }
-  ],
-  "connections": [],
-  "assemblyGroups": []
+  ]
 }

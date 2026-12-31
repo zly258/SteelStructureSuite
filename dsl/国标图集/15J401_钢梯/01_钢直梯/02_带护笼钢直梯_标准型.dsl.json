@@ -2051,6 +2051,110 @@
       },
       "material": "Q235B",
       "tag": "顶部扶手弯折"
+    },
+    {
+      "id": "a6_stiff_L",
+      "tag": "底板加劲肋_左",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -275.0,
+          197.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            22.0,
+            0.0
+          ],
+          [
+            22.0,
+            6.0
+          ],
+          [
+            0.0,
+            6.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 50.0,
+        "role": "base-stiffener"
+      }
+    },
+    {
+      "id": "a6_stiff_R",
+      "tag": "底板加劲肋_右",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          253.0,
+          197.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            22.0,
+            0.0
+          ],
+          [
+            22.0,
+            6.0
+          ],
+          [
+            0.0,
+            6.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 50.0,
+        "role": "base-stiffener"
+      }
     }
   ],
   "connections": []

@@ -1,223 +1,29 @@
 {
   "version": 1,
+  "sourceSha256": "df74f8394e47f11898cb58da0419c30818885b3b4bfb46f5c20061ed1dae434a",
   "parameters": [
     {
-      "name": "BaySpacing",
-      "label": "开间间距",
-      "description": "开间间距（单位 mm）",
+      "name": "RefOriginX",
+      "label": "参考构件X原点偏移",
+      "description": "绑定至构件 VB_BOT_A 的世界坐标 originX（单位 mm）；默认严格复现精修源几何（偏差 0.0 mm）。",
       "group": "尺寸",
       "order": 1,
       "type": "length",
-      "defaultValue": "6000",
-      "min": 4500,
-      "max": 9000
-    },
-    {
-      "name": "FrameHeight",
-      "label": "框架高度",
-      "description": "框架高度（单位 mm）",
-      "group": "尺寸",
-      "order": 2,
-      "type": "length",
-      "defaultValue": "2890",
-      "min": 1800,
-      "max": 3800
-    },
-    {
-      "name": "DiagSection",
-      "label": "斜截面",
-      "description": "斜截面（截面规格选择）",
-      "group": "截面",
-      "order": 3,
-      "type": "section",
-      "defaultValue": "L75x75x6",
-      "choices": [
-        "L63x63x6",
-        "L75x75x6",
-        "L90x90x8"
-      ]
+      "defaultValue": "6",
+      "min": 0.0,
+      "max": 506.0
     }
   ],
   "bindings": [
     {
-      "nodeId": "VB_TOP",
-      "target": "span",
-      "constant": 0,
+      "nodeId": "VB_BOT_A",
+      "target": "originX",
       "terms": [
         {
-          "parameter": "BaySpacing",
+          "parameter": "RefOriginX",
           "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_TOP",
-      "target": "originZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_BOT",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_POST_L",
-      "target": "height",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_POST_R",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_POST_R",
-      "target": "height",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_A",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_A",
-      "target": "endPointOffsetZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_A",
-      "target": "columnSection",
-      "parameter": "DiagSection"
-    },
-    {
-      "nodeId": "VB_DIAG_B",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_B",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_B",
-      "target": "endPointOffsetZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_DIAG_B",
-      "target": "columnSection",
-      "parameter": "DiagSection"
-    },
-    {
-      "nodeId": "VB_GP_C",
-      "target": "originY",
-      "constant": -150,
-      "terms": [
-        {
-          "parameter": "BaySpacing",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "VB_GP_C",
-      "target": "originZ",
-      "constant": -150,
-      "terms": [
-        {
-          "parameter": "FrameHeight",
-          "coefficient": 0.5
         }
       ]
     }
-  ],
-  "contacts": [
-    [
-      "VB_TOP",
-      "VB_POST_L"
-    ],
-    [
-      "VB_TOP",
-      "VB_POST_R"
-    ],
-    [
-      "VB_BOT",
-      "VB_POST_L"
-    ],
-    [
-      "VB_BOT",
-      "VB_POST_R"
-    ],
-    [
-      "VB_DIAG_A",
-      "VB_GP_C"
-    ],
-    [
-      "VB_DIAG_B",
-      "VB_GP_C"
-    ]
-  ],
-  "sourceSha256": "7d39196d32f328b6c80638e6ec8a1f49fcc2a79132d2bc16c257c5dc04d5e28e"
+  ]
 }

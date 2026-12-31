@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "StopHeight",
-      "label": "挡块高度",
-      "description": "挡块高度（单位 mm）",
+      "label": "车挡高度",
+      "description": "端头挡板高度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -15,7 +15,7 @@
     {
       "name": "BasePlateLength",
       "label": "底板长度",
-      "description": "底板长度（单位 mm）",
+      "description": "车挡底板沿梁向长度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "GirderLength",
-      "label": "大梁长度",
-      "description": "大梁长度（单位 mm）",
+      "label": "吊车梁长度",
+      "description": "轻型钢吊车梁节段长度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "GirderSection",
-      "label": "大梁截面",
-      "description": "大梁截面（截面规格选择）",
+      "label": "吊车梁截面",
+      "description": "吊车梁H型钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -134,5 +134,5 @@
       ]
     }
   ],
-  "sourceSha256": "a749b01f30b49aced9e9f8c56bf61faaf84dfaf858ec7a2d4a058a1c8bd025cf"
+  "sourceSha256": "467a33fc08cae2ffc7eb94a17e6fa031332e0ce87abb01f4aa4785be91d08a5d"
 }

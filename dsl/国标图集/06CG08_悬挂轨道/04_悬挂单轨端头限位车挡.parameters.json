@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "RailStubLength",
-      "label": "栏杆短柱长度",
-      "description": "栏杆短柱长度（单位 mm）",
+      "label": "轨道短段长度",
+      "description": "端头悬挂单轨短段长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "StopPlateThickness",
-      "label": "挡块板厚度",
-      "description": "挡块板厚度（单位 mm）",
+      "label": "挡板厚度",
+      "description": "端头封闭挡板厚度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "BracketLength",
-      "label": "牛腿长度",
-      "description": "牛腿长度（单位 mm）",
+      "label": "限位夹板长度",
+      "description": "侧向螺栓限位夹板长度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "轨道截面",
+      "description": "悬挂单轨工字钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -120,5 +120,5 @@
       ]
     }
   ],
-  "sourceSha256": "9180be7c18548d71876611961dd8ad5586334f364962298ffe2390dce7348ec0"
+  "sourceSha256": "1aa938f2834e76c33f2cc05432991a63e28ad6ea719a11278e9f93d50cc2fec6"
 }

@@ -61,6 +61,13 @@
                             <CheckBox x:Name="ChkPlan" Content="平面图" IsChecked="True" Margin="0,3,12,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
                             <CheckBox x:Name="ChkIso" Content="轴测图" IsChecked="True" Margin="0,3,0,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
                         </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Text="隐藏虚线：" VerticalAlignment="Center" Margin="0,2,8,2" />
+                            <CheckBox x:Name="ChkFrontHidden" Content="正立面" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkSideHidden" Content="侧立面" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkPlanHidden" Content="平面图" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkIsoHidden" Content="轴测图" IsChecked="False" Margin="0,2,0,2" />
+                        </WrapPanel>
                         <CheckBox x:Name="ChkDim" Content="正立面 / 侧立面 / 平面图标注轴网尺寸" IsChecked="True" Margin="0,3" />
                         <CheckBox x:Name="ChkAxisLines" Content="正立面 / 侧立面 / 平面图显示结构轴线" IsChecked="True" Margin="0,3" />
                         <CheckBox x:Name="ChkGridPlan" Content="平面图显示构件附近的结构轴网（附近无轴网时自动不画）" IsChecked="True" Margin="0,3" />
@@ -83,40 +90,69 @@
                 </GroupBox>
 
                 <GroupBox Header="标题栏信息（自动记忆）" Margin="0,0,0,8">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="12" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="110" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="6" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="项目名称：" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtProjectName" Grid.Row="0" Grid.Column="2" ToolTip="填入图纸右下角标题栏（可留空）" />
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="图号前缀：" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtDrawingPrefix" Grid.Row="0" Grid.Column="6" ToolTip="如 SS-，留空则不显示图号前缀" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="设计 / 校对：" VerticalAlignment="Center" />
-                        <Grid Grid.Row="2" Grid.Column="2">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="6" />
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtDesigner" Grid.Column="0" ToolTip="设计人" />
-                            <TextBox x:Name="TxtReviewer" Grid.Column="2" ToolTip="校对人" />
+                            <TextBlock Grid.Column="0" Text="图签块：" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CmbTitleBlock" Grid.Column="2" SelectionChanged="OnTitleBlockSelectionChanged" ToolTip="选择当前 DWG 或外部模板 DWG 中带属性定义的块作为图签" />
+                            <Button x:Name="BtnBrowseTitleBlockDwg" Grid.Column="4" Content="浏览 DWG" Padding="10,2" Click="OnBrowseTitleBlockDwgClick" ToolTip="从外部 .dwg 图签模板读取属性块并记忆路径" />
                         </Grid>
-                        <TextBlock Grid.Row="2" Grid.Column="4" Text="审核：" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtApprover" Grid.Row="2" Grid.Column="6" ToolTip="审核人" />
-                    </Grid>
+
+                        <Grid x:Name="BuiltInTitleBlockPanel">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="项目名称：" VerticalAlignment="Center" />
+                            <TextBox x:Name="TxtProjectName" Grid.Row="0" Grid.Column="2" ToolTip="填入图纸右下角标题栏（可留空，建议简短）" />
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="图号前缀：" VerticalAlignment="Center" />
+                            <TextBox x:Name="TxtDrawingPrefix" Grid.Row="0" Grid.Column="6" ToolTip="如 SS-，留空则仅显示位号" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="自定义图名：" VerticalAlignment="Center" />
+                            <TextBox x:Name="TxtCustomTitle" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="5" ToolTip="留空自动生成简短图名；支持占位符 {Tag} {Name} {Scale} {Sheet} {Date} {Material} {Section}" />
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="设计 / 校对：" VerticalAlignment="Center" />
+                            <Grid Grid.Row="4" Grid.Column="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtDesigner" Grid.Column="0" ToolTip="设计人" />
+                                <TextBox x:Name="TxtReviewer" Grid.Column="2" ToolTip="校对人" />
+                            </Grid>
+                            <TextBlock Grid.Row="4" Grid.Column="4" Text="审核：" VerticalAlignment="Center" />
+                            <TextBox x:Name="TxtApprover" Grid.Row="4" Grid.Column="6" ToolTip="审核人" />
+                        </Grid>
+
+                        <StackPanel x:Name="DynamicTitleBlockContainer" Visibility="Collapsed">
+                            <Grid x:Name="DynamicTitleBlockGrid" />
+                            <TextBlock Text="留空将自动按属性名填入；支持占位符：{Tag} {Name} {DrawNo} {Section} {Material} {Scale} {Sheet} {Date}"
+                                       FontSize="11"
+                                       Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,5,0,0" />
+                        </StackPanel>
+                    </StackPanel>
                 </GroupBox>
 
                 <GroupBox Header="输出目标" Margin="0">

@@ -5,8 +5,8 @@
     "name": "01_悬挂工字钢单轨直段与吊架",
     "description": "06CG08 悬挂工字钢单轨直段与双吊杆吊架（I25a轨道、双吊杆、抱箍板与横撑）",
     "atlas": "06CG08",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "06CG08 悬挂工字钢单轨直段与双吊杆吊架精修（对标 15J401 A6 标准）；修正双吊杆间角钢横撑(L63x63x6)长度与Y向端点对齐(Y=[-59,59]mm，不超出吊杆外缘)；未见原页的吊架螺栓规格及抱箍板孔距(±70mm, Ø24)为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -319,13 +319,13 @@
         "mode": "world",
         "origin": [
           -557.5,
-          -85.0,
+          -59.0,
           560.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 170.0
+        "span": 118.0
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -346,13 +346,13 @@
         "mode": "world",
         "origin": [
           557.5,
-          -85.0,
+          -59.0,
           560.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 170.0
+        "span": 118.0
       },
       "sections": {
         "columnSection": "L63x63x6"

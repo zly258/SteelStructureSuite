@@ -23,6 +23,14 @@ namespace SteelStructureSuite.Domain.Models
         public bool IncludeSideView { get; set; } = true;
         public bool IncludePlanView { get; set; } = true;
         public bool IncludeIsoView { get; set; } = true;   // 轴测图默认开启
+        /// <summary>正立面图是否显示隐藏虚线（默认开启）。</summary>
+        public bool IncludeHiddenLinesFront { get; set; } = true;
+        /// <summary>侧立面图是否显示隐藏虚线（默认开启）。</summary>
+        public bool IncludeHiddenLinesSide { get; set; } = true;
+        /// <summary>平面图是否显示隐藏虚线（默认开启）。</summary>
+        public bool IncludeHiddenLinesPlan { get; set; } = true;
+        /// <summary>轴测图是否显示隐藏虚线（默认关闭）。</summary>
+        public bool IncludeHiddenLinesIso { get; set; } = false;
         /// <summary>平面图是否绘制构件附近的结构轴网（附近无轴网时自动不画）。</summary>
         public bool IncludeAxisGridInPlan { get; set; } = true;
         /// <summary>正立面/侧立面/平面图是否显示自动生成的结构中心轴线（默认开启）。</summary>
@@ -70,6 +78,19 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>标题栏审核人。</summary>
         public string Approver { get; set; } = string.Empty;
 
+        /// <summary>自定义图名（留空时自动生成简短图名）。</summary>
+        public string CustomSheetTitle { get; set; } = string.Empty;
+
+        /// <summary>自定义图签块名（空表示使用内置标准图签）。</summary>
+        public string TitleBlockName { get; set; } = string.Empty;
+
+        /// <summary>外部图签模板 DWG 路径（留空表示仅从当前 DWG 查找图签块）。</summary>
+        public string TitleBlockDwgPath { get; set; } = string.Empty;
+
+        /// <summary>自定义图签块属性值（键为属性标记 Tag，忽略大小写）。</summary>
+        public System.Collections.Generic.Dictionary<string, string> TitleBlockAttributes { get; set; } =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+
         public DrawingGenerationOptions Clone()
         {
             return new DrawingGenerationOptions
@@ -79,6 +100,10 @@ namespace SteelStructureSuite.Domain.Models
                 IncludeSideView = IncludeSideView,
                 IncludePlanView = IncludePlanView,
                 IncludeIsoView = IncludeIsoView,
+                IncludeHiddenLinesFront = IncludeHiddenLinesFront,
+                IncludeHiddenLinesSide = IncludeHiddenLinesSide,
+                IncludeHiddenLinesPlan = IncludeHiddenLinesPlan,
+                IncludeHiddenLinesIso = IncludeHiddenLinesIso,
                 IncludeAxisGridInPlan = IncludeAxisGridInPlan,
                 IncludeAxisLines = IncludeAxisLines,
                 IncludeAutoDimensions = IncludeAutoDimensions,
@@ -101,7 +126,13 @@ namespace SteelStructureSuite.Domain.Models
                 DrawingNoPrefix = DrawingNoPrefix,
                 Designer = Designer,
                 Reviewer = Reviewer,
-                Approver = Approver
+                Approver = Approver,
+                CustomSheetTitle = CustomSheetTitle,
+                TitleBlockName = TitleBlockName,
+                TitleBlockDwgPath = TitleBlockDwgPath,
+                TitleBlockAttributes = TitleBlockAttributes != null
+                    ? new System.Collections.Generic.Dictionary<string, string>(TitleBlockAttributes, System.StringComparer.OrdinalIgnoreCase)
+                    : new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
             };
         }
     }

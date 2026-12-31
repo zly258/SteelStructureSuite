@@ -132,8 +132,14 @@ namespace SteelStructureSuite.Views
         private static string FormatParameterDisplayName(AssemblyParameterDefinition def)
         {
             if (def == null) return "参数";
-            if (!string.IsNullOrWhiteSpace(def.Label)) return def.Label.Trim();
-            if (!string.IsNullOrWhiteSpace(def.DisplayName)) return def.DisplayName.Trim();
+            string rawLabel = !string.IsNullOrWhiteSpace(def.Label)
+                ? def.Label.Trim()
+                : (!string.IsNullOrWhiteSpace(def.DisplayName) ? def.DisplayName.Trim() : null);
+            if (!string.IsNullOrWhiteSpace(rawLabel))
+            {
+                // 去除标签末尾自带的单位括号，避免与独立单位列重复显示 (mm)
+                return Regex.Replace(rawLabel, @"\s*[（(]\s*(?:mm|cm|m|°|deg|度|个|根|层|道)\s*[）)]\s*$", string.Empty, RegexOptions.IgnoreCase).Trim();
+            }
             string rawName = def.Name;
             if (string.IsNullOrWhiteSpace(rawName)) return "参数";
             string trimmed = rawName.Trim();
@@ -204,6 +210,8 @@ namespace SteelStructureSuite.Views
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
         private bool _applyingPreset;
         private System.Windows.Threading.DispatcherTimer _refreshTimer;
+        private string _lastCondMask = string.Empty;
+        private bool _defaultCollapseApplied;
 
         public Dictionary<string, string> SelectedValues { get; private set; }
         public string ResolvedJson { get; private set; }
@@ -239,7 +247,7 @@ namespace SteelStructureSuite.Views
                 PlacementModePanel.Visibility = Visibility.Collapsed;
             }
 
-            _refreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _refreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
             _refreshTimer.Tick += (_, __) => { _refreshTimer.Stop(); OnLiveParameterChanged(); };
 
             BindPresets();
@@ -331,15 +339,41 @@ namespace SteelStructureSuite.Views
             }
         }
 
+        private void OnParamFilterChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            BindPropertyGrid();
+        }
+
+        private string ComputeConditionMask()
+        {
+            if (_recipe?.Parameters == null) return string.Empty;
+            var sb = new System.Text.StringBuilder();
+            foreach (var p in _recipe.Parameters)
+            {
+                if (p == null) continue;
+                bool vis = DslAssemblyParameters.EvaluateCondition(p.VisibleWhen, _values);
+                bool en = DslAssemblyParameters.EvaluateCondition(p.EnabledWhen, _values);
+                sb.Append(vis ? '1' : '0').Append(en ? '1' : '0');
+            }
+            return sb.ToString();
+        }
+
         private void OnLiveParameterChanged()
         {
             try
             {
+                string mask = ComputeConditionMask();
+                if (!string.Equals(mask, _lastCondMask, StringComparison.Ordinal))
+                {
+                    BindPropertyGrid();
+                }
+
                 var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
                 string effectiveRecipe = BuildEffectiveRecipeJson(values);
                 string candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
                 var report = DslGeometryGate.DryRun(candidateJson, out var plan);
                 var dims = BuildSchematicDimLabels(values);
+                UpdateLiveSummary(plan);
                 if (report != null && report.CanExecuteGeometry)
                 {
                     TxtError.Visibility = Visibility.Collapsed;
@@ -358,6 +392,7 @@ namespace SteelStructureSuite.Views
             {
                 ShowError(DslDisplayText.OneLine(ex.Message));
                 BtnOk.IsEnabled = false;
+                if (TxtLiveSummary != null) TxtLiveSummary.Text = string.Empty;
                 try
                 {
                     DslGeometryGate.DryRun(_sourceJson, out var fallbackPlan);
@@ -368,6 +403,63 @@ namespace SteelStructureSuite.Views
                     SchematicView?.RenderPlan(null, null, "DSL 自动示意");
                 }
             }
+        }
+
+        private void UpdateLiveSummary(ModelingExecutionPlan plan)
+        {
+            if (TxtLiveSummary == null) return;
+            if (plan?.Operations == null || plan.Operations.Count == 0)
+            {
+                TxtLiveSummary.Text = string.Empty;
+                return;
+            }
+
+            double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
+            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+            double totalSolidMm3 = 0.0;
+            bool hasBounds = false;
+
+            foreach (var op in plan.Operations)
+            {
+                double[][] b = null;
+                double vol = 0.0;
+                if (op is CreateProfileExtrusionOp pe) { b = pe.Bounds; vol = pe.VolumeMm3; }
+                else if (op is CreateSphericalCapOp sc) { b = sc.Bounds; vol = sc.VolumeMm3; }
+                else if (op is CreateEllipsoidalHeadOp eh) { b = eh.Bounds; vol = eh.VolumeMm3; }
+                else if (op is CreateSphericalJointOp sj) { b = sj.Bounds; vol = sj.VolumeMm3; }
+                else if (op is CreateProfileRevolutionOp pr) { b = pr.Bounds; vol = pr.VolumeMm3; }
+                else if (op is CreateCircularTubePathOp ct) { b = ct.Bounds; vol = ct.VolumeMm3; }
+                else if (op is CreateClippedSteelStockOp cs) { vol = cs.BeforeClipVolumeMm3; }
+                else if (op is CreateWeldedGratingOp wg) { b = wg.Bounds; vol = wg.VolumeMm3; }
+
+                if (vol > 0 && !double.IsNaN(vol) && !double.IsInfinity(vol))
+                    totalSolidMm3 += vol;
+
+                if (b != null && b.Length == 2 && b[0]?.Length == 3 && b[1]?.Length == 3)
+                {
+                    minX = Math.Min(minX, b[0][0]); minY = Math.Min(minY, b[0][1]); minZ = Math.Min(minZ, b[0][2]);
+                    maxX = Math.Max(maxX, b[1][0]); maxY = Math.Max(maxY, b[1][1]); maxZ = Math.Max(maxZ, b[1][2]);
+                    hasBounds = true;
+                }
+            }
+
+            var parts = new List<string>();
+            if (totalSolidMm3 > 1.0)
+            {
+                double kg = totalSolidMm3 * 1e-9 * 7850.0;
+                parts.Add(kg >= 1000.0 ? $"估算总重：{kg / 1000.0:0.00} t" : $"估算总重：{kg:0.0} kg");
+            }
+            if (hasBounds)
+            {
+                double dx = Math.Max(0.0, maxX - minX) / 1000.0;
+                double dy = Math.Max(0.0, maxY - minY) / 1000.0;
+                double dz = Math.Max(0.0, maxZ - minZ) / 1000.0;
+                parts.Add($"外廓：{dx:0.00}×{dy:0.00}×{dz:0.00} m");
+                if (dx > 0.01 && dy > 0.01 && dz > 0.01)
+                    parts.Add($"包络容积：{dx * dy * dz:0.00} m³");
+            }
+            parts.Add($"构件：{plan.Operations.Count} 项");
+            TxtLiveSummary.Text = string.Join("  |  ", parts);
         }
 
         private List<DslSchematicControl.DimLabel> BuildSchematicDimLabels(IReadOnlyDictionary<string, string> values)
@@ -420,23 +512,44 @@ namespace SteelStructureSuite.Views
 
         private void BindPropertyGrid()
         {
+            _lastCondMask = ComputeConditionMask();
+            string filter = (TxtParamFilter?.Text ?? string.Empty).Trim();
+            int totalCount = (_recipe.Parameters ?? new List<AssemblyParameterDefinition>()).Count(p => p != null);
+            if (SearchBar != null)
+                SearchBar.Visibility = (totalCount > 6 || !string.IsNullOrEmpty(filter)) ? Visibility.Visible : Visibility.Collapsed;
+
             var ordered = (_recipe.Parameters ?? new List<AssemblyParameterDefinition>())
                 .Select((p, idx) => new { Param = p, Index = idx })
                 .Where(x => x.Param != null && !string.IsNullOrWhiteSpace(x.Param.Name))
+                .Where(x => DslAssemblyParameters.EvaluateCondition(x.Param.VisibleWhen, _values))
                 .OrderBy(x => !string.IsNullOrWhiteSpace(_focusGroup) && string.Equals(InferGroup(x.Param), _focusGroup, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                 .ThenBy(x => x.Param.Order ?? int.MaxValue)
                 .ThenBy(x => x.Index)
                 .ToList();
 
             var specs = new List<StructureParameterModel.FieldSpec>();
+            var groupOrder = new List<string>();
             foreach (var item in ordered)
             {
                 var def = item.Param;
                 string key = def.Name;
                 string label = FormatParameterDisplayName(def);
                 string group = InferGroup(def);
+                if (!string.IsNullOrEmpty(filter))
+                {
+                    bool hit = label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0
+                            || key.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0
+                            || group.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!hit) continue;
+                }
+
+                if (!groupOrder.Contains(group)) groupOrder.Add(group);
                 string desc = BuildDescription(def, label);
                 string pType = (def.Type ?? string.Empty).ToLowerInvariant();
+                bool isEnabled = DslAssemblyParameters.EvaluateCondition(def.EnabledWhen, _values);
+                string unit = !string.IsNullOrWhiteSpace(def.Unit)
+                    ? def.Unit.Trim()
+                    : (pType == "length" ? "mm" : pType == "angle" ? "°" : string.Empty);
 
                 if (pType == "section")
                 {
@@ -445,6 +558,8 @@ namespace SteelStructureSuite.Views
                         Label = label,
                         Category = group,
                         Description = desc,
+                        Unit = unit,
+                        ReadOnly = !isEnabled,
                         ValueType = typeof(string),
                         IsSection = true,
                         Get = () => _values.TryGetValue(key, out string v) ? v : string.Empty,
@@ -458,6 +573,8 @@ namespace SteelStructureSuite.Views
                         Label = label,
                         Category = group,
                         Description = desc,
+                        Unit = unit,
+                        ReadOnly = !isEnabled,
                         ValueType = typeof(int),
                         Get = () => _values.TryGetValue(key, out string v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? n : 0,
                         Set = v => _values[key] = Convert.ToInt32(v, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)
@@ -465,12 +582,13 @@ namespace SteelStructureSuite.Views
                 }
                 else
                 {
-                    string unitLabel = pType == "length" ? $"{label} (mm)" : pType == "angle" ? $"{label} (°)" : label;
                     specs.Add(new StructureParameterModel.FieldSpec
                     {
-                        Label = unitLabel,
+                        Label = label,
                         Category = group,
                         Description = desc,
+                        Unit = unit,
+                        ReadOnly = !isEnabled,
                         ValueType = typeof(double),
                         Get = () => _values.TryGetValue(key, out string v) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : 0.0,
                         Set = v => _values[key] = Convert.ToDouble(v, CultureInfo.InvariantCulture).ToString("G15", CultureInfo.InvariantCulture)
@@ -478,7 +596,20 @@ namespace SteelStructureSuite.Views
                 }
             }
 
-            // 分组顺序：若未显式指定 order，保持基本参数 → 几何尺寸 → 截面规格 → 数量与构造的自然顺序
+            // 首次绑定时自动折叠低频分组（含 高级/偏移/定位/参考/辅助/其他/构造，或超过 3 组时默认收起第 3 组起）
+            if (!_defaultCollapseApplied)
+            {
+                _defaultCollapseApplied = true;
+                for (int gi = 0; gi < groupOrder.Count; gi++)
+                {
+                    string g = groupOrder[gi];
+                    bool isFocused = !string.IsNullOrWhiteSpace(_focusGroup) && string.Equals(g, _focusGroup, StringComparison.OrdinalIgnoreCase);
+                    bool isLowFreq = Regex.IsMatch(g, "高级|偏移|定位|参考|辅助|其他|构造");
+                    if (!isFocused && (isLowFreq || (groupOrder.Count > 3 && gi >= 2)))
+                        PropGrid.SetDefaultGroupExpanded(g, false);
+                }
+            }
+
             PropGrid.BindFields(specs);
         }
 

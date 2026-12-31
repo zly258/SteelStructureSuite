@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "SegmentLength",
-      "label": "分段长度",
-      "description": "分段长度（单位 mm）",
+      "label": "单段轨道长度",
+      "description": "接头两侧单段吊车轨长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "SeatThickness",
-      "label": "座厚度",
-      "description": "座厚度（单位 mm）",
+      "label": "座垫板厚度",
+      "description": "接头座垫板厚度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "SpliceLength",
-      "label": "拼接长度",
-      "description": "拼接长度（单位 mm）",
+      "label": "鱼尾板长度",
+      "description": "轨道腹板鱼尾板总长（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "吊车轨道截面",
+      "description": "QU系列吊车钢轨规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -196,5 +196,5 @@
       ]
     }
   ],
-  "sourceSha256": "da30bdf6ecb79847ac554044ef0e9e33efe59b13366ae679e4f89f750433526f"
+  "sourceSha256": "1241b836ccd3a5b4cf6d064c3efcb5d7731ab55c6349948fff540e68996340c8"
 }

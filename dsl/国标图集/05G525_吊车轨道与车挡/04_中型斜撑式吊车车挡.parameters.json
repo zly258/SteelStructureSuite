@@ -4,7 +4,7 @@
     {
       "name": "PostHeight",
       "label": "立柱高度",
-      "description": "立柱高度（单位 mm）",
+      "description": "车挡H型钢立柱高度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "BaseLength",
-      "label": "底长度",
-      "description": "底长度（单位 mm）",
+      "label": "底板长度",
+      "description": "车挡底板沿梁向长度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "BufferElevation",
-      "label": "缓冲标高",
-      "description": "缓冲标高（单位 mm）",
+      "label": "缓冲板标高",
+      "description": "缓冲碰头板底标高（单位 mm）",
       "group": "定位与基准",
       "order": 3,
       "type": "length",
@@ -37,7 +37,7 @@
     {
       "name": "PostSection",
       "label": "立柱截面",
-      "description": "立柱截面（截面规格选择）",
+      "description": "车挡立柱H型钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -49,8 +49,8 @@
     },
     {
       "name": "BraceSection",
-      "label": "支撑截面",
-      "description": "支撑截面（截面规格选择）",
+      "label": "斜撑截面",
+      "description": "车挡斜撑等边角钢规格",
       "group": "截面",
       "order": 5,
       "type": "section",
@@ -120,5 +120,5 @@
       "parameter": "BraceSection"
     }
   ],
-  "sourceSha256": "10ca4f00fe8013f0b6a3b0335ebe60792ac8e1f02cccf3c131f4a733bd7e89bc"
+  "sourceSha256": "5a090fb092c2fa58295e706109b7092eff5fef5e8a0183a24e82859cc5795b74"
 }

@@ -83,7 +83,10 @@ namespace SteelStructureSuite.Services.Dsl
             p.AxisX=ortho.U;p.AxisY=ortho.V;
             p.Direction=DslVectorMath.NormalizeUnit(p.Direction,"profileExtrusion.direction");
             var z=Cross(p.AxisX,p.AxisY);double normal=Dot(z,p.Direction);
-            if(normal<=1e-8)throw new ArgumentException("The extrusion direction must point to the positive side of its profile plane.");
+            if(normal<=1e-8)
+                throw new DslFieldException(
+                    "profileExtrusion.direction",
+                    $"节点 {node.Id} 字段 profileExtrusion.direction 挤出方向未指向轮廓平面正侧（左手系，dot={normal:G6} <= 1e-8）。");
             var trim=(p.TrimAgainst??new List<string>()).Concat(p.TrimTubeOuterEnvelopeAgainst??new List<string>()).ToList();
             if(trim.Count>64||trim.Any(t=>string.IsNullOrWhiteSpace(t)||string.Equals(t,node.Id,StringComparison.OrdinalIgnoreCase))||
                trim.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=trim.Count)

@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "RailLength",
-      "label": "栏杆长度",
-      "description": "栏杆长度（单位 mm）",
+      "label": "扶手总长",
+      "description": "靠墙扶手水平总长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,130 +14,21 @@
     },
     {
       "name": "WallOffset",
-      "label": "墙偏移",
-      "description": "墙偏移（单位 mm）",
-      "group": "定位与基准",
+      "label": "离墙净距",
+      "description": "墙面至扶手中心距（单位 mm）",
+      "group": "尺寸",
       "order": 2,
       "type": "length",
       "defaultValue": "90",
       "min": 70,
       "max": 120
-    },
-    {
-      "name": "HandrailSection",
-      "label": "扶手截面",
-      "description": "扶手截面（截面规格选择）",
-      "group": "截面",
-      "order": 3,
-      "type": "section",
-      "defaultValue": "P42.4x3.2",
-      "choices": [
-        "P38x3.5",
-        "P42x3.5",
-        "P42.4x3.2",
-        "P48x3.5"
-      ]
     }
   ],
   "bindings": [
     {
-      "nodeId": "HANDRAIL",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailLength",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "HANDRAIL",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "WallOffset",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "HANDRAIL",
-      "target": "columnSection",
-      "parameter": "HandrailSection"
-    },
-    {
-      "nodeId": "FLANGE_1",
-      "target": "originX",
-      "constant": -40,
-      "terms": [
-        {
-          "parameter": "RailLength",
-          "coefficient": 0.1
-        }
-      ]
-    },
-    {
-      "nodeId": "ARM_1",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailLength",
-          "coefficient": 0.1
-        }
-      ]
-    },
-    {
-      "nodeId": "ARM_1",
-      "target": "span",
-      "constant": -11.0,
-      "terms": [
-        {
-          "parameter": "WallOffset",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_1",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailLength",
-          "coefficient": 0.1
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_1",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "WallOffset",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_1",
-      "target": "height",
-      "constant": 70,
-      "terms": [
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
       "nodeId": "FLANGE_2",
       "target": "originX",
-      "constant": -40,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "RailLength",
@@ -148,78 +39,77 @@
     {
       "nodeId": "ARM_2",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "RailLength",
           "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "ARM_2",
-      "target": "span",
-      "constant": -11.0,
-      "terms": [
-        {
-          "parameter": "WallOffset",
-          "coefficient": 1
         }
       ]
     },
     {
       "nodeId": "RISER_2",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "RailLength",
           "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_2",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "WallOffset",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_2",
-      "target": "height",
-      "constant": 70,
-      "terms": [
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "H"
         }
       ]
     },
     {
       "nodeId": "FLANGE_3",
       "target": "originX",
-      "constant": -40,
+      "constant": -150.0,
       "terms": [
         {
           "parameter": "RailLength",
-          "coefficient": 0.9
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "ARM_3",
       "target": "originX",
-      "constant": 0,
+      "constant": -150.0,
       "terms": [
         {
           "parameter": "RailLength",
-          "coefficient": 0.9
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RISER_3",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "RailLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ARM_1",
+      "target": "span",
+      "constant": -11.0,
+      "terms": [
+        {
+          "parameter": "WallOffset",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ARM_2",
+      "target": "span",
+      "constant": -11.0,
+      "terms": [
+        {
+          "parameter": "WallOffset",
+          "coefficient": 1.0
         }
       ]
     },
@@ -230,82 +120,81 @@
       "terms": [
         {
           "parameter": "WallOffset",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
-      "nodeId": "RISER_3",
-      "target": "originX",
-      "constant": 0,
+      "nodeId": "RISER_1",
+      "target": "originY",
+      "constant": 0.0,
       "terms": [
         {
-          "parameter": "RailLength",
-          "coefficient": 0.9
+          "parameter": "WallOffset",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RISER_2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "WallOffset",
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "RISER_3",
       "target": "originY",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "WallOffset",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RISER_3",
-      "target": "height",
-      "constant": 70,
-      "terms": [
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "H"
+          "coefficient": 1.0
         }
       ]
     }
   ],
   "contacts": [
     [
-      "ARM_1",
-      "FLANGE_1"
-    ],
-    [
-      "RISER_1",
+      "FLANGE_1",
       "ARM_1"
     ],
     [
+      "ARM_1",
+      "RISER_1"
+    ],
+    [
       "RISER_1",
       "HANDRAIL"
     ],
     [
-      "ARM_2",
-      "FLANGE_2"
+      "FLANGE_2",
+      "ARM_2"
     ],
     [
-      "RISER_2",
-      "ARM_2"
+      "ARM_2",
+      "RISER_2"
     ],
     [
       "RISER_2",
       "HANDRAIL"
     ],
     [
-      "ARM_3",
-      "FLANGE_3"
+      "FLANGE_3",
+      "ARM_3"
     ],
     [
-      "RISER_3",
-      "ARM_3"
+      "ARM_3",
+      "RISER_3"
     ],
     [
       "RISER_3",
       "HANDRAIL"
     ]
   ],
-  "sourceSha256": "c2a08cfd186732e58eb74c2df63193ed4259613be0759d72a76af42c59f29b9b"
+  "sourceSha256": "0f70566da43316384dbe99b5a2dc1b880f225e1cebb5669da328209bcbb03942"
 }

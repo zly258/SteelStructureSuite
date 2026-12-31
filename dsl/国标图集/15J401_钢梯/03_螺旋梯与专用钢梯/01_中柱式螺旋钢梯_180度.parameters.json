@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "db4b1481b715b68eb7263268136450c280c05d36923dd1d91400a8e24fddd28d",
+  "sourceSha256": "8798d5067d36642eda689c32482a15c02aba7ea142e1b4b7daedc404cc920815",
   "parameters": [
     {
       "name": "ColumnHeight",
@@ -49,17 +49,6 @@
       "defaultValue": "12",
       "min": 10,
       "max": 20
-    },
-    {
-      "name": "TopRailDiameter",
-      "label": "顶栏杆直径",
-      "description": "顶栏杆直径（单位 mm）",
-      "group": "尺寸",
-      "order": 5,
-      "type": "length",
-      "defaultValue": "42",
-      "min": 32,
-      "max": 52
     }
   ],
   "bindings": [
@@ -115,36 +104,6 @@
       "terms": [
         {
           "parameter": "BasePlateThickness",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "sp1_rail_top",
-      "target": "circularTubePath.outerDiameterMm",
-      "terms": [
-        {
-          "parameter": "TopRailDiameter",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "sp1_rail_top",
-      "target": "circularTubePath.helixRiseMm",
-      "terms": [
-        {
-          "parameter": "ColumnHeight",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "sp1_rail_mid",
-      "target": "circularTubePath.helixRiseMm",
-      "terms": [
-        {
-          "parameter": "ColumnHeight",
           "coefficient": 1
         }
       ]

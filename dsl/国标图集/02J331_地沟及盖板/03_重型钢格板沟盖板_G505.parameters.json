@@ -4,7 +4,7 @@
     {
       "name": "ModuleLength",
       "label": "模块长度",
-      "description": "模块长度（单位 mm）",
+      "description": "护边角钢框外包总长（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "TrenchWidth",
-      "label": "沟宽度",
-      "description": "沟宽度（单位 mm）",
+      "label": "地沟净宽",
+      "description": "护边角钢内侧净距（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,109 +25,20 @@
     },
     {
       "name": "CurbSection",
-      "label": "挡水坎截面",
-      "description": "挡水坎截面（截面规格选择）",
+      "label": "护边角钢截面",
+      "description": "护边角钢规格",
       "group": "截面",
       "order": 3,
       "type": "section",
       "defaultValue": "L63x63x6",
       "choices": [
-        "L63x63x5",
-        "L63x63x6",
-        "L75x75x6",
-        "L75x75x8"
+        "L50x50x5",
+        "L63x63x6"
       ]
     }
   ],
   "bindings": [
     {
-      "nodeId": "curb_s",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ModuleLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_s",
-      "target": "originY",
-      "constant": -31.5,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_s",
-      "target": "columnSection",
-      "parameter": "CurbSection"
-    },
-    {
-      "nodeId": "curb_n",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ModuleLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_n",
-      "target": "originY",
-      "constant": 31.5,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_n",
-      "target": "columnSection",
-      "parameter": "CurbSection"
-    },
-    {
-      "nodeId": "end_w",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "end_w",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "end_e",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
       "nodeId": "end_e",
       "target": "originX",
       "constant": -31.5,
@@ -139,53 +50,9 @@
       ]
     },
     {
-      "nodeId": "end_e",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "stiff_m",
+      "nodeId": "curb_s",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "stiff_m",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ModuleLength",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "stiff_m",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_g505",
-      "target": "gratingLengthMm",
-      "constant": -60.0,
+      "constant": -126.0,
       "terms": [
         {
           "parameter": "ModuleLength",
@@ -194,35 +61,13 @@
       ]
     },
     {
-      "nodeId": "grate_g505",
-      "target": "gratingWidthMm",
-      "constant": 60.0,
+      "nodeId": "curb_n",
+      "target": "span",
+      "constant": -126.0,
       "terms": [
         {
-          "parameter": "TrenchWidth",
+          "parameter": "ModuleLength",
           "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_g505",
-      "target": "originY",
-      "constant": -30.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_sw",
-      "target": "originY",
-      "constant": -31.5,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
         }
       ]
     },
@@ -238,28 +83,6 @@
       ]
     },
     {
-      "nodeId": "anc_se",
-      "target": "originY",
-      "constant": -31.5,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_nw",
-      "target": "originY",
-      "constant": 31.5,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
       "nodeId": "anc_ne",
       "target": "originX",
       "constant": -160.0,
@@ -271,16 +94,116 @@
       ]
     },
     {
-      "nodeId": "anc_ne",
-      "target": "originY",
-      "constant": 31.5,
+      "nodeId": "end_w",
+      "target": "span",
+      "constant": 126.0,
       "terms": [
         {
           "parameter": "TrenchWidth",
-          "coefficient": 0.5
+          "coefficient": 1.0
         }
       ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "span",
+      "constant": 126.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "stiff_m",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_w",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "end_e",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "columnSection",
+      "parameter": "CurbSection"
     }
   ],
-  "sourceSha256": "768b6869a25d2600bb6352d7fc61bc770747767b967a954f02a65f6e6fbf6c3c"
+  "contacts": [
+    [
+      "end_w",
+      "curb_s"
+    ],
+    [
+      "end_w",
+      "curb_n"
+    ],
+    [
+      "end_e",
+      "curb_s"
+    ],
+    [
+      "end_e",
+      "curb_n"
+    ],
+    [
+      "curb_s",
+      "anc_sw"
+    ],
+    [
+      "curb_s",
+      "anc_se"
+    ],
+    [
+      "curb_n",
+      "anc_nw"
+    ],
+    [
+      "curb_n",
+      "anc_ne"
+    ],
+    [
+      "curb_s",
+      "grate_g505"
+    ],
+    [
+      "curb_n",
+      "grate_g505"
+    ],
+    [
+      "end_w",
+      "grate_g505"
+    ],
+    [
+      "end_e",
+      "grate_g505"
+    ],
+    [
+      "curb_s",
+      "stiff_m"
+    ],
+    [
+      "curb_n",
+      "stiff_m"
+    ]
+  ],
+  "sourceSha256": "48f75eceb8b3e136eee0fe8833ee691b5655dfc5fff128b913b9eccdc0504d02"
 }

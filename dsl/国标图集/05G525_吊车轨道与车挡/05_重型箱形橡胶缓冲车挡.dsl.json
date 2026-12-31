@@ -5,8 +5,8 @@
     "name": "05_重型箱形橡胶缓冲车挡",
     "description": "05G525 重型箱形橡胶缓冲车挡（箱形柱本体+竖向加劲肋+橡胶缓冲器安装板）",
     "atlas": "05G525",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "05G525 重型箱形橡胶缓冲车挡精修（对标 15J401 A6 标准）；修正橡胶缓冲块偏心(Y=[0,240]→[-120,120])、加宽加长底板(780×480mm)使箱柱/侧加劲肋/后斜肋全部落座不悬挑；侧向加劲肋升级为梯形倒角肋板。未见原页的缓冲器内部构造及底板孔位为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -90,15 +90,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          280.0,
+          350.0,
           0.0,
           700.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 640.0,
-        "length": 360.0,
+        "span": 780.0,
+        "length": 480.0,
         "plateThicknessMm": 24.0
       },
       "sections": {},
@@ -106,10 +106,11 @@
       "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
         "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+        "plateBoltEnabled": false,
+        "plateContourSerialized": "-390,-240;390,-240;390,240;-390,240|C:-340,-190,26;340,-190,26;-340,190,26;340,190,26"
       },
       "engineering": {}
     },
@@ -162,10 +163,11 @@
       "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Vertical",
         "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+        "plateBoltEnabled": false,
+        "plateContourSerialized": "0,0;240,0;240,120;60,520;0,520"
       },
       "engineering": {}
     },
@@ -192,10 +194,11 @@
       "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Vertical",
         "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+        "plateBoltEnabled": false,
+        "plateContourSerialized": "0,0;240,0;240,120;60,520;0,520"
       },
       "engineering": {}
     },
@@ -238,7 +241,7 @@
         "mode": "world",
         "origin": [
           56.0,
-          0.0,
+          -120.0,
           1020.0
         ],
         "rotationDeg": 90.0

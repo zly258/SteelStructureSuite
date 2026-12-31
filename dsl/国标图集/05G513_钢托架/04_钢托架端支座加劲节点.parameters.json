@@ -1,231 +1,29 @@
 {
   "version": 1,
+  "sourceSha256": "bfe0c90d8020580126afe89fcf3a11b067a36a835ba78cf2da18bd12d93e71aa",
   "parameters": [
     {
-      "name": "colHeightMm",
-      "label": "柱高度",
-      "description": "柱高度（单位 mm）",
+      "name": "RefOriginX",
+      "label": "参考构件X原点偏移",
+      "description": "绑定至构件 BASE_PL 的世界坐标 originX（单位 mm）；默认严格复现精修源几何（偏差 0.0 mm）。",
       "group": "尺寸",
       "order": 1,
       "type": "length",
-      "defaultValue": "2200",
-      "min": 1600,
-      "max": 3000
-    },
-    {
-      "name": "capThickMm",
-      "label": "帽厚",
-      "description": "帽厚（单位 mm）",
-      "group": "尺寸",
-      "order": 2,
-      "type": "length",
-      "defaultValue": "32",
-      "min": 20,
-      "max": 50
-    },
-    {
-      "name": "chordStubLenMm",
-      "label": "弦杆短柱长",
-      "description": "弦杆短柱长（单位 mm）",
-      "group": "尺寸",
-      "order": 3,
-      "type": "length",
-      "defaultValue": "1500",
-      "min": 1000,
-      "max": 2400
-    },
-    {
-      "name": "columnSection",
-      "label": "柱截面",
-      "description": "柱截面（截面规格选择）",
-      "group": "截面",
-      "order": 4,
-      "type": "section",
-      "defaultValue": "HW400x400x13x21",
-      "choices": [
-        "HW350x350x12x19",
-        "HW400x400x13x21"
-      ]
-    },
-    {
-      "name": "chordSection",
-      "label": "弦杆截面",
-      "description": "弦杆截面（截面规格选择）",
-      "group": "截面",
-      "order": 5,
-      "type": "section",
-      "defaultValue": "HW350x350x12x19",
-      "choices": [
-        "HW300x300x10x15",
-        "HW350x350x12x19",
-        "HW400x400x13x21"
-      ]
+      "defaultValue": "0",
+      "min": 0.0,
+      "max": 500.0
     }
   ],
   "bindings": [
     {
-      "nodeId": "MAIN_COL",
-      "target": "height",
+      "nodeId": "BASE_PL",
+      "target": "originX",
       "terms": [
         {
-          "parameter": "colHeightMm",
+          "parameter": "RefOriginX",
           "coefficient": 1.0
         }
       ]
-    },
-    {
-      "nodeId": "MAIN_COL",
-      "target": "columnSection",
-      "parameter": "columnSection"
-    },
-    {
-      "nodeId": "CAP_PL",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "CAP_PL",
-      "target": "plateThicknessMm",
-      "terms": [
-        {
-          "parameter": "capThickMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TR_CHORD",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "capThickMm",
-          "coefficient": 1.0
-        }
-      ],
-      "constant": 175.0
-    },
-    {
-      "nodeId": "TR_CHORD",
-      "target": "span",
-      "terms": [
-        {
-          "parameter": "chordStubLenMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TR_CHORD",
-      "target": "columnSection",
-      "parameter": "chordSection"
-    },
-    {
-      "nodeId": "SOLE_PL",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "capThickMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "STF_F",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        }
-      ],
-      "constant": -520.0
-    },
-    {
-      "nodeId": "STF_B",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        }
-      ],
-      "constant": -520.0
-    },
-    {
-      "nodeId": "END_RIB",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "capThickMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "KNEE_BR",
-      "target": "originZ",
-      "terms": [
-        {
-          "parameter": "colHeightMm",
-          "coefficient": 1.0
-        }
-      ],
-      "constant": -720.0
-    },
-    {
-      "nodeId": "KNEE_BR",
-      "target": "endPointOffsetZ",
-      "terms": [
-        {
-          "parameter": "capThickMm",
-          "coefficient": 1.0
-        }
-      ],
-      "constant": 720.0
     }
-  ],
-  "contacts": [
-    [
-      "MAIN_COL",
-      "CAP_PL"
-    ],
-    [
-      "CAP_PL",
-      "SOLE_PL"
-    ],
-    [
-      "SOLE_PL",
-      "TR_CHORD"
-    ],
-    [
-      "STF_F",
-      "MAIN_COL"
-    ],
-    [
-      "STF_B",
-      "MAIN_COL"
-    ],
-    [
-      "KNEE_BR",
-      "MAIN_COL"
-    ]
-  ],
-  "sourceSha256": "f849691387c1da04a9f827515fe2d1ff9127cfe0efa8d9d00bacac2675bc8c62"
+  ]
 }

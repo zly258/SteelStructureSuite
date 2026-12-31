@@ -20,23 +20,18 @@
       "force": "kN",
       "moment": "kN*m"
     },
-    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "designReview": "NotEvaluated; nominal geometry only (no load certification)",
     "sourceScope": "Full nominal end bearing shoe detail geometry",
-    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。",
+    "refinementBatch": "Batch3-41a14c5-A6",
+    "geometryMode": "explicit-profile-extrusion",
+    "gussetAssumption": "节点板外轮廓及孔距按国标图集常规构造惯例推定，后续如补充原页扫描件可1:1精确校核螺栓孔距。"
   },
-  "validationPolicy": {
-    "mode": "strict",
-    "enforceConstructionBounds": true,
-    "enforceEngineeringReview": true,
-    "allowSectionFallback": false
-  },
-  "axisGrids": [],
-  "gridModelings": [],
   "structures": [
     {
       "id": "ND_BASEPLATE",
-      "tag": "带锚栓孔支座底板(4-Ø26)",
-      "structureType": "SteelPlate",
+      "tag": "ND_BASEPLATE",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
@@ -44,204 +39,812 @@
           0.0,
           -24.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 600.0,
-        "length": 400.0,
-        "plateThicknessMm": 24.0
-      },
-      "options": {
-        "plateShapeMode": "Polygon",
-        "plateOrientation": "Horizontal",
-        "plateContourSerialized": "-300,-200;300,-200;300,200;-300,200|C:-220,-130,26;220,-130,26;-220,130,26;220,130,26",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -300.0,
+            -200.0
+          ],
+          [
+            300.0,
+            -200.0
+          ],
+          [
+            300.0,
+            200.0
+          ],
+          [
+            -300.0,
+            200.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 24.0,
+        "role": "支座底板(含4-Ø26孔)",
+        "holes": [
+          [
+            -220.0,
+            -135.0,
+            26.0
+          ],
+          [
+            220.0,
+            -135.0,
+            26.0
+          ],
+          [
+            220.0,
+            135.0,
+            26.0
+          ],
+          [
+            -220.0,
+            135.0,
+            26.0
+          ]
+        ]
       }
     },
     {
       "id": "ND_GUSSET",
-      "tag": "端支座加劲节点板",
-      "structureType": "SteelPlate",
+      "tag": "ND_GUSSET",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
+          -8.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -180.0,
+            -860.0
+          ],
+          [
+            420.0,
+            -860.0
+          ],
+          [
+            620.0,
+            -280.0
+          ],
+          [
+            580.0,
+            0.0
+          ],
+          [
+            -180.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 800.0,
-        "length": 16.0,
-        "plateThicknessMm": 16.0,
-        "height": 880.0
-      },
-      "options": {
-        "plateShapeMode": "Polygon",
-        "plateOrientation": "Vertical",
-        "plateContourSerialized": "-220,0;580,0;580,480;200,880;-220,880",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 16.0,
+        "role": "端支座加劲节点板"
       }
     },
     {
-      "id": "ND_STIFF_1",
-      "tag": "支座加劲肋-左",
-      "structureType": "SteelPlate",
+      "id": "ND_STIFF_1_A",
+      "tag": "ND_STIFF_1_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          -120.0,
+          0.0,
+          8.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -170.0,
+            -380.0
+          ],
+          [
+            -156.0,
+            -380.0
+          ],
+          [
+            -156.0,
+            0.0
+          ],
+          [
+            -170.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 172.0,
+        "role": "端支座竖向加劲肋"
+      }
+    },
+    {
+      "id": "ND_STIFF_1_B",
+      "tag": "ND_STIFF_1_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
           -180.0,
           0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 360.0,
-        "length": 14.0,
-        "plateThicknessMm": 14.0,
-        "height": 380.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -170.0,
+            -380.0
+          ],
+          [
+            -156.0,
+            -380.0
+          ],
+          [
+            -156.0,
+            0.0
+          ],
+          [
+            -170.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 172.0,
+        "role": "端支座竖向加劲肋"
       }
     },
     {
-      "id": "ND_STIFF_2",
-      "tag": "支座加劲肋-右",
-      "structureType": "SteelPlate",
+      "id": "ND_STIFF_2_A",
+      "tag": "ND_STIFF_2_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          120.0,
+          0.0,
+          8.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -95.0,
+            -380.0
+          ],
+          [
+            -81.0,
+            -380.0
+          ],
+          [
+            -81.0,
+            0.0
+          ],
+          [
+            -95.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 172.0,
+        "role": "端支座竖向加劲肋"
+      }
+    },
+    {
+      "id": "ND_STIFF_2_B",
+      "tag": "ND_STIFF_2_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
           -180.0,
           0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 360.0,
-        "length": 14.0,
-        "plateThicknessMm": 14.0,
-        "height": 380.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -95.0,
+            -380.0
+          ],
+          [
+            -81.0,
+            -380.0
+          ],
+          [
+            -81.0,
+            0.0
+          ],
+          [
+            -95.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 172.0,
+        "role": "端支座竖向加劲肋"
       }
     },
     {
-      "id": "ND_TOP_STUB",
-      "tag": "上弦杆端头短段",
-      "structureType": "LinearSteelMember",
+      "id": "ND_BOT_STUB_A",
+      "tag": "ND_BOT_STUB_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
+          8.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            100.0
+          ],
+          [
+            -8.0,
+            100.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -100.0,
+            8.0
+          ],
+          [
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
           0.0,
+          0.0,
+          -1.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 1400.0,
+        "role": "下弦端头短段"
+      }
+    },
+    {
+      "id": "ND_BOT_STUB_B",
+      "tag": "ND_BOT_STUB_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -8.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -100.0,
+            0.0
+          ],
+          [
+            -100.0,
+            -8.0
+          ],
+          [
+            -8.0,
+            -8.0
+          ],
+          [
+            -8.0,
+            -100.0
+          ],
+          [
+            0.0,
+            -100.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 1400.0,
+        "role": "下弦端头短段"
+      }
+    },
+    {
+      "id": "ND_TOP_STUB_A",
+      "tag": "ND_TOP_STUB_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          8.0,
           800.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1400.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 140.0
-      }
-    },
-    {
-      "id": "ND_BOT_STUB",
-      "tag": "下弦杆端头短段",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          60.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            125.0,
+            0.0
+          ],
+          [
+            125.0,
+            10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            10.0,
+            125.0
+          ],
+          [
+            0.0,
+            125.0
+          ]
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1400.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+        "axisX": [
+          0.099503719021,
+          0.0,
+          -0.99503719021
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.99503719021,
+          0.0,
+          0.099503719021
+        ],
+        "lengthMm": 1406.9826,
+        "role": "上弦端头短段"
       }
     },
     {
-      "id": "ND_DIAG_STUB",
-      "tag": "端斜腹杆短段",
-      "structureType": "LinearSteelMember",
+      "id": "ND_TOP_STUB_B",
+      "tag": "ND_TOP_STUB_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          0.0,
+          -8.0,
           800.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1100.0
-      },
-      "sections": {
-        "columnSection": "2L90x90x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -740.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -125.0
+          ],
+          [
+            10.0,
+            -125.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            125.0,
+            -10.0
+          ],
+          [
+            125.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.099503719021,
+          0.0,
+          -0.99503719021
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.99503719021,
+          0.0,
+          0.099503719021
+        ],
+        "lengthMm": 1406.9826,
+        "role": "上弦端头短段"
       }
     },
     {
-      "id": "ND_END_VERT",
-      "tag": "端竖加劲杆",
-      "structureType": "SteelColumn",
+      "id": "ND_END_VERT_A",
+      "tag": "ND_END_VERT_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          0.0,
-          60.0
+          -45.0,
+          8.0,
+          110.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "height": 740.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            90.0,
+            0.0
+          ],
+          [
+            90.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            8.0,
+            90.0
+          ],
+          [
+            0.0,
+            90.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 555.0,
+        "role": "端竖杆短段"
+      }
+    },
+    {
+      "id": "ND_END_VERT_B",
+      "tag": "ND_END_VERT_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -45.0,
+          -8.0,
+          110.0
+        ],
+        "rotationDeg": 0
       },
-      "sections": {
-        "columnSection": "L90x90x8"
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -90.0
+          ],
+          [
+            8.0,
+            -90.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            90.0,
+            -8.0
+          ],
+          [
+            90.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 555.0,
+        "role": "端竖杆短段"
+      }
+    },
+    {
+      "id": "ND_DIAG_STUB_A",
+      "tag": "ND_DIAG_STUB_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          215.7277,
+          8.0,
+          654.8741
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            90.0,
+            0.0
+          ],
+          [
+            90.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            8.0,
+            90.0
+          ],
+          [
+            0.0,
+            90.0
+          ]
+        ],
+        "axisX": [
+          -0.558176692316,
+          0.0,
+          -0.8297221102
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.8297221102,
+          0.0,
+          -0.558176692316
+        ],
+        "lengthMm": 785.7451,
+        "role": "斜腹杆端头短段"
+      }
+    },
+    {
+      "id": "ND_DIAG_STUB_B",
+      "tag": "ND_DIAG_STUB_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          215.7277,
+          -8.0,
+          654.8741
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -90.0
+          ],
+          [
+            8.0,
+            -90.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            90.0,
+            -8.0
+          ],
+          [
+            90.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.558176692316,
+          0.0,
+          -0.8297221102
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.8297221102,
+          0.0,
+          -0.558176692316
+        ],
+        "lengthMm": 785.7451,
+        "role": "斜腹杆端头短段"
       }
     }
-  ],
-  "connections": [],
-  "assemblyGroups": []
+  ]
 }

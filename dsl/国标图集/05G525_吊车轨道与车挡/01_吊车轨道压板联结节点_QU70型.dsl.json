@@ -5,8 +5,8 @@
     "name": "01_吊车轨道压板联结节点_QU70型",
     "description": "05G525 吊车轨道压板联结节点（QU70型，含垫板、带孔压板、扣板及梁腹加劲肋）",
     "atlas": "05G525",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "05G525 典型 QU70 吊车轨道压板联结节点精修（对标 15J401 A6 标准）；QU70 钢轨采用真实 CraneRail 截面拉伸；未见原页的压板螺栓孔距(默认单孔Ø22居中)、压板/扣板外廓尺寸为名义典型值，便于后续补图微调。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -151,7 +151,7 @@
         "mode": "world",
         "origin": [
           -200.0,
-          64.0,
+          6.0,
           16.0
         ],
         "rotationDeg": 90.0
@@ -211,7 +211,7 @@
         "mode": "world",
         "origin": [
           200.0,
-          64.0,
+          6.0,
           16.0
         ],
         "rotationDeg": 90.0

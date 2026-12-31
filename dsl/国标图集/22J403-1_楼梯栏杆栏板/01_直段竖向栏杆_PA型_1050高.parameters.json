@@ -4,7 +4,7 @@
     {
       "name": "BaySpan",
       "label": "开间跨度",
-      "description": "开间跨度（单位 mm）",
+      "description": "栏杆两立柱中心距（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -15,7 +15,7 @@
     {
       "name": "RailHeight",
       "label": "栏杆高度",
-      "description": "栏杆高度（单位 mm）",
+      "description": "完成面至扶手顶面高度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -26,7 +26,7 @@
     {
       "name": "PostSection",
       "label": "立柱截面",
-      "description": "立柱截面（截面规格选择）",
+      "description": "方管立柱规格",
       "group": "截面",
       "order": 3,
       "type": "section",
@@ -36,74 +36,72 @@
         "SHS40x40x4",
         "SHS50x50x3"
       ]
-    },
-    {
-      "name": "HandrailSection",
-      "label": "扶手截面",
-      "description": "扶手截面（截面规格选择）",
-      "group": "截面",
-      "order": 4,
-      "type": "section",
-      "defaultValue": "P48x3.5",
-      "choices": [
-        "P42x3.5",
-        "P48x3.5",
-        "P57x3.5"
-      ]
     }
   ],
   "bindings": [
     {
       "nodeId": "BP_R",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "BaySpan",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_R",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "BaySpan",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_L",
       "target": "height",
-      "constant": -8,
+      "constant": -56.0,
       "terms": [
         {
           "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_R",
       "target": "height",
-      "constant": -8,
+      "constant": -56.0,
       "terms": [
         {
           "parameter": "RailHeight",
-          "coefficient": 1
-        },
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "span",
+      "constant": -40.0,
+      "terms": [
         {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
+          "parameter": "BaySpan",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TOE_BAR",
+      "target": "span",
+      "constant": -40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1.0
         }
       ]
     },
@@ -116,443 +114,121 @@
       "nodeId": "POST_R",
       "target": "columnSection",
       "parameter": "PostSection"
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "originZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "RAIL_TOP",
-      "target": "columnSection",
-      "parameter": "HandrailSection"
-    },
-    {
-      "nodeId": "RAIL_BOT",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "RAIL_BOT",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_01",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.09090909090909091
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_01",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_02",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.18181818181818182
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_02",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_03",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.2727272727272727
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_03",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_04",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.36363636363636365
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_04",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_05",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.45454545454545453
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_05",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_06",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.5454545454545454
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_06",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_07",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.6363636363636364
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_07",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_08",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.7272727272727273
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_08",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_09",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.8181818181818182
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_09",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_10",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BaySpan",
-          "coefficient": 0.9090909090909091
-        }
-      ]
-    },
-    {
-      "nodeId": "PICKET_10",
-      "target": "height",
-      "constant": -130.0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "H"
-        }
-      ]
     }
   ],
   "contacts": [
     [
+      "BP_L",
+      "POST_L"
+    ],
+    [
+      "BP_R",
+      "POST_R"
+    ],
+    [
       "POST_L",
-      "BP_L"
+      "RAIL_TOP"
     ],
     [
       "POST_R",
-      "BP_R"
+      "RAIL_TOP"
     ],
     [
-      "RAIL_TOP",
-      "POST_L"
+      "POST_L",
+      "RAIL_BOT"
     ],
     [
-      "RAIL_TOP",
-      "POST_R"
+      "POST_R",
+      "RAIL_BOT"
+    ],
+    [
+      "POST_L",
+      "TOE_BAR"
+    ],
+    [
+      "POST_R",
+      "TOE_BAR"
     ],
     [
       "RAIL_BOT",
-      "POST_L"
+      "PICKET_01"
+    ],
+    [
+      "RAIL_TOP",
+      "PICKET_01"
     ],
     [
       "RAIL_BOT",
-      "POST_R"
+      "PICKET_02"
     ],
     [
-      "PICKET_01",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_02"
     ],
     [
-      "PICKET_01",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_03"
     ],
     [
-      "PICKET_02",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_03"
     ],
     [
-      "PICKET_02",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_04"
     ],
     [
-      "PICKET_03",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_04"
     ],
     [
-      "PICKET_03",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_05"
     ],
     [
-      "PICKET_04",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_05"
     ],
     [
-      "PICKET_04",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_06"
     ],
     [
-      "PICKET_05",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_06"
     ],
     [
-      "PICKET_05",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_07"
     ],
     [
-      "PICKET_06",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_07"
     ],
     [
-      "PICKET_06",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_08"
     ],
     [
-      "PICKET_07",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_08"
     ],
     [
-      "PICKET_07",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_09"
     ],
     [
-      "PICKET_08",
-      "RAIL_BOT"
+      "RAIL_TOP",
+      "PICKET_09"
     ],
     [
-      "PICKET_08",
-      "RAIL_TOP"
+      "RAIL_BOT",
+      "PICKET_10"
     ],
     [
-      "PICKET_09",
-      "RAIL_BOT"
-    ],
-    [
-      "PICKET_09",
-      "RAIL_TOP"
-    ],
-    [
-      "PICKET_10",
-      "RAIL_BOT"
-    ],
-    [
-      "PICKET_10",
-      "RAIL_TOP"
+      "RAIL_TOP",
+      "PICKET_10"
     ]
   ],
-  "sourceSha256": "d5cd568b2539a55b761f7e0cbc4992c4cc9839f89e071824faba5d417835a47d"
+  "sourceSha256": "95910f088928e541f1c123bf835d83f4549ed4c9e990bcc6ddc2a6d444a3668b"
 }

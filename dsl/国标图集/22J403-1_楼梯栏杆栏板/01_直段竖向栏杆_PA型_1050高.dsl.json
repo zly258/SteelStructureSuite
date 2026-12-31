@@ -4,15 +4,17 @@
     "name": "01_直段竖向栏杆_PA型_1050高",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 01_直段竖向栏杆_PA型_1050高",
     "displayName": "01_直段竖向栏杆_PA型_1050高",
-    "description": "PA型直段竖向栏杆模块，含竖向方钢立柱、柱底板、圆管扶手、下横杆与10根竖向栅杆（净距<110 mm），各杆件端面精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "PA型直段竖向栏杆，采用连续平面圆角弯管扶手(两端封口)、4孔法兰底板、底部挡水踢脚板与10根竖向栅杆(净距91.5mm<110mm)。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
+      "A6精修",
+      "平面弯管扶手",
       "PA型",
       "竖向栏杆",
       "直段"
@@ -25,116 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "POST_L",
-        "BP_L"
-      ],
-      [
-        "POST_R",
-        "BP_R"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_L"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_R"
-      ],
-      [
-        "RAIL_BOT",
-        "POST_L"
-      ],
-      [
-        "RAIL_BOT",
-        "POST_R"
-      ],
-      [
-        "PICKET_01",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_01",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_02",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_02",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_03",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_03",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_04",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_04",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_05",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_05",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_06",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_06",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_07",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_07",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_08",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_08",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_09",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_09",
-        "RAIL_TOP"
-      ],
-      [
-        "PICKET_10",
-        "RAIL_BOT"
-      ],
-      [
-        "PICKET_10",
-        "RAIL_TOP"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -145,7 +42,7 @@
   "structures": [
     {
       "id": "BP_L",
-      "tag": "BP_L",
+      "tag": "左柱脚法兰底板(4×Ø12)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -157,52 +54,52 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 120,
-        "length": 120,
-        "plateThicknessMm": 8
+        "span": 130,
+        "length": 130,
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-65,-65;65,-65;65,65;-65,65|C:-43,-43,12;43,-43,12;43,43,12;-43,43,12"
       }
     },
     {
       "id": "BP_R",
-      "tag": "BP_R",
+      "tag": "右柱脚法兰底板(4×Ø12)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
           0
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 120,
-        "length": 120,
-        "plateThicknessMm": 8
+        "span": 130,
+        "length": 130,
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-65,-65;65,-65;65,65;-65,65|C:-43,-43,12;43,-43,12;43,43,12;-43,43,12"
       }
     },
     {
       "id": "POST_L",
-      "tag": "POST_L",
+      "tag": "左端方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -218,14 +115,14 @@
     },
     {
       "id": "POST_R",
-      "tag": "POST_R",
+      "tag": "右端方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -241,33 +138,66 @@
     },
     {
       "id": "RAIL_TOP",
-      "tag": "RAIL_TOP",
-      "structureType": "LinearSteelMember",
+      "tag": "PA型连续圆角弯管扶手(两端封口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          1026.0
+          0
         ],
         "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1200
-      },
-      "sections": {
-        "columnSection": "P48x3.5"
-      },
-      "options": {}
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "points": [
+          [
+            -120,
+            876.0
+          ],
+          [
+            -120,
+            1026.0
+          ],
+          [
+            1320.0,
+            1026.0
+          ],
+          [
+            1320.0,
+            876.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          70,
+          70
+        ],
+        "outerDiameterMm": 48.0,
+        "wallThicknessMm": 3.5,
+        "startCapMm": 3.5,
+        "endCapMm": 3.5,
+        "role": "PA型连续圆角弯管扶手"
+      }
     },
     {
       "id": "RAIL_BOT",
-      "tag": "RAIL_BOT",
+      "tag": "下横杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          20.0,
+          20,
           0,
           110
         ],
@@ -282,13 +212,37 @@
       "options": {}
     },
     {
+      "id": "TOE_BAR",
+      "tag": "底部挡水/踢脚扁钢",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20,
+          22,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1160.0,
+        "height": 80,
+        "plateThicknessMm": 4
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
       "id": "PICKET_01",
-      "tag": "PICKET_01",
+      "tag": "竖向栅杆01",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          109.090909090909,
+          125.454545,
           0,
           130.0
         ],
@@ -306,12 +260,12 @@
     },
     {
       "id": "PICKET_02",
-      "tag": "PICKET_02",
+      "tag": "竖向栅杆02",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          218.181818181818,
+          230.909091,
           0,
           130.0
         ],
@@ -329,12 +283,12 @@
     },
     {
       "id": "PICKET_03",
-      "tag": "PICKET_03",
+      "tag": "竖向栅杆03",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          327.272727272727,
+          336.363636,
           0,
           130.0
         ],
@@ -352,12 +306,12 @@
     },
     {
       "id": "PICKET_04",
-      "tag": "PICKET_04",
+      "tag": "竖向栅杆04",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          436.363636363636,
+          441.818182,
           0,
           130.0
         ],
@@ -375,12 +329,12 @@
     },
     {
       "id": "PICKET_05",
-      "tag": "PICKET_05",
+      "tag": "竖向栅杆05",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          545.454545454545,
+          547.272727,
           0,
           130.0
         ],
@@ -398,12 +352,12 @@
     },
     {
       "id": "PICKET_06",
-      "tag": "PICKET_06",
+      "tag": "竖向栅杆06",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          654.545454545455,
+          652.727273,
           0,
           130.0
         ],
@@ -421,12 +375,12 @@
     },
     {
       "id": "PICKET_07",
-      "tag": "PICKET_07",
+      "tag": "竖向栅杆07",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          763.636363636364,
+          758.181818,
           0,
           130.0
         ],
@@ -444,12 +398,12 @@
     },
     {
       "id": "PICKET_08",
-      "tag": "PICKET_08",
+      "tag": "竖向栅杆08",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          872.727272727273,
+          863.636364,
           0,
           130.0
         ],
@@ -467,12 +421,12 @@
     },
     {
       "id": "PICKET_09",
-      "tag": "PICKET_09",
+      "tag": "竖向栅杆09",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          981.818181818182,
+          969.090909,
           0,
           130.0
         ],
@@ -490,12 +444,12 @@
     },
     {
       "id": "PICKET_10",
-      "tag": "PICKET_10",
+      "tag": "竖向栅杆10",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1090.909090909091,
+          1074.545455,
           0,
           130.0
         ],

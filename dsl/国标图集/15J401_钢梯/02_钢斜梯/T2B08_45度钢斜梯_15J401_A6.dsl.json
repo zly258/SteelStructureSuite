@@ -1,0 +1,2889 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "T2B08_45度钢斜梯_15J401_A6_精修样板",
+    "displayName": "15J401 A6 45°钢斜梯 T2B 系列（默认 T2B08）",
+    "description": "严格对照国标图集 15J401 A6 页精修的 45° 钢斜梯样板。梯梁 C16a，折边踏步板 a3（踏面 230mm、折边 35mm）与顶部 a1（200mm），φ50×2.5 平面弯管扶手（斜段竖高 1000mm、顶平台水平过渡 1050mm，无螺旋节点），□20 方钢竖向栏杆（间距 200mm），顶部 L160×100×10(l=80) 与底部 L90×56×8(l=80) 连接角钢。",
+    "category": "02_钢斜梯 / 15J401钢梯",
+    "complexity": "精细",
+    "tags": [
+      "15J401",
+      "A6",
+      "T2B",
+      "45deg",
+      "refined-template",
+      "geometry-only"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "atlasReference": "15J401《钢梯》第A6页（T2A06/T2A08/T2A10、T2B06/T2B08/T2B10）",
+    "nominalSlopeDeg": 45,
+    "nominalRiseMm": 2400.0,
+    "nominalRunMm": 2400.0,
+    "nominalWidthMm": 800.0,
+    "stepRiseMm": 200.0,
+    "stepCount": 12,
+    "stringerSpec": "C16a",
+    "designReview": "NotEvaluated; geometry-only high-precision atlas sample without project loads."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": false,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "STR_L",
+      "tag": "左梯梁(C16a)",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -400.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 6.5,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.137,
+            0.0
+          ],
+          [
+            2400.0,
+            2386.863
+          ],
+          [
+            2400.0,
+            2400.0
+          ],
+          [
+            2186.863,
+            2400.0
+          ],
+          [
+            0.0,
+            213.137
+          ]
+        ],
+        "role": "Stringer_C16a"
+      }
+    },
+    {
+      "id": "STR_R",
+      "tag": "右梯梁(C16a)",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          406.5,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 6.5,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.137,
+            0.0
+          ],
+          [
+            2400.0,
+            2386.863
+          ],
+          [
+            2400.0,
+            2400.0
+          ],
+          [
+            2186.863,
+            2400.0
+          ],
+          [
+            0.0,
+            213.137
+          ]
+        ],
+        "role": "Stringer_C16a"
+      }
+    },
+    {
+      "id": "STR_L_FT",
+      "tag": "左梯梁上翼缘",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -406.6,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 56.5,
+        "profile": [
+          [
+            0.0,
+            198.995
+          ],
+          [
+            2201.005,
+            2400.0
+          ],
+          [
+            2186.863,
+            2400.0
+          ],
+          [
+            0.0,
+            213.137
+          ]
+        ],
+        "role": "ChannelFlange"
+      }
+    },
+    {
+      "id": "STR_L_FB",
+      "tag": "左梯梁下翼缘",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -406.6,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 56.5,
+        "profile": [
+          [
+            13.137,
+            0.0
+          ],
+          [
+            2400.0,
+            2386.863
+          ],
+          [
+            2400.0,
+            2400.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "ChannelFlange"
+      }
+    },
+    {
+      "id": "STR_R_FT",
+      "tag": "右梯梁上翼缘",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          463.1,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 56.5,
+        "profile": [
+          [
+            0.0,
+            198.995
+          ],
+          [
+            2201.005,
+            2400.0
+          ],
+          [
+            2186.863,
+            2400.0
+          ],
+          [
+            0.0,
+            213.137
+          ]
+        ],
+        "role": "ChannelFlange"
+      }
+    },
+    {
+      "id": "STR_R_FB",
+      "tag": "右梯梁下翼缘",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          463.1,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 56.5,
+        "profile": [
+          [
+            13.137,
+            0.0
+          ],
+          [
+            2400.0,
+            2386.863
+          ],
+          [
+            2400.0,
+            2400.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "ChannelFlange"
+      }
+    },
+    {
+      "id": "TRD_01",
+      "tag": "折边踏步板a3-1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          399.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_02",
+      "tag": "折边踏步板a3-2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          399.0,
+          400.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_03",
+      "tag": "折边踏步板a3-3",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          399.0,
+          600.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_04",
+      "tag": "折边踏步板a3-4",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          399.0,
+          800.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_05",
+      "tag": "折边踏步板a3-5",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          399.0,
+          1000.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_06",
+      "tag": "折边踏步板a3-6",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          399.0,
+          1200.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_07",
+      "tag": "折边踏步板a3-7",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          399.0,
+          1400.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_08",
+      "tag": "折边踏步板a3-8",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          399.0,
+          1600.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_09",
+      "tag": "折边踏步板a3-9",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          399.0,
+          1800.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_10",
+      "tag": "折边踏步板a3-10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          399.0,
+          2000.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_11",
+      "tag": "折边踏步板a3-11",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          399.0,
+          2200.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -4.0
+          ],
+          [
+            226.0,
+            -35.0
+          ],
+          [
+            230.0,
+            -35.0
+          ],
+          [
+            230.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "FoldedTread_a3"
+      }
+    },
+    {
+      "id": "TRD_A1",
+      "tag": "顶部踏步板a1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          399.0,
+          2400.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 798.0,
+        "profile": [
+          [
+            0.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -35.0
+          ],
+          [
+            4.0,
+            -4.0
+          ],
+          [
+            196.0,
+            -4.0
+          ],
+          [
+            196.0,
+            -35.0
+          ],
+          [
+            200.0,
+            -35.0
+          ],
+          [
+            200.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "role": "TopTread_a1"
+      }
+    },
+    {
+      "id": "HR_L",
+      "tag": "左扶手_φ50x2.5",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -403.25,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "outerDiameterMm": 50.0,
+        "wallThicknessMm": 2.5,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "points": [
+          [
+            0.0,
+            260.0
+          ],
+          [
+            0.0,
+            1000.0
+          ],
+          [
+            2450.0,
+            3450.0
+          ],
+          [
+            2900.0,
+            3450.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          80.0,
+          80.0
+        ],
+        "role": "Handrail_Phi50x2.5"
+      }
+    },
+    {
+      "id": "HR_R",
+      "tag": "右扶手_φ50x2.5",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          403.25,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "outerDiameterMm": 50.0,
+        "wallThicknessMm": 2.5,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "points": [
+          [
+            0.0,
+            260.0
+          ],
+          [
+            0.0,
+            1000.0
+          ],
+          [
+            2450.0,
+            3450.0
+          ],
+          [
+            2900.0,
+            3450.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          80.0,
+          80.0
+        ],
+        "role": "Handrail_Phi50x2.5"
+      }
+    },
+    {
+      "id": "BAL_L_01",
+      "tag": "左栏杆竖杆_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -403.25,
+          424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_01",
+      "tag": "右栏杆竖杆_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          403.25,
+          424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_02",
+      "tag": "左栏杆竖杆_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          -403.25,
+          624.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_02",
+      "tag": "右栏杆竖杆_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          403.25,
+          624.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_03",
+      "tag": "左栏杆竖杆_3",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          -403.25,
+          824.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_03",
+      "tag": "右栏杆竖杆_3",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          403.25,
+          824.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_04",
+      "tag": "左栏杆竖杆_4",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          -403.25,
+          1024.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_04",
+      "tag": "右栏杆竖杆_4",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          403.25,
+          1024.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_05",
+      "tag": "左栏杆竖杆_5",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          -403.25,
+          1224.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_05",
+      "tag": "右栏杆竖杆_5",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          403.25,
+          1224.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_06",
+      "tag": "左栏杆竖杆_6",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -403.25,
+          1424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_06",
+      "tag": "右栏杆竖杆_6",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          403.25,
+          1424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_07",
+      "tag": "左栏杆竖杆_7",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          -403.25,
+          1624.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_07",
+      "tag": "右栏杆竖杆_7",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          403.25,
+          1624.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_08",
+      "tag": "左栏杆竖杆_8",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          -403.25,
+          1824.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_08",
+      "tag": "右栏杆竖杆_8",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          403.25,
+          1824.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_09",
+      "tag": "左栏杆竖杆_9",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          -403.25,
+          2024.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_09",
+      "tag": "右栏杆竖杆_9",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          403.25,
+          2024.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_10",
+      "tag": "左栏杆竖杆_10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          -403.25,
+          2224.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_10",
+      "tag": "右栏杆竖杆_10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          403.25,
+          2224.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_L_11",
+      "tag": "左栏杆竖杆_11",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          -403.25,
+          2424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "BAL_R_11",
+      "tag": "右栏杆竖杆_11",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          403.25,
+          2424.137
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 728.508,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "PPOST_L_1",
+      "tag": "左平台立柱_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2485.0,
+          -403.25,
+          2401.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1022.0,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "PPOST_R_1",
+      "tag": "右平台立柱_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2485.0,
+          403.25,
+          2401.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1022.0,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "PPOST_L_2",
+      "tag": "左平台立柱_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2850.0,
+          -403.25,
+          2401.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1022.0,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "PPOST_R_2",
+      "tag": "右平台立柱_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2850.0,
+          403.25,
+          2401.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1022.0,
+        "profile": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "role": "Baluster_S20x20"
+      }
+    },
+    {
+      "id": "CONN_TOP_L",
+      "tag": "左上连接角钢_L160x100x10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2401.0,
+          -464.0,
+          2240.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 80.0,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            100.0,
+            10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            10.0,
+            160.0
+          ],
+          [
+            0.0,
+            160.0
+          ]
+        ],
+        "role": "TopConnectionAngle_L160x100x10"
+      }
+    },
+    {
+      "id": "CONN_TOP_R",
+      "tag": "右上连接角钢_L160x100x10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2401.0,
+          544.0,
+          2240.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 80.0,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            100.0,
+            10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            10.0,
+            160.0
+          ],
+          [
+            0.0,
+            160.0
+          ]
+        ],
+        "role": "TopConnectionAngle_L160x100x10"
+      }
+    },
+    {
+      "id": "CONN_BOT_L",
+      "tag": "左下连接角钢_L90x56x8",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1.0,
+          -464.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 80.0,
+        "profile": [
+          [
+            -0.0,
+            90.0
+          ],
+          [
+            -8.0,
+            90.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -56.0,
+            8.0
+          ],
+          [
+            -56.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ]
+        ],
+        "role": "BottomConnectionAngle_L90x56x8"
+      }
+    },
+    {
+      "id": "CONN_BOT_R",
+      "tag": "右下连接角钢_L90x56x8",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1.0,
+          544.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "lengthMm": 80.0,
+        "profile": [
+          [
+            -0.0,
+            90.0
+          ],
+          [
+            -8.0,
+            90.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -56.0,
+            8.0
+          ],
+          [
+            -56.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ]
+        ],
+        "role": "BottomConnectionAngle_L90x56x8"
+      }
+    }
+  ],
+  "connections": [],
+  "axisGrids": [],
+  "gridModelings": [],
+  "assemblyGroups": []
+}

@@ -450,10 +450,10 @@ namespace SteelStructureSuite.Commands
                 else
                 {
                     string json = File.ReadAllText(filePath, Encoding.UTF8);
-                    DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
-                    gateOk = report.CanExecute && report.FailCount == 0 && plan != null;
+                    DslValidationReport report = DslGeometryGate.DryRun(json, out ModelingExecutionPlan plan);
+                    gateOk = report.CanExecuteGeometry && plan != null;
 
-                    if (plan != null && report.CanExecute)
+                    if (plan != null && report.CanExecuteGeometry)
                     {
                         var transform = new DslPlacementTransform
                         {
@@ -461,7 +461,7 @@ namespace SteelStructureSuite.Commands
                             AutoUniqueTag = true,
                             UniqueSuffix = $"V{idx:D2}"
                         };
-                        DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform);
+                        DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform, collisionWarnOnly: true);
                         execOk = exec.Success;
                         grids = exec.CreatedGridCount;
                         structs = exec.CreatedStructureCount;

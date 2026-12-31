@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "BayLength",
-      "label": "开间长度",
-      "description": "开间长度（单位 mm）",
+      "label": "吊车梁节段长度",
+      "description": "吊车梁与轨道节段长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "BackingThickness",
-      "label": "背衬厚度",
-      "description": "背衬厚度（单位 mm）",
+      "label": "轨道垫板厚度",
+      "description": "轨道下垫板厚度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "ClampPitch",
-      "label": "夹具节距",
-      "description": "夹具节距（单位 mm）",
+      "label": "压板组件间距",
+      "description": "沿轨向压板与加劲肋中心间距（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "GirderSection",
-      "label": "大梁截面",
-      "description": "大梁截面（截面规格选择）",
+      "label": "吊车梁截面",
+      "description": "吊车梁焊接H型钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -50,8 +50,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "吊车轨道截面",
+      "description": "QU系列吊车钢轨规格",
       "group": "截面",
       "order": 5,
       "type": "section",
@@ -359,5 +359,5 @@
       ]
     }
   ],
-  "sourceSha256": "a8c798b8c21c6528a4d9478465b2580327cb6687483fe1f344e63fb4749cf93d"
+  "sourceSha256": "24cc70a0ccb724d64d8cf0646bf86085846f8ca9fc3ac6e275735518820db6e2"
 }

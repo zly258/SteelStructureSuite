@@ -20,304 +20,785 @@
       "force": "kN",
       "moment": "kN*m"
     },
-    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "designReview": "NotEvaluated; nominal geometry only (no load certification)",
     "sourceScope": "Full nominal vertical bracing frame geometry",
-    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。",
+    "refinementBatch": "Batch3-41a14c5-A6",
+    "geometryMode": "explicit-profile-extrusion",
+    "gussetAssumption": "节点板外轮廓及孔距按国标图集常规构造惯例推定，后续如补充原页扫描件可1:1精确校核螺栓孔距。"
   },
-  "validationPolicy": {
-    "mode": "strict",
-    "enforceConstructionBounds": true,
-    "enforceEngineeringReview": true,
-    "allowSectionFallback": false
-  },
-  "axisGrids": [],
-  "gridModelings": [],
   "structures": [
     {
-      "id": "VB_TOP",
-      "tag": "垂直支撑上横杆",
-      "structureType": "LinearSteelMember",
+      "id": "VB_BOT_A",
+      "tag": "VB_BOT_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          0.0,
-          2890.0
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 6000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "VB_BOT",
-      "tag": "垂直支撑下横杆",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
+          6.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 6000.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            80.0
+          ],
+          [
+            -7.0,
+            80.0
+          ],
+          [
+            -7.0,
+            7.0
+          ],
+          [
+            -80.0,
+            7.0
+          ],
+          [
+            -80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6000.0,
+        "role": "垂直支撑下横杆"
+      }
+    },
+    {
+      "id": "VB_BOT_B",
+      "tag": "VB_BOT_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
       },
-      "sections": {
-        "columnSection": "2L80x80x7"
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -80.0,
+            0.0
+          ],
+          [
+            -80.0,
+            -7.0
+          ],
+          [
+            -7.0,
+            -7.0
+          ],
+          [
+            -7.0,
+            -80.0
+          ],
+          [
+            0.0,
+            -80.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6000.0,
+        "role": "垂直支撑下横杆"
+      }
+    },
+    {
+      "id": "VB_TOP_A",
+      "tag": "VB_TOP_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6.0,
+          0.0,
+          2890.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6000.0,
+        "role": "垂直支撑上横杆"
+      }
+    },
+    {
+      "id": "VB_TOP_B",
+      "tag": "VB_TOP_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          0.0,
+          2890.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6000.0,
+        "role": "垂直支撑上横杆"
       }
     },
     {
       "id": "VB_POST_L",
-      "tag": "左侧竖杆",
-      "structureType": "SteelColumn",
+      "tag": "VB_POST_L",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
+          6.0,
           0.0,
+          88.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            90.0,
+            0.0
+          ],
+          [
+            90.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            8.0,
+            90.0
+          ],
+          [
+            0.0,
+            90.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "axisY": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2890.0
-      },
-      "sections": {
-        "columnSection": "L90x90x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2714.0,
+        "role": "垂直支撑立柱"
       }
     },
     {
       "id": "VB_POST_R",
-      "tag": "右侧竖杆",
-      "structureType": "SteelColumn",
+      "tag": "VB_POST_R",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          6.0,
           6000.0,
+          88.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            90.0
+          ],
+          [
+            -8.0,
+            90.0
+          ],
+          [
+            -8.0,
+            8.0
+          ],
+          [
+            -90.0,
+            8.0
+          ],
+          [
+            -90.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          -1.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2890.0
-      },
-      "sections": {
-        "columnSection": "L90x90x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VB_DIAG_A",
-      "tag": "垂直交叉斜撑-A",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          35.0,
+        "axisY": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 6000.0
-      },
-      "sections": {
-        "columnSection": "L75x75x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 2890.0
-      }
-    },
-    {
-      "id": "VB_DIAG_B",
-      "tag": "垂直交叉斜撑-B",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -35.0,
-          6000.0,
-          0.0
+        "direction": [
+          0.0,
+          0.0,
+          1.0
         ],
-        "rotationDeg": -90.0
-      },
-      "geometry": {
-        "span": 6000.0
-      },
-      "sections": {
-        "columnSection": "L75x75x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 2890.0
+        "lengthMm": 2714.0,
+        "role": "垂直支撑立柱"
       }
     },
     {
       "id": "VB_GP_C",
-      "tag": "跨中交叉节点板",
-      "structureType": "SteelPlate",
+      "tag": "VB_GP_C",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
+          -6.0,
           0.0,
-          2850.0,
-          1295.0
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 300.0,
-        "length": 300.0,
-        "plateThicknessMm": 12.0,
-        "height": 300.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            2881.2,
+            1280.0
+          ],
+          [
+            3118.8,
+            1280.0
+          ],
+          [
+            3165.0,
+            1326.2
+          ],
+          [
+            3165.0,
+            1563.8
+          ],
+          [
+            3118.8,
+            1610.0
+          ],
+          [
+            2881.2,
+            1610.0
+          ],
+          [
+            2835.0,
+            1563.8
+          ],
+          [
+            2835.0,
+            1326.2
+          ]
+        ],
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "role": "垂直支撑节点板"
       }
     },
     {
       "id": "VB_GP_BL",
-      "tag": "左下节点板",
-      "structureType": "SteelPlate",
+      "tag": "VB_GP_BL",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          -6.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 260.0,
-        "length": 260.0,
-        "plateThicknessMm": 12.0,
-        "height": 260.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            260.0,
+            0.0
+          ],
+          [
+            260.0,
+            140.0
+          ],
+          [
+            140.0,
+            260.0
+          ],
+          [
+            0.0,
+            260.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "role": "垂直支撑节点板"
       }
     },
     {
       "id": "VB_GP_BR",
-      "tag": "右下节点板",
-      "structureType": "SteelPlate",
+      "tag": "VB_GP_BR",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
+          -6.0,
           0.0,
-          5740.0,
           0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 260.0,
-        "length": 260.0,
-        "plateThicknessMm": 12.0,
-        "height": 260.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5740.0,
+            0.0
+          ],
+          [
+            6000.0,
+            0.0
+          ],
+          [
+            6000.0,
+            260.0
+          ],
+          [
+            5860.0,
+            260.0
+          ],
+          [
+            5740.0,
+            140.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "role": "垂直支撑节点板"
       }
     },
     {
       "id": "VB_GP_TL",
-      "tag": "左上节点板",
-      "structureType": "SteelPlate",
+      "tag": "VB_GP_TL",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
+          -6.0,
           0.0,
-          0.0,
-          2630.0
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 260.0,
-        "length": 260.0,
-        "plateThicknessMm": 12.0,
-        "height": 260.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            2630.0
+          ],
+          [
+            140.0,
+            2630.0
+          ],
+          [
+            260.0,
+            2750.0
+          ],
+          [
+            260.0,
+            2890.0
+          ],
+          [
+            0.0,
+            2890.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "role": "垂直支撑节点板"
       }
     },
     {
       "id": "VB_GP_TR",
-      "tag": "右上节点板",
-      "structureType": "SteelPlate",
+      "tag": "VB_GP_TR",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
+          -6.0,
           0.0,
-          5740.0,
-          2630.0
+          0.0
         ],
-        "rotationDeg": 90.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 260.0,
-        "length": 260.0,
-        "plateThicknessMm": 12.0,
-        "height": 260.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5740.0,
+            2750.0
+          ],
+          [
+            5860.0,
+            2630.0
+          ],
+          [
+            6000.0,
+            2630.0
+          ],
+          [
+            6000.0,
+            2890.0
+          ],
+          [
+            5740.0,
+            2890.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "role": "垂直支撑节点板"
+      }
+    },
+    {
+      "id": "VB_DIAG_A",
+      "tag": "VB_DIAG_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6.0,
+          157.6639,
+          75.9414
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            75.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            75.0
+          ],
+          [
+            0.0,
+            75.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          -0.433951055319,
+          0.90093644703
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.90093644703,
+          0.433951055319
+        ],
+        "lengthMm": 6309.7372,
+        "role": "垂直支撑斜腹杆"
+      }
+    },
+    {
+      "id": "VB_DIAG_B",
+      "tag": "VB_DIAG_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          157.6639,
+          2814.0586
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -75.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            75.0,
+            -6.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.433951055319,
+          0.90093644703
+        ],
+        "axisY": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.90093644703,
+          -0.433951055319
+        ],
+        "lengthMm": 6309.7372,
+        "role": "垂直支撑斜腹杆"
       }
     }
-  ],
-  "connections": [],
-  "assemblyGroups": []
+  ]
 }

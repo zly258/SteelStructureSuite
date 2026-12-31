@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "MainWidth",
-      "label": "主宽度",
-      "description": "主宽度（单位 mm）",
+      "label": "主管净宽",
+      "description": "主管地沟净宽（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "BranchWidth",
-      "label": "支管宽度",
-      "description": "支管宽度（单位 mm）",
+      "label": "支管净宽",
+      "description": "支管地沟净宽（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "RunLength",
-      "label": "梯跑长度",
-      "description": "梯跑长度（单位 mm）",
+      "label": "主管总长",
+      "description": "主管护边总长（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "BranchLength",
-      "label": "支管长度",
-      "description": "支管长度（单位 mm）",
+      "label": "支管伸出长",
+      "description": "支管伸出长度（单位 mm）",
       "group": "尺寸",
       "order": 4,
       "type": "length",
@@ -49,195 +49,22 @@
   "bindings": [
     {
       "nodeId": "curb_s",
-      "target": "originX",
+      "target": "span",
       "constant": 0.0,
       "terms": [
         {
           "parameter": "RunLength",
-          "coefficient": -0.5
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "curb_s",
-      "target": "originY",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_s",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_nw",
       "target": "originX",
       "constant": 0.0,
       "terms": [
         {
           "parameter": "RunLength",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_nw",
-      "target": "originY",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_nw",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_ne",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_ne",
-      "target": "originY",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_ne",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_bw",
-      "target": "originX",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_bw",
-      "target": "originY",
-      "constant": 50.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_bw",
-      "target": "span",
-      "constant": -50.0,
-      "terms": [
-        {
-          "parameter": "BranchLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_be",
-      "target": "originX",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_be",
-      "target": "originY",
-      "constant": 50.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_be",
-      "target": "span",
-      "constant": -50.0,
-      "terms": [
-        {
-          "parameter": "BranchLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_w",
-      "target": "originX",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_w",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
           "coefficient": -0.5
         }
       ]
@@ -255,59 +82,11 @@
     },
     {
       "nodeId": "cap_e",
-      "target": "originX",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_e",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_e",
       "target": "span",
       "constant": 0.0,
       "terms": [
         {
           "parameter": "MainWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_b",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_b",
-      "target": "originY",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "BranchLength",
           "coefficient": 1.0
         }
       ]
@@ -324,85 +103,8 @@
       ]
     },
     {
-      "nodeId": "grate_main",
-      "target": "originX",
-      "constant": 50.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_main",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_main",
-      "target": "gratingLengthMm",
-      "constant": -100.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_main",
-      "target": "gratingWidthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_branch",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_branch",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_branch",
-      "target": "gratingLengthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_branch",
-      "target": "gratingWidthMm",
+      "nodeId": "curb_bw",
+      "target": "span",
       "constant": -50.0,
       "terms": [
         {
@@ -412,95 +114,10 @@
       ]
     },
     {
-      "nodeId": "anc_sw",
-      "target": "originX",
-      "constant": 120.0,
+      "nodeId": "curb_be",
+      "target": "span",
+      "constant": -50.0,
       "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_sw",
-      "target": "originY",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_se",
-      "target": "originX",
-      "constant": -120.0,
-      "terms": [
-        {
-          "parameter": "RunLength",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_se",
-      "target": "originY",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_bw",
-      "target": "originX",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_bw",
-      "target": "originY",
-      "constant": -100.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "BranchLength",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_be",
-      "target": "originX",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "BranchWidth",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_be",
-      "target": "originY",
-      "constant": -100.0,
-      "terms": [
-        {
-          "parameter": "MainWidth",
-          "coefficient": 0.5
-        },
         {
           "parameter": "BranchLength",
           "coefficient": 1.0
@@ -508,5 +125,47 @@
       ]
     }
   ],
-  "sourceSha256": "04748270012325c929ef724686e365013770044cfac2e0363ee3eac08b1df6d4"
+  "contacts": [
+    [
+      "curb_s",
+      "grate_main"
+    ],
+    [
+      "curb_nw",
+      "grate_main"
+    ],
+    [
+      "curb_ne",
+      "grate_main"
+    ],
+    [
+      "curb_bw",
+      "grate_branch"
+    ],
+    [
+      "curb_be",
+      "grate_branch"
+    ],
+    [
+      "grate_main",
+      "grate_branch"
+    ],
+    [
+      "curb_s",
+      "anc_sw"
+    ],
+    [
+      "curb_s",
+      "anc_se"
+    ],
+    [
+      "curb_bw",
+      "anc_bw"
+    ],
+    [
+      "curb_be",
+      "anc_be"
+    ]
+  ],
+  "sourceSha256": "05aec917df2d4cfbe17dde2708c2e475566f6d116431280a18ab81f2630eeeb9"
 }

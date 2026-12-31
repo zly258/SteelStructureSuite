@@ -4,17 +4,19 @@
     "name": "06_平台转角L型栏杆_1200x1200",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 06_平台转角L型栏杆_1200x1200",
     "displayName": "06_平台转角L型栏杆_1200x1200",
-    "description": "L型平台转角防护栏杆，含转角方管立柱、双方向扶手中杆及120 mm钢制踢脚板，转角节点精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "L型平台转角防护栏杆，扶手采用单一连续水平XY平面90°圆角弯管(R=90mm，两端封口)，配3套4孔法兰底板及双方向120mm踢脚挡水板。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
+      "A6精修",
+      "平面弯管扶手",
       "L型转角",
-      "平台栏杆",
+      "连续弯管",
       "踢脚板"
     ],
     "units": {
@@ -25,68 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "POST_C",
-        "BP_C"
-      ],
-      [
-        "POST_X",
-        "BP_X"
-      ],
-      [
-        "POST_Y",
-        "BP_Y"
-      ],
-      [
-        "TOP_X",
-        "POST_C"
-      ],
-      [
-        "TOP_X",
-        "POST_X"
-      ],
-      [
-        "TOP_Y",
-        "POST_Y"
-      ],
-      [
-        "MID_X",
-        "POST_C"
-      ],
-      [
-        "MID_X",
-        "POST_X"
-      ],
-      [
-        "MID_Y",
-        "POST_C"
-      ],
-      [
-        "MID_Y",
-        "POST_Y"
-      ],
-      [
-        "KICK_X",
-        "BP_C"
-      ],
-      [
-        "KICK_X",
-        "BP_X"
-      ],
-      [
-        "KICK_Y",
-        "BP_C"
-      ],
-      [
-        "KICK_Y",
-        "BP_Y"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -97,7 +42,7 @@
   "structures": [
     {
       "id": "BP_C",
-      "tag": "BP_C",
+      "tag": "转角柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -111,23 +56,23 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "BP_X",
-      "tag": "BP_X",
+      "tag": "X端柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
           0
         ],
@@ -136,24 +81,24 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "BP_Y",
-      "tag": "BP_Y",
+      "tag": "Y端柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
           0,
-          1200,
+          1200.0,
           0
         ],
         "rotationDeg": 0
@@ -161,25 +106,25 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "POST_C",
-      "tag": "POST_C",
+      "tag": "转角方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -195,14 +140,14 @@
     },
     {
       "id": "POST_X",
-      "tag": "POST_X",
+      "tag": "X向端方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -218,14 +163,14 @@
     },
     {
       "id": "POST_Y",
-      "tag": "POST_Y",
+      "tag": "Y向端方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
-          1200,
-          8
+          1200.0,
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -240,9 +185,10 @@
       }
     },
     {
-      "id": "TOP_X",
-      "tag": "TOP_X",
-      "structureType": "LinearSteelMember",
+      "id": "RAIL_L_TOP",
+      "tag": "L型转角连续水平圆角弯管扶手(两端封口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
@@ -252,43 +198,49 @@
         ],
         "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1200
-      },
-      "sections": {
-        "columnSection": "P48x3.5"
-      },
-      "options": {}
-    },
-    {
-      "id": "TOP_Y",
-      "tag": "TOP_Y",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
+      "circularTubePath": {
+        "axisX": [
+          1,
           0,
-          24.0,
-          1076.0
+          0
         ],
-        "rotationDeg": 90
-      },
-      "geometry": {
-        "span": 1176.0
-      },
-      "sections": {
-        "columnSection": "P48x3.5"
-      },
-      "options": {}
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "points": [
+          [
+            1200.0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1200.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          90
+        ],
+        "outerDiameterMm": 48.0,
+        "wallThicknessMm": 3.5,
+        "startCapMm": 3.5,
+        "endCapMm": 3.5,
+        "role": "L型水平转角弯管扶手"
+      }
     },
     {
       "id": "MID_X",
-      "tag": "MID_X",
+      "tag": "X向中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          25.0,
+          25,
           0,
           600
         ],
@@ -304,13 +256,13 @@
     },
     {
       "id": "MID_Y",
-      "tag": "MID_Y",
+      "tag": "Y向中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           0,
-          25.0,
+          25,
           600
         ],
         "rotationDeg": 90
@@ -325,14 +277,14 @@
     },
     {
       "id": "KICK_X",
-      "tag": "KICK_X",
+      "tag": "X向踢脚挡水板",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          25.0,
-          27.0,
-          8
+          25,
+          27,
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -341,7 +293,6 @@
         "height": 120,
         "plateThicknessMm": 4
       },
-      "sections": {},
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Vertical",
@@ -350,14 +301,14 @@
     },
     {
       "id": "KICK_Y",
-      "tag": "KICK_Y",
+      "tag": "Y向踢脚挡水板",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          -27.0,
-          25.0,
-          8
+          -27,
+          25,
+          8.0
         ],
         "rotationDeg": 90
       },
@@ -366,7 +317,6 @@
         "height": 120,
         "plateThicknessMm": 4
       },
-      "sections": {},
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Vertical",

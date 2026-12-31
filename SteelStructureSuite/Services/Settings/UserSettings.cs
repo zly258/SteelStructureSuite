@@ -998,19 +998,26 @@ namespace SteelStructureSuite.Services.Settings
             {
                 LayerModel3D = GetValidName("Cad.LayerModel3D", "SS_STEEL_3D"),
                 ColorModel3D = ClampAci(GetInt("Cad.ColorModel3D", 140), 140),
+                LinetypeModel3D = GetValidName("Cad.LinetypeModel3D", "Continuous"),
                 LayerModelWire = GetValidName("Cad.LayerModelWire", "SS_STEEL_WIRE"),
                 ColorModelWire = ClampAci(GetInt("Cad.ColorModelWire", 8), 8),
+                LinetypeModelWire = GetValidName("Cad.LinetypeModelWire", "Continuous"),
 
                 LayerVisible = GetValidName("Cad.LayerVisible", "SS_HLR_VISIBLE"),
                 ColorVisible = ClampAci(GetInt("Cad.ColorVisible", 7), 7),
+                LinetypeVisible = GetValidName("Cad.LinetypeVisible", "Continuous"),
                 LayerHidden = GetValidName("Cad.LayerHidden", "SS_HLR_HIDDEN"),
                 ColorHidden = ClampAci(GetInt("Cad.ColorHidden", 8), 8),
+                LinetypeHidden = GetValidName("Cad.LinetypeHidden", "DASHED"),
                 LayerAxis = GetValidName("Cad.LayerAxis", "SS_HLR_AXIS"),
                 ColorAxis = ClampAci(GetInt("Cad.ColorAxis", 1), 1),
+                LinetypeAxis = GetValidName("Cad.LinetypeAxis", "CENTER"),
                 LayerDim = GetValidName("Cad.LayerDim", "SS_HLR_DIM"),
                 ColorDim = ClampAci(GetInt("Cad.ColorDim", 3), 3),
+                LinetypeDim = GetValidName("Cad.LinetypeDim", "Continuous"),
                 LayerFrame = GetValidName("Cad.LayerFrame", "SS_HLR_FRAME"),
                 ColorFrame = ClampAci(GetInt("Cad.ColorFrame", 7), 7),
+                LinetypeFrame = GetValidName("Cad.LinetypeFrame", "Continuous"),
 
                 TextStyleName = GetValidName("Cad.TextStyleName", "SS_SIMSUN_35_08"),
                 TextFontName = GetValidName("Cad.TextFontName", "仿宋"),
@@ -1129,19 +1136,26 @@ namespace SteelStructureSuite.Services.Settings
             if (cfg == null) return;
             SetString("Cad.LayerModel3D", SanitizeName(cfg.LayerModel3D, "SS_STEEL_3D"));
             SetInt("Cad.ColorModel3D", ClampAci(cfg.ColorModel3D, 140));
+            SetString("Cad.LinetypeModel3D", SanitizeName(cfg.LinetypeModel3D, "Continuous"));
             SetString("Cad.LayerModelWire", SanitizeName(cfg.LayerModelWire, "SS_STEEL_WIRE"));
             SetInt("Cad.ColorModelWire", ClampAci(cfg.ColorModelWire, 8));
+            SetString("Cad.LinetypeModelWire", SanitizeName(cfg.LinetypeModelWire, "Continuous"));
 
             SetString("Cad.LayerVisible", SanitizeName(cfg.LayerVisible, "SS_HLR_VISIBLE"));
             SetInt("Cad.ColorVisible", ClampAci(cfg.ColorVisible, 7));
+            SetString("Cad.LinetypeVisible", SanitizeName(cfg.LinetypeVisible, "Continuous"));
             SetString("Cad.LayerHidden", SanitizeName(cfg.LayerHidden, "SS_HLR_HIDDEN"));
             SetInt("Cad.ColorHidden", ClampAci(cfg.ColorHidden, 8));
+            SetString("Cad.LinetypeHidden", SanitizeName(cfg.LinetypeHidden, "DASHED"));
             SetString("Cad.LayerAxis", SanitizeName(cfg.LayerAxis, "SS_HLR_AXIS"));
             SetInt("Cad.ColorAxis", ClampAci(cfg.ColorAxis, 1));
+            SetString("Cad.LinetypeAxis", SanitizeName(cfg.LinetypeAxis, "CENTER"));
             SetString("Cad.LayerDim", SanitizeName(cfg.LayerDim, "SS_HLR_DIM"));
             SetInt("Cad.ColorDim", ClampAci(cfg.ColorDim, 3));
+            SetString("Cad.LinetypeDim", SanitizeName(cfg.LinetypeDim, "Continuous"));
             SetString("Cad.LayerFrame", SanitizeName(cfg.LayerFrame, "SS_HLR_FRAME"));
             SetInt("Cad.ColorFrame", ClampAci(cfg.ColorFrame, 7));
+            SetString("Cad.LinetypeFrame", SanitizeName(cfg.LinetypeFrame, "Continuous"));
 
             SetString("Cad.TextStyleName", SanitizeName(cfg.TextStyleName, "SS_SIMSUN_35_08"));
             SetString("Cad.TextFontName", SanitizeName(cfg.TextFontName, "仿宋"));
@@ -1259,19 +1273,26 @@ namespace SteelStructureSuite.Services.Settings
     {
         public string LayerModel3D { get; set; } = "SS_STEEL_3D";
         public short ColorModel3D { get; set; } = 140;
+        public string LinetypeModel3D { get; set; } = "Continuous";
         public string LayerModelWire { get; set; } = "SS_STEEL_WIRE";
         public short ColorModelWire { get; set; } = 8;
+        public string LinetypeModelWire { get; set; } = "Continuous";
 
         public string LayerVisible { get; set; } = "SS_HLR_VISIBLE";
         public short ColorVisible { get; set; } = 7;
+        public string LinetypeVisible { get; set; } = "Continuous";
         public string LayerHidden { get; set; } = "SS_HLR_HIDDEN";
         public short ColorHidden { get; set; } = 8;
+        public string LinetypeHidden { get; set; } = "DASHED";
         public string LayerAxis { get; set; } = "SS_HLR_AXIS";
         public short ColorAxis { get; set; } = 1;
+        public string LinetypeAxis { get; set; } = "CENTER";
         public string LayerDim { get; set; } = "SS_HLR_DIM";
         public short ColorDim { get; set; } = 3;
+        public string LinetypeDim { get; set; } = "Continuous";
         public string LayerFrame { get; set; } = "SS_HLR_FRAME";
         public short ColorFrame { get; set; } = 7;
+        public string LinetypeFrame { get; set; } = "Continuous";
 
         public string TextStyleName { get; set; } = "SS_SIMSUN_35_08";
         public string TextFontName { get; set; } = "仿宋";

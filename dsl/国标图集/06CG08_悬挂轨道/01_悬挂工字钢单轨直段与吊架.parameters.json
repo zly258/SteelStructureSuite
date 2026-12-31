@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "RailSpan",
-      "label": "栏杆跨度",
-      "description": "栏杆跨度（单位 mm）",
+      "label": "单轨跨度",
+      "description": "悬挂工字钢单轨节段长度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -15,7 +15,7 @@
     {
       "name": "HangerSpacing",
       "label": "吊架间距",
-      "description": "吊架间距（单位 mm）",
+      "description": "双吊杆吊架纵向中心间距（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "HangerLength",
-      "label": "吊架长度",
-      "description": "吊架长度（单位 mm）",
+      "label": "吊杆净长",
+      "description": "上下抱箍板之间吊杆长度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "轨道截面",
+      "description": "悬挂单轨工字钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -51,8 +51,8 @@
     },
     {
       "name": "RodSection",
-      "label": "杆截面",
-      "description": "杆截面（截面规格选择）",
+      "label": "吊杆截面",
+      "description": "圆钢吊杆规格",
       "group": "截面",
       "order": 5,
       "type": "section",
@@ -254,5 +254,5 @@
       ]
     }
   ],
-  "sourceSha256": "99086e2cedd12ce4355eab290245a023adbfeccff5317cf691a7c3c5a0a9a9e3"
+  "sourceSha256": "113dd42c1f4a2224d66e32022f9901d25e39c11222530b2477755d31a4529f8e"
 }

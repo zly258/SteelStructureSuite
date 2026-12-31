@@ -80,6 +80,9 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="图幅" VerticalAlignment="Center" />
@@ -119,6 +122,28 @@
                         <CheckBox x:Name="ChkIndex" Content="图纸目录" IsChecked="True" Margin="0,0,16,0" />
                         <CheckBox x:Name="ChkSummaryBom" Content="汇总材料表" IsChecked="True" />
                     </StackPanel>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="隐藏虚线" VerticalAlignment="Center" Margin="0,4,0,0" />
+                    <WrapPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox x:Name="ChkFrontHidden" Content="正立面" IsChecked="True" Margin="0,0,12,0" />
+                        <CheckBox x:Name="ChkSideHidden" Content="侧立面" IsChecked="True" Margin="0,0,12,0" />
+                        <CheckBox x:Name="ChkPlanHidden" Content="平面图" IsChecked="True" Margin="0,0,12,0" />
+                        <CheckBox x:Name="ChkIsoHidden" Content="轴测图" IsChecked="False" />
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="图签块" VerticalAlignment="Center" Margin="0,4,0,0" />
+                    <Grid Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CmbTitleBlock" Grid.Column="0" ToolTip="与单件出图设置共享同一图签块与属性记忆" />
+                        <Button x:Name="BtnBrowseTitleBlockDwg" Grid.Column="2" Content="浏览 DWG" Padding="10,2" Click="OnBrowseTitleBlockDwgClick" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="图名模板" VerticalAlignment="Center" Margin="0,4,0,0" />
+                    <TextBox x:Name="TxtCustomTitle" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,4,0,0" ToolTip="留空自动生成简短图名；支持占位符 {Tag} {Name} {DrawNo} {Section} {Material} {Scale} {Sheet} {Date}" />
                 </Grid>
             </StackPanel>
         </Border>

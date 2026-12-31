@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "47cdd8e174bfc0cf15affb303c148389783bf27dc505754dc7be1a829fb93e65",
+  "sourceSha256": "74748dbadb48f71b6b84687380903fc84e38318feac20df245a2441e8ae1042a",
   "parameters": [
     {
       "name": "ColumnHeight",
@@ -48,17 +48,6 @@
       "defaultValue": "8",
       "min": 6,
       "max": 12
-    },
-    {
-      "name": "HelixRise",
-      "label": "螺旋升高",
-      "description": "螺旋升高（单位 mm）",
-      "group": "尺寸",
-      "order": 5,
-      "type": "length",
-      "defaultValue": "3600",
-      "min": 3000,
-      "max": 4400
     }
   ],
   "bindings": [
@@ -104,26 +93,6 @@
       "terms": [
         {
           "parameter": "LandingThickness",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "sp2_rail_top",
-      "target": "circularTubePath.helixRiseMm",
-      "terms": [
-        {
-          "parameter": "HelixRise",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "sp2_rail_mid",
-      "target": "circularTubePath.helixRiseMm",
-      "terms": [
-        {
-          "parameter": "HelixRise",
           "coefficient": 1
         }
       ]

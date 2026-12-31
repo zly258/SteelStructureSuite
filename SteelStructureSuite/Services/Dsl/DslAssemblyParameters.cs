@@ -56,12 +56,89 @@ namespace SteelStructureSuite.Services.Dsl
             ? source.Substring(0,source.Length-9)+".parameters.json" : throw new ArgumentException("Expected .dsl.json");
         private static ArgumentException Bad(string msg) => new ArgumentException("DSL assembly parameters: "+msg);
         private static bool Finite(double n) => !double.IsNaN(n) && !double.IsInfinity(n);
+        /// <summary>安全求值无 eval 的参数显隐/启用条件表达式（支持 ||、&&、==、!=、>=、<=、>、< 与布尔参数名）。</summary>
+        public static bool EvaluateCondition(string expr, IReadOnlyDictionary<string, string> values)
+        {
+            if (string.IsNullOrWhiteSpace(expr)) return true;
+            if (values == null) return true;
+
+            string[] orBranches = expr.Split(new[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string orBranch in orBranches)
+            {
+                bool branchOk = true;
+                string[] andTerms = orBranch.Split(new[] { "&&" }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (string rawTerm in andTerms)
+                {
+                    if (!EvaluateSingleClause(rawTerm.Trim(), values))
+                    {
+                        branchOk = false;
+                        break;
+                    }
+                }
+                if (branchOk && andTerms.Length > 0) return true;
+            }
+            return false;
+        }
+
+        private static bool EvaluateSingleClause(string clause, IReadOnlyDictionary<string, string> values)
+        {
+            if (string.IsNullOrWhiteSpace(clause)) return true;
+            bool negated = false;
+            if (clause.StartsWith("!", StringComparison.Ordinal))
+            {
+                negated = true;
+                clause = clause.Substring(1).Trim();
+            }
+
+            string[] ops = { ">=", "<=", "==", "!=", ">", "<" };
+            foreach (string op in ops)
+            {
+                int idx = clause.IndexOf(op, StringComparison.Ordinal);
+                if (idx <= 0) continue;
+
+                string key = clause.Substring(0, idx).Trim();
+                string rhs = clause.Substring(idx + op.Length).Trim().Trim('\'', '"');
+                if (!values.TryGetValue(key, out string lhs)) return negated;
+                lhs = (lhs ?? string.Empty).Trim();
+
+                bool res;
+                if (double.TryParse(lhs, NumberStyles.Float, Inv, out double ln) &&
+                    double.TryParse(rhs, NumberStyles.Float, Inv, out double rn))
+                {
+                    switch (op)
+                    {
+                        case "==": res = Math.Abs(ln - rn) <= 1e-9; break;
+                        case "!=": res = Math.Abs(ln - rn) > 1e-9; break;
+                        case ">=": res = ln >= rn - 1e-9; break;
+                        case "<=": res = ln <= rn + 1e-9; break;
+                        case ">": res = ln > rn + 1e-9; break;
+                        case "<": res = ln < rn - 1e-9; break;
+                        default: res = false; break;
+                    }
+                }
+                else
+                {
+                    int cmp = string.Compare(lhs, rhs, StringComparison.OrdinalIgnoreCase);
+                    res = op == "==" ? cmp == 0 : op == "!=" && cmp != 0;
+                }
+                return negated ? !res : res;
+            }
+
+            if (!values.TryGetValue(clause, out string bare) || string.IsNullOrWhiteSpace(bare))
+                return negated;
+            string b = bare.Trim();
+            bool truthy = !string.Equals(b, "0", StringComparison.OrdinalIgnoreCase) &&
+                          !string.Equals(b, "false", StringComparison.OrdinalIgnoreCase);
+            return negated ? !truthy : truthy;
+        }
+
         public static AssemblyParameterRecipe ReadRecipe(string json)
         {
             // Reject misspelled and duplicated recipe keys rather than silently ignoring them.
             var root = ParseXml(json).DocumentElement;
-            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays presets");
-            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices label displayName description group order");
+            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays presets visibilityRules");
+            foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices label displayName description group order unit visibleWhen enabledWhen");
+            foreach(XmlElement vr in Elements(Child(root,"visibilityRules"))) Keys(vr,"nodeId nodePrefix visibleWhen description");
             foreach(XmlElement pr in Elements(Child(root,"presets")))
             {
                 Keys(pr,"name label displayName description values");
@@ -636,6 +713,43 @@ namespace SteelStructureSuite.Services.Dsl
                 }
                 foreach(var prior in repeat.members)container.RemoveChild(prior);
             }
+            // 条件显隐规则：移除不满足 visibleWhen 的可选子构件（并清理 contacts / assemblyGroups 中的悬空引用）
+            if (recipe.VisibilityRules != null && recipe.VisibilityRules.Count > 0)
+            {
+                var hiddenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var rule in recipe.VisibilityRules)
+                {
+                    if (rule == null || string.IsNullOrWhiteSpace(rule.VisibleWhen)) continue;
+                    if (EvaluateCondition(rule.VisibleWhen, values)) continue;
+                    foreach (XmlElement st in Elements(Child(root, "structures")).ToList())
+                    {
+                        string sid = Child(st, "id")?.InnerText ?? string.Empty;
+                        bool match = (!string.IsNullOrWhiteSpace(rule.NodeId) && string.Equals(sid, rule.NodeId, StringComparison.OrdinalIgnoreCase))
+                                  || (!string.IsNullOrWhiteSpace(rule.NodePrefix) && sid.StartsWith(rule.NodePrefix, StringComparison.OrdinalIgnoreCase));
+                        if (match) hiddenIds.Add(sid);
+                    }
+                }
+                if (hiddenIds.Count > 0)
+                {
+                    var structsEl = Child(root, "structures");
+                    foreach (XmlElement st in Elements(structsEl).ToList())
+                    {
+                        string sid = Child(st, "id")?.InnerText ?? string.Empty;
+                        if (hiddenIds.Contains(sid)) structsEl.RemoveChild(st);
+                    }
+                    contacts.RemoveAll(pair => pair.Any(id => hiddenIds.Contains(id)));
+                    foreach (XmlElement grp in Elements(Child(root, "assemblyGroups")))
+                    {
+                        var refsEl = Child(grp, "memberRefs");
+                        foreach (XmlElement refEl in Elements(refsEl).ToList())
+                        {
+                            if (hiddenIds.Contains(refEl.InnerText ?? string.Empty))
+                                refsEl.RemoveChild(refEl);
+                        }
+                    }
+                }
+            }
+
             resolvedContacts=contacts;
             XmlElement metadata=Child(root,"metadata");
             if(metadata==null){metadata=source.CreateElement("metadata");metadata.SetAttribute("type","object");root.AppendChild(metadata);}
@@ -733,6 +847,14 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="repeats",EmitDefaultValue=false)] public List<AssemblyLinearRepeat> Repeats{get;set;}
         [DataMember(Name="holeArrays",EmitDefaultValue=false)] public List<AssemblyCenteredHoleArray> HoleArrays{get;set;}
         [DataMember(Name="presets",EmitDefaultValue=false)] public List<AssemblyParameterPreset> Presets{get;set;}
+        [DataMember(Name="visibilityRules",EmitDefaultValue=false)] public List<AssemblyVisibilityRule> VisibilityRules{get;set;}
+    }
+    [DataContract] public sealed class AssemblyVisibilityRule
+    {
+        [DataMember(Name="nodeId",EmitDefaultValue=false)] public string NodeId{get;set;}
+        [DataMember(Name="nodePrefix",EmitDefaultValue=false)] public string NodePrefix{get;set;}
+        [DataMember(Name="visibleWhen")] public string VisibleWhen{get;set;}
+        [DataMember(Name="description",EmitDefaultValue=false)] public string Description{get;set;}
     }
     [DataContract] public sealed class AssemblyParameterPreset
     {
@@ -791,6 +913,9 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="description",EmitDefaultValue=false)] public string Description{get;set;}
         [DataMember(Name="group",EmitDefaultValue=false)] public string Group{get;set;}
         [DataMember(Name="order",EmitDefaultValue=false)] public int? Order{get;set;}
+        [DataMember(Name="unit",EmitDefaultValue=false)] public string Unit{get;set;}
+        [DataMember(Name="visibleWhen",EmitDefaultValue=false)] public string VisibleWhen{get;set;}
+        [DataMember(Name="enabledWhen",EmitDefaultValue=false)] public string EnabledWhen{get;set;}
     }
     [DataContract] public sealed class AssemblyParameterTerm
     {

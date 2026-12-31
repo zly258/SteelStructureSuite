@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "LegX",
-      "label": "肢X",
-      "description": "肢X（单位 mm）",
+      "label": "X向边长",
+      "description": "X向转角至端柱中心距（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "LegY",
-      "label": "肢Y",
-      "description": "肢Y（单位 mm）",
+      "label": "Y向边长",
+      "description": "Y向转角至端柱中心距（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -24,42 +24,16 @@
       "max": 1500
     },
     {
-      "name": "RailHeight",
-      "label": "栏杆高度",
-      "description": "栏杆高度（单位 mm）",
-      "group": "尺寸",
-      "order": 3,
-      "type": "length",
-      "defaultValue": "1100",
-      "min": 1050,
-      "max": 1200
-    },
-    {
       "name": "PostSection",
       "label": "立柱截面",
-      "description": "立柱截面（截面规格选择）",
+      "description": "方管立柱规格",
       "group": "截面",
-      "order": 4,
+      "order": 3,
       "type": "section",
       "defaultValue": "SHS50x50x3",
       "choices": [
-        "SHS40x40x4",
         "SHS50x50x3",
         "SHS50x50x4"
-      ]
-    },
-    {
-      "name": "HandrailSection",
-      "label": "扶手截面",
-      "description": "扶手截面（截面规格选择）",
-      "group": "截面",
-      "order": 5,
-      "type": "section",
-      "defaultValue": "P48x3.5",
-      "choices": [
-        "P42x3.5",
-        "P48x3.5",
-        "P57x3.5"
       ]
     }
   ],
@@ -67,92 +41,88 @@
     {
       "nodeId": "BP_X",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "LegX",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_X",
       "target": "originX",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "LegX",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "BP_Y",
       "target": "originY",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "LegY",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "POST_Y",
       "target": "originY",
-      "constant": 0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "LegY",
-          "coefficient": 1
+          "coefficient": 1.0
         }
       ]
     },
     {
-      "nodeId": "POST_C",
-      "target": "height",
-      "constant": -8,
+      "nodeId": "MID_X",
+      "target": "span",
+      "constant": -50.0,
       "terms": [
         {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "parameter": "LegX",
+          "coefficient": 1.0
         }
       ]
     },
     {
-      "nodeId": "POST_X",
-      "target": "height",
-      "constant": -8,
+      "nodeId": "MID_Y",
+      "target": "span",
+      "constant": -50.0,
       "terms": [
         {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "parameter": "LegY",
+          "coefficient": 1.0
         }
       ]
     },
     {
-      "nodeId": "POST_Y",
-      "target": "height",
-      "constant": -8,
+      "nodeId": "KICK_X",
+      "target": "span",
+      "constant": -50.0,
       "terms": [
         {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
+          "parameter": "LegX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_Y",
+      "target": "span",
+      "constant": -50.0,
+      "terms": [
         {
-          "parameter": "HandrailSection",
-          "coefficient": -1.0,
-          "dimension": "B"
+          "parameter": "LegY",
+          "coefficient": 1.0
         }
       ]
     },
@@ -170,282 +140,53 @@
       "nodeId": "POST_Y",
       "target": "columnSection",
       "parameter": "PostSection"
-    },
-    {
-      "nodeId": "TOP_X",
-      "target": "originZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "TOP_X",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegX",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "TOP_Y",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "HandrailSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "TOP_Y",
-      "target": "originZ",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "RailHeight",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "TOP_Y",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegY",
-          "coefficient": 1
-        },
-        {
-          "parameter": "HandrailSection",
-          "coefficient": -0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "TOP_X",
-      "target": "columnSection",
-      "parameter": "HandrailSection"
-    },
-    {
-      "nodeId": "TOP_Y",
-      "target": "columnSection",
-      "parameter": "HandrailSection"
-    },
-    {
-      "nodeId": "MID_X",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_X",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegX",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_Y",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "MID_Y",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegY",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_X",
-      "target": "originX",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_X",
-      "target": "originY",
-      "constant": 2,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_X",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegX",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_Y",
-      "target": "originX",
-      "constant": -2,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": -0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_Y",
-      "target": "originY",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "PostSection",
-          "coefficient": 0.5,
-          "dimension": "B"
-        }
-      ]
-    },
-    {
-      "nodeId": "KICK_Y",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "LegY",
-          "coefficient": 1
-        },
-        {
-          "parameter": "PostSection",
-          "coefficient": -1.0,
-          "dimension": "B"
-        }
-      ]
     }
   ],
   "contacts": [
     [
-      "POST_C",
-      "BP_C"
+      "BP_C",
+      "POST_C"
+    ],
+    [
+      "BP_X",
+      "POST_X"
+    ],
+    [
+      "BP_Y",
+      "POST_Y"
     ],
     [
       "POST_X",
-      "BP_X"
+      "RAIL_L_TOP"
     ],
     [
       "POST_Y",
-      "BP_Y"
+      "RAIL_L_TOP"
     ],
     [
-      "TOP_X",
-      "POST_C"
+      "POST_C",
+      "MID_X"
     ],
     [
-      "TOP_X",
-      "POST_X"
+      "POST_X",
+      "MID_X"
     ],
     [
-      "TOP_Y",
-      "POST_Y"
+      "POST_C",
+      "MID_Y"
     ],
     [
-      "MID_X",
-      "POST_C"
+      "POST_Y",
+      "MID_Y"
     ],
     [
-      "MID_X",
-      "POST_X"
+      "POST_C",
+      "KICK_X"
     ],
     [
-      "MID_Y",
-      "POST_C"
-    ],
-    [
-      "MID_Y",
-      "POST_Y"
-    ],
-    [
-      "KICK_X",
-      "BP_C"
-    ],
-    [
-      "KICK_X",
-      "BP_X"
-    ],
-    [
-      "KICK_Y",
-      "BP_C"
-    ],
-    [
-      "KICK_Y",
-      "BP_Y"
+      "POST_C",
+      "KICK_Y"
     ]
   ],
-  "sourceSha256": "f7b5b91f430e833dbfe370c63be03efc93d34d8f64cf2a1e623cb7a9b24f2b80"
+  "sourceSha256": "5e6a6989b2a4081de3395957336246341bbeef8c79bdeb2a924218f9de1623e4"
 }

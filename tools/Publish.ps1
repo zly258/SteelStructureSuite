@@ -201,27 +201,20 @@ Write-Host "已校验内置 DSL 与预览图配套：$($dslFiles.Count) 个 DSL�
 $dslThumbDst = Join-Path $dslLibraryDst 'Thumbnails'
 New-Item -ItemType Directory -Force -Path $dslThumbDst | Out-Null
 if (Test-Path (Join-Path $root 'images\*.png')) { Copy-Item (Join-Path $root 'images\*.png') $dslThumbDst -Force }
-# 独立 Manifold 精确 HLR 消隐 CLI（零 Python 依赖，仅提取外形）必须随包发布与部署
-$hlrCliSrc = Join-Path $root 'dist\SteelHlrCli'
-$hlrCliExe = Join-Path $hlrCliSrc 'SteelHlrCli.exe'
-if (-not (Test-Path -LiteralPath $hlrCliExe)) {
-    $hlrBuildScript = Join-Path $root 'tools\build_hlr_cli.ps1'
-    if (-not (Test-Path -LiteralPath $hlrBuildScript)) {
-        throw "未找到 SteelHlrCli.exe 且缺少打包脚本：$hlrBuildScript"
+# 复制 AutoCAD 原生 AsdkHlrApi C++ Shim（放在插件同级 native\ 目录）
+$nativeSrc = Join-Path $root 'SteelStructureSuite\native'
+if (Test-Path -LiteralPath $nativeSrc) {
+    foreach ($subDir in @('2019', '2021', '2025')) {
+        $targetNative = Join-Path (Join-Path $contents $subDir) 'native'
+        if (Test-Path -LiteralPath (Join-Path $contents $subDir)) {
+            New-Item -ItemType Directory -Force -Path $targetNative | Out-Null
+            Copy-Item (Join-Path $nativeSrc '*') $targetNative -Force
+        }
     }
-    Write-Host '未检测到 dist\SteelHlrCli\SteelHlrCli.exe，正在自动打包...' -ForegroundColor Cyan
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $hlrBuildScript
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $hlrCliExe)) {
-        throw 'SteelHlrCli.exe 自动打包失败，已终止发布。'
-    }
+    Write-Host "已随包纳入原生 HLR 模块：Contents\<2019|2021|2025>\native\" -ForegroundColor Green
+} else {
+    Write-Warning "未找到原生 HLR 模块目录：$nativeSrc"
 }
-$hlrCliDst = Join-Path $contents 'SteelHlrCli'
-New-Item -ItemType Directory -Force -Path $hlrCliDst | Out-Null
-Copy-Item (Join-Path $hlrCliSrc '*') $hlrCliDst -Recurse -Force
-if (-not (Test-Path -LiteralPath (Join-Path $hlrCliDst 'SteelHlrCli.exe'))) {
-    throw 'SteelHlrCli.exe 复制到 Bundle 失败，已终止发布。'
-}
-Write-Host "已随包纳入独立 HLR 提取器：Contents\SteelHlrCli\SteelHlrCli.exe" -ForegroundColor Green
 # 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green
@@ -241,7 +234,7 @@ if ($Install) {
 }
 
 # 4. 打包绿色 zip 包（仅包含统一的 SteelStructureSuite.bundle）
-$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.6.3.zip'
+$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.6.4.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $bundleDir -DestinationPath $zip -Force
 Write-Host "已打包绿色分发包 $zip" -ForegroundColor Green

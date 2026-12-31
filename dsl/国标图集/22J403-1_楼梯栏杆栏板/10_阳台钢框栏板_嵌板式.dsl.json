@@ -4,18 +4,20 @@
     "name": "10_阳台钢框栏板_嵌板式",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 10_阳台钢框栏板_嵌板式",
     "displayName": "10_阳台钢框栏板_嵌板式",
-    "description": "阳台钢框嵌板式栏板单元，含方管立柱、矩管外框、竖向内框与平面嵌板（表达钢框栏板构造），内框嵌板精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "阳台钢框嵌板式栏板，含顶部连续平面圆角弯管扶手(两端封口)、4孔法兰底板、矩管外框/竖向内框、6mm嵌板及底部挡水踢脚条。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
+      "A6精修",
+      "平面弯管扶手",
       "阳台栏板",
-      "钢框",
-      "嵌板式"
+      "嵌板式",
+      "圆角弯管"
     ],
     "units": {
       "length": "mm",
@@ -25,68 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "POST_L",
-        "BP_L"
-      ],
-      [
-        "POST_R",
-        "BP_R"
-      ],
-      [
-        "FRAME_TOP",
-        "POST_L"
-      ],
-      [
-        "FRAME_TOP",
-        "POST_R"
-      ],
-      [
-        "FRAME_BOT",
-        "POST_L"
-      ],
-      [
-        "FRAME_BOT",
-        "POST_R"
-      ],
-      [
-        "MULL_L",
-        "FRAME_BOT"
-      ],
-      [
-        "MULL_L",
-        "FRAME_TOP"
-      ],
-      [
-        "MULL_R",
-        "FRAME_BOT"
-      ],
-      [
-        "MULL_R",
-        "FRAME_TOP"
-      ],
-      [
-        "INFILL_PANEL",
-        "MULL_L"
-      ],
-      [
-        "INFILL_PANEL",
-        "MULL_R"
-      ],
-      [
-        "INFILL_PANEL",
-        "FRAME_BOT"
-      ],
-      [
-        "INFILL_PANEL",
-        "FRAME_TOP"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -97,7 +42,7 @@
   "structures": [
     {
       "id": "BP_L",
-      "tag": "BP_L",
+      "tag": "左柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -111,23 +56,23 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "BP_R",
-      "tag": "BP_R",
+      "tag": "右柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
           0
         ],
@@ -136,25 +81,25 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "POST_L",
-      "tag": "POST_L",
+      "tag": "左方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -170,14 +115,14 @@
     },
     {
       "id": "POST_R",
-      "tag": "POST_R",
+      "tag": "右方管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -193,7 +138,7 @@
     },
     {
       "id": "FRAME_TOP",
-      "tag": "FRAME_TOP",
+      "tag": "上部矩管横框",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -205,7 +150,7 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 1200
+        "span": 1200.0
       },
       "sections": {
         "columnSection": "RHS60x40x3"
@@ -214,14 +159,14 @@
     },
     {
       "id": "FRAME_BOT",
-      "tag": "FRAME_BOT",
+      "tag": "下部矩管横框",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          25.0,
+          25,
           0,
-          120
+          120.0
         ],
         "rotationDeg": 0
       },
@@ -235,12 +180,12 @@
     },
     {
       "id": "MULL_L",
-      "tag": "MULL_L",
+      "tag": "左竖向内框",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          45.0,
+          45,
           0,
           145.0
         ],
@@ -258,7 +203,7 @@
     },
     {
       "id": "MULL_R",
-      "tag": "MULL_R",
+      "tag": "右竖向内框",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
@@ -281,12 +226,12 @@
     },
     {
       "id": "INFILL_PANEL",
-      "tag": "INFILL_PANEL",
+      "tag": "嵌板式栏板钢板",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          65.0,
+          65,
           0,
           145.0
         ],
@@ -295,13 +240,90 @@
       "geometry": {
         "span": 1070.0,
         "height": 895.0,
-        "plateThicknessMm": 6
+        "plateThicknessMm": 6.0
       },
-      "sections": {},
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Vertical",
         "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "WATERSTOP",
+      "tag": "底部挡水/踢脚条",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25,
+          27.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1150.0,
+        "height": 87.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "RAIL_TOP_CAP",
+      "tag": "阳台栏板顶部连续圆角弯管扶手(两端封口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "points": [
+          [
+            -100,
+            974.0
+          ],
+          [
+            -100,
+            1124.0
+          ],
+          [
+            1300.0,
+            1124.0
+          ],
+          [
+            1300.0,
+            974.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          70,
+          70
+        ],
+        "outerDiameterMm": 48.0,
+        "wallThicknessMm": 3.5,
+        "startCapMm": 3.5,
+        "endCapMm": 3.5,
+        "role": "阳台顶面圆管扶手"
       }
     }
   ]

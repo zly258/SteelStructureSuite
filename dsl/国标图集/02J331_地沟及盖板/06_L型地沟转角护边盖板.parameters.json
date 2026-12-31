@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "TrenchWidth",
-      "label": "沟宽度",
-      "description": "沟宽度（单位 mm）",
+      "label": "地沟净宽",
+      "description": "地沟主支段内侧净宽（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "LegExtension",
-      "label": "肢延伸",
-      "description": "肢延伸（单位 mm）",
+      "label": "转角延伸长",
+      "description": "转角外延伸段长度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,29 +25,46 @@
     },
     {
       "name": "CurbSection",
-      "label": "挡水坎截面",
-      "description": "挡水坎截面（截面规格选择）",
+      "label": "护边角钢截面",
+      "description": "护边角钢规格",
       "group": "截面",
       "order": 3,
       "type": "section",
       "defaultValue": "L50x50x5",
       "choices": [
-        "L50x50x5",
-        "L50x50x6",
-        "L63x63x5"
+        "L40x40x4",
+        "L50x50x5"
       ]
     }
   ],
   "bindings": [
     {
-      "nodeId": "curb_outer_x",
+      "nodeId": "curb_inner_y",
       "target": "span",
       "constant": 0.0,
       "terms": [
         {
-          "parameter": "TrenchWidth",
+          "parameter": "LegExtension",
           "coefficient": 1.0
-        },
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_outer_x",
+      "target": "span",
+      "constant": 500.0,
+      "terms": [
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_outer_y",
+      "target": "span",
+      "constant": 500.0,
+      "terms": [
         {
           "parameter": "LegExtension",
           "coefficient": 1.0
@@ -61,241 +78,63 @@
     },
     {
       "nodeId": "curb_outer_y",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_outer_y",
-      "target": "columnSection",
-      "parameter": "CurbSection"
-    },
-    {
-      "nodeId": "curb_inner_y",
-      "target": "originX",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_inner_y",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_inner_y",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_inner_y",
       "target": "columnSection",
       "parameter": "CurbSection"
     },
     {
       "nodeId": "curb_inner_x",
-      "target": "originX",
-      "constant": 50.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
+      "target": "columnSection",
+      "parameter": "CurbSection"
     },
     {
-      "nodeId": "curb_inner_x",
-      "target": "originY",
-      "constant": 25.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_inner_x",
-      "target": "span",
-      "constant": -50.0,
-      "terms": [
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "curb_inner_x",
+      "nodeId": "curb_inner_y",
       "target": "columnSection",
       "parameter": "CurbSection"
     },
     {
       "nodeId": "cap_e",
-      "target": "originX",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_e",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
+      "target": "columnSection",
+      "parameter": "CurbSection"
     },
     {
       "nodeId": "cap_n",
-      "target": "originY",
-      "constant": -25.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "cap_n",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_x",
-      "target": "gratingLengthMm",
-      "constant": -50.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_x",
-      "target": "gratingWidthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_y",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_y",
-      "target": "gratingLengthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "grate_y",
-      "target": "gratingWidthMm",
-      "constant": -50.0,
-      "terms": [
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_e",
-      "target": "originX",
-      "constant": -80.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "anc_n",
-      "target": "originY",
-      "constant": -80.0,
-      "terms": [
-        {
-          "parameter": "TrenchWidth",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LegExtension",
-          "coefficient": 1.0
-        }
-      ]
+      "target": "columnSection",
+      "parameter": "CurbSection"
     }
   ],
-  "sourceSha256": "5302bb59a21e9b9274ed1c6d9ab3c4171dceb2c0e888759984ee65a4ce29cc3c"
+  "contacts": [
+    [
+      "curb_outer_x",
+      "grate_x"
+    ],
+    [
+      "curb_outer_y",
+      "grate_y"
+    ],
+    [
+      "curb_inner_x",
+      "grate_x"
+    ],
+    [
+      "curb_inner_y",
+      "grate_y"
+    ],
+    [
+      "grate_x",
+      "grate_y"
+    ],
+    [
+      "curb_outer_x",
+      "anc_00"
+    ],
+    [
+      "curb_outer_x",
+      "anc_e"
+    ],
+    [
+      "curb_outer_y",
+      "anc_n"
+    ]
+  ],
+  "sourceSha256": "9fea84a3b13dda8fef591bf89dde493246f407e856fc96469ad193b200c6de04"
 }

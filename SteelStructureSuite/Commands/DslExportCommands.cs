@@ -76,7 +76,7 @@ namespace SteelStructureSuite.Commands
             var dlg = new SaveFileDialog
             {
                 Title = "保存反向导出的 SteelStructureDSL JSON 文件",
-                Filter = "SteelStructureDSL JSON (*.json)|*.json|所有文件 (*.*)|*.*",
+                Filter = "DSL 模型 (*.dsl.json)|*.dsl.json",
                 FileName = "exported_model.dsl.json",
                 OverwritePrompt = true
             };

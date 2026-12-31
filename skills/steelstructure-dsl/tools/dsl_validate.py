@@ -330,10 +330,20 @@ def _check_vectors(node, path, reporter: Reporter, contract, fix=False):
                                reporter, fix, min_norm=min_norm, tol=tol)
         x, y, d = p.get("axisX"), p.get("axisY"), p.get("direction")
         if all(isinstance(v, list) and len(v) == 3 and all(finite(q) for q in v) for v in (x, y, d)):
-            z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
-            if sum(z[i] * d[i] for i in range(3)) <= 1e-8:
+            def _norm(vec):
+                ln = math.sqrt(sum(q * q for q in vec))
+                return [q / ln for q in vec] if ln > 1e-12 else vec
+            ux = _norm(x)
+            uy_raw = _norm(y)
+            proj = sum(ux[i] * uy_raw[i] for i in range(3))
+            uy = _norm([uy_raw[i] - proj * ux[i] for i in range(3)])
+            ud = _norm(d)
+            z = [ux[1] * uy[2] - ux[2] * uy[1], ux[2] * uy[0] - ux[0] * uy[2], ux[0] * uy[1] - ux[1] * uy[0]]
+            dot_val = sum(z[i] * ud[i] for i in range(3))
+            if dot_val <= 1e-8:
+                nid = node.get("id") or path
                 reporter.fail(path + ".profileExtrusion.direction", "PE-010",
-                              "挤出方向必须指向轮廓平面正侧（右手系法向同向）")
+                              f"节点 {nid} 字段 profileExtrusion.direction 挤出方向未指向轮廓平面正侧（左手系，dot={dot_val:.6g} <= 1e-8）")
     r = node.get("profileRevolution")
     if isinstance(r, dict) and all(isinstance(r.get(k), list) for k in ("axis", "radialDirection")):
         orthonormalize(r.get("axis"), r.get("radialDirection"), path + ".profileRevolution.axis",

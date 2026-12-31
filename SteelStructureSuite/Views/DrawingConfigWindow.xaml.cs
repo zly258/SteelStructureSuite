@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
+using Autodesk.AutoCAD.DatabaseServices;
 using Microsoft.Win32;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Settings;
@@ -11,6 +13,22 @@ namespace SteelStructureSuite.Views
 {
     public partial class DrawingConfigWindow : Window
     {
+        private const string BuiltInTitleBlockLabel = "（使用内置标准图签）";
+
+        private sealed class TitleBlockAttrDefInfo
+        {
+            public string Tag;
+            public string Prompt;
+            public string DefaultValue;
+        }
+
+        private readonly Dictionary<string, List<TitleBlockAttrDefInfo>> _titleBlockDefs =
+            new Dictionary<string, List<TitleBlockAttrDefInfo>>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, TextBox> _dynamicAttrBoxes =
+            new Dictionary<string, TextBox>(StringComparer.OrdinalIgnoreCase);
+        private string _titleBlockDwgPath = string.Empty;
+        private bool _initializingTitleBlocks;
+
         public DrawingGenerationOptions Options { get; } = new DrawingGenerationOptions();
 
         private static readonly string[] SheetNames = { "A1", "A2", "A3", "A4" };
@@ -86,6 +104,10 @@ namespace SteelStructureSuite.Views
             ChkSide.IsChecked = UserSettings.GetBool("Drawing.SideView", true);
             ChkPlan.IsChecked = UserSettings.GetBool("Drawing.PlanView", true);
             ChkIso.IsChecked = UserSettings.GetBool("Drawing.IsoView", true);
+            if (ChkFrontHidden != null) ChkFrontHidden.IsChecked = UserSettings.GetBool("Drawing.FrontHidden", true);
+            if (ChkSideHidden != null) ChkSideHidden.IsChecked = UserSettings.GetBool("Drawing.SideHidden", true);
+            if (ChkPlanHidden != null) ChkPlanHidden.IsChecked = UserSettings.GetBool("Drawing.PlanHidden", true);
+            if (ChkIsoHidden != null) ChkIsoHidden.IsChecked = UserSettings.GetBool("Drawing.IsoHidden", false);
             ChkDim.IsChecked = UserSettings.GetBool("Drawing.Dimensions", true);
             ChkAxisLines.IsChecked = UserSettings.GetBool("Drawing.AxisLines", true);
             ChkGridPlan.IsChecked = UserSettings.GetBool("Drawing.AxisGridInPlan", true);
@@ -100,9 +122,12 @@ namespace SteelStructureSuite.Views
 
             if (TxtProjectName != null) TxtProjectName.Text = UserSettings.GetString("Drawing.ProjectName", string.Empty);
             if (TxtDrawingPrefix != null) TxtDrawingPrefix.Text = UserSettings.GetString("Drawing.DrawingNoPrefix", string.Empty);
+            if (TxtCustomTitle != null) TxtCustomTitle.Text = UserSettings.GetString("Drawing.CustomSheetTitle", string.Empty);
             if (TxtDesigner != null) TxtDesigner.Text = UserSettings.GetString("Drawing.Designer", string.Empty);
             if (TxtReviewer != null) TxtReviewer.Text = UserSettings.GetString("Drawing.Reviewer", string.Empty);
             if (TxtApprover != null) TxtApprover.Text = UserSettings.GetString("Drawing.Approver", string.Empty);
+
+            InitTitleBlockChoices();
 
             bool toNewDwg = UserSettings.GetBool("Drawing.OutputToNewDwg", false);
             RadNewDwg.IsChecked = toNewDwg;
@@ -156,6 +181,10 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.SideView", ChkSide.IsChecked == true);
             UserSettings.SetBool("Drawing.PlanView", ChkPlan.IsChecked == true);
             UserSettings.SetBool("Drawing.IsoView", ChkIso.IsChecked == true);
+            UserSettings.SetBool("Drawing.FrontHidden", ChkFrontHidden?.IsChecked == true);
+            UserSettings.SetBool("Drawing.SideHidden", ChkSideHidden?.IsChecked == true);
+            UserSettings.SetBool("Drawing.PlanHidden", ChkPlanHidden?.IsChecked == true);
+            UserSettings.SetBool("Drawing.IsoHidden", ChkIsoHidden?.IsChecked == true);
             UserSettings.SetBool("Drawing.Dimensions", ChkDim.IsChecked == true);
             UserSettings.SetBool("Drawing.AxisLines", ChkAxisLines.IsChecked == true);
             UserSettings.SetBool("Drawing.AxisGridInPlan", ChkGridPlan.IsChecked == true);
@@ -166,9 +195,21 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.OpenAfterSave", ChkOpenAfterSave.IsChecked == true);
             UserSettings.SetString("Drawing.ProjectName", TxtProjectName?.Text?.Trim() ?? string.Empty);
             UserSettings.SetString("Drawing.DrawingNoPrefix", TxtDrawingPrefix?.Text?.Trim() ?? string.Empty);
+            UserSettings.SetString("Drawing.CustomSheetTitle", TxtCustomTitle?.Text?.Trim() ?? string.Empty);
             UserSettings.SetString("Drawing.Designer", TxtDesigner?.Text?.Trim() ?? string.Empty);
             UserSettings.SetString("Drawing.Reviewer", TxtReviewer?.Text?.Trim() ?? string.Empty);
             UserSettings.SetString("Drawing.Approver", TxtApprover?.Text?.Trim() ?? string.Empty);
+
+            string selectedBlock = GetSelectedTitleBlockName();
+            UserSettings.SetString("Drawing.TitleBlockName", selectedBlock);
+            UserSettings.SetString("Drawing.TitleBlockDwgPath", _titleBlockDwgPath ?? string.Empty);
+            if (!string.IsNullOrEmpty(selectedBlock))
+            {
+                foreach (var kv in _dynamicAttrBoxes)
+                {
+                    UserSettings.SetString(BuildTitleBlockAttrKey(selectedBlock, kv.Key), kv.Value?.Text?.Trim() ?? string.Empty);
+                }
+            }
 
             try
             {
@@ -243,6 +284,10 @@ namespace SteelStructureSuite.Views
             Options.IncludeSideView = ChkSide.IsChecked == true;
             Options.IncludePlanView = ChkPlan.IsChecked == true;
             Options.IncludeIsoView = ChkIso.IsChecked == true;
+            Options.IncludeHiddenLinesFront = ChkFrontHidden?.IsChecked ?? true;
+            Options.IncludeHiddenLinesSide = ChkSideHidden?.IsChecked ?? true;
+            Options.IncludeHiddenLinesPlan = ChkPlanHidden?.IsChecked ?? true;
+            Options.IncludeHiddenLinesIso = ChkIsoHidden?.IsChecked ?? false;
             Options.IncludeAxisLines = ChkAxisLines.IsChecked == true;
             Options.IncludeAxisGridInPlan = ChkGridPlan.IsChecked == true;
             Options.IncludeAutoDimensions = ChkDim.IsChecked == true;
@@ -261,14 +306,267 @@ namespace SteelStructureSuite.Views
             Options.OpenNewDwgAfterSave = ChkOpenAfterSave.IsChecked == true;
             Options.ProjectName = TxtProjectName?.Text?.Trim() ?? string.Empty;
             Options.DrawingNoPrefix = TxtDrawingPrefix?.Text?.Trim() ?? string.Empty;
+            Options.CustomSheetTitle = TxtCustomTitle?.Text?.Trim() ?? string.Empty;
             Options.Designer = TxtDesigner?.Text?.Trim() ?? string.Empty;
             Options.Reviewer = TxtReviewer?.Text?.Trim() ?? string.Empty;
             Options.Approver = TxtApprover?.Text?.Trim() ?? string.Empty;
+            Options.TitleBlockName = GetSelectedTitleBlockName();
+            Options.TitleBlockDwgPath = _titleBlockDwgPath ?? string.Empty;
+            Options.TitleBlockAttributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(Options.TitleBlockName))
+            {
+                foreach (var kv in _dynamicAttrBoxes)
+                {
+                    Options.TitleBlockAttributes[kv.Key] = kv.Value?.Text?.Trim() ?? string.Empty;
+                }
+            }
 
             SaveLastSettings();
 
             DialogResult = true;
             Close();
+        }
+
+        private void InitTitleBlockChoices()
+        {
+            if (CmbTitleBlock == null) return;
+            _initializingTitleBlocks = true;
+            try
+            {
+                _titleBlockDefs.Clear();
+                CmbTitleBlock.Items.Clear();
+                CmbTitleBlock.Items.Add(BuiltInTitleBlockLabel);
+
+                _titleBlockDwgPath = UserSettings.GetString("Drawing.TitleBlockDwgPath", string.Empty);
+                LoadDrawingAttributeBlocks();
+                if (!string.IsNullOrWhiteSpace(_titleBlockDwgPath) && File.Exists(_titleBlockDwgPath))
+                {
+                    LoadExternalDwgAttributeBlocks(_titleBlockDwgPath);
+                }
+
+                foreach (string name in _titleBlockDefs.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))
+                    CmbTitleBlock.Items.Add(name);
+
+                string savedName = UserSettings.GetString("Drawing.TitleBlockName", string.Empty);
+                if (!string.IsNullOrWhiteSpace(savedName) && _titleBlockDefs.ContainsKey(savedName))
+                    CmbTitleBlock.SelectedItem = savedName;
+                else
+                    CmbTitleBlock.SelectedIndex = 0;
+
+                RebuildTitleBlockAttributeForm();
+            }
+            finally
+            {
+                _initializingTitleBlocks = false;
+            }
+        }
+
+        private void OnBrowseTitleBlockDwgClick(object sender, RoutedEventArgs e)
+        {
+            var ofd = new OpenFileDialog
+            {
+                Title = "选择图签模板 DWG 文件",
+                Filter = "AutoCAD 图形 (*.dwg)|*.dwg"
+            };
+            if (!string.IsNullOrWhiteSpace(_titleBlockDwgPath))
+            {
+                try
+                {
+                    string dir = Path.GetDirectoryName(_titleBlockDwgPath);
+                    if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                        ofd.InitialDirectory = dir;
+                }
+                catch { }
+            }
+
+            if (ofd.ShowDialog(this) != true) return;
+            _titleBlockDwgPath = ofd.FileName;
+            UserSettings.SetString("Drawing.TitleBlockDwgPath", _titleBlockDwgPath);
+            UserSettings.Save();
+
+            int added = LoadExternalDwgAttributeBlocks(_titleBlockDwgPath);
+            _initializingTitleBlocks = true;
+            try
+            {
+                CmbTitleBlock.Items.Clear();
+                CmbTitleBlock.Items.Add(BuiltInTitleBlockLabel);
+                foreach (string name in _titleBlockDefs.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))
+                    CmbTitleBlock.Items.Add(name);
+
+                if (added > 0)
+                {
+                    string firstExt = _titleBlockDefs.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+                    if (!string.IsNullOrEmpty(firstExt))
+                        CmbTitleBlock.SelectedItem = firstExt;
+                }
+                RebuildTitleBlockAttributeForm();
+            }
+            finally
+            {
+                _initializingTitleBlocks = false;
+            }
+        }
+
+        private int LoadExternalDwgAttributeBlocks(string dwgPath)
+        {
+            int count = 0;
+            try
+            {
+                using (var extDb = new Database(false, true))
+                {
+                    extDb.ReadDwgFile(dwgPath, FileShare.Read, true, "");
+                    count = ReadAttributeBlocksFromDatabase(extDb);
+                }
+            }
+            catch
+            {
+            }
+            return count;
+        }
+
+        private void LoadDrawingAttributeBlocks()
+        {
+            try
+            {
+                Database db = Autodesk.AutoCAD.ApplicationServices.Application
+                    .DocumentManager?.MdiActiveDocument?.Database;
+                if (db == null) return;
+                ReadAttributeBlocksFromDatabase(db);
+            }
+            catch
+            {
+                // 非 AutoCAD 运行上下文时保持仅显示内置图签选项
+            }
+        }
+
+        private int ReadAttributeBlocksFromDatabase(Database db)
+        {
+            int added = 0;
+            using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                if (tr.GetObject(db.BlockTableId, OpenMode.ForRead) is BlockTable bt)
+                {
+                    foreach (ObjectId btrId in bt)
+                    {
+                        var btr = tr.GetObject(btrId, OpenMode.ForRead, false) as BlockTableRecord;
+                        if (btr == null || btr.IsErased || btr.IsLayout || btr.IsAnonymous ||
+                            btr.IsFromExternalReference || string.IsNullOrWhiteSpace(btr.Name) ||
+                            btr.Name.StartsWith("*"))
+                            continue;
+
+                        var attrs = new List<TitleBlockAttrDefInfo>();
+                        var seenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (ObjectId entId in btr)
+                        {
+                            var attDef = tr.GetObject(entId, OpenMode.ForRead, false) as AttributeDefinition;
+                            if (attDef == null || attDef.IsErased || attDef.Constant ||
+                                string.IsNullOrWhiteSpace(attDef.Tag))
+                                continue;
+                            if (!seenTags.Add(attDef.Tag)) continue;
+
+                            attrs.Add(new TitleBlockAttrDefInfo
+                            {
+                                Tag = attDef.Tag.Trim(),
+                                Prompt = string.IsNullOrWhiteSpace(attDef.Prompt) ? attDef.Tag.Trim() : attDef.Prompt.Trim(),
+                                DefaultValue = attDef.TextString ?? string.Empty
+                            });
+                        }
+
+                        if (attrs.Count > 0)
+                        {
+                            _titleBlockDefs[btr.Name] = attrs;
+                            added++;
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+            return added;
+        }
+
+        private string GetSelectedTitleBlockName()
+        {
+            string sel = CmbTitleBlock?.SelectedItem as string;
+            if (string.IsNullOrWhiteSpace(sel) || string.Equals(sel, BuiltInTitleBlockLabel, StringComparison.Ordinal))
+                return string.Empty;
+            return sel;
+        }
+
+        private static string BuildTitleBlockAttrKey(string blockName, string tag)
+            => $"Drawing.TitleBlockAttr.{blockName}.{tag}";
+
+        private void OnTitleBlockSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializingTitleBlocks) return;
+            RebuildTitleBlockAttributeForm();
+        }
+
+        private void RebuildTitleBlockAttributeForm()
+        {
+            if (BuiltInTitleBlockPanel == null || DynamicTitleBlockGrid == null) return;
+            _dynamicAttrBoxes.Clear();
+            DynamicTitleBlockGrid.Children.Clear();
+            DynamicTitleBlockGrid.RowDefinitions.Clear();
+            DynamicTitleBlockGrid.ColumnDefinitions.Clear();
+
+            string blockName = GetSelectedTitleBlockName();
+            if (string.IsNullOrEmpty(blockName) || !_titleBlockDefs.TryGetValue(blockName, out var attrs) || attrs.Count == 0)
+            {
+                BuiltInTitleBlockPanel.Visibility = System.Windows.Visibility.Visible;
+                if (DynamicTitleBlockContainer != null)
+                    DynamicTitleBlockContainer.Visibility = System.Windows.Visibility.Collapsed;
+                return;
+            }
+
+            BuiltInTitleBlockPanel.Visibility = System.Windows.Visibility.Collapsed;
+            if (DynamicTitleBlockContainer != null)
+                DynamicTitleBlockContainer.Visibility = System.Windows.Visibility.Visible;
+
+            // 两列动态表单（每行 2 个属性输入框）
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            DynamicTitleBlockGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            int rows = (attrs.Count + 1) / 2;
+            for (int r = 0; r < rows; r++)
+            {
+                if (r > 0)
+                    DynamicTitleBlockGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(6) });
+                DynamicTitleBlockGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            for (int i = 0; i < attrs.Count; i++)
+            {
+                TitleBlockAttrDefInfo attr = attrs[i];
+                int gridRow = (i / 2) * 2;
+                int colOffset = (i % 2) * 4;
+
+                var lbl = new TextBlock
+                {
+                    Text = attr.Prompt + "：",
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = $"属性标记: {attr.Tag}"
+                };
+                Grid.SetRow(lbl, gridRow);
+                Grid.SetColumn(lbl, colOffset);
+                DynamicTitleBlockGrid.Children.Add(lbl);
+
+                string savedVal = UserSettings.GetString(BuildTitleBlockAttrKey(blockName, attr.Tag), null);
+                var box = new TextBox
+                {
+                    Text = savedVal ?? attr.DefaultValue,
+                    ToolTip = $"属性标记: {attr.Tag}（默认: {attr.DefaultValue}）"
+                };
+                Grid.SetRow(box, gridRow);
+                Grid.SetColumn(box, colOffset + 2);
+                DynamicTitleBlockGrid.Children.Add(box);
+
+                _dynamicAttrBoxes[attr.Tag] = box;
+            }
         }
 
         private void OnCancelClick(object sender, RoutedEventArgs e)

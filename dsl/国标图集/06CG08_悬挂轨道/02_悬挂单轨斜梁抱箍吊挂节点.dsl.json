@@ -5,8 +5,8 @@
     "name": "02_悬挂单轨斜梁抱箍吊挂节点",
     "description": "06CG08 悬挂单轨斜梁抱箍吊挂节点（含门式刚架斜梁、调坡楔垫与上下抱箍吊架）",
     "atlas": "06CG08",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "06CG08 悬挂单轨斜梁抱箍吊挂节点精修（对标 15J401 A6 标准）；门式刚架斜梁(HN300x150x6.5x9)、调坡楔垫、上下抱箍板与悬挂单轨(I22a)严密配合；未见原页的抱箍螺栓孔距(±65/±75mm, Ø20)及楔形垫板坡度微调值为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",

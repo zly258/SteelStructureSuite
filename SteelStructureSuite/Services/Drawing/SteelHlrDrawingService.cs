@@ -17,6 +17,17 @@ namespace SteelStructureSuite.Services.Drawing
 {
     public static class SteelHlrDrawingService
     {
+        [ThreadStatic]
+        private static double _activeSheetScale;
+
+        private static double ResolveUniformLinetypeScale(double explicitScale = 0)
+        {
+            if (explicitScale > 0.1) return explicitScale;
+            double s = _activeSheetScale > 0.1 ? _activeSheetScale : 20.0;
+            // 配合 acadiso.lin 按出图比例统一节距，避免短线段与长线段虚线/点划线疏密不一致
+            return Math.Max(0.5, 0.5 * s);
+        }
+
         private static string LayerVisible => UserSettings.GetCadDisplaySettings().LayerVisible;
         private static string LayerHidden => UserSettings.GetCadDisplaySettings().LayerHidden;
         private static string LayerAxis => UserSettings.GetCadDisplaySettings().LayerAxis;
@@ -459,8 +470,7 @@ namespace SteelStructureSuite.Services.Drawing
                 ln.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
                 if (layer == LayerHidden)
                 {
-                    double len = Math.Max(ln.Length, 80.0);
-                    ln.LinetypeScale = Math.Max(20.0, len / 14.0);
+                    ln.LinetypeScale = ResolveUniformLinetypeScale();
                 }
                 ObjectId id = ms.AppendEntity(ln);
                 tr.AddNewlyCreatedDBObject(ln, true);
@@ -493,8 +503,7 @@ namespace SteelStructureSuite.Services.Drawing
                 ent.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
                 if (layer == LayerHidden)
                 {
-                    double len = Math.Max(arcLen, 80.0);
-                    ent.LinetypeScale = Math.Max(20.0, len / 14.0);
+                    ent.LinetypeScale = ResolveUniformLinetypeScale();
                 }
                 ObjectId id = ms.AppendEntity(ent);
                 tr.AddNewlyCreatedDBObject(ent, true);
@@ -772,13 +781,13 @@ namespace SteelStructureSuite.Services.Drawing
                 ? explicitCaption
                 : (groupSheet
                     ? (string.IsNullOrWhiteSpace(resolvedGroupName)
-                        ? $"图名: 组合详图 ({structures.Count}件)"
-                        : $"图名: {resolvedGroupName} 组合详图 ({structures.Count}件)")
-                    : $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
+                        ? $"组合详图({structures.Count}件)"
+                        : $"{resolvedGroupName}({structures.Count}件)")
+                    : $"{p.StructureTypeDisplayName} {p.Tag}");
             if (structures.Any(item => item != null && item.GeometryOnlyUnreviewed))
-                sheetCaption = "【未经工程校核 / 几何参考】 " + sheetCaption;
+                sheetCaption = "[参考] " + sheetCaption;
             string bomCaptionTag = groupSheet
-                ? (string.IsNullOrWhiteSpace(resolvedGroupName) ? $"组合详图 {structures.Count}件" : resolvedGroupName)
+                ? (string.IsNullOrWhiteSpace(resolvedGroupName) ? $"组合 {structures.Count}件" : resolvedGroupName)
                 : p.Tag;
             string materialSummary = BuildTitleBlockMaterialSummary(structures);
 
@@ -873,8 +882,26 @@ namespace SteelStructureSuite.Services.Drawing
             ObjectId simSunTextStyleId = EnsureSimSunTextStyle(db);
             ObjectId simSunDimStyleId = EnsureSimSunDimStyle(db, simSunTextStyleId, textH);
 
+            AsdkHlrNativeClient nativeHlr = null;
+            List<Entity> sourceSolids = parts3d
+                .Where(item => item?.Solid != null && !item.Solid.IsDisposed)
+                .Select(item => (Entity)item.Solid)
+                .ToList();
+
+            double prevActiveSheetScale = _activeSheetScale;
+            _activeSheetScale = Math.Max(1.0, scale);
             try
             {
+                if (AsdkHlrNativeClient.TryCreate(out AsdkHlrNativeClient createdHlr, out string nativeErr))
+                {
+                    nativeHlr = createdHlr;
+                    LogHlrEngine($"[HLR] 引擎: AutoCAD 原生 AsdkHlrApi R{nativeHlr.LoadedArxMajor} ({Path.GetFileName(nativeHlr.LoadedDllPath)}) | 图号: {p?.Tag}");
+                }
+                else
+                {
+                    LogHlrEngine($"[HLR] 引擎: C# LineBatch (兜底) | 原因: {nativeErr ?? "未知"} | 图号: {p?.Tag}");
+                }
+
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
                     BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
@@ -965,22 +992,6 @@ namespace SteelStructureSuite.Services.Drawing
 
                     double cursorX = leftStartX;
 
-                    // 优先调用独立 SteelHlrCli.exe（Manifold 精确消隐，一次提取四视图外形）；失败或未部署时无感回退原 C# 兜底
-                    Dictionary<string, ManifoldHlrCliClient.HlrView2D> manifoldViews = null;
-                    var hlrSw = System.Diagnostics.Stopwatch.StartNew();
-                    bool usedManifold = ManifoldHlrAdapter.TryComputeFourViews(parts3d, p?.Tag ?? "Model", out manifoldViews, out string hlrReason);
-                    hlrSw.Stop();
-                    if (usedManifold)
-                    {
-                        LogHlrEngine($"[HLR] 引擎: SteelHlrCli (Manifold 精确消隐) | 视图: {manifoldViews.Count} | 耗时: {hlrSw.ElapsedMilliseconds} ms | 图号: {p?.Tag}");
-                    }
-                    else
-                    {
-                        LogHlrEngine($"[HLR] 引擎: C# LineBatch (兜底) | 原因: {hlrReason ?? "未知"} | 耗时: {hlrSw.ElapsedMilliseconds} ms | 图号: {p?.Tag}");
-                    }
-                    ManifoldHlrCliClient.HlrView2D TryGetManifoldView(string key)
-                        => manifoldViews != null && manifoldViews.TryGetValue(key, out var mv) ? mv : null;
-
                     if (hasFront)
                     {
                         double frontX = cursorX + dimPad;
@@ -993,7 +1004,8 @@ namespace SteelStructureSuite.Services.Drawing
                             frontBounds.Width, frontBounds.Height,
                             isFrontView: true, isSideView: false, isPlanView: false,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, leaderOnFront, null, TryGetManifoldView("front"));
+                            bomRows, leaderOnFront, null, null,
+                            nativeHlr, sourceSolids, new Vector3d(0, 0, 1), options.IncludeHiddenLinesFront);
                         cursorX = frontX + frontW + frontRightReserve + colGap + extraColGap * 0.45;
                     }
 
@@ -1009,7 +1021,8 @@ namespace SteelStructureSuite.Services.Drawing
                             sideBounds.Width, sideBounds.Height,
                             isFrontView: false, isSideView: true, isPlanView: false,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, drawPartLeaders: false, axisGridPlan: null, manifoldView: TryGetManifoldView("side"));
+                            bomRows, drawPartLeaders: false, axisGridPlan: null, manifoldView: null,
+                            nativeHlr: nativeHlr, sourceSolids: sourceSolids, upDir: new Vector3d(0, 0, 1), includeHidden: options.IncludeHiddenLinesSide);
                         cursorX = sideX + sideW + gap;
                     }
 
@@ -1030,7 +1043,8 @@ namespace SteelStructureSuite.Services.Drawing
                             planBounds.Width, planBounds.Height,
                             isFrontView: false, isSideView: false, isPlanView: true,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, leaderOnPlan, axisGridPlan, TryGetManifoldView("plan"));
+                            bomRows, leaderOnPlan, axisGridPlan, null,
+                            nativeHlr, sourceSolids, new Vector3d(0, 1, 0), options.IncludeHiddenLinesPlan);
                     }
 
                     // 右上区：西南等轴测图（严格控制在 [rightTableTop + IsoFloorReserve, innerY1 - margin - IsoCeilReserve] 与左右引线安全边距内，绝不穿出图框！）
@@ -1057,7 +1071,8 @@ namespace SteelStructureSuite.Services.Drawing
                         Point3d isoBase = new Point3d(isoLeft - isoBounds.MinX, isoBottom - isoBounds.MinY, 0);
                         DrawIsometricHlrView(
                             tr, ms, p, parts3d, bomRows, roleToPartNo, isoBase,
-                            options, simSunTextStyleId, textH, leaderOnIso, TryGetManifoldView("iso"));
+                            options, simSunTextStyleId, textH, leaderOnIso, null,
+                            nativeHlr, sourceSolids, options.IncludeHiddenLinesIso);
                     }
 
                     // 国标 A1~A4 标准图框与右下角紧凑标题栏
@@ -1089,6 +1104,16 @@ namespace SteelStructureSuite.Services.Drawing
             }
             finally
             {
+                _activeSheetScale = prevActiveSheetScale;
+                try
+                {
+                    nativeHlr?.CleanCache();
+                }
+                catch (Exception exClean)
+                {
+                    System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] CleanCache 失败: " + exClean.Message);
+                }
+
                 foreach (var item in parts3d)
                 {
                     item.Solid?.Dispose();
@@ -1700,6 +1725,121 @@ namespace SteelStructureSuite.Services.Drawing
             }
         }
 
+        private static bool EmitNativeHlrView(
+            Transaction tr,
+            BlockTableRecord ms,
+            AsdkHlrNativeClient hlr,
+            List<Entity> sourceSolids,
+            Point3d viewBase,
+            Vector3d viewDir,
+            Vector3d upDir,
+            bool includeHidden,
+            string viewName,
+            string tag,
+            double postScale = 1.0)
+        {
+            if (hlr == null || sourceSolids == null || sourceSolids.Count == 0)
+                return false;
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                int beforeCount = 0;
+                foreach (ObjectId _ in ms)
+                    beforeCount++;
+
+                bool needPostTransform = Math.Abs(postScale - 1.0) > 1e-6;
+                Point2d offset2d = needPostTransform
+                    ? Point2d.Origin
+                    : new Point2d(viewBase.X, viewBase.Y);
+
+                AsdkHlrNativeClient.HlrRunResult res = hlr.ProjectSolidsToBlock(
+                    ms,
+                    sourceSolids,
+                    Point3d.Origin,
+                    viewDir,
+                    upDir,
+                    offset2d,
+                    includeHidden,
+                    visibleLayer: LayerVisible,
+                    hiddenLayer: LayerHidden,
+                    hideTangents: true,
+                    uniteSolids: false);
+
+                Matrix3d postMat = Matrix3d.Identity;
+                if (needPostTransform)
+                {
+                    postMat = Matrix3d.Displacement(new Vector3d(viewBase.X, viewBase.Y, viewBase.Z))
+                            * Matrix3d.Scaling(postScale, Point3d.Origin);
+                }
+
+                string hiddenLayer = LayerHidden;
+                double uniformLtScale = ResolveUniformLinetypeScale();
+                double minNoiseLen = Math.Max(0.25, 0.3 * Math.Max(1.0, _activeSheetScale));
+                int filteredNoiseCount = 0;
+                int idx = 0;
+                foreach (ObjectId id in ms)
+                {
+                    if (idx++ < beforeCount) continue;
+                    Entity ent = tr.GetObject(id, OpenMode.ForWrite, false) as Entity;
+                    if (ent == null || ent.IsErased) continue;
+
+                    if (needPostTransform)
+                        ent.TransformBy(postMat);
+
+                    // 轻量过滤极短碎线，提升复杂节点详图整洁度
+                    double len = EstimateCurveLength(ent);
+                    if (len < minNoiseLen)
+                    {
+                        ent.Erase();
+                        filteredNoiseCount++;
+                        continue;
+                    }
+
+                    ent.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
+                    if (string.Equals(ent.Layer, hiddenLayer, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ent.LinetypeScale = uniformLtScale;
+                    }
+                }
+
+                sw.Stop();
+                string noiseNote = filteredNoiseCount > 0 ? $" | 滤噪: {filteredNoiseCount}" : string.Empty;
+                LogHlrEngine($"[HLR] 引擎: AsdkHlrApi R{hlr.LoadedArxMajor} | 视图: {viewName} | 可见: {res.VisibleCount} | 隐藏: {res.HiddenCount} (开关={(includeHidden ? "开" : "关")}){noiseNote} | 耗时: {sw.ElapsedMilliseconds} ms | 图号: {tag}");
+                return (res.VisibleCount + res.HiddenCount) > 0;
+            }
+            catch (Exception ex)
+            {
+                sw.Stop();
+                LogHlrEngine($"[HLR] 原生消隐失败，回退 C# 兜底 | 视图: {viewName} | 原因: {ex.Message} | 图号: {tag}");
+                return false;
+            }
+        }
+
+        private static double EstimateCurveLength(Entity ent)
+        {
+            if (ent is Curve curve)
+            {
+                try
+                {
+                    return curve.GetDistanceAtParameter(curve.EndParam) - curve.GetDistanceAtParameter(curve.StartParam);
+                }
+                catch
+                {
+                    // 部分样条/椭圆异常时回退包围盒对角线
+                }
+            }
+            try
+            {
+                Extents3d ext = ent.GeometricExtents;
+                return ext.MinPoint.DistanceTo(ext.MaxPoint);
+            }
+            catch
+            {
+                return 80.0;
+            }
+        }
+
         private static void DrawOrthographicHlrView(
             Transaction tr,
             BlockTableRecord ms,
@@ -1725,7 +1865,11 @@ namespace SteelStructureSuite.Services.Drawing
             List<MemberPartBillItem> billItems = null,
             bool drawPartLeaders = false,
             AxisGridDetailPlan axisGridPlan = null,
-            ManifoldHlrCliClient.HlrView2D manifoldView = null)
+            ManifoldHlrCliClient.HlrView2D manifoldView = null,
+            AsdkHlrNativeClient nativeHlr = null,
+            List<Entity> sourceSolids = null,
+            Vector3d? upDir = null,
+            bool includeHidden = true)
         {
             var boxes = new List<ProjectedPart2D>();
             double minViewX = double.MaxValue, maxViewX = double.MinValue;
@@ -1819,7 +1963,11 @@ namespace SteelStructureSuite.Services.Drawing
                 DrawAxisGridPlan(tr, ms, viewBase, axisGridPlan, textH, textStyleId);
             }
 
-            if (!EmitManifoldHlrView(tr, ms, viewBase, manifoldView, minViewX, maxViewX, minViewY, maxViewY))
+            Vector3d resolvedUpDir = upDir ?? (isPlanView ? new Vector3d(0, 1, 0) : new Vector3d(0, 0, 1));
+            bool emittedNative = EmitNativeHlrView(
+                tr, ms, nativeHlr, sourceSolids, viewBase, towardCamera, resolvedUpDir,
+                includeHidden, viewTitle, p?.Tag);
+            if (!emittedNative && !EmitManifoldHlrView(tr, ms, viewBase, manifoldView, minViewX, maxViewX, minViewY, maxViewY))
             {
                 batch.Emit(tr, ms, viewBase, textH);
             }
@@ -2627,6 +2775,8 @@ namespace SteelStructureSuite.Services.Drawing
                 circle.SetDatabaseDefaults(ms.Database);
                 circle.Layer = AxisGridBuilder.LayerName;
                 circle.ColorIndex = 256;
+                // 轴号圆圈按国标应为细实线，不随轴网点划线断开
+                circle.Linetype = "Continuous";
                 ms.AppendEntity(circle);
                 tr.AddNewlyCreatedDBObject(circle, true);
 
@@ -2844,7 +2994,10 @@ namespace SteelStructureSuite.Services.Drawing
             ObjectId textStyleId,
             double textH,
             bool drawLeaders = true,
-            ManifoldHlrCliClient.HlrView2D manifoldView = null)
+            ManifoldHlrCliClient.HlrView2D manifoldView = null,
+            AsdkHlrNativeClient nativeHlr = null,
+            List<Entity> sourceSolids = null,
+            bool includeHidden = false)
         {
             Func<Point3d, Point2d> isoProj = IsoProject;
 
@@ -2931,7 +3084,12 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 DrawIsoMember2D(isoBatch, cur, isoProj, isoCamera);
             }
-            if (!EmitManifoldHlrView(tr, ms, isoBase, manifoldView, minIsoX, maxIsoX, minIsoY, maxIsoY))
+            // IsoProject 对 Z 轴保持 1:1 比例，相对正交等轴测投影恰好均匀放大 sqrt(3/2)
+            double isoScaleToMatchProj = Math.Sqrt(1.5);
+            bool emittedNativeIso = EmitNativeHlrView(
+                tr, ms, nativeHlr, sourceSolids, isoBase, isoCamera, new Vector3d(0, 0, 1),
+                includeHidden, "西南等轴测图", p?.Tag, postScale: isoScaleToMatchProj);
+            if (!emittedNativeIso && !EmitManifoldHlrView(tr, ms, isoBase, manifoldView, minIsoX, maxIsoX, minIsoY, maxIsoY))
             {
                 isoBatch.Emit(tr, ms, isoBase, textH);
             }
@@ -3761,6 +3919,15 @@ namespace SteelStructureSuite.Services.Drawing
             // 内图框（装订边 25mm，其余 10mm）
             DrawRectangle2D(tr, ms, origin, borderLeft, borderOther, frameW - borderOther, frameH - borderOther, LayerFrame);
 
+            // 若用户选择了自定义图签块（带属性），优先按块+属性插入并右对齐至内图框右下角；失败时无缝回退内置标准图签
+            if (!string.IsNullOrWhiteSpace(options?.TitleBlockName) &&
+                TryInsertTitleBlockWithAttributes(
+                    tr, ms, p, origin, sheetSizeName, frameW, frameH, borderOther,
+                    scale, sheetCaption, materialSummary, options))
+            {
+                return;
+            }
+
             // 国标右下角紧凑标题栏 (180mm x 32mm * scale，保持与上方材料明细表零缝隙共线对齐)
             double tbW = 180.0 * scale;
             double tbH = 32.0 * scale;
@@ -3792,9 +3959,16 @@ namespace SteelStructureSuite.Services.Drawing
             double yRow1 = row1Y + ((row2Y - row1Y) - r1TextH) * 0.5;
             double yRow0 = (row1Y - r0TextH) * 0.5;
 
-            // 上行：图名 | 图号
-            string projPrefix = !string.IsNullOrWhiteSpace(options?.ProjectName) ? $"[{options.ProjectName.Trim()}] " : string.Empty;
-            string captionLine = projPrefix + (sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
+            // 上行：图名（支持自定义模板，自动截短避免过长） | 图号
+            string rawCaption = !string.IsNullOrWhiteSpace(options?.CustomSheetTitle)
+                ? ExpandTitleBlockTemplate(options.CustomSheetTitle.Trim(), p, sheetSizeName, scale, sheetCaption, materialSummary, options)
+                : StripCaptionPrefix(sheetCaption ?? $"{p.StructureTypeDisplayName} {p.Tag}");
+            string projShort = !string.IsNullOrWhiteSpace(options?.ProjectName)
+                ? TruncateTitleBlockText(options.ProjectName.Trim(), 10)
+                : string.Empty;
+            string captionLine = string.IsNullOrEmpty(projShort)
+                ? TruncateTitleBlockText(rawCaption, 24)
+                : TruncateTitleBlockText($"{projShort} {rawCaption}", 28);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX, yRow2, 0),
                 captionLine, textStyleId, r2TextH, LayerFrame, leftMaxW);
 
@@ -3802,33 +3976,300 @@ namespace SteelStructureSuite.Services.Drawing
                 ? $"{options.DrawingNoPrefix.Trim()}{p.Tag}"
                 : (p?.Tag ?? string.Empty);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow2, 0),
-                $"图号: {drawNo}", textStyleId, r1TextH, LayerFrame, rightMaxW);
+                TruncateTitleBlockText(drawNo, 18), textStyleId, r1TextH, LayerFrame, rightMaxW);
 
             // 中行：主材 | 图幅与比例
             string defaultMat = p.StructureType == ParametricStructureType.SteelPlate
                 ? $"{p.PrimarySectionDisplayName} ({p.Material})"
-                : $"{p.ColumnSection} / {p.BeamSection} ({p.Material})";
-            string matLine = string.IsNullOrWhiteSpace(materialSummary)
-                ? $"主材: {defaultMat}"
-                : $"主材: {materialSummary}";
+                : BuildSingleMemberMaterialSummary(p);
+            string matLine = string.IsNullOrWhiteSpace(materialSummary) ? defaultMat : materialSummary;
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX, yRow1, 0),
-                matLine, textStyleId, r1TextH, LayerFrame, leftMaxW);
+                TruncateTitleBlockText(matLine, 26), textStyleId, r1TextH, LayerFrame, leftMaxW);
 
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow1, 0),
-                $"图幅: {sheetSizeName}   比例: 1:{scale:0.#}", textStyleId, r1TextH, LayerFrame, rightMaxW);
+                $"{sheetSizeName}  1:{scale:0.#}", textStyleId, r1TextH, LayerFrame, rightMaxW);
 
             // 下行：设计 / 校对 / 审核（独立分格，互不重叠） | 日期
-            string designer = string.IsNullOrWhiteSpace(options?.Designer) ? "-" : options.Designer.Trim();
-            string reviewer = string.IsNullOrWhiteSpace(options?.Reviewer) ? "-" : options.Reviewer.Trim();
-            string approver = string.IsNullOrWhiteSpace(options?.Approver) ? "-" : options.Approver.Trim();
+            string designer = string.IsNullOrWhiteSpace(options?.Designer) ? "-" : TruncateTitleBlockText(options.Designer.Trim(), 6);
+            string reviewer = string.IsNullOrWhiteSpace(options?.Reviewer) ? "-" : TruncateTitleBlockText(options.Reviewer.Trim(), 6);
+            string approver = string.IsNullOrWhiteSpace(options?.Approver) ? "-" : TruncateTitleBlockText(options.Approver.Trim(), 6);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(padX * 0.8, yRow0, 0),
-                $"设计: {designer}", textStyleId, r0TextH, LayerFrame, signMaxW);
+                $"设计:{designer}", textStyleId, r0TextH, LayerFrame, signMaxW);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(signW + padX * 0.8, yRow0, 0),
-                $"校对: {reviewer}", textStyleId, r0TextH, LayerFrame, signMaxW);
+                $"校对:{reviewer}", textStyleId, r0TextH, LayerFrame, signMaxW);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(signW * 2.0 + padX * 0.8, yRow0, 0),
-                $"审核: {approver}", textStyleId, r0TextH, LayerFrame, signMaxW);
+                $"审核:{approver}", textStyleId, r0TextH, LayerFrame, signMaxW);
             AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(splitX + padX, yRow0, 0),
-                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, r0TextH, LayerFrame, rightMaxW);
+                DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), textStyleId, r0TextH, LayerFrame, rightMaxW);
+        }
+
+        private static bool TryInsertTitleBlockWithAttributes(
+            Transaction tr,
+            BlockTableRecord ms,
+            SteelStructureParams p,
+            Point3d origin,
+            string sheetSizeName,
+            double frameW,
+            double frameH,
+            double borderOther,
+            double scale,
+            string sheetCaption,
+            string materialSummary,
+            DrawingGenerationOptions options)
+        {
+            string blockName = options?.TitleBlockName?.Trim();
+            if (string.IsNullOrWhiteSpace(blockName)) return false;
+
+            try
+            {
+                Database db = ms.Database;
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                ObjectId btrId = bt.Has(blockName) ? bt[blockName] : ObjectId.Null;
+
+                // 后台新建 DWG 模式（new Database()）或当前库无此块时，优先从外部图签 DWG 导入，其次从活动图纸克隆
+                if (btrId.IsNull && !string.IsNullOrWhiteSpace(options?.TitleBlockDwgPath) && File.Exists(options.TitleBlockDwgPath))
+                {
+                    btrId = CloneBlockFromDwgFile(options.TitleBlockDwgPath, db, blockName);
+                }
+                if (btrId.IsNull)
+                {
+                    Database srcDb = Autodesk.AutoCAD.ApplicationServices.Application
+                        .DocumentManager?.MdiActiveDocument?.Database;
+                    if (srcDb != null && srcDb != db)
+                    {
+                        btrId = CloneBlockFromSourceDatabase(srcDb, db, blockName);
+                    }
+                }
+                if (btrId.IsNull) return false;
+
+                var btr = tr.GetObject(btrId, OpenMode.ForRead, false) as BlockTableRecord;
+                if (btr == null || btr.IsErased) return false;
+
+                // 计算图签块原始几何包围盒，将其右下角严格贴合内图框右下角
+                double maxX = 0.0, minY = 0.0;
+                bool hasExt = false;
+                foreach (ObjectId entId in btr)
+                {
+                    if (!(tr.GetObject(entId, OpenMode.ForRead, false) is Entity ent) || ent.IsErased)
+                        continue;
+                    if (ent is AttributeDefinition) continue;
+                    try
+                    {
+                        Extents3d ext = ent.GeometricExtents;
+                        if (!hasExt)
+                        {
+                            maxX = ext.MaxPoint.X;
+                            minY = ext.MinPoint.Y;
+                            hasExt = true;
+                        }
+                        else
+                        {
+                            maxX = Math.Max(maxX, ext.MaxPoint.X);
+                            minY = Math.Min(minY, ext.MinPoint.Y);
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                double s = Math.Max(0.01, scale);
+                Point3d targetRightBottom = origin + new Vector3d(frameW - borderOther, borderOther, 0);
+                Point3d insertPt = hasExt
+                    ? new Point3d(targetRightBottom.X - maxX * s, targetRightBottom.Y - minY * s, targetRightBottom.Z)
+                    : targetRightBottom;
+
+                var blkRef = new BlockReference(insertPt, btrId)
+                {
+                    ScaleFactors = new Scale3d(s, s, s)
+                };
+                blkRef.SetDatabaseDefaults(db);
+                blkRef.Layer = LayerFrame;
+                ms.AppendEntity(blkRef);
+                tr.AddNewlyCreatedDBObject(blkRef, true);
+
+                foreach (ObjectId entId in btr)
+                {
+                    var attDef = tr.GetObject(entId, OpenMode.ForRead, false) as AttributeDefinition;
+                    if (attDef == null || attDef.IsErased || attDef.Constant) continue;
+
+                    var attRef = new AttributeReference();
+                    attRef.SetAttributeFromBlock(attDef, blkRef.BlockTransform);
+                    attRef.Position = attDef.Position.TransformBy(blkRef.BlockTransform);
+                    attRef.TextString = ResolveTitleBlockAttributeValue(
+                        attDef.Tag, attDef.TextString, p, sheetSizeName, scale,
+                        sheetCaption, materialSummary, options);
+                    blkRef.AttributeCollection.AppendAttribute(attRef);
+                    tr.AddNewlyCreatedDBObject(attRef, true);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] 插入自定义图签块失败，回退内置图签: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static ObjectId CloneBlockFromDwgFile(string dwgPath, Database destDb, string blockName)
+        {
+            if (string.IsNullOrWhiteSpace(dwgPath) || !File.Exists(dwgPath)) return ObjectId.Null;
+            try
+            {
+                using (var extDb = new Database(false, true))
+                {
+                    extDb.ReadDwgFile(dwgPath, FileShare.Read, true, "");
+                    return CloneBlockFromSourceDatabase(extDb, destDb, blockName);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] 从外部 DWG 读取图签块失败: " + ex.Message);
+                return ObjectId.Null;
+            }
+        }
+
+        private static ObjectId CloneBlockFromSourceDatabase(Database srcDb, Database destDb, string blockName)
+        {
+            try
+            {
+                ObjectId srcBtrId = ObjectId.Null;
+                using (Transaction srcTr = srcDb.TransactionManager.StartOpenCloseTransaction())
+                {
+                    if (srcTr.GetObject(srcDb.BlockTableId, OpenMode.ForRead) is BlockTable srcBt &&
+                        srcBt.Has(blockName))
+                    {
+                        srcBtrId = srcBt[blockName];
+                    }
+                    srcTr.Commit();
+                }
+                if (srcBtrId.IsNull) return ObjectId.Null;
+
+                var ids = new ObjectIdCollection { srcBtrId };
+                var idMap = new IdMapping();
+                srcDb.WblockCloneObjects(ids, destDb.BlockTableId, idMap, DuplicateRecordCloning.Replace, false);
+                return idMap.Contains(srcBtrId) ? idMap[srcBtrId].Value : ObjectId.Null;
+            }
+            catch
+            {
+                return ObjectId.Null;
+            }
+        }
+
+        private static string StripCaptionPrefix(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            string s = raw.Trim();
+            if (s.StartsWith("图名:", StringComparison.Ordinal) || s.StartsWith("图名：", StringComparison.Ordinal))
+                s = s.Substring(3).Trim();
+            return s;
+        }
+
+        private static string TruncateTitleBlockText(string text, int maxChars)
+        {
+            if (string.IsNullOrEmpty(text) || maxChars <= 1) return text ?? string.Empty;
+            string s = text.Trim();
+            if (s.Length <= maxChars) return s;
+            return s.Substring(0, maxChars - 1) + "…";
+        }
+
+        private static string ExpandTitleBlockTemplate(
+            string template,
+            SteelStructureParams p,
+            string sheetSizeName,
+            double scale,
+            string sheetCaption,
+            string materialSummary,
+            DrawingGenerationOptions options)
+        {
+            if (string.IsNullOrEmpty(template)) return string.Empty;
+            string tag = p?.Tag ?? string.Empty;
+            string name = p?.StructureTypeDisplayName ?? string.Empty;
+            string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
+                ? $"{options.DrawingNoPrefix.Trim()}{tag}"
+                : tag;
+            string section = p?.ColumnSection ?? p?.PrimarySectionDisplayName ?? string.Empty;
+            string material = !string.IsNullOrWhiteSpace(materialSummary) ? materialSummary : (p?.Material ?? string.Empty);
+
+            return template
+                .Replace("{Tag}", tag)
+                .Replace("{tag}", tag)
+                .Replace("{Name}", name)
+                .Replace("{name}", name)
+                .Replace("{DrawNo}", drawNo)
+                .Replace("{drawno}", drawNo)
+                .Replace("{Section}", section)
+                .Replace("{section}", section)
+                .Replace("{Material}", material)
+                .Replace("{material}", material)
+                .Replace("{Scale}", $"1:{scale:0.#}")
+                .Replace("{scale}", $"1:{scale:0.#}")
+                .Replace("{Sheet}", sheetSizeName ?? string.Empty)
+                .Replace("{sheet}", sheetSizeName ?? string.Empty)
+                .Replace("{Date}", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+                .Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+                .Replace("{Project}", options?.ProjectName?.Trim() ?? string.Empty)
+                .Replace("{project}", options?.ProjectName?.Trim() ?? string.Empty)
+                .Replace("{Designer}", options?.Designer?.Trim() ?? string.Empty)
+                .Replace("{Reviewer}", options?.Reviewer?.Trim() ?? string.Empty)
+                .Replace("{Approver}", options?.Approver?.Trim() ?? string.Empty)
+                .Replace("{Caption}", StripCaptionPrefix(sheetCaption));
+        }
+
+        private static string ResolveTitleBlockAttributeValue(
+            string tag,
+            string defaultValue,
+            SteelStructureParams p,
+            string sheetSizeName,
+            double scale,
+            string sheetCaption,
+            string materialSummary,
+            DrawingGenerationOptions options)
+        {
+            string key = (tag ?? string.Empty).Trim();
+            if (options?.TitleBlockAttributes != null &&
+                options.TitleBlockAttributes.TryGetValue(key, out string userVal) &&
+                !string.IsNullOrEmpty(userVal))
+            {
+                string expanded = ExpandTitleBlockTemplate(
+                    userVal, p, sheetSizeName, scale, sheetCaption, materialSummary, options);
+                return TruncateTitleBlockText(expanded, 28);
+            }
+
+            string upper = key.ToUpperInvariant();
+            if (upper == "图号" || upper == "DRAWNO" || upper == "DWGNO" || upper == "NO")
+            {
+                string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
+                    ? $"{options.DrawingNoPrefix.Trim()}{p?.Tag}"
+                    : (p?.Tag ?? defaultValue ?? string.Empty);
+                return TruncateTitleBlockText(drawNo, 18);
+            }
+            if (upper == "图名" || upper == "TITLE" || upper == "NAME" || upper == "DWGTITLE")
+            {
+                string raw = !string.IsNullOrWhiteSpace(options?.CustomSheetTitle)
+                    ? ExpandTitleBlockTemplate(options.CustomSheetTitle.Trim(), p, sheetSizeName, scale, sheetCaption, materialSummary, options)
+                    : StripCaptionPrefix(sheetCaption ?? $"{p?.StructureTypeDisplayName} {p?.Tag}");
+                return TruncateTitleBlockText(raw, 24);
+            }
+            if (upper == "项目" || upper == "项目名称" || upper == "PROJECT")
+                return TruncateTitleBlockText(!string.IsNullOrWhiteSpace(options?.ProjectName) ? options.ProjectName.Trim() : (defaultValue ?? string.Empty), 18);
+            if (upper == "比例" || upper == "SCALE")
+                return $"1:{scale:0.#}";
+            if (upper == "图幅" || upper == "SHEET" || upper == "SIZE")
+                return sheetSizeName ?? defaultValue ?? string.Empty;
+            if (upper == "日期" || upper == "DATE")
+                return DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (upper == "设计" || upper == "DESIGNER")
+                return TruncateTitleBlockText(!string.IsNullOrWhiteSpace(options?.Designer) ? options.Designer.Trim() : (defaultValue ?? string.Empty), 10);
+            if (upper == "校对" || upper == "REVIEWER" || upper == "CHECKER")
+                return TruncateTitleBlockText(!string.IsNullOrWhiteSpace(options?.Reviewer) ? options.Reviewer.Trim() : (defaultValue ?? string.Empty), 10);
+            if (upper == "审核" || upper == "APPROVER")
+                return TruncateTitleBlockText(!string.IsNullOrWhiteSpace(options?.Approver) ? options.Approver.Trim() : (defaultValue ?? string.Empty), 10);
+            if (upper == "主材" || upper == "材质" || upper == "MATERIAL")
+                return TruncateTitleBlockText(!string.IsNullOrWhiteSpace(materialSummary) ? materialSummary : (p?.Material ?? defaultValue ?? string.Empty), 24);
+
+            return TruncateTitleBlockText(defaultValue ?? string.Empty, 28);
         }
 
         private static string ResolveCommonAssemblyGroupName(IList<SteelStructureParams> structures)
@@ -3853,14 +4294,26 @@ namespace SteelStructureSuite.Services.Drawing
             return gname;
         }
 
+        private static string BuildSingleMemberMaterialSummary(SteelStructureParams p)
+        {
+            if (p == null) return string.Empty;
+            string col = (p.ColumnSection ?? string.Empty).Trim();
+            string beam = (p.BeamSection ?? string.Empty).Trim();
+            string mat = string.IsNullOrWhiteSpace(p.Material) ? "Q355B" : p.Material.Trim();
+            if (string.IsNullOrEmpty(col) && string.IsNullOrEmpty(beam))
+                return mat;
+            if (string.IsNullOrEmpty(beam) || string.Equals(col, beam, StringComparison.OrdinalIgnoreCase))
+                return $"{(string.IsNullOrEmpty(col) ? beam : col)} ({mat})";
+            if (string.IsNullOrEmpty(col))
+                return $"{beam} ({mat})";
+            return $"{col}/{beam} ({mat})";
+        }
+
         private static string BuildTitleBlockMaterialSummary(IList<SteelStructureParams> structures)
         {
             if (structures == null || structures.Count == 0) return string.Empty;
             if (structures.Count == 1)
-            {
-                SteelStructureParams p = structures[0];
-                return $"{p.ColumnSection} / {p.BeamSection} ({p.Material})";
-            }
+                return BuildSingleMemberMaterialSummary(structures[0]);
 
             var sections = structures
                 .Where(s => s != null)
@@ -3875,10 +4328,12 @@ namespace SteelStructureSuite.Services.Drawing
                 .ToList();
 
             string secText = sections.Count <= 2
-                ? string.Join(" / ", sections)
-                : string.Join(" / ", sections.Take(2)) + " 等";
-            string matText = mats.Count > 0 ? string.Join("/", mats) : "Q355B";
-            return $"{secText} ({matText})";
+                ? string.Join("/", sections)
+                : string.Join("/", sections.Take(2)) + "等";
+            string matText = mats.Count == 0
+                ? "Q355B"
+                : (mats.Count <= 2 ? string.Join("/", mats) : string.Join("/", mats.Take(2)) + "等");
+            return string.IsNullOrEmpty(secText) ? matText : $"{secText} ({matText})";
         }
 
         internal static void DrawRectangle2D(
@@ -3966,11 +4421,11 @@ namespace SteelStructureSuite.Services.Drawing
             ln.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
             if (layer == LayerHidden)
             {
-                // acad.lin 的 DASHED 周期只有 0.75 个图形单位，不放大的话在米级构件上会看成实线。
-                double len = Math.Max(ln.Length, 80.0);
-                ln.LinetypeScale = linetypeScale > 1.0
-                    ? linetypeScale
-                    : Math.Max(20.0, len / 14.0);
+                ln.LinetypeScale = ResolveUniformLinetypeScale(linetypeScale);
+            }
+            else if (layer == LayerAxis || string.Equals(layer, AxisGridBuilder.LayerName, StringComparison.OrdinalIgnoreCase))
+            {
+                ln.LinetypeScale = ResolveUniformLinetypeScale(linetypeScale);
             }
             ms.AppendEntity(ln);
             tr.AddNewlyCreatedDBObject(ln, true);
@@ -4220,15 +4675,18 @@ namespace SteelStructureSuite.Services.Drawing
                 LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
                 LinetypeTable ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
 
-                ObjectId dashedId = EnsureLinetype(db, tr, ltt, "DASHED");
-                ObjectId centerId = EnsureLinetype(db, tr, ltt, "CENTER");
+                ObjectId ltVisibleId = EnsureLinetype(db, tr, ltt, cfg.LinetypeVisible);
+                ObjectId ltHiddenId = EnsureLinetype(db, tr, ltt, cfg.LinetypeHidden);
+                ObjectId ltAxisId = EnsureLinetype(db, tr, ltt, cfg.LinetypeAxis);
+                ObjectId ltDimId = EnsureLinetype(db, tr, ltt, cfg.LinetypeDim);
+                ObjectId ltFrameId = EnsureLinetype(db, tr, ltt, cfg.LinetypeFrame);
 
-                CreateOrUpdateLayer(tr, lt, cfg.LayerVisible, cfg.ColorVisible, ObjectId.Null, LineWeight.LineWeight030);
-                CreateOrUpdateLayer(tr, lt, cfg.LayerHidden, cfg.ColorHidden, dashedId, LineWeight.LineWeight015);
-                CreateOrUpdateLayer(tr, lt, cfg.LayerAxis, cfg.ColorAxis, centerId, LineWeight.LineWeight013);
-                CreateOrUpdateLayer(tr, lt, cfg.LayerDim, cfg.ColorDim, ObjectId.Null, LineWeight.LineWeight018);
-                CreateOrUpdateLayer(tr, lt, cfg.LayerFrame, cfg.ColorFrame, ObjectId.Null, LineWeight.LineWeight025);
-                CreateOrUpdateLayer(tr, lt, AxisGridBuilder.LayerName, 8, ObjectId.Null, LineWeight.LineWeight013);
+                CreateOrUpdateLayer(tr, lt, cfg.LayerVisible, cfg.ColorVisible, ltVisibleId, LineWeight.LineWeight030);
+                CreateOrUpdateLayer(tr, lt, cfg.LayerHidden, cfg.ColorHidden, ltHiddenId, LineWeight.LineWeight015);
+                CreateOrUpdateLayer(tr, lt, cfg.LayerAxis, cfg.ColorAxis, ltAxisId, LineWeight.LineWeight013);
+                CreateOrUpdateLayer(tr, lt, cfg.LayerDim, cfg.ColorDim, ltDimId, LineWeight.LineWeight018);
+                CreateOrUpdateLayer(tr, lt, cfg.LayerFrame, cfg.ColorFrame, ltFrameId, LineWeight.LineWeight025);
+                CreateOrUpdateLayer(tr, lt, AxisGridBuilder.LayerName, 8, ltAxisId, LineWeight.LineWeight013);
 
                 tr.Commit();
             }
@@ -4236,13 +4694,21 @@ namespace SteelStructureSuite.Services.Drawing
 
         private static ObjectId EnsureLinetype(Database db, Transaction tr, LinetypeTable ltt, string name)
         {
+            if (string.IsNullOrWhiteSpace(name)) return db.ContinuousLinetype;
             if (ltt.Has(name)) return ltt[name];
-            try
+            // 公制中文 AutoCAD 优先加载 acadiso.lin（国标点划线/虚线比例更合理），缺失时回退 acad.lin
+            foreach (string linFile in new[] { "acadiso.lin", "acad.lin" })
             {
-                db.LoadLineTypeFile(name, "acad.lin");
-                if (ltt.Has(name)) return ltt[name];
+                try
+                {
+                    db.LoadLineTypeFile(name, linFile);
+                    if (ltt.Has(name)) return ltt[name];
+                }
+                catch (System.Exception exSilent4)
+                {
+                    System.Diagnostics.Trace.TraceWarning($"[SteelHlrDrawingService] 从 {linFile} 加载线型 {name} 失败: {exSilent4.Message}");
+                }
             }
-            catch (System.Exception exSilent4) { System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] " + exSilent4.Message); }
             return db.ContinuousLinetype;
         }
 

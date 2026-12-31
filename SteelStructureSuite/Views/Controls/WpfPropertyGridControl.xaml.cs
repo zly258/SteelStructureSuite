@@ -31,6 +31,13 @@ namespace SteelStructureSuite.Views.Controls
             InitializeComponent();
         }
 
+        public void SetDefaultGroupExpanded(string category, bool expanded)
+        {
+            if (string.IsNullOrWhiteSpace(category)) return;
+            if (!_groupExpanded.ContainsKey(category.Trim()))
+                _groupExpanded[category.Trim()] = expanded;
+        }
+
         public void BindFields(IEnumerable<StructureParameterModel.FieldSpec> fields)
         {
             _isBinding = true;
@@ -143,13 +150,19 @@ namespace SteelStructureSuite.Views.Controls
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(labelWidth) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            bool hasUnit = !string.IsNullOrWhiteSpace(spec.Unit);
+            if (hasUnit)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 28 });
+            }
 
             var lbl = new TextBlock
             {
                 Text = spec.Label ?? string.Empty,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
-                Foreground = SystemColors.ControlTextBrush
+                Foreground = spec.ReadOnly ? SystemColors.GrayTextBrush : SystemColors.ControlTextBrush
             };
             Grid.SetColumn(lbl, 0);
             grid.Children.Add(lbl);
@@ -157,6 +170,19 @@ namespace SteelStructureSuite.Views.Controls
             UIElement editor = CreateEditorForField(spec);
             Grid.SetColumn(editor, 2);
             grid.Children.Add(editor);
+
+            if (hasUnit)
+            {
+                var unitTxt = new TextBlock
+                {
+                    Text = spec.Unit,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Foreground = SystemColors.GrayTextBrush
+                };
+                Grid.SetColumn(unitTxt, 4);
+                grid.Children.Add(unitTxt);
+            }
 
             rowBorder.Child = grid;
             return rowBorder;

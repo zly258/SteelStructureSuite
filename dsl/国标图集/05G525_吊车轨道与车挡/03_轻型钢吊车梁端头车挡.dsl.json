@@ -5,8 +5,8 @@
     "name": "03_轻型钢吊车梁端头车挡",
     "description": "05G525 轻型钢吊车梁端头车挡（焊接钢板+三角加劲肋端挡）",
     "atlas": "05G525",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "05G525 轻型钢吊车梁端头车挡精修（对标 15J401 A6 标准）；修正后侧梁端加劲肋对称贴合(Y=[5,97]mm)，三角形斜肋与正面挡板/底板严密贴合；未见原页的底板螺栓孔位及缓冲碰头板尺寸为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -79,10 +79,11 @@
       "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
         "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+        "plateBoltEnabled": false,
+        "plateContourSerialized": "-170,-110;170,-110;170,110;-170,110|C:-130,-85,22;130,-85,22;-130,85,22;130,85,22"
       },
       "engineering": {}
     },
@@ -276,7 +277,7 @@
         "mode": "world",
         "origin": [
           400.0,
-          52.0,
+          5.0,
           13.0
         ],
         "rotationDeg": 90.0

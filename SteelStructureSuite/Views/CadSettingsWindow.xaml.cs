@@ -52,6 +52,20 @@ namespace SteelStructureSuite.Views
             "Tahoma"
         };
 
+        private static readonly string[] CommonLinetypes =
+        {
+            "Continuous",
+            "DASHED",
+            "DASHED2",
+            "HIDDEN",
+            "HIDDEN2",
+            "CENTER",
+            "CENTER2",
+            "DASHDOT",
+            "DIVIDE",
+            "PHANTOM"
+        };
+
         public CadSettingsWindow()
         {
             InitializeComponent();
@@ -67,7 +81,8 @@ namespace SteelStructureSuite.Views
             LoadCurrentDrawingTables(
                 out List<string> drawingLayers,
                 out List<string> drawingTextStyles,
-                out List<string> drawingDimStyles);
+                out List<string> drawingDimStyles,
+                out List<string> drawingLinetypes);
 
             ComboBox[] layerNameCombos =
             {
@@ -78,6 +93,24 @@ namespace SteelStructureSuite.Views
             {
                 foreach (string name in drawingLayers)
                     cmb.Items.Add(name);
+            }
+
+            var linetypeItems = new List<string>(CommonLinetypes);
+            var linetypeSet = new HashSet<string>(CommonLinetypes, StringComparer.OrdinalIgnoreCase);
+            foreach (string lt in drawingLinetypes)
+            {
+                if (linetypeSet.Add(lt))
+                    linetypeItems.Add(lt);
+            }
+            ComboBox[] linetypeCombos =
+            {
+                CmbLinetypeModel3D, CmbLinetypeModelWire, CmbLinetypeVisible,
+                CmbLinetypeHidden, CmbLinetypeAxis, CmbLinetypeDim, CmbLinetypeFrame
+            };
+            foreach (ComboBox cmb in linetypeCombos)
+            {
+                foreach (string lt in linetypeItems)
+                    cmb.Items.Add(lt);
             }
 
             foreach (string name in drawingTextStyles)
@@ -121,11 +154,13 @@ namespace SteelStructureSuite.Views
         private static void LoadCurrentDrawingTables(
             out List<string> layers,
             out List<string> textStyles,
-            out List<string> dimStyles)
+            out List<string> dimStyles,
+            out List<string> linetypes)
         {
             layers = new List<string>();
             textStyles = new List<string>();
             dimStyles = new List<string>();
+            linetypes = new List<string>();
 
             try
             {
@@ -136,6 +171,7 @@ namespace SteelStructureSuite.Views
                 var layerSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var textSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var dimSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var ltSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
                 using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
                 {
@@ -185,12 +221,30 @@ namespace SteelStructureSuite.Views
                         }
                     }
 
+                    if (tr.GetObject(db.LinetypeTableId, OpenMode.ForRead) is LinetypeTable ltt)
+                    {
+                        foreach (ObjectId id in ltt)
+                        {
+                            if (tr.GetObject(id, OpenMode.ForRead, false) is LinetypeTableRecord rec &&
+                                !rec.IsErased &&
+                                !string.IsNullOrWhiteSpace(rec.Name) &&
+                                rec.Name.IndexOf('|') < 0 &&
+                                !string.Equals(rec.Name, "ByBlock", StringComparison.OrdinalIgnoreCase) &&
+                                !string.Equals(rec.Name, "ByLayer", StringComparison.OrdinalIgnoreCase) &&
+                                ltSet.Add(rec.Name))
+                            {
+                                linetypes.Add(rec.Name);
+                            }
+                        }
+                    }
+
                     tr.Commit();
                 }
 
                 layers.Sort(StringComparer.OrdinalIgnoreCase);
                 textStyles.Sort(StringComparer.OrdinalIgnoreCase);
                 dimStyles.Sort(StringComparer.OrdinalIgnoreCase);
+                linetypes.Sort(StringComparer.OrdinalIgnoreCase);
             }
             catch
             {
@@ -219,19 +273,26 @@ namespace SteelStructureSuite.Views
 
             SetEditableComboText(TxtLayerModel3D, cfg.LayerModel3D);
             SetAciCombo(CmbColorModel3D, cfg.ColorModel3D);
+            SetEditableComboText(CmbLinetypeModel3D, cfg.LinetypeModel3D);
             SetEditableComboText(TxtLayerModelWire, cfg.LayerModelWire);
             SetAciCombo(CmbColorModelWire, cfg.ColorModelWire);
+            SetEditableComboText(CmbLinetypeModelWire, cfg.LinetypeModelWire);
 
             SetEditableComboText(TxtLayerVisible, cfg.LayerVisible);
             SetAciCombo(CmbColorVisible, cfg.ColorVisible);
+            SetEditableComboText(CmbLinetypeVisible, cfg.LinetypeVisible);
             SetEditableComboText(TxtLayerHidden, cfg.LayerHidden);
             SetAciCombo(CmbColorHidden, cfg.ColorHidden);
+            SetEditableComboText(CmbLinetypeHidden, cfg.LinetypeHidden);
             SetEditableComboText(TxtLayerAxis, cfg.LayerAxis);
             SetAciCombo(CmbColorAxis, cfg.ColorAxis);
+            SetEditableComboText(CmbLinetypeAxis, cfg.LinetypeAxis);
             SetEditableComboText(TxtLayerDim, cfg.LayerDim);
             SetAciCombo(CmbColorDim, cfg.ColorDim);
+            SetEditableComboText(CmbLinetypeDim, cfg.LinetypeDim);
             SetEditableComboText(TxtLayerFrame, cfg.LayerFrame);
             SetAciCombo(CmbColorFrame, cfg.ColorFrame);
+            SetEditableComboText(CmbLinetypeFrame, cfg.LinetypeFrame);
 
             SetEditableComboText(TxtTextStyleName, cfg.TextStyleName);
             CmbTextFont.Text = cfg.TextFontName;
@@ -325,19 +386,26 @@ namespace SteelStructureSuite.Views
             {
                 LayerModel3D = TxtLayerModel3D.Text,
                 ColorModel3D = ParseAci(CmbColorModel3D.Text, 140),
+                LinetypeModel3D = CmbLinetypeModel3D.Text,
                 LayerModelWire = TxtLayerModelWire.Text,
                 ColorModelWire = ParseAci(CmbColorModelWire.Text, 8),
+                LinetypeModelWire = CmbLinetypeModelWire.Text,
 
                 LayerVisible = TxtLayerVisible.Text,
                 ColorVisible = ParseAci(CmbColorVisible.Text, 7),
+                LinetypeVisible = CmbLinetypeVisible.Text,
                 LayerHidden = TxtLayerHidden.Text,
                 ColorHidden = ParseAci(CmbColorHidden.Text, 8),
+                LinetypeHidden = CmbLinetypeHidden.Text,
                 LayerAxis = TxtLayerAxis.Text,
                 ColorAxis = ParseAci(CmbColorAxis.Text, 1),
+                LinetypeAxis = CmbLinetypeAxis.Text,
                 LayerDim = TxtLayerDim.Text,
                 ColorDim = ParseAci(CmbColorDim.Text, 3),
+                LinetypeDim = CmbLinetypeDim.Text,
                 LayerFrame = TxtLayerFrame.Text,
                 ColorFrame = ParseAci(CmbColorFrame.Text, 7),
+                LinetypeFrame = CmbLinetypeFrame.Text,
 
                 TextStyleName = TxtTextStyleName.Text,
                 TextFontName = CmbTextFont.Text,

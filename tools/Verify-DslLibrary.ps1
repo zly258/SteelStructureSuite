@@ -452,9 +452,10 @@ public static class DslQuadCompositor
 }
 
 # 1. 扫描并解析待测 DSL 列表
-$dslFiles = Get-ChildItem -LiteralPath $DslDir -Recurse -Filter '*.json' -File |
+$dslFiles = Get-ChildItem -LiteralPath $DslDir -Recurse -Filter '*.dsl.json' -File |
     Where-Object {
         $_.Name -ne 'index.json' -and
+        -not $_.Name.EndsWith('.parameters.json', [System.StringComparison]::OrdinalIgnoreCase) -and
         -not $_.Name.EndsWith('.schema.json', [System.StringComparison]::OrdinalIgnoreCase)
     } |
     Sort-Object FullName

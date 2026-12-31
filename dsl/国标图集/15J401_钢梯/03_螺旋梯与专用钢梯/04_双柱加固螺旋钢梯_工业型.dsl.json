@@ -1167,70 +1167,1634 @@
       }
     },
     {
-      "id": "sp4_rail_top",
-      "structureType": "CircularTubePath",
+      "id": "sp4_rail_top_seg01",
+      "tag": "sp4_rail_top_01",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          1075.0
+          0.0,
+          0.0,
+          1158.3333
         ],
         "rotationDeg": 0
       },
-      "material": "Q235B",
-      "circularTubePath": {
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
+      "profileRevolution": {
+        "axis": [
+          0.0710446009,
+          -0.5396373191,
+          0.8388946469
         ],
-        "axisY": [
-          -0.0,
-          1.0,
-          0.0
+        "radialDirection": [
+          0.9965675569,
+          0.0025714259,
+          -0.082743533
         ],
-        "helixRadiusMm": 984.0,
-        "helixRiseMm": 4000.0,
-        "helixSweepDeg": 360.0,
-        "outerDiameterMm": 48.0,
-        "wallThicknessMm": 3.5,
-        "startCapMm": 3.5,
-        "endCapMm": 3.5,
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
         "role": "spiral-top-rail"
       }
     },
     {
-      "id": "sp4_rail_mid",
-      "structureType": "CircularTubePath",
+      "id": "sp4_rail_top_seg02",
+      "tag": "sp4_rail_top_02",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          546.0
+          0.0,
+          0.0,
+          1325.0
         ],
         "rotationDeg": 0
       },
+      "profileRevolution": {
+        "axis": [
+          0.2082922304,
+          -0.5028619276,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.9619448069,
+          0.2604144701,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg03",
+      "tag": "sp4_rail_top_03",
+      "structureType": "ProfileRevolution",
       "material": "Q235B",
-      "circularTubePath": {
-        "axisX": [
-          1.0,
+      "placement": {
+        "mode": "world",
+        "origin": [
           0.0,
-          0.0
+          0.0,
+          1491.6667
         ],
-        "axisY": [
-          -0.0,
-          1.0,
-          0.0
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.3313450887,
+          -0.4318173267,
+          0.8388946469
         ],
-        "helixRadiusMm": 979.0,
-        "helixRiseMm": 4000.0,
-        "helixSweepDeg": 360.0,
-        "outerDiameterMm": 38.0,
-        "wallThicknessMm": 3.5,
-        "startCapMm": 3.5,
-        "endCapMm": 3.5,
+        "radialDirection": [
+          0.8617671079,
+          0.5005106986,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg04",
+      "tag": "sp4_rail_top_04",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1658.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.4318173267,
+          -0.3313450887,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.7028614047,
+          0.7064979501,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg05",
+      "tag": "sp4_rail_top_05",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1825.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5028619276,
+          -0.2082922304,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.4960568583,
+          0.8643385338,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg06",
+      "tag": "sp4_rail_top_06",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1991.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5396373191,
+          -0.0710446009,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.2554468568,
+          0.9632758749,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg07",
+      "tag": "sp4_rail_top_07",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2158.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5396373191,
+          0.0710446009,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.0025714259,
+          0.9965675569,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg08",
+      "tag": "sp4_rail_top_08",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2325.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5028619276,
+          0.2082922304,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.2604144701,
+          0.9619448069,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg09",
+      "tag": "sp4_rail_top_09",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2491.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.4318173267,
+          0.3313450887,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.5005106986,
+          0.8617671079,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg10",
+      "tag": "sp4_rail_top_10",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2658.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.3313450887,
+          0.4318173267,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.7064979501,
+          0.7028614047,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg11",
+      "tag": "sp4_rail_top_11",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2825.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.2082922304,
+          0.5028619276,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.8643385338,
+          0.4960568583,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg12",
+      "tag": "sp4_rail_top_12",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2991.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.0710446009,
+          0.5396373191,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.9632758749,
+          0.2554468568,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg13",
+      "tag": "sp4_rail_top_13",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3158.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.0710446009,
+          0.5396373191,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.9965675569,
+          -0.0025714259,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg14",
+      "tag": "sp4_rail_top_14",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3325.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.2082922304,
+          0.5028619276,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.9619448069,
+          -0.2604144701,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg15",
+      "tag": "sp4_rail_top_15",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3491.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.3313450887,
+          0.4318173267,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.8617671079,
+          -0.5005106986,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg16",
+      "tag": "sp4_rail_top_16",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3658.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.4318173267,
+          0.3313450887,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.7028614047,
+          -0.7064979501,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg17",
+      "tag": "sp4_rail_top_17",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3825.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5028619276,
+          0.2082922304,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.4960568583,
+          -0.8643385338,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg18",
+      "tag": "sp4_rail_top_18",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3991.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5396373191,
+          0.0710446009,
+          0.8388946469
+        ],
+        "radialDirection": [
+          -0.2554468568,
+          -0.9632758749,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg19",
+      "tag": "sp4_rail_top_19",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4158.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5396373191,
+          -0.0710446009,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.0025714259,
+          -0.9965675569,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg20",
+      "tag": "sp4_rail_top_20",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4325.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5028619276,
+          -0.2082922304,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.2604144701,
+          -0.9619448069,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg21",
+      "tag": "sp4_rail_top_21",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4491.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.4318173267,
+          -0.3313450887,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.5005106986,
+          -0.8617671079,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg22",
+      "tag": "sp4_rail_top_22",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4658.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.3313450887,
+          -0.4318173267,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.7064979501,
+          -0.7028614047,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg23",
+      "tag": "sp4_rail_top_23",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4825.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.2082922304,
+          -0.5028619276,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.8643385338,
+          -0.4960568583,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_top_seg24",
+      "tag": "sp4_rail_top_24",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4991.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.0710446009,
+          -0.5396373191,
+          0.8388946469
+        ],
+        "radialDirection": [
+          0.9632758749,
+          -0.2554468568,
+          -0.082743533
+        ],
+        "radiusMm": 987.5224,
+        "sweepDeg": 17.488,
+        "circularTube": {
+          "outerDiameterMm": 48.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-top-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg01",
+      "tag": "sp4_rail_mid_01",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          629.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.0712993703,
+          -0.5415724848,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.9965324339,
+          0.0025676277,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg02",
+      "tag": "sp4_rail_mid_02",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          796.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.2090391765,
+          -0.504665215,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.9619118636,
+          0.2604017109,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg03",
+      "tag": "sp4_rail_mid_03",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          962.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.3325333083,
+          -0.4333658447,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.8617385896,
+          0.5004898478,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg04",
+      "tag": "sp4_rail_mid_04",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1129.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.4333658447,
+          -0.3325333083,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.7028392547,
+          0.7064704286,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg05",
+      "tag": "sp4_rail_mid_05",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1296.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.504665215,
+          -0.2090391765,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.4960425861,
+          0.8643062173,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg06",
+      "tag": "sp4_rail_mid_06",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1462.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5415724848,
+          -0.0712993703,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.255441435,
+          0.9632409656,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg07",
+      "tag": "sp4_rail_mid_07",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1629.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.5415724848,
+          0.0712993703,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.0025676277,
+          0.9965324339,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg08",
+      "tag": "sp4_rail_mid_08",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1796.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.504665215,
+          0.2090391765,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.2604017109,
+          0.9619118636,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg09",
+      "tag": "sp4_rail_mid_09",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1962.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.4333658447,
+          0.3325333083,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.5004898478,
+          0.8617385896,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg10",
+      "tag": "sp4_rail_mid_10",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2129.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.3325333083,
+          0.4333658447,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.7064704286,
+          0.7028392547,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg11",
+      "tag": "sp4_rail_mid_11",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2296.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.2090391765,
+          0.504665215,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.8643062173,
+          0.4960425861,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg12",
+      "tag": "sp4_rail_mid_12",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2462.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          0.0712993703,
+          0.5415724848,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.9632409656,
+          0.255441435,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg13",
+      "tag": "sp4_rail_mid_13",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2629.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.0712993703,
+          0.5415724848,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.9965324339,
+          -0.0025676277,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg14",
+      "tag": "sp4_rail_mid_14",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2796.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.2090391765,
+          0.504665215,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.9619118636,
+          -0.2604017109,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg15",
+      "tag": "sp4_rail_mid_15",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2962.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.3325333083,
+          0.4333658447,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.8617385896,
+          -0.5004898478,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg16",
+      "tag": "sp4_rail_mid_16",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3129.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.4333658447,
+          0.3325333083,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.7028392547,
+          -0.7064704286,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg17",
+      "tag": "sp4_rail_mid_17",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3296.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.504665215,
+          0.2090391765,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.4960425861,
+          -0.8643062173,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg18",
+      "tag": "sp4_rail_mid_18",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3462.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5415724848,
+          0.0712993703,
+          0.8376250017
+        ],
+        "radialDirection": [
+          -0.255441435,
+          -0.9632409656,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg19",
+      "tag": "sp4_rail_mid_19",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3629.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.5415724848,
+          -0.0712993703,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.0025676277,
+          -0.9965324339,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg20",
+      "tag": "sp4_rail_mid_20",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3796.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.504665215,
+          -0.2090391765,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.2604017109,
+          -0.9619118636,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg21",
+      "tag": "sp4_rail_mid_21",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3962.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.4333658447,
+          -0.3325333083,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.5004898478,
+          -0.8617385896,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg22",
+      "tag": "sp4_rail_mid_22",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4129.3333
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.3325333083,
+          -0.4333658447,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.7064704286,
+          -0.7028392547,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg23",
+      "tag": "sp4_rail_mid_23",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4296.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.2090391765,
+          -0.504665215,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.8643062173,
+          -0.4960425861,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
+        "role": "spiral-mid-rail"
+      }
+    },
+    {
+      "id": "sp4_rail_mid_seg24",
+      "tag": "sp4_rail_mid_24",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4462.6667
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "axis": [
+          -0.0712993703,
+          -0.5415724848,
+          0.8376250017
+        ],
+        "radialDirection": [
+          0.9632409656,
+          -0.255441435,
+          -0.0831655912
+        ],
+        "radiusMm": 982.5403,
+        "sweepDeg": 17.5146,
+        "circularTube": {
+          "outerDiameterMm": 38.0,
+          "wallThicknessMm": 3.5
+        },
         "role": "spiral-mid-rail"
       }
     }

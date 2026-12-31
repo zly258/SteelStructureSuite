@@ -5,8 +5,8 @@
     "name": "02_吊车轨道焊接联结接头",
     "description": "05G525 吊车轨道焊接联结接头（含衬板、腹板双夹板、座垫板与梁腹加劲肋）",
     "atlas": "05G525",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "05G525 吊车轨道焊接联结接头精修（对标 15J401 A6 标准）；QU70 双段轨真实截面拉伸，修正后侧梁腹加劲肋对称贴合及鱼尾板贴合轨腹(Y=±8mm)；未见原页的鱼尾板孔距(±45/±110mm, Ø22)及预留焊缝间隙(16mm)为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -270,7 +270,7 @@
         "mode": "world",
         "origin": [
           -120.0,
-          64.0,
+          6.0,
           16.0
         ],
         "rotationDeg": 90.0
@@ -330,7 +330,7 @@
         "mode": "world",
         "origin": [
           120.0,
-          64.0,
+          6.0,
           16.0
         ],
         "rotationDeg": 90.0

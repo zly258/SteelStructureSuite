@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "BoxHeight",
-      "label": "箱高度",
-      "description": "箱高度（单位 mm）",
+      "label": "箱体高度",
+      "description": "箱形车挡本体高度（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,19 +14,19 @@
     },
     {
       "name": "BaseLength",
-      "label": "底长度",
-      "description": "底长度（单位 mm）",
+      "label": "底板长度",
+      "description": "重型车挡底板沿梁向长度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
-      "defaultValue": "640",
-      "min": 520,
-      "max": 840
+      "defaultValue": "780",
+      "min": 680,
+      "max": 980
     },
     {
       "name": "BufferBlockDepth",
       "label": "缓冲块深度",
-      "description": "缓冲块深度（单位 mm）",
+      "description": "橡胶缓冲块等效厚度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -36,8 +36,8 @@
     },
     {
       "name": "BoxSection",
-      "label": "箱截面",
-      "description": "箱截面（截面规格选择）",
+      "label": "箱形柱截面",
+      "description": "车挡箱形柱焊接截面规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -95,7 +95,18 @@
           "coefficient": 1
         }
       ]
+    },
+    {
+      "nodeId": "heavy_base_plate",
+      "target": "originX",
+      "constant": -40.0,
+      "terms": [
+        {
+          "parameter": "BaseLength",
+          "coefficient": 0.5
+        }
+      ]
     }
   ],
-  "sourceSha256": "691f319199ef8a49633e9a8fffdca8af9c884562473ca328efd1bd05728fe74f"
+  "sourceSha256": "c16cc5ddf7a19f4111859ea9aa2b38e4e68f9582be4c293d4f06938cd9b73866"
 }

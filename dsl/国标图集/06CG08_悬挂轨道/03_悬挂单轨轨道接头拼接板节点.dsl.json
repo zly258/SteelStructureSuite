@@ -5,8 +5,8 @@
     "name": "03_悬挂单轨轨道接头拼接板节点",
     "description": "06CG08 悬挂单轨轨道接头拼接板节点（腹板双拼接板+上翼缘拼接板+下翼缘衬板）",
     "atlas": "06CG08",
-    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
-    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "dimensionBasis": "06CG08 悬挂单轨轨道接头拼接板节点精修（对标 15J401 A6 标准）；修正腹板双拼接板贴合I25a轨腹(tw=8mm → Y=±10mm，内表面贴合Y=±4mm)，保留8孔腹板拼接板、8孔上翼缘拼接板及下翼缘衬板；未见原页的拼接孔距为名义典型值。",
+    "sourceCommit": "41a14c5",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -91,7 +91,7 @@
         "mode": "world",
         "origin": [
           0.0,
-          -24.0,
+          -10.0,
           125.0
         ],
         "rotationDeg": 0.0
@@ -122,7 +122,7 @@
         "mode": "world",
         "origin": [
           0.0,
-          24.0,
+          10.0,
           125.0
         ],
         "rotationDeg": 0.0

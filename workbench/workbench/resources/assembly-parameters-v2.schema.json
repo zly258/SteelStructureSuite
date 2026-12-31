@@ -77,6 +77,14 @@
       },
       "minItems": 1,
       "maxItems": 64
+    },
+    "visibilityRules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visibilityRule"
+      },
+      "minItems": 0,
+      "maxItems": 256
     }
   },
   "required": [
@@ -114,6 +122,17 @@
     }
   ],
   "$defs": {
+    "visibilityRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": { "type": "string", "minLength": 1 },
+        "nodePrefix": { "type": "string", "minLength": 1 },
+        "visibleWhen": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      },
+      "required": [ "visibleWhen" ]
+    },
     "preset": {
       "type": "object",
       "additionalProperties": false,
@@ -209,6 +228,15 @@
         },
         "order": {
           "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "visibleWhen": {
+          "type": "string"
+        },
+        "enabledWhen": {
+          "type": "string"
         }
       },
       "required": [
@@ -359,7 +387,7 @@
                 "sphericalCap.riseMm",
                 "sphericalCap.wallThicknessMm",
                 "ellipsoidalHead.outerDiameterMm",
-                "ellipsoidalHead.crownHeightMm",
+                "ellipsoidalHead.riseMm",
                 "ellipsoidalHead.straightFlangeMm",
                 "ellipsoidalHead.wallThicknessMm",
                 "clippedStockSection",

@@ -3,8 +3,8 @@
   "parameters": [
     {
       "name": "RafterRise",
-      "label": "斜梁升高",
-      "description": "斜梁升高（单位 mm）",
+      "label": "斜梁坡升高度",
+      "description": "斜梁节段两端高差（单位 mm）",
       "group": "尺寸",
       "order": 1,
       "type": "length",
@@ -14,8 +14,8 @@
     },
     {
       "name": "RailSpan",
-      "label": "栏杆跨度",
-      "description": "栏杆跨度（单位 mm）",
+      "label": "单轨跨度",
+      "description": "悬挂单轨工字钢节段长度（单位 mm）",
       "group": "尺寸",
       "order": 2,
       "type": "length",
@@ -25,8 +25,8 @@
     },
     {
       "name": "YokePlateThickness",
-      "label": "轭板厚度",
-      "description": "轭板厚度（单位 mm）",
+      "label": "抱箍板厚度",
+      "description": "上下抱箍板及吊耳板厚度（单位 mm）",
       "group": "尺寸",
       "order": 3,
       "type": "length",
@@ -37,7 +37,7 @@
     {
       "name": "RafterSection",
       "label": "斜梁截面",
-      "description": "斜梁截面（截面规格选择）",
+      "description": "门式刚架斜梁H型钢规格",
       "group": "截面",
       "order": 4,
       "type": "section",
@@ -50,8 +50,8 @@
     },
     {
       "name": "RailSection",
-      "label": "栏杆截面",
-      "description": "栏杆截面（截面规格选择）",
+      "label": "轨道截面",
+      "description": "悬挂单轨工字钢规格",
       "group": "截面",
       "order": 5,
       "type": "section",
@@ -125,5 +125,5 @@
       ]
     }
   ],
-  "sourceSha256": "9b21fc4eb0d733ee2405c273a02e9694f4f6c124238f3e6e5d8571bb64228a93"
+  "sourceSha256": "498972a1bb38e1433bfe16ae82f1ec9f8372ca46fcaadc1e23310bf4be0085c6"
 }

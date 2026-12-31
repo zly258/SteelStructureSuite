@@ -4,18 +4,20 @@
     "name": "07_平台带踢脚板防护栏杆_1200高",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 07_平台带踢脚板防护栏杆_1200高",
     "displayName": "07_平台带踢脚板防护栏杆_1200高",
-    "description": "工业钢格栅平台1200高防护栏杆，配120 mm外贴钢制踢脚板及双跨分段双道中杆，零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "工业平台1200高带踢脚板防护栏杆，采用连续平面圆角弯管扶手(两端封口)、3套4孔法兰底板、双跨双道中杆与120mm连续踢脚挡水板。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
-      "踢脚板",
-      "工业平台",
-      "1200高"
+      "A6精修",
+      "平面弯管扶手",
+      "平台防护",
+      "1200高",
+      "踢脚板"
     ],
     "units": {
       "length": "mm",
@@ -25,80 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "POST_L",
-        "BP_L"
-      ],
-      [
-        "POST_M",
-        "BP_M"
-      ],
-      [
-        "POST_R",
-        "BP_R"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_L"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_M"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_R"
-      ],
-      [
-        "MID_L",
-        "POST_L"
-      ],
-      [
-        "MID_L",
-        "POST_M"
-      ],
-      [
-        "MID_R",
-        "POST_M"
-      ],
-      [
-        "MID_R",
-        "POST_R"
-      ],
-      [
-        "SUB_L",
-        "POST_L"
-      ],
-      [
-        "SUB_L",
-        "POST_M"
-      ],
-      [
-        "SUB_R",
-        "POST_M"
-      ],
-      [
-        "SUB_R",
-        "POST_R"
-      ],
-      [
-        "TOE_PLATE",
-        "BP_L"
-      ],
-      [
-        "TOE_PLATE",
-        "BP_M"
-      ],
-      [
-        "TOE_PLATE",
-        "BP_R"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -109,7 +42,7 @@
   "structures": [
     {
       "id": "BP_L",
-      "tag": "BP_L",
+      "tag": "左柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -123,23 +56,23 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "BP_M",
-      "tag": "BP_M",
+      "tag": "中柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          750.0,
+          750,
           0,
           0
         ],
@@ -148,23 +81,23 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "BP_R",
-      "tag": "BP_R",
+      "tag": "右柱脚法兰底板(4×Ø14)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1500,
+          1500.0,
           0,
           0
         ],
@@ -173,25 +106,25 @@
       "geometry": {
         "span": 140,
         "length": 140,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-70,-70;70,-70;70,70;-70,70|C:-46,-46,14;46,-46,14;46,46,14;-46,46,14"
       }
     },
     {
       "id": "POST_L",
-      "tag": "POST_L",
+      "tag": "左圆管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -207,14 +140,14 @@
     },
     {
       "id": "POST_M",
-      "tag": "POST_M",
+      "tag": "中圆管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          750.0,
+          750,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -230,14 +163,14 @@
     },
     {
       "id": "POST_R",
-      "tag": "POST_R",
+      "tag": "右圆管立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1500,
+          1500.0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
@@ -253,40 +186,73 @@
     },
     {
       "id": "RAIL_TOP",
-      "tag": "RAIL_TOP",
-      "structureType": "LinearSteelMember",
+      "tag": "平台连续圆角弯管扶手(两端封口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          1176.0
+          0
         ],
         "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1500
-      },
-      "sections": {
-        "columnSection": "P48x3.5"
-      },
-      "options": {}
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "points": [
+          [
+            -120,
+            1016.0
+          ],
+          [
+            -120,
+            1176.0
+          ],
+          [
+            1620.0,
+            1176.0
+          ],
+          [
+            1620.0,
+            1016.0
+          ]
+        ],
+        "cornerRadiiMm": [
+          75,
+          75
+        ],
+        "outerDiameterMm": 48.0,
+        "wallThicknessMm": 3.5,
+        "startCapMm": 3.5,
+        "endCapMm": 3.5,
+        "role": "平台连续圆角弯管扶手"
+      }
     },
     {
       "id": "MID_L",
-      "tag": "MID_L",
+      "tag": "左跨中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          24.0,
+          24,
           0,
           660
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 702.0
+        "span": 702
       },
       "sections": {
         "columnSection": "P32x3.2"
@@ -295,19 +261,19 @@
     },
     {
       "id": "MID_R",
-      "tag": "MID_R",
+      "tag": "右跨中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          774.0,
+          774,
           0,
           660
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 702.0
+        "span": 702
       },
       "sections": {
         "columnSection": "P32x3.2"
@@ -316,19 +282,19 @@
     },
     {
       "id": "SUB_L",
-      "tag": "SUB_L",
+      "tag": "左跨下中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          24.0,
+          24,
           0,
           380
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 702.0
+        "span": 702
       },
       "sections": {
         "columnSection": "P25x2.5"
@@ -337,19 +303,19 @@
     },
     {
       "id": "SUB_R",
-      "tag": "SUB_R",
+      "tag": "右跨下中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          774.0,
+          774,
           0,
           380
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 702.0
+        "span": 702
       },
       "sections": {
         "columnSection": "P25x2.5"
@@ -358,23 +324,22 @@
     },
     {
       "id": "TOE_PLATE",
-      "tag": "TOE_PLATE",
+      "tag": "连续钢制踢脚挡水板",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
           0,
-          26.0,
-          8
+          26,
+          8.0
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 1500,
+        "span": 1500.0,
         "height": 120,
         "plateThicknessMm": 4
       },
-      "sections": {},
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Vertical",

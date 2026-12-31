@@ -41,6 +41,8 @@ namespace SteelStructureSuite.Views.Controls
             public bool ReadOnly;
             /// <summary>说明文字。</summary>
             public string Description;
+            /// <summary>独立单位列文本（如 "mm" / "°"），为空时不占位。</summary>
+            public string Unit;
         }
 
         private readonly List<FieldSpec> _fields;

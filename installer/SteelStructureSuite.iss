@@ -12,7 +12,7 @@
 #define AppName "参数化钢结构套件"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.6.3"
+  #define AppVersion "2.6.4"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
@@ -92,8 +92,10 @@ Source: "..\dsl\*.parameters.json"; DestDir: "{#BundleDir}\Contents\Library\Dsl"
 Source: "..\dsl\*.png"; DestDir: "{#BundleDir}\Contents\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\images\*.png"; DestDir: "{#BundleDir}\Contents\Library\Dsl\Thumbnails"; Flags: ignoreversion skipifsourcedoesntexist
 
-; 独立 Manifold 精确 HLR 消隐提取器（零 Python 依赖，仅提取二维外形，标注仍在 CAD 端完成）
-Source: "..\dist\SteelHlrCli\*"; DestDir: "{#BundleDir}\Contents\SteelHlrCli"; Flags: ignoreversion recursesubdirs createallsubdirs
+; AutoCAD 原生 AsdkHlrApi C++ Shim（各版本随插件目录同级 native\ 分发，支持无界面后台批处理）
+Source: "..\SteelStructureSuite\native\*"; DestDir: "{#BundleDir}\Contents\2019\native"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\native\*"; DestDir: "{#BundleDir}\Contents\2021\native"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\native\*"; DestDir: "{#BundleDir}\Contents\2025\native"; Flags: ignoreversion
 
 ; 使用说明与许可证
 Source: "..\docs\UserManual.md"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
@@ -110,7 +112,9 @@ Name: "{group}\使用说明"; Filename: "{sys}\notepad.exe"; Parameters: """{app
 
 [UninstallDelete]
 ; 清理 Bundle 目录下的空壳目录（文件本身由安装记录负责删除）
-Type: dirifempty; Name: "{#BundleDir}\Contents\SteelHlrCli"
+Type: dirifempty; Name: "{#BundleDir}\Contents\2019\native"
+Type: dirifempty; Name: "{#BundleDir}\Contents\2021\native"
+Type: dirifempty; Name: "{#BundleDir}\Contents\2025\native"
 Type: dirifempty; Name: "{#BundleDir}\Contents\Data"
 Type: dirifempty; Name: "{#BundleDir}\Contents\Help"
 Type: dirifempty; Name: "{#BundleDir}\Contents\Library\Dsl"

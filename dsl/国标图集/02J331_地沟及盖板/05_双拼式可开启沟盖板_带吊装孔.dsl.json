@@ -1,16 +1,22 @@
 {
   "dslVersion": "1.0.0",
   "metadata": {
-    "projectName": "02J331_地沟及盖板/05_双拼式可开启沟盖板_带吊装孔",
+    "name": "05_双拼式可开启沟盖板_带吊装孔",
+    "projectName": "02J331 地沟及盖板 - 05_双拼式可开启沟盖板_带吊装孔",
     "displayName": "05_双拼式可开启沟盖板_带吊装孔",
-    "description": "02J331 双拼式可开启沟盖板（带真实贯穿吊装孔，名义代表性尺寸）：两块平钢板盖板并置，各含 2 个 Ø28 吊装圆孔（Polygon |C: 语法），设中分支承扁钢与板底 -40x5 加劲肋。",
-    "category": "地沟及盖板 / 02J331",
-    "complexity": "标准",
+    "description": "02J331 双拼式可开启沟盖板，闭合L50x50x5护边角钢框、中分支承扁钢、双块齐平盖板(各含2×Ø28吊装孔)与板底加劲肋。 尺寸为参照02J331《地沟及盖板》典型构造的名义代表比例；不含焊缝、锚栓灌浆及正式荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "category": "地沟与盖板",
+    "standardAtlas": "02J331《地沟及盖板》",
+    "complexity": "标准精修单元",
     "tags": [
       "02J331",
       "地沟及盖板",
       "geometry-reference",
-      "parametric"
+      "nominal-atlas-proportions",
+      "A6精修",
+      "双拼盖板",
+      "吊装孔",
+      "可开启"
     ],
     "units": {
       "length": "mm",
@@ -18,14 +24,13 @@
       "force": "kN",
       "moment": "kN*m"
     },
-    "sourceDrawings": [
-      {
-        "title": "国家建筑标准设计图集 02J331《地沟及盖板》（名义代表性尺寸）",
-        "sourceScope": "面板 plateShapeMode=Polygon 含真实贯穿圆孔 |C:；参数化绑定外框/板厚/中分肋及板位置，圆孔轮廓保持固定源坐标。"
-      }
-    ],
-    "designReview": "NotEvaluated; nominal atlas representative dimensions only. Pending Windows AutoCAD 2026 native validation.",
-    "sourceScope": "Nominal representative geometry per 02J331 atlas types; steel members and grating/plate covers only."
+    "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
+    "validationStatus": {
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
+    },
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -33,134 +38,71 @@
     "enforceEngineeringReview": true,
     "allowSectionFallback": false
   },
-  "axisGrids": [],
-  "gridModelings": [],
   "structures": [
     {
-      "id": "curb_s",
-      "tag": "CB-S",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          -425.0,
-          25.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1000.0
-      },
-      "sections": {
-        "columnSection": "L50x50x5"
-      },
-      "material": "Q235B",
-      "decomposeToMembers": false,
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 270.0
-      },
-      "engineering": {}
-    },
-    {
-      "id": "curb_n",
-      "tag": "CB-N",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          425.0,
-          25.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1000.0
-      },
-      "sections": {
-        "columnSection": "L50x50x5"
-      },
-      "material": "Q235B",
-      "decomposeToMembers": false,
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 0.0
-      },
-      "engineering": {}
-    },
-    {
       "id": "end_w",
-      "tag": "CE-W",
+      "tag": "西端封头护边角钢",
       "structureType": "LinearSteelMember",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           25.0,
-          -400.0,
+          -450.0,
           25.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 800.0
+        "span": 900.0
       },
       "sections": {
         "columnSection": "L50x50x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "sectionRollDeg": 0.0
-      },
-      "engineering": {}
+      }
     },
     {
       "id": "end_e",
-      "tag": "CE-E",
+      "tag": "东端封头护边角钢",
       "structureType": "LinearSteelMember",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           975.0,
-          -400.0,
+          -450.0,
           25.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 800.0
+        "span": 900.0
       },
       "sections": {
         "columnSection": "L50x50x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "sectionRollDeg": 270.0
-      },
-      "engineering": {}
+      }
     },
     {
-      "id": "divider",
-      "tag": "DV-01",
+      "id": "curb_s",
+      "tag": "南侧护边角钢",
       "structureType": "LinearSteelMember",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           50.0,
-          0.0,
+          -425.0,
           25.0
         ],
         "rotationDeg": 0.0
@@ -169,198 +111,231 @@
         "span": 900.0
       },
       "sections": {
-        "columnSection": "-40x5"
+        "columnSection": "L50x50x5"
       },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      }
+    },
+    {
+      "id": "curb_n",
+      "tag": "北侧护边角钢",
+      "structureType": "LinearSteelMember",
       "material": "Q235B",
-      "decomposeToMembers": false,
+      "placement": {
+        "mode": "world",
+        "origin": [
+          50.0,
+          425.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 900.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "sectionRollDeg": 0.0
+      }
+    },
+    {
+      "id": "divider",
+      "tag": "中分支承扁钢",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7.0,
+          0.0,
+          5.0
+        ],
+        "rotationDeg": 0.0
       },
-      "engineering": {}
+      "geometry": {
+        "span": 986.0,
+        "height": 37.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle",
+        "plateSurfaceType": "Plain"
+      }
     },
     {
       "id": "panel_s",
-      "tag": "PL-S",
+      "tag": "南侧可开启盖板(双Ø28吊装孔)",
       "structureType": "SteelPlate",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           500.0,
-          -199.0,
-          45.0
+          -222.5,
+          42.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 894.0,
-        "length": 394.0,
+        "span": 986.0,
+        "length": 441.0,
         "plateThicknessMm": 8.0
       },
-      "sections": {},
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "plateOrientation": "Horizontal",
         "plateShapeMode": "Polygon",
         "plateSurfaceType": "Plain",
-        "plateContourSerialized": "-447.0,-197.0;447.0,-197.0;447.0,197.0;-447.0,197.0|C:-300.0,0.0,28.0;300.0,0.0,28.0"
-      },
-      "engineering": {}
+        "plateContourSerialized": "-493,-220.5;493,-220.5;493,220.5;-493,220.5|M:-320,0,28;320,0,28"
+      }
     },
     {
       "id": "panel_n",
-      "tag": "PL-N",
+      "tag": "北侧可开启盖板(双Ø28吊装孔)",
       "structureType": "SteelPlate",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           500.0,
-          199.0,
-          45.0
+          222.5,
+          42.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 894.0,
-        "length": 394.0,
+        "span": 986.0,
+        "length": 441.0,
         "plateThicknessMm": 8.0
       },
-      "sections": {},
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "plateOrientation": "Horizontal",
         "plateShapeMode": "Polygon",
         "plateSurfaceType": "Plain",
-        "plateContourSerialized": "-447.0,-197.0;447.0,-197.0;447.0,197.0;-447.0,197.0|C:-300.0,0.0,28.0;300.0,0.0,28.0"
-      },
-      "engineering": {}
+        "plateContourSerialized": "-493,-220.5;493,-220.5;493,220.5;-493,220.5|M:-320,0,28;320,0,28"
+      }
     },
     {
-      "id": "rib_sw",
-      "tag": "RB-SW",
-      "structureType": "LinearSteelMember",
+      "id": "rib_s1",
+      "tag": "南板加劲肋1",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           300.0,
-          -400.0,
-          25.0
+          -441.0,
+          5.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 397.5
+        "span": 438.0,
+        "height": 37.0,
+        "plateThicknessMm": 5.0
       },
-      "sections": {
-        "columnSection": "-40x5"
-      },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 0.0
-      },
-      "engineering": {}
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle",
+        "plateSurfaceType": "Plain"
+      }
     },
     {
-      "id": "rib_se",
-      "tag": "RB-SE",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          700.0,
-          -400.0,
-          25.0
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 397.5
-      },
-      "sections": {
-        "columnSection": "-40x5"
-      },
+      "id": "rib_n1",
+      "tag": "北板加劲肋1",
+      "structureType": "SteelPlate",
       "material": "Q235B",
-      "decomposeToMembers": false,
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 0.0
-      },
-      "engineering": {}
-    },
-    {
-      "id": "rib_nw",
-      "tag": "RB-NW",
-      "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           300.0,
-          2.5,
-          25.0
+          3.0,
+          5.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 397.5
+        "span": 438.0,
+        "height": 37.0,
+        "plateThicknessMm": 5.0
       },
-      "sections": {
-        "columnSection": "-40x5"
-      },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 0.0
-      },
-      "engineering": {}
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle",
+        "plateSurfaceType": "Plain"
+      }
     },
     {
-      "id": "rib_ne",
-      "tag": "RB-NE",
-      "structureType": "LinearSteelMember",
+      "id": "rib_s2",
+      "tag": "南板加劲肋2",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           700.0,
-          2.5,
-          25.0
+          -441.0,
+          5.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 397.5
+        "span": 438.0,
+        "height": 37.0,
+        "plateThicknessMm": 5.0
       },
-      "sections": {
-        "columnSection": "-40x5"
-      },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
-        "sectionAlign": "Center",
-        "sectionOrientation": "Vertical",
-        "sectionRollDeg": 0.0
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "rib_n2",
+      "tag": "北板加劲肋2",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          700.0,
+          3.0,
+          5.0
+        ],
+        "rotationDeg": 90.0
       },
-      "engineering": {}
+      "geometry": {
+        "span": 438.0,
+        "height": 37.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle",
+        "plateSurfaceType": "Plain"
+      }
     },
     {
       "id": "anc_sw",
-      "tag": "AN-SW",
+      "tag": "西南预埋锚固筋",
       "structureType": "SteelColumn",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
@@ -376,19 +351,17 @@
       "sections": {
         "columnSection": "-40x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical"
-      },
-      "engineering": {}
+      }
     },
     {
       "id": "anc_se",
-      "tag": "AN-SE",
+      "tag": "东南预埋锚固筋",
       "structureType": "SteelColumn",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
@@ -404,19 +377,17 @@
       "sections": {
         "columnSection": "-40x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical"
-      },
-      "engineering": {}
+      }
     },
     {
       "id": "anc_nw",
-      "tag": "AN-NW",
+      "tag": "西北预埋锚固筋",
       "structureType": "SteelColumn",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
@@ -432,19 +403,17 @@
       "sections": {
         "columnSection": "-40x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical"
-      },
-      "engineering": {}
+      }
     },
     {
       "id": "anc_ne",
-      "tag": "AN-NE",
+      "tag": "东北预埋锚固筋",
       "structureType": "SteelColumn",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
@@ -460,16 +429,11 @@
       "sections": {
         "columnSection": "-40x5"
       },
-      "material": "Q235B",
-      "decomposeToMembers": false,
       "options": {
         "baseType": "None",
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical"
-      },
-      "engineering": {}
+      }
     }
-  ],
-  "connections": [],
-  "assemblyGroups": []
+  ]
 }

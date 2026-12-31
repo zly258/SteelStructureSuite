@@ -34,12 +34,19 @@ namespace SteelStructureSuite.Views
 
         private static readonly ConcurrentDictionary<string, ImageSource> ThumbnailCache =
             new ConcurrentDictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object CatalogCacheLock = new object();
+        private static List<RibbonMenuGroupSpec> _cachedCatalogGroups;
+
+        private const string LastGroupSettingKey = "Catalog.Connection.LastGroupId";
+        private const string LastCommandSettingKey = "Catalog.Connection.LastCommand";
 
         private readonly HashSet<string> _favorites;
         private List<RibbonMenuGroupSpec> _catalogGroups = new List<RibbonMenuGroupSpec>();
         private StandardCatalogEntry _selectedEntry;
         private string _activeGroupId = "ALL";
+        private string _pendingSelectCommand;
         private bool _hasLoaded;
+        private bool _suppressSelectionSave;
 
         public ConnectionType? SelectedConnectionType { get; private set; }
         public string SelectedCommandName { get; private set; }
@@ -48,32 +55,28 @@ namespace SteelStructureSuite.Views
         {
             InitializeComponent();
             _favorites = UserSettings.GetFavoriteConnectionTypes();
+            string savedGroup = UserSettings.GetString(LastGroupSettingKey, "ALL");
+            _activeGroupId = string.IsNullOrWhiteSpace(savedGroup) ? "ALL" : savedGroup;
+            _pendingSelectCommand = UserSettings.GetString(LastCommandSettingKey, string.Empty);
             UserSettings.AlignWindowToAutoCadScreen(this);
 
-            // 先显示界面与加载提示，再异步构建节点目录与缩略图，避免打开卡顿。
+            // 命中内存缓存时直接秒开；首次打开时先显示界面与加载提示，再异步构建目录并缓存。
             Loaded += async (s, e) =>
             {
                 if (_hasLoaded) return;
                 _hasLoaded = true;
                 try
                 {
-                    var groups = await System.Threading.Tasks.Task.Run(() =>
+                    List<RibbonMenuGroupSpec> cached = GetCachedGroupsOrNull();
+                    if (cached != null)
                     {
-                        List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
-                        RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
-                        return (connectionPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
-                            .Select(g => new RibbonMenuGroupSpec
-                            {
-                                GroupId = g.GroupId,
-                                Title = g.Title,
-                                Glyph = g.Glyph,
-                                Items = (g.Items ?? new List<StandardCatalogEntry>())
-                                    .Where(it => it.ConnectionType.HasValue)
-                                    .ToList()
-                            })
-                            .Where(g => g.Items.Count > 0)
-                            .ToList();
-                    });
+                        _catalogGroups = cached;
+                        RebuildTreeAndCards();
+                        if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
+                        return;
+                    }
+
+                    var groups = await System.Threading.Tasks.Task.Run(LoadCatalogGroups);
                     _catalogGroups = groups;
                     await Dispatcher.BeginInvoke(new Action(() =>
                     {
@@ -86,6 +89,39 @@ namespace SteelStructureSuite.Views
                     if (LoadingPanel != null) LoadingPanel.Visibility = Visibility.Collapsed;
                 }
             };
+        }
+
+        private static List<RibbonMenuGroupSpec> GetCachedGroupsOrNull()
+        {
+            lock (CatalogCacheLock)
+            {
+                return _cachedCatalogGroups;
+            }
+        }
+
+        private static List<RibbonMenuGroupSpec> LoadCatalogGroups()
+        {
+            lock (CatalogCacheLock)
+            {
+                if (_cachedCatalogGroups != null)
+                    return _cachedCatalogGroups;
+
+                List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+                RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
+                _cachedCatalogGroups = (connectionPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
+                    .Select(g => new RibbonMenuGroupSpec
+                    {
+                        GroupId = g.GroupId,
+                        Title = g.Title,
+                        Glyph = g.Glyph,
+                        Items = (g.Items ?? new List<StandardCatalogEntry>())
+                            .Where(it => it.ConnectionType.HasValue)
+                            .ToList()
+                    })
+                    .Where(g => g.Items.Count > 0)
+                    .ToList();
+                return _cachedCatalogGroups;
+            }
         }
 
         private void RebuildTreeAndCards()
@@ -199,10 +235,21 @@ namespace SteelStructureSuite.Views
             LstCards.ItemsSource = cards;
             if (cards.Count > 0)
             {
-                CatalogCardItem keep = _selectedEntry != null
-                    ? cards.FirstOrDefault(c => string.Equals(c.Entry.CommandName, _selectedEntry.CommandName, StringComparison.OrdinalIgnoreCase))
+                string wantCmd = _selectedEntry?.CommandName ?? _pendingSelectCommand;
+                CatalogCardItem keep = !string.IsNullOrWhiteSpace(wantCmd)
+                    ? cards.FirstOrDefault(c => string.Equals(c.Entry.CommandName, wantCmd, StringComparison.OrdinalIgnoreCase))
                     : null;
-                LstCards.SelectedItem = keep ?? cards[0];
+                _pendingSelectCommand = null;
+                _suppressSelectionSave = true;
+                try
+                {
+                    LstCards.SelectedItem = keep ?? cards[0];
+                    if (keep != null) LstCards.ScrollIntoView(keep);
+                }
+                finally
+                {
+                    _suppressSelectionSave = false;
+                }
             }
             else
             {
@@ -349,6 +396,7 @@ namespace SteelStructureSuite.Views
             if (e.NewValue is TreeViewItem item && item.Tag is string grpId)
             {
                 _activeGroupId = grpId;
+                UserSettings.SetString(LastGroupSettingKey, grpId);
                 RefreshCardsForActiveGroup();
             }
         }
@@ -358,6 +406,10 @@ namespace SteelStructureSuite.Views
             if (LstCards.SelectedItem is CatalogCardItem card)
             {
                 UpdateSelectedDetail(card.Entry);
+                if (!_suppressSelectionSave && card.Entry != null && !string.IsNullOrWhiteSpace(card.Entry.CommandName))
+                {
+                    UserSettings.SetString(LastCommandSettingKey, card.Entry.CommandName);
+                }
             }
             else
             {
@@ -386,6 +438,11 @@ namespace SteelStructureSuite.Views
             if (_selectedEntry == null) return;
             SelectedConnectionType = _selectedEntry.ConnectionType;
             SelectedCommandName = _selectedEntry.CommandName;
+            if (!string.IsNullOrWhiteSpace(_activeGroupId))
+                UserSettings.SetString(LastGroupSettingKey, _activeGroupId);
+            if (!string.IsNullOrWhiteSpace(_selectedEntry.CommandName))
+                UserSettings.SetString(LastCommandSettingKey, _selectedEntry.CommandName);
+            UserSettings.Save();
             DialogResult = true;
             Close();
         }

@@ -4,18 +4,20 @@
     "name": "09_靠墙不锈钢管扶手_壁挂支架",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 09_靠墙不锈钢管扶手_壁挂支架",
     "displayName": "09_靠墙不锈钢管扶手_壁挂支架",
-    "description": "靠墙圆管扶手（不锈钢管名义截面表达），含3套壁挂法兰板、外挑圆管支架与托杆，各件精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "靠墙圆管扶手（两端90°圆角回转贴墙收口并封口），配3套4孔壁挂法兰板、外挑圆管支架与托杆。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
+      "A6精修",
+      "平面弯管扶手",
       "靠墙扶手",
       "壁挂支架",
-      "不锈钢管"
+      "圆角回转"
     ],
     "units": {
       "length": "mm",
@@ -25,48 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "ARM_1",
-        "FLANGE_1"
-      ],
-      [
-        "RISER_1",
-        "ARM_1"
-      ],
-      [
-        "RISER_1",
-        "HANDRAIL"
-      ],
-      [
-        "ARM_2",
-        "FLANGE_2"
-      ],
-      [
-        "RISER_2",
-        "ARM_2"
-      ],
-      [
-        "RISER_2",
-        "HANDRAIL"
-      ],
-      [
-        "ARM_3",
-        "FLANGE_3"
-      ],
-      [
-        "RISER_3",
-        "ARM_3"
-      ],
-      [
-        "RISER_3",
-        "HANDRAIL"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -77,33 +42,66 @@
   "structures": [
     {
       "id": "HANDRAIL",
-      "tag": "HANDRAIL",
-      "structureType": "LinearSteelMember",
+      "tag": "靠墙连续回转圆角弯管扶手(两端封口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
           0,
-          90,
+          0,
           900
         ],
         "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1500
-      },
-      "sections": {
-        "columnSection": "P42.4x3.2"
-      },
-      "options": {}
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            90.0
+          ],
+          [
+            1500.0,
+            90.0
+          ],
+          [
+            1500.0,
+            0
+          ]
+        ],
+        "cornerRadiiMm": [
+          60,
+          60
+        ],
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 3.2,
+        "endCapMm": 3.2,
+        "role": "靠墙弯管扶手"
+      }
     },
     {
       "id": "FLANGE_1",
-      "tag": "FLANGE_1",
+      "tag": "壁挂法兰板1(4×Ø10)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          110,
+          150,
           0,
           790
         ],
@@ -114,16 +112,16 @@
         "height": 80,
         "plateThicknessMm": 6.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-40,0;40,0;40,80;-40,80|C:-24,16,10;24,16,10;24,64,10;-24,64,10"
       }
     },
     {
       "id": "ARM_1",
-      "tag": "ARM_1",
+      "tag": "外挑托臂1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -144,13 +142,13 @@
     },
     {
       "id": "RISER_1",
-      "tag": "RISER_1",
+      "tag": "托杆1",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           150,
-          90,
+          90.0,
           830
         ],
         "rotationDeg": 0
@@ -167,12 +165,12 @@
     },
     {
       "id": "FLANGE_2",
-      "tag": "FLANGE_2",
+      "tag": "壁挂法兰板2(4×Ø10)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          710,
+          750,
           0,
           790
         ],
@@ -183,16 +181,16 @@
         "height": 80,
         "plateThicknessMm": 6.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-40,0;40,0;40,80;-40,80|C:-24,16,10;24,16,10;24,64,10;-24,64,10"
       }
     },
     {
       "id": "ARM_2",
-      "tag": "ARM_2",
+      "tag": "外挑托臂2",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -213,13 +211,13 @@
     },
     {
       "id": "RISER_2",
-      "tag": "RISER_2",
+      "tag": "托杆2",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           750,
-          90,
+          90.0,
           830
         ],
         "rotationDeg": 0
@@ -236,12 +234,12 @@
     },
     {
       "id": "FLANGE_3",
-      "tag": "FLANGE_3",
+      "tag": "壁挂法兰板3(4×Ø10)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1310,
+          1350,
           0,
           790
         ],
@@ -252,16 +250,16 @@
         "height": 80,
         "plateThicknessMm": 6.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-40,0;40,0;40,80;-40,80|C:-24,16,10;24,16,10;24,64,10;-24,64,10"
       }
     },
     {
       "id": "ARM_3",
-      "tag": "ARM_3",
+      "tag": "外挑托臂3",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -282,13 +280,13 @@
     },
     {
       "id": "RISER_3",
-      "tag": "RISER_3",
+      "tag": "托杆3",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           1350,
-          90,
+          90.0,
           830
         ],
         "rotationDeg": 0

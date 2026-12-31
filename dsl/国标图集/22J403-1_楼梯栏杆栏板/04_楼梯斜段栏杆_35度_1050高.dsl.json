@@ -4,18 +4,20 @@
     "name": "04_楼梯斜段栏杆_35度_1050高",
     "projectName": "22J403-1 楼梯栏杆栏板（一） - 04_楼梯斜段栏杆_35度_1050高",
     "displayName": "04_楼梯斜段栏杆_35度_1050高",
-    "description": "35°楼梯斜段栏杆单元，含3根竖向立柱及平行梯段倾角的圆管扶手与侧挂中杆/下横杆，零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "description": "35°楼梯斜段栏杆，采用连续平面圆角弯管扶手(两端水平过渡并封口)、3套4孔法兰底板及侧挂中杆/下横杆。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
     "category": "平台梯道与栏杆",
     "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
-    "complexity": "标准单元",
+    "complexity": "标准精修单元",
     "tags": [
       "22J403-1",
       "楼梯栏杆栏板",
       "geometry-reference",
       "nominal-atlas-proportions",
-      "斜段",
+      "A6精修",
+      "平面弯管扶手",
+      "楼梯斜段",
       "35度",
-      "楼梯栏杆"
+      "圆角弯管"
     ],
     "units": {
       "length": "mm",
@@ -25,44 +27,11 @@
     },
     "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
     "validationStatus": {
-      "offlineManifold": "verified",
-      "windowsAutoCAD2026": "pending",
-      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+      "offlineDslValidate": "pending",
+      "offlineManifold": "pending",
+      "autoCadRuntime": "pending"
     },
-    "expectedConnections": [
-      [
-        "POST_1",
-        "BP_1"
-      ],
-      [
-        "POST_2",
-        "BP_2"
-      ],
-      [
-        "POST_3",
-        "BP_3"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_1"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_2"
-      ],
-      [
-        "RAIL_TOP",
-        "POST_3"
-      ],
-      [
-        "RAIL_MID",
-        "POST_1"
-      ],
-      [
-        "RAIL_BOT",
-        "POST_1"
-      ]
-    ]
+    "refinementBatch": "Batch2-A6"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -73,7 +42,7 @@
   "structures": [
     {
       "id": "BP_1",
-      "tag": "BP_1",
+      "tag": "下端柱脚法兰底板(4×Ø12)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -87,18 +56,18 @@
       "geometry": {
         "span": 120,
         "length": 120,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-40,-40,12;40,-40,12;40,40,12;-40,40,12"
       }
     },
     {
       "id": "BP_2",
-      "tag": "BP_2",
+      "tag": "中柱脚法兰底板(4×Ø12)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -112,23 +81,23 @@
       "geometry": {
         "span": 120,
         "length": 120,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-40,-40,12;40,-40,12;40,40,12;-40,40,12"
       }
     },
     {
       "id": "BP_3",
-      "tag": "BP_3",
+      "tag": "上端柱脚法兰底板(4×Ø12)",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
           840.25
         ],
@@ -137,30 +106,30 @@
       "geometry": {
         "span": 120,
         "length": 120,
-        "plateThicknessMm": 8
+        "plateThicknessMm": 8.0
       },
-      "sections": {},
       "options": {
-        "plateShapeMode": "Rectangle",
+        "plateShapeMode": "Polygon",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain"
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-40,-40,12;40,-40,12;40,40,12;-40,40,12"
       }
     },
     {
       "id": "POST_1",
-      "tag": "POST_1",
+      "tag": "下端立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           0,
           0,
-          8
+          8.0
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "height": 969.398631181695
+        "height": 969.398631
       },
       "sections": {
         "columnSection": "SHS40x40x3"
@@ -171,7 +140,7 @@
     },
     {
       "id": "POST_2",
-      "tag": "POST_2",
+      "tag": "中部立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
@@ -183,7 +152,7 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "height": 969.398631181695
+        "height": 969.398631
       },
       "sections": {
         "columnSection": "SHS40x40x3"
@@ -194,19 +163,19 @@
     },
     {
       "id": "POST_3",
-      "tag": "POST_3",
+      "tag": "上端立柱",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
-          1200,
+          1200.0,
           0,
           848.25
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "height": 969.398631181695
+        "height": 969.398631
       },
       "sections": {
         "columnSection": "SHS40x40x3"
@@ -217,30 +186,61 @@
     },
     {
       "id": "RAIL_TOP",
-      "tag": "RAIL_TOP",
-      "structureType": "LinearSteelMember",
+      "tag": "35度斜段连续圆角弯管扶手(带水平回转收口)",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
       "placement": {
         "mode": "world",
         "origin": [
-          -40.0,
           0,
-          992.693065590847
+          0,
+          0
         ],
         "rotationDeg": 0
       },
-      "geometry": {
-        "span": 1240.0
-      },
-      "sections": {
-        "columnSection": "P48x3.5"
-      },
-      "options": {
-        "endPointOffsetZ": 868.258333333333
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "points": [
+          [
+            -280,
+            922.672232
+          ],
+          [
+            -140,
+            922.672232
+          ],
+          [
+            1340.0,
+            1958.980566
+          ],
+          [
+            1480.0,
+            1958.980566
+          ]
+        ],
+        "cornerRadiiMm": [
+          80,
+          80
+        ],
+        "outerDiameterMm": 48.0,
+        "wallThicknessMm": 3.5,
+        "startCapMm": 3.5,
+        "endCapMm": 3.5,
+        "role": "35°楼梯斜段弯管扶手"
       }
     },
     {
       "id": "RAIL_MID",
-      "tag": "RAIL_MID",
+      "tag": "侧挂斜中杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -252,7 +252,7 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 1200
+        "span": 1200.0
       },
       "sections": {
         "columnSection": "P25x2.5"
@@ -263,7 +263,7 @@
     },
     {
       "id": "RAIL_BOT",
-      "tag": "RAIL_BOT",
+      "tag": "侧挂斜下横杆",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
@@ -275,7 +275,7 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 1200
+        "span": 1200.0
       },
       "sections": {
         "columnSection": "RHS40x20x2.5"

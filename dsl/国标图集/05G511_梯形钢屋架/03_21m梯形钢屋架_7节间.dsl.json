@@ -21,893 +21,3921 @@
       "force": "kN",
       "moment": "kN*m"
     },
-    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "designReview": "NotEvaluated; nominal geometry only (no load certification)",
     "sourceScope": "Full nominal truss geometry",
-    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。",
+    "refinementBatch": "Batch3-41a14c5-A6",
+    "geometryMode": "explicit-profile-extrusion",
+    "gussetAssumption": "节点板外轮廓及孔距按国标图集常规构造惯例推定，后续如补充原页扫描件可1:1精确校核螺栓孔距。"
   },
-  "validationPolicy": {
-    "mode": "strict",
-    "enforceConstructionBounds": true,
-    "enforceEngineeringReview": true,
-    "allowSectionFallback": false
-  },
-  "axisGrids": [],
-  "gridModelings": [],
   "structures": [
     {
-      "id": "BC_01",
-      "tag": "下弦杆-1",
-      "structureType": "LinearSteelMember",
+      "id": "BC_A",
+      "tag": "BC_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
+          7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            125.0
+          ],
+          [
+            -10.0,
+            125.0
+          ],
+          [
+            -10.0,
+            10.0
+          ],
+          [
+            -125.0,
+            10.0
+          ],
+          [
+            -125.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+        "lengthMm": 21000.0,
+        "role": "双角钢下弦"
       }
     },
     {
-      "id": "BC_02",
-      "tag": "下弦杆-2",
-      "structureType": "LinearSteelMember",
+      "id": "BC_B",
+      "tag": "BC_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -125.0,
+            0.0
+          ],
+          [
+            -125.0,
+            -10.0
+          ],
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            -10.0,
+            -125.0
+          ],
+          [
+            0.0,
+            -125.0
+          ]
+        ],
+        "axisX": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
+        "lengthMm": 21000.0,
+        "role": "双角钢下弦"
       }
     },
     {
-      "id": "BC_03",
-      "tag": "下弦杆-3",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "BC_04",
-      "tag": "下弦杆-4",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          9000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "BC_05",
-      "tag": "下弦杆-5",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "BC_06",
-      "tag": "下弦杆-6",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          15000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "BC_07",
-      "tag": "下弦杆-7",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          18000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 0.0
-      }
-    },
-    {
-      "id": "TC_01",
-      "tag": "上弦杆-1",
-      "structureType": "LinearSteelMember",
+      "id": "TC_L_A",
+      "tag": "TC_L_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          0.0,
+          7.0,
           1990.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 374.2857142857
-      }
-    },
-    {
-      "id": "TC_02",
-      "tag": "上弦杆-2",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          3000.0,
-          0.0,
-          2364.2857142857
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            140.0,
+            0.0
+          ],
+          [
+            140.0,
+            12.0
+          ],
+          [
+            12.0,
+            12.0
+          ],
+          [
+            12.0,
+            140.0
+          ],
+          [
+            0.0,
+            140.0
+          ]
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 374.2857142857
-      }
-    },
-    {
-      "id": "TC_03",
-      "tag": "上弦杆-3",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6000.0,
+        "axisX": [
+          0.12380210245,
           0.0,
-          2738.5714285714
+          -0.992306928036
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L140x140x12"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 374.2857142857
-      }
-    },
-    {
-      "id": "TC_04",
-      "tag": "上弦杆-4",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          9000.0,
+        "axisY": [
           0.0,
-          3112.8571428571
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1500.0
-      },
-      "sections": {
-        "columnSection": "2L140x140x12"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 187.1428571429
-      }
-    },
-    {
-      "id": "TC_05",
-      "tag": "上弦杆-5",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          10500.0,
-          0.0,
-          3300.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1500.0
-      },
-      "sections": {
-        "columnSection": "2L140x140x12"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -187.1428571429
-      }
-    },
-    {
-      "id": "TC_06",
-      "tag": "上弦杆-6",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12000.0,
-          0.0,
-          3112.8571428571
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L140x140x12"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -374.2857142857
-      }
-    },
-    {
-      "id": "TC_07",
-      "tag": "上弦杆-7",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          15000.0,
-          0.0,
-          2738.5714285714
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -374.2857142857
-      }
-    },
-    {
-      "id": "TC_08",
-      "tag": "上弦杆-8",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          18000.0,
-          0.0,
-          2364.2857142857
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L125x125x10"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -374.2857142857
-      }
-    },
-    {
-      "id": "VT_01",
-      "tag": "端竖杆",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
+          1.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 1990.0
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_02",
-      "tag": "腹杆竖杆-1",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          3000.0,
+        "direction": [
+          0.992306928036,
           0.0,
-          0.0
+          0.12380210245
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2364.2857142857
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
+        "lengthMm": 10629.2382,
+        "role": "双角钢上弦",
+        "clipPlanes": [
+          {
+            "point": [
+              10500.0,
+              0.0,
+              3300.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
       }
     },
     {
-      "id": "VT_03",
-      "tag": "腹杆竖杆-2",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2738.5714285714
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_04",
-      "tag": "腹杆竖杆-3",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          9000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 3112.8571428571
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_05",
-      "tag": "腹杆竖杆-4",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          12000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 3112.8571428571
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_06",
-      "tag": "腹杆竖杆-5",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          15000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2738.5714285714
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_07",
-      "tag": "腹杆竖杆-6",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          18000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 2364.2857142857
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_08",
-      "tag": "端竖杆",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          21000.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 1990.0
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "VT_RIDGE",
-      "tag": "跨中屋脊吊杆",
-      "structureType": "SteelColumn",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          10500.0,
-          0.0,
-          0.0
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "height": 3300.0
-      },
-      "sections": {
-        "columnSection": "2L63x63x6"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center"
-      }
-    },
-    {
-      "id": "DG_01",
-      "tag": "斜腹杆-1",
-      "structureType": "LinearSteelMember",
+      "id": "TC_L_B",
+      "tag": "TC_L_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          0.0,
+          -7.0,
           1990.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -1990.0
-      }
-    },
-    {
-      "id": "DG_02",
-      "tag": "斜腹杆-2",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          3000.0,
-          0.0,
-          2364.2857142857
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -140.0
+          ],
+          [
+            12.0,
+            -140.0
+          ],
+          [
+            12.0,
+            -12.0
+          ],
+          [
+            140.0,
+            -12.0
+          ],
+          [
+            140.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -2364.2857142857
-      }
-    },
-    {
-      "id": "DG_03",
-      "tag": "斜腹杆-3",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          6000.0,
+        "axisX": [
+          0.12380210245,
           0.0,
-          2738.5714285714
+          -0.992306928036
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -2738.5714285714
-      }
-    },
-    {
-      "id": "DG_04",
-      "tag": "斜腹杆-4",
-      "structureType": "LinearSteelMember",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          9000.0,
+        "axisY": [
           0.0,
-          3112.8571428571
+          1.0,
+          0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": -3112.8571428571
+        "direction": [
+          0.992306928036,
+          0.0,
+          0.12380210245
+        ],
+        "lengthMm": 10629.2382,
+        "role": "双角钢上弦",
+        "clipPlanes": [
+          {
+            "point": [
+              10500.0,
+              0.0,
+              3300.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
       }
     },
     {
-      "id": "DG_05",
-      "tag": "斜腹杆-5",
-      "structureType": "LinearSteelMember",
+      "id": "TC_R_A",
+      "tag": "TC_R_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          12000.0,
+          10452.5333,
+          7.0,
+          3305.922
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            140.0,
+            0.0
+          ],
+          [
+            140.0,
+            12.0
+          ],
+          [
+            12.0,
+            12.0
+          ],
+          [
+            12.0,
+            140.0
+          ],
+          [
+            0.0,
+            140.0
+          ]
+        ],
+        "axisX": [
+          -0.12380210245,
+          0.0,
+          -0.992306928036
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.992306928036,
+          0.0,
+          -0.12380210245
+        ],
+        "lengthMm": 10629.2382,
+        "role": "双角钢上弦",
+        "clipPlanes": [
+          {
+            "point": [
+              10500.0,
+              0.0,
+              3300.0
+            ],
+            "normal": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC_R_B",
+      "tag": "TC_R_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10452.5333,
+          -7.0,
+          3305.922
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -140.0
+          ],
+          [
+            12.0,
+            -140.0
+          ],
+          [
+            12.0,
+            -12.0
+          ],
+          [
+            140.0,
+            -12.0
+          ],
+          [
+            140.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.12380210245,
+          0.0,
+          -0.992306928036
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.992306928036,
+          0.0,
+          -0.12380210245
+        ],
+        "lengthMm": 10629.2382,
+        "role": "双角钢上弦",
+        "clipPlanes": [
+          {
+            "point": [
+              10500.0,
+              0.0,
+              3300.0
+            ],
+            "normal": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "VT_01_A",
+      "tag": "VT_01_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -31.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 2738.5714285714
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1707.9146,
+        "role": "双角钢竖腹杆"
       }
     },
     {
-      "id": "DG_06",
-      "tag": "斜腹杆-6",
-      "structureType": "LinearSteelMember",
+      "id": "VT_01_B",
+      "tag": "VT_01_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          15000.0,
+          -31.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L80x80x7"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 2364.2857142857
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1707.9146,
+        "role": "双角钢竖腹杆"
       }
     },
     {
-      "id": "DG_07",
-      "tag": "斜腹杆-7",
-      "structureType": "LinearSteelMember",
+      "id": "VT_02_A",
+      "tag": "VT_02_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          18000.0,
+          2968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
           0.0,
           0.0
         ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 3000.0
-      },
-      "sections": {
-        "columnSection": "2L100x100x8"
-      },
-      "options": {
-        "baseType": "None",
-        "sectionAlign": "Center",
-        "planAlign": "Center",
-        "endPointOffsetZ": 1990.0
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2082.2003,
+        "role": "双角钢竖腹杆"
       }
     },
     {
-      "id": "BP_L",
-      "tag": "左端支座底板",
-      "structureType": "SteelPlate",
+      "id": "VT_02_B",
+      "tag": "VT_02_B",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          -210.0,
-          -160.0,
-          -20.0
+          2968.5,
+          -7.0,
+          133.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 420.0,
-        "length": 320.0,
-        "plateThicknessMm": 20.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2082.2003,
+        "role": "双角钢竖腹杆"
       }
     },
     {
-      "id": "BP_R",
-      "tag": "右端支座底板",
-      "structureType": "SteelPlate",
+      "id": "VT_03_A",
+      "tag": "VT_03_A",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          20790.0,
-          -160.0,
-          -20.0
+          5968.5,
+          7.0,
+          133.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 420.0,
-        "length": 320.0,
-        "plateThicknessMm": 20.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2456.486,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_03_B",
+      "tag": "VT_03_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2456.486,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_04_A",
+      "tag": "VT_04_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2830.7718,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_04_B",
+      "tag": "VT_04_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2830.7718,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_05_A",
+      "tag": "VT_05_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2830.7718,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_05_B",
+      "tag": "VT_05_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2830.7718,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_06_A",
+      "tag": "VT_06_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2456.486,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_06_B",
+      "tag": "VT_06_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2456.486,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_07_A",
+      "tag": "VT_07_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2082.2003,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_07_B",
+      "tag": "VT_07_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 2082.2003,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_08_A",
+      "tag": "VT_08_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20968.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1707.9146,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_08_B",
+      "tag": "VT_08_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20968.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1707.9146,
+        "role": "双角钢竖腹杆"
+      }
+    },
+    {
+      "id": "VT_RIDGE_A",
+      "tag": "VT_RIDGE_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10468.5,
+          7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            63.0,
+            6.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            6.0,
+            63.0
+          ],
+          [
+            0.0,
+            63.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 3017.9146,
+        "role": "屋脊竖腹杆"
+      }
+    },
+    {
+      "id": "VT_RIDGE_B",
+      "tag": "VT_RIDGE_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10468.5,
+          -7.0,
+          133.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -63.0
+          ],
+          [
+            6.0,
+            -6.0
+          ],
+          [
+            63.0,
+            -6.0
+          ],
+          [
+            63.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 3017.9146,
+        "role": "屋脊竖腹杆"
+      }
+    },
+    {
+      "id": "DG_01_A",
+      "tag": "DG_01_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          292.5,
+          7.0,
+          1795.975
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            100.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            8.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ],
+        "axisX": [
+          -0.55277564516,
+          0.0,
+          -0.833330118331
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.833330118331,
+          0.0,
+          -0.55277564516
+        ],
+        "lengthMm": 2853.011,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_01_B",
+      "tag": "DG_01_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          292.5,
+          -7.0,
+          1795.975
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -100.0
+          ],
+          [
+            8.0,
+            -100.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            100.0,
+            -8.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.55277564516,
+          0.0,
+          -0.833330118331
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.833330118331,
+          0.0,
+          -0.55277564516
+        ],
+        "lengthMm": 2853.011,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_02_A",
+      "tag": "DG_02_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3232.5,
+          7.0,
+          2181.0536
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          -0.618977111809,
+          0.0,
+          -0.785409024048
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.785409024048,
+          0.0,
+          -0.618977111809
+        ],
+        "lengthMm": 3198.9701,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_02_B",
+      "tag": "DG_02_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3232.5,
+          -7.0,
+          2181.0536
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.618977111809,
+          0.0,
+          -0.785409024048
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.785409024048,
+          0.0,
+          -0.618977111809
+        ],
+        "lengthMm": 3198.9701,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_03_A",
+      "tag": "DG_03_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6195.0,
+          7.0,
+          2560.5643
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          -0.674194308658,
+          0.0,
+          -0.738554015745
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.738554015745,
+          0.0,
+          -0.674194308658
+        ],
+        "lengthMm": 3503.4675,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_03_B",
+      "tag": "DG_03_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6195.0,
+          -7.0,
+          2560.5643
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.674194308658,
+          0.0,
+          -0.738554015745
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.738554015745,
+          0.0,
+          -0.674194308658
+        ],
+        "lengthMm": 3503.4675,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_04_L_A",
+      "tag": "DG_04_L_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9120.0,
+          7.0,
+          2863.8286
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          -0.900863967862,
+          0.0,
+          -0.43410149897
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.43410149897,
+          0.0,
+          -0.900863967862
+        ],
+        "lengthMm": 2902.547,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_04_L_B",
+      "tag": "DG_04_L_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9120.0,
+          -7.0,
+          2863.8286
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          -0.900863967862,
+          0.0,
+          -0.43410149897
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.43410149897,
+          0.0,
+          -0.900863967862
+        ],
+        "lengthMm": 2902.547,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_04_R_A",
+      "tag": "DG_04_R_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10620.0,
+          7.0,
+          249.0286
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          0.900863967862,
+          0.0,
+          -0.43410149897
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.43410149897,
+          0.0,
+          0.900863967862
+        ],
+        "lengthMm": 2902.547,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_04_R_B",
+      "tag": "DG_04_R_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10620.0,
+          -7.0,
+          249.0286
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.900863967862,
+          0.0,
+          -0.43410149897
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.43410149897,
+          0.0,
+          0.900863967862
+        ],
+        "lengthMm": 2902.547,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_05_A",
+      "tag": "DG_05_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12217.5,
+          7.0,
+          198.5464
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          0.674194308658,
+          0.0,
+          -0.738554015745
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.738554015745,
+          0.0,
+          0.674194308658
+        ],
+        "lengthMm": 3503.4675,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_05_B",
+      "tag": "DG_05_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12217.5,
+          -7.0,
+          198.5464
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.674194308658,
+          0.0,
+          -0.738554015745
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.738554015745,
+          0.0,
+          0.674194308658
+        ],
+        "lengthMm": 3503.4675,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_06_A",
+      "tag": "DG_06_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15255.0,
+          7.0,
+          200.9643
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            80.0,
+            7.0
+          ],
+          [
+            7.0,
+            7.0
+          ],
+          [
+            7.0,
+            80.0
+          ],
+          [
+            0.0,
+            80.0
+          ]
+        ],
+        "axisX": [
+          0.618977111809,
+          0.0,
+          -0.785409024048
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.785409024048,
+          0.0,
+          0.618977111809
+        ],
+        "lengthMm": 3198.9701,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_06_B",
+      "tag": "DG_06_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15255.0,
+          -7.0,
+          200.9643
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -80.0
+          ],
+          [
+            7.0,
+            -7.0
+          ],
+          [
+            80.0,
+            -7.0
+          ],
+          [
+            80.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.618977111809,
+          0.0,
+          -0.785409024048
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.785409024048,
+          0.0,
+          0.618977111809
+        ],
+        "lengthMm": 3198.9701,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_07_A",
+      "tag": "DG_07_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18330.0,
+          7.0,
+          218.9
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            100.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            8.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ],
+        "axisX": [
+          0.55277564516,
+          0.0,
+          -0.833330118331
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.833330118331,
+          0.0,
+          0.55277564516
+        ],
+        "lengthMm": 2853.011,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "DG_07_B",
+      "tag": "DG_07_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18330.0,
+          -7.0,
+          218.9
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -100.0
+          ],
+          [
+            8.0,
+            -100.0
+          ],
+          [
+            8.0,
+            -8.0
+          ],
+          [
+            100.0,
+            -8.0
+          ],
+          [
+            100.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          0.55277564516,
+          0.0,
+          -0.833330118331
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.833330118331,
+          0.0,
+          0.55277564516
+        ],
+        "lengthMm": 2853.011,
+        "role": "双角钢斜腹杆"
+      }
+    },
+    {
+      "id": "GP_SUP_L",
+      "tag": "GP_SUP_L",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -520.0
+          ],
+          [
+            220.0,
+            -520.0
+          ],
+          [
+            340.0,
+            -190.0
+          ],
+          [
+            340.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "端支座节点板"
+      }
+    },
+    {
+      "id": "GP_TC_END_L",
+      "tag": "GP_TC_END_L",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            0.0,
+            -1990.0
+          ],
+          [
+            220.0,
+            -2017.4476
+          ],
+          [
+            320.0,
+            -1870.0
+          ],
+          [
+            320.0,
+            -1650.0
+          ],
+          [
+            0.0,
+            -1650.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "端部上弦节点板"
+      }
+    },
+    {
+      "id": "GP_SUP_R",
+      "tag": "GP_SUP_R",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            21000.0,
+            0.0
+          ],
+          [
+            20660.0,
+            0.0
+          ],
+          [
+            20660.0,
+            -190.0
+          ],
+          [
+            20780.0,
+            -520.0
+          ],
+          [
+            21000.0,
+            -520.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "端支座节点板"
+      }
+    },
+    {
+      "id": "GP_TC_END_R",
+      "tag": "GP_TC_END_R",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            21000.0,
+            -1650.0
+          ],
+          [
+            20680.0,
+            -1650.0
+          ],
+          [
+            20680.0,
+            -1870.0
+          ],
+          [
+            20780.0,
+            -2017.4476
+          ],
+          [
+            21000.0,
+            -1990.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "端部上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_01",
+      "tag": "GP_BC_01",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            2790.0,
+            -45.6
+          ],
+          [
+            2790.0,
+            -254.4
+          ],
+          [
+            2848.8,
+            -295.0
+          ],
+          [
+            3151.2,
+            -295.0
+          ],
+          [
+            3210.0,
+            -254.4
+          ],
+          [
+            3210.0,
+            -45.6
+          ],
+          [
+            3151.2,
+            -5.0
+          ],
+          [
+            2848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_01",
+      "tag": "GP_TC_01",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            2790.0,
+            -2076.2857
+          ],
+          [
+            2790.0,
+            -2292.2857
+          ],
+          [
+            2848.8,
+            -2334.2857
+          ],
+          [
+            3151.2,
+            -2334.2857
+          ],
+          [
+            3210.0,
+            -2292.2857
+          ],
+          [
+            3210.0,
+            -2076.2857
+          ],
+          [
+            3151.2,
+            -2034.2857
+          ],
+          [
+            2848.8,
+            -2034.2857
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_02",
+      "tag": "GP_BC_02",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5790.0,
+            -45.6
+          ],
+          [
+            5790.0,
+            -254.4
+          ],
+          [
+            5848.8,
+            -295.0
+          ],
+          [
+            6151.2,
+            -295.0
+          ],
+          [
+            6210.0,
+            -254.4
+          ],
+          [
+            6210.0,
+            -45.6
+          ],
+          [
+            6151.2,
+            -5.0
+          ],
+          [
+            5848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_02",
+      "tag": "GP_TC_02",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            5790.0,
+            -2450.5714
+          ],
+          [
+            5790.0,
+            -2666.5714
+          ],
+          [
+            5848.8,
+            -2708.5714
+          ],
+          [
+            6151.2,
+            -2708.5714
+          ],
+          [
+            6210.0,
+            -2666.5714
+          ],
+          [
+            6210.0,
+            -2450.5714
+          ],
+          [
+            6151.2,
+            -2408.5714
+          ],
+          [
+            5848.8,
+            -2408.5714
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_03",
+      "tag": "GP_BC_03",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            8790.0,
+            -45.6
+          ],
+          [
+            8790.0,
+            -254.4
+          ],
+          [
+            8848.8,
+            -295.0
+          ],
+          [
+            9151.2,
+            -295.0
+          ],
+          [
+            9210.0,
+            -254.4
+          ],
+          [
+            9210.0,
+            -45.6
+          ],
+          [
+            9151.2,
+            -5.0
+          ],
+          [
+            8848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_03",
+      "tag": "GP_TC_03",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            8790.0,
+            -2824.8571
+          ],
+          [
+            8790.0,
+            -3040.8571
+          ],
+          [
+            8848.8,
+            -3082.8571
+          ],
+          [
+            9151.2,
+            -3082.8571
+          ],
+          [
+            9210.0,
+            -3040.8571
+          ],
+          [
+            9210.0,
+            -2824.8571
+          ],
+          [
+            9151.2,
+            -2782.8571
+          ],
+          [
+            8848.8,
+            -2782.8571
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_04",
+      "tag": "GP_BC_04",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11790.0,
+            -45.6
+          ],
+          [
+            11790.0,
+            -254.4
+          ],
+          [
+            11848.8,
+            -295.0
+          ],
+          [
+            12151.2,
+            -295.0
+          ],
+          [
+            12210.0,
+            -254.4
+          ],
+          [
+            12210.0,
+            -45.6
+          ],
+          [
+            12151.2,
+            -5.0
+          ],
+          [
+            11848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_04",
+      "tag": "GP_TC_04",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            11790.0,
+            -2824.8571
+          ],
+          [
+            11790.0,
+            -3040.8571
+          ],
+          [
+            11848.8,
+            -3082.8571
+          ],
+          [
+            12151.2,
+            -3082.8571
+          ],
+          [
+            12210.0,
+            -3040.8571
+          ],
+          [
+            12210.0,
+            -2824.8571
+          ],
+          [
+            12151.2,
+            -2782.8571
+          ],
+          [
+            11848.8,
+            -2782.8571
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_05",
+      "tag": "GP_BC_05",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            14790.0,
+            -45.6
+          ],
+          [
+            14790.0,
+            -254.4
+          ],
+          [
+            14848.8,
+            -295.0
+          ],
+          [
+            15151.2,
+            -295.0
+          ],
+          [
+            15210.0,
+            -254.4
+          ],
+          [
+            15210.0,
+            -45.6
+          ],
+          [
+            15151.2,
+            -5.0
+          ],
+          [
+            14848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_05",
+      "tag": "GP_TC_05",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            14790.0,
+            -2450.5714
+          ],
+          [
+            14790.0,
+            -2666.5714
+          ],
+          [
+            14848.8,
+            -2708.5714
+          ],
+          [
+            15151.2,
+            -2708.5714
+          ],
+          [
+            15210.0,
+            -2666.5714
+          ],
+          [
+            15210.0,
+            -2450.5714
+          ],
+          [
+            15151.2,
+            -2408.5714
+          ],
+          [
+            14848.8,
+            -2408.5714
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
+      }
+    },
+    {
+      "id": "GP_BC_06",
+      "tag": "GP_BC_06",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            17790.0,
+            -45.6
+          ],
+          [
+            17790.0,
+            -254.4
+          ],
+          [
+            17848.8,
+            -295.0
+          ],
+          [
+            18151.2,
+            -295.0
+          ],
+          [
+            18210.0,
+            -254.4
+          ],
+          [
+            18210.0,
+            -45.6
+          ],
+          [
+            18151.2,
+            -5.0
+          ],
+          [
+            17848.8,
+            -5.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "下弦节点板"
+      }
+    },
+    {
+      "id": "GP_TC_06",
+      "tag": "GP_TC_06",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            17790.0,
+            -2076.2857
+          ],
+          [
+            17790.0,
+            -2292.2857
+          ],
+          [
+            17848.8,
+            -2334.2857
+          ],
+          [
+            18151.2,
+            -2334.2857
+          ],
+          [
+            18210.0,
+            -2292.2857
+          ],
+          [
+            18210.0,
+            -2076.2857
+          ],
+          [
+            18151.2,
+            -2034.2857
+          ],
+          [
+            17848.8,
+            -2034.2857
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "上弦节点板"
       }
     },
     {
       "id": "GP_RIDGE",
-      "tag": "屋脊节点板",
-      "structureType": "SteelPlate",
+      "tag": "GP_RIDGE",
+      "structureType": "ProfileExtrusion",
       "placement": {
         "mode": "world",
         "origin": [
-          10200.0,
           0.0,
-          3000.0
+          -7.0,
+          0.0
         ],
-        "rotationDeg": 0.0
+        "rotationDeg": 0
       },
-      "geometry": {
-        "span": 600.0,
-        "length": 400.0,
-        "plateThicknessMm": 12.0,
-        "height": 400.0
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            10220.0,
+            -3261.0667
+          ],
+          [
+            10500.0,
+            -3296.0
+          ],
+          [
+            10780.0,
+            -3261.0667
+          ],
+          [
+            10780.0,
+            -2965.0667
+          ],
+          [
+            10220.0,
+            -2965.0667
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 14.0,
+        "role": "屋脊节点板"
+      }
+    },
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0
       },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical",
-        "plateSurfaceType": "Plain",
-        "plateBoltEnabled": false
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -210.0,
+            -160.0
+          ],
+          [
+            210.0,
+            -160.0
+          ],
+          [
+            210.0,
+            160.0
+          ],
+          [
+            -210.0,
+            160.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 20.0,
+        "role": "端支座底板",
+        "holes": [
+          [
+            -155.0,
+            -110.0,
+            26.0
+          ],
+          [
+            155.0,
+            -110.0,
+            26.0
+          ],
+          [
+            155.0,
+            110.0,
+            26.0
+          ],
+          [
+            -155.0,
+            110.0,
+            26.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "STF_END_L_A",
+      "tag": "STF_END_L_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -84.0,
+            -340.0
+          ],
+          [
+            -70.0,
+            -340.0
+          ],
+          [
+            -70.0,
+            0.0
+          ],
+          [
+            -84.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 138.0,
+        "role": "端支座加劲肋"
+      }
+    },
+    {
+      "id": "STF_END_L_B",
+      "tag": "STF_END_L_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -145.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            -84.0,
+            -340.0
+          ],
+          [
+            -70.0,
+            -340.0
+          ],
+          [
+            -70.0,
+            0.0
+          ],
+          [
+            -84.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 138.0,
+        "role": "端支座加劲肋"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            20790.0,
+            -160.0
+          ],
+          [
+            21210.0,
+            -160.0
+          ],
+          [
+            21210.0,
+            160.0
+          ],
+          [
+            20790.0,
+            160.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 20.0,
+        "role": "端支座底板",
+        "holes": [
+          [
+            20845.0,
+            -110.0,
+            26.0
+          ],
+          [
+            21155.0,
+            -110.0,
+            26.0
+          ],
+          [
+            21155.0,
+            110.0,
+            26.0
+          ],
+          [
+            20845.0,
+            110.0,
+            26.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "STF_END_R_A",
+      "tag": "STF_END_R_A",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            21070.0,
+            -340.0
+          ],
+          [
+            21084.0,
+            -340.0
+          ],
+          [
+            21084.0,
+            0.0
+          ],
+          [
+            21070.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 138.0,
+        "role": "端支座加劲肋"
+      }
+    },
+    {
+      "id": "STF_END_R_B",
+      "tag": "STF_END_R_B",
+      "structureType": "ProfileExtrusion",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -145.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileExtrusion": {
+        "profile": [
+          [
+            21070.0,
+            -340.0
+          ],
+          [
+            21084.0,
+            -340.0
+          ],
+          [
+            21084.0,
+            0.0
+          ],
+          [
+            21070.0,
+            0.0
+          ]
+        ],
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 138.0,
+        "role": "端支座加劲肋"
       }
     }
-  ],
-  "connections": [],
-  "assemblyGroups": []
+  ]
 }
