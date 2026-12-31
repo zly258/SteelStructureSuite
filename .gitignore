@@ -30,6 +30,7 @@ build_x64/
 Builds/
 *.exe
 *.dll
+!SteelStructureSuite/native/*.dll
 *_i.c
 *_p.c
 *_h.h
