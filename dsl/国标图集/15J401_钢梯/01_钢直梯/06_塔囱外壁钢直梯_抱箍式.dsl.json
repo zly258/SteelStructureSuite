@@ -702,13 +702,13 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -22.331,
+          -28.381,
           500
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -723,13 +723,13 @@
         "mode": "world",
         "origin": [
           250.0,
-          -22.331,
+          -28.381,
           500
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -869,13 +869,13 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -22.331,
+          -28.381,
           1950
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -890,13 +890,13 @@
         "mode": "world",
         "origin": [
           250.0,
-          -22.331,
+          -28.381,
           1950
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -1036,13 +1036,13 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -22.331,
+          -28.381,
           3450
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -1057,13 +1057,13 @@
         "mode": "world",
         "origin": [
           250.0,
-          -22.331,
+          -28.381,
           3450
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -1203,13 +1203,13 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -22.331,
+          -28.381,
           4950
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -1224,13 +1224,13 @@
         "mode": "world",
         "origin": [
           250.0,
-          -22.331,
+          -28.381,
           4950
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 252.331
+        "span": 258.381
       },
       "sections": {
         "columnSection": "-50x6"
@@ -2655,6 +2655,256 @@
         ],
         "lengthMm": 50.0,
         "role": "base-stiffener"
+      }
+    },
+    {
+      "id": "cage_link_L1",
+      "tag": "cage_link_L1",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -258.0,
+          440.0,
+          2200.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_R1",
+      "tag": "cage_link_R1",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          258.0,
+          440.0,
+          2200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_L2",
+      "tag": "cage_link_L2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -258.0,
+          440.0,
+          3175.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_R2",
+      "tag": "cage_link_R2",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          258.0,
+          440.0,
+          3175.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_L3",
+      "tag": "cage_link_L3",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -258.0,
+          440.0,
+          4150.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_R3",
+      "tag": "cage_link_R3",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          258.0,
+          440.0,
+          4150.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_L4",
+      "tag": "cage_link_L4",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -258.0,
+          440.0,
+          5125.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_R4",
+      "tag": "cage_link_R4",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          258.0,
+          440.0,
+          5125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_L5",
+      "tag": "cage_link_L5",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -258.0,
+          440.0,
+          6100.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "cage_link_R5",
+      "tag": "cage_link_R5",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          258.0,
+          440.0,
+          6100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 118.819
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
       }
     }
   ],

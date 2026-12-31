@@ -190,7 +190,7 @@
         "mode": "world",
         "origin": [
           -2.62,
-          -296.0,
+          -300.0,
           237.04
         ],
         "rotationDeg": 0.0
@@ -198,7 +198,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #1",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -216,7 +216,7 @@
         "mode": "world",
         "origin": [
           67.26,
-          -296.0,
+          -300.0,
           465.61
         ],
         "rotationDeg": 0.0
@@ -224,7 +224,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #2",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -242,7 +242,7 @@
         "mode": "world",
         "origin": [
           137.14,
-          -296.0,
+          -300.0,
           694.18
         ],
         "rotationDeg": 0.0
@@ -250,7 +250,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #3",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -268,7 +268,7 @@
         "mode": "world",
         "origin": [
           207.03,
-          -296.0,
+          -300.0,
           922.75
         ],
         "rotationDeg": 0.0
@@ -276,7 +276,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #4",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -294,7 +294,7 @@
         "mode": "world",
         "origin": [
           276.91,
-          -296.0,
+          -300.0,
           1151.32
         ],
         "rotationDeg": 0.0
@@ -302,7 +302,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #5",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -320,7 +320,7 @@
         "mode": "world",
         "origin": [
           346.79,
-          -296.0,
+          -300.0,
           1379.89
         ],
         "rotationDeg": 0.0
@@ -328,7 +328,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #6",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -346,7 +346,7 @@
         "mode": "world",
         "origin": [
           416.67,
-          -296.0,
+          -300.0,
           1608.47
         ],
         "rotationDeg": 0.0
@@ -354,7 +354,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #7",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -372,7 +372,7 @@
         "mode": "world",
         "origin": [
           486.55,
-          -296.0,
+          -300.0,
           1837.04
         ],
         "rotationDeg": 0.0
@@ -380,7 +380,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #8",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -398,7 +398,7 @@
         "mode": "world",
         "origin": [
           556.43,
-          -296.0,
+          -300.0,
           2065.61
         ],
         "rotationDeg": 0.0
@@ -406,7 +406,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #9",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -424,7 +424,7 @@
         "mode": "world",
         "origin": [
           626.31,
-          -296.0,
+          -300.0,
           2294.18
         ],
         "rotationDeg": 0.0
@@ -432,7 +432,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #10",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -450,7 +450,7 @@
         "mode": "world",
         "origin": [
           696.2,
-          -296.0,
+          -300.0,
           2522.75
         ],
         "rotationDeg": 0.0
@@ -458,7 +458,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #11",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -476,7 +476,7 @@
         "mode": "world",
         "origin": [
           766.08,
-          -296.0,
+          -300.0,
           2751.32
         ],
         "rotationDeg": 0.0
@@ -484,7 +484,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #12",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -502,7 +502,7 @@
         "mode": "world",
         "origin": [
           835.96,
-          -296.0,
+          -300.0,
           2979.89
         ],
         "rotationDeg": 0.0
@@ -510,7 +510,7 @@
       "weldedGratingPanel": {
         "role": "15J401 格栅踏步 #13",
         "lengthMm": 145.0,
-        "widthMm": 596.0,
+        "widthMm": 600.0,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "074d5bec097a3ca825ca2c904a8b1122e37495651808ea2a38b696aca1d92fed",
+  "sourceSha256": "c3efaad5fed00a6d499678a160d30667c9871ee97876ef765a86b06cf86bc322",
   "parameters": [
     {
       "name": "StairRise",
@@ -130,7 +130,7 @@
     {
       "nodeId": "S06_Tread01",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -141,7 +141,7 @@
     {
       "nodeId": "S06_Tread01",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -152,7 +152,7 @@
     {
       "nodeId": "S06_Tread02",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -163,7 +163,7 @@
     {
       "nodeId": "S06_Tread02",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -174,7 +174,7 @@
     {
       "nodeId": "S06_Tread03",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -185,7 +185,7 @@
     {
       "nodeId": "S06_Tread03",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -196,7 +196,7 @@
     {
       "nodeId": "S06_Tread04",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -207,7 +207,7 @@
     {
       "nodeId": "S06_Tread04",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -218,7 +218,7 @@
     {
       "nodeId": "S06_Tread05",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -229,7 +229,7 @@
     {
       "nodeId": "S06_Tread05",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -240,7 +240,7 @@
     {
       "nodeId": "S06_Tread06",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -251,7 +251,7 @@
     {
       "nodeId": "S06_Tread06",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -262,7 +262,7 @@
     {
       "nodeId": "S06_Tread07",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -273,7 +273,7 @@
     {
       "nodeId": "S06_Tread07",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -284,7 +284,7 @@
     {
       "nodeId": "S06_Tread08",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -295,7 +295,7 @@
     {
       "nodeId": "S06_Tread08",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -306,7 +306,7 @@
     {
       "nodeId": "S06_Tread09",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -317,7 +317,7 @@
     {
       "nodeId": "S06_Tread09",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -328,7 +328,7 @@
     {
       "nodeId": "S06_Tread10",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -339,7 +339,7 @@
     {
       "nodeId": "S06_Tread10",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -350,7 +350,7 @@
     {
       "nodeId": "S06_Tread11",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -361,7 +361,7 @@
     {
       "nodeId": "S06_Tread11",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -372,7 +372,7 @@
     {
       "nodeId": "S06_Tread12",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -383,7 +383,7 @@
     {
       "nodeId": "S06_Tread12",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -394,7 +394,7 @@
     {
       "nodeId": "S06_Tread13",
       "target": "gratingWidthMm",
-      "constant": -4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
@@ -405,7 +405,7 @@
     {
       "nodeId": "S06_Tread13",
       "target": "originY",
-      "constant": 4.0,
+      "constant": 0.0,
       "terms": [
         {
           "parameter": "StairWidth",
