@@ -117,7 +117,10 @@ namespace SteelStructureSuite.Tests
             Assert.True(hr.CanExecuteGeometry, string.Join(";", hr.Diagnostics.Select(d => d.Message)));
             var hOp = Assert.IsType<CreateProfileRevolutionOp>(Assert.Single(hPlan.Operations));
             Assert.True(hOp.IsHelicalSweep);
-            Assert.True(hOp.Bounds[1][2] >= 3400.0);
+            // Perpendicular helical sweep tilts section +Y by cos(pitch): 3200 + 200 * (2000*2*pi / hypot(2000*2*pi, 3200)) ~= 3393.81 mm
+            Assert.InRange(hOp.Bounds[1][2], 3393.0, 3395.0);
+            double expectedHelixLen = Math.Sqrt(Math.Pow(2000.0 * 2.0 * Math.PI, 2) + 3200.0 * 3200.0);
+            Assert.InRange(Math.Abs(hOp.VolumeMm3 - 4000.0 * expectedHelixLen), 0.0, 1.0);
         }
 
         // 短板 4：validationPolicy 兼容、6 位小数舍入单位向量放行与精准字段报错

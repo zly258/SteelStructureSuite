@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using SteelStructureSuite.Domain.Dsl;
 
 namespace SteelStructureSuite.Services.Dsl
@@ -52,6 +53,106 @@ namespace SteelStructureSuite.Services.Dsl
         private static bool Fin(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
         private static bool Vec(IList<double> v, double limit) => v != null && v.Count == 3 && v.All(x => Fin(x) && Math.Abs(x) <= limit);
 
+        /// <summary>JB/T 4712.1 标准鞍座尺寸表条目（A 轻型 / B 重型，DN 300~4000）。</summary>
+        public sealed class SaddleStandardDimensions
+        {
+            public double VesselOuterDiameterMm { get; }
+            public double WrapAngleDeg { get; }
+            public double CenterHeightMm { get; }
+            public double SaddleWidthMm { get; }
+            public double WebThicknessMm { get; }
+            public double WearPlateThicknessMm { get; }
+            public double BasePlateLengthMm { get; }
+            public double BasePlateWidthMm { get; }
+            public double BasePlateThicknessMm { get; }
+            public int RibCount { get; }
+            public double RibThicknessMm { get; }
+            public double AnchorBoltDiameterMm { get; }
+            public int AnchorBoltCount { get; }
+            public double AnchorBoltEdgeDistanceMm { get; }
+
+            public SaddleStandardDimensions(
+                double vesselOuterDiameterMm, double wrapAngleDeg, double centerHeightMm, double saddleWidthMm,
+                double webThicknessMm, double wearPlateThicknessMm, double basePlateLengthMm, double basePlateWidthMm,
+                double basePlateThicknessMm, int ribCount, double ribThicknessMm, double anchorBoltDiameterMm,
+                int anchorBoltCount, double anchorBoltEdgeDistanceMm)
+            {
+                VesselOuterDiameterMm = vesselOuterDiameterMm;
+                WrapAngleDeg = wrapAngleDeg;
+                CenterHeightMm = centerHeightMm;
+                SaddleWidthMm = saddleWidthMm;
+                WebThicknessMm = webThicknessMm;
+                WearPlateThicknessMm = wearPlateThicknessMm;
+                BasePlateLengthMm = basePlateLengthMm;
+                BasePlateWidthMm = basePlateWidthMm;
+                BasePlateThicknessMm = basePlateThicknessMm;
+                RibCount = ribCount;
+                RibThicknessMm = ribThicknessMm;
+                AnchorBoltDiameterMm = anchorBoltDiameterMm;
+                AnchorBoltCount = anchorBoltCount;
+                AnchorBoltEdgeDistanceMm = anchorBoltEdgeDistanceMm;
+            }
+        }
+
+        private static readonly Regex StandardModelPattern = new Regex(
+            @"^(?:JB/?T\s*4712\.1\s*[-_\s]*)?([AB])\s*[-_]?\s*(\d{3,4})$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        private static readonly Dictionary<string, SaddleStandardDimensions> StandardTable =
+            new Dictionary<string, SaddleStandardDimensions>(StringComparer.OrdinalIgnoreCase)
+            {
+            { "A300", new SaddleStandardDimensions(325.0, 120.0, 365.0, 120.0, 6.0, 6.0, 280.0, 120.0, 10.0, 2, 6.0, 18.0, 2, 45.0) },
+            { "A400", new SaddleStandardDimensions(426.0, 120.0, 415.0, 120.0, 6.0, 6.0, 370.0, 120.0, 10.0, 2, 6.0, 18.0, 2, 50.0) },
+            { "A500", new SaddleStandardDimensions(529.0, 120.0, 465.0, 120.0, 6.0, 6.0, 450.0, 120.0, 10.0, 2, 6.0, 18.0, 2, 50.0) },
+            { "A600", new SaddleStandardDimensions(600.0, 120.0, 500.0, 140.0, 6.0, 6.0, 520.0, 140.0, 12.0, 2, 6.0, 23.0, 4, 60.0) },
+            { "A800", new SaddleStandardDimensions(800.0, 120.0, 600.0, 160.0, 8.0, 8.0, 690.0, 160.0, 14.0, 3, 8.0, 23.0, 4, 60.0) },
+            { "A1000", new SaddleStandardDimensions(1000.0, 120.0, 700.0, 180.0, 8.0, 8.0, 870.0, 180.0, 14.0, 3, 8.0, 23.0, 4, 60.0) },
+            { "A1200", new SaddleStandardDimensions(1200.0, 120.0, 800.0, 180.0, 8.0, 8.0, 1040.0, 180.0, 16.0, 3, 8.0, 27.0, 4, 60.0) },
+            { "A1400", new SaddleStandardDimensions(1400.0, 120.0, 900.0, 200.0, 10.0, 8.0, 1210.0, 200.0, 16.0, 3, 8.0, 27.0, 4, 60.0) },
+            { "A1600", new SaddleStandardDimensions(1600.0, 120.0, 1000.0, 200.0, 10.0, 10.0, 1390.0, 200.0, 16.0, 4, 8.0, 27.0, 4, 60.0) },
+            { "A1800", new SaddleStandardDimensions(1800.0, 120.0, 1100.0, 220.0, 10.0, 10.0, 1560.0, 220.0, 18.0, 4, 10.0, 27.0, 4, 60.0) },
+            { "A2000", new SaddleStandardDimensions(2000.0, 120.0, 1200.0, 240.0, 12.0, 10.0, 1730.0, 240.0, 18.0, 4, 10.0, 33.0, 4, 70.0) },
+            { "A2400", new SaddleStandardDimensions(2400.0, 120.0, 1450.0, 260.0, 12.0, 12.0, 2080.0, 260.0, 20.0, 5, 10.0, 33.0, 4, 70.0) },
+            { "A2600", new SaddleStandardDimensions(2600.0, 120.0, 1550.0, 260.0, 12.0, 12.0, 2250.0, 260.0, 20.0, 5, 12.0, 33.0, 4, 70.0) },
+            { "A2800", new SaddleStandardDimensions(2800.0, 120.0, 1650.0, 280.0, 14.0, 12.0, 2420.0, 280.0, 22.0, 5, 12.0, 33.0, 4, 70.0) },
+            { "A3000", new SaddleStandardDimensions(3000.0, 120.0, 1800.0, 300.0, 14.0, 14.0, 2600.0, 300.0, 22.0, 6, 12.0, 33.0, 4, 80.0) },
+            { "A3200", new SaddleStandardDimensions(3200.0, 120.0, 1900.0, 300.0, 14.0, 14.0, 2770.0, 300.0, 24.0, 6, 14.0, 33.0, 6, 80.0) },
+            { "A3600", new SaddleStandardDimensions(3600.0, 120.0, 2100.0, 320.0, 16.0, 16.0, 3120.0, 320.0, 24.0, 7, 14.0, 40.0, 6, 80.0) },
+            { "A4000", new SaddleStandardDimensions(4000.0, 120.0, 2350.0, 360.0, 16.0, 16.0, 3460.0, 360.0, 26.0, 7, 16.0, 40.0, 6, 90.0) },
+            { "B300", new SaddleStandardDimensions(325.0, 120.0, 365.0, 160.0, 8.0, 8.0, 280.0, 160.0, 12.0, 2, 8.0, 23.0, 2, 45.0) },
+            { "B400", new SaddleStandardDimensions(426.0, 120.0, 415.0, 160.0, 8.0, 8.0, 370.0, 160.0, 12.0, 2, 8.0, 23.0, 2, 50.0) },
+            { "B500", new SaddleStandardDimensions(529.0, 120.0, 465.0, 160.0, 8.0, 8.0, 460.0, 160.0, 14.0, 2, 8.0, 23.0, 2, 50.0) },
+            { "B600", new SaddleStandardDimensions(600.0, 120.0, 500.0, 180.0, 10.0, 8.0, 520.0, 180.0, 14.0, 3, 8.0, 27.0, 4, 60.0) },
+            { "B800", new SaddleStandardDimensions(800.0, 120.0, 600.0, 200.0, 10.0, 10.0, 700.0, 200.0, 16.0, 3, 10.0, 27.0, 4, 60.0) },
+            { "B1000", new SaddleStandardDimensions(1000.0, 120.0, 700.0, 220.0, 12.0, 10.0, 870.0, 220.0, 18.0, 4, 10.0, 27.0, 4, 60.0) },
+            { "B1200", new SaddleStandardDimensions(1200.0, 120.0, 800.0, 240.0, 12.0, 12.0, 1040.0, 240.0, 20.0, 4, 10.0, 33.0, 4, 70.0) },
+            { "B1400", new SaddleStandardDimensions(1400.0, 120.0, 900.0, 260.0, 14.0, 12.0, 1220.0, 260.0, 20.0, 4, 12.0, 33.0, 4, 70.0) },
+            { "B1600", new SaddleStandardDimensions(1600.0, 120.0, 1000.0, 280.0, 14.0, 12.0, 1390.0, 280.0, 22.0, 5, 12.0, 33.0, 4, 70.0) },
+            { "B1800", new SaddleStandardDimensions(1800.0, 120.0, 1100.0, 300.0, 16.0, 14.0, 1560.0, 300.0, 22.0, 5, 12.0, 33.0, 4, 70.0) },
+            { "B2000", new SaddleStandardDimensions(2000.0, 120.0, 1250.0, 320.0, 16.0, 14.0, 1740.0, 320.0, 24.0, 5, 14.0, 40.0, 4, 80.0) },
+            { "B2400", new SaddleStandardDimensions(2400.0, 120.0, 1500.0, 340.0, 18.0, 16.0, 2080.0, 340.0, 26.0, 6, 14.0, 40.0, 4, 80.0) },
+            { "B2600", new SaddleStandardDimensions(2600.0, 120.0, 1600.0, 360.0, 18.0, 16.0, 2260.0, 360.0, 26.0, 6, 16.0, 40.0, 4, 80.0) },
+            { "B2800", new SaddleStandardDimensions(2800.0, 120.0, 1700.0, 380.0, 20.0, 16.0, 2430.0, 380.0, 28.0, 7, 16.0, 40.0, 6, 80.0) },
+            { "B3000", new SaddleStandardDimensions(3000.0, 120.0, 1850.0, 400.0, 20.0, 18.0, 2600.0, 400.0, 30.0, 7, 16.0, 46.0, 6, 90.0) },
+            { "B3200", new SaddleStandardDimensions(3200.0, 120.0, 1950.0, 400.0, 20.0, 18.0, 2780.0, 400.0, 30.0, 7, 18.0, 46.0, 6, 90.0) },
+            { "B3600", new SaddleStandardDimensions(3600.0, 120.0, 2150.0, 420.0, 22.0, 20.0, 3120.0, 420.0, 32.0, 8, 18.0, 46.0, 6, 90.0) },
+            { "B4000", new SaddleStandardDimensions(4000.0, 120.0, 2400.0, 460.0, 24.0, 20.0, 3470.0, 460.0, 34.0, 8, 20.0, 46.0, 6, 100.0) },
+            };
+
+        public static bool TryResolveStandardModel(string standardModel, out SaddleStandardDimensions dims, out string normalizedKey)
+        {
+            dims = null;
+            normalizedKey = null;
+            if (string.IsNullOrWhiteSpace(standardModel)) return false;
+            var m = StandardModelPattern.Match(standardModel.Trim());
+            if (!m.Success) return false;
+            string key = m.Groups[1].Value.ToUpperInvariant() + m.Groups[2].Value;
+            if (!StandardTable.TryGetValue(key, out dims)) return false;
+            normalizedKey = "JB/T 4712.1-" + key;
+            return true;
+        }
+
+
         public static CreateSaddleSupportOp Plan(DslStructureSpec node)
         {
             var s = node?.SaddleSupport;
@@ -67,21 +168,31 @@ namespace SteelStructureSuite.Services.Dsl
                 throw new ArgumentException("SaddleSupport 仅支持显式世界坐标几何定义，且须指定材质与角色。");
             }
 
-            double dVessel = s.VesselOuterDiameterMm;
-            double wrapDeg = s.WrapAngleDeg ?? 120.0;
-            double centerH = s.CenterHeightMm;
-            double saddleW = s.SaddleWidthMm;
-            double webT = s.WebThicknessMm ?? 12.0;
-            double wearT = s.WearPlateThicknessMm ?? 12.0;
-            double baseT = s.BasePlateThicknessMm ?? 20.0;
-            int ribCount = s.RibCount ?? 4;
-            double ribT = s.RibThicknessMm ?? 10.0;
-            double boltD = s.AnchorBoltDiameterMm ?? 24.0;
-            int boltCount = s.AnchorBoltCount ?? 4;
-            double edgeDist = s.AnchorBoltEdgeDistanceMm ?? 60.0;
+            SaddleStandardDimensions std = null;
+            if (s.StandardModel != null)
+            {
+                if (!TryResolveStandardModel(s.StandardModel, out std, out _))
+                    throw new DslFieldException("saddleSupport.standardModel", $"不支持的 JB/T 4712.1 鞍座标准型号：{s.StandardModel}（支持 A/B 型 DN 300~4000，例如 JB/T 4712.1-A1200 或 B1200）。");
+            }
 
-            if (!Fin(dVessel) || dVessel < 400.0 || dVessel > 12000.0)
-                throw new DslFieldException("saddleSupport.vesselOuterDiameterMm", "SaddleSupport 容器外径须在 400~12000 mm 范围内。");
+            if (std == null && (!s.VesselOuterDiameterMm.HasValue || !s.CenterHeightMm.HasValue || !s.SaddleWidthMm.HasValue))
+                throw new DslFieldException("saddleSupport", "未指定 standardModel 时必须显式提供 vesselOuterDiameterMm、centerHeightMm 与 saddleWidthMm。");
+
+            double dVessel = s.VesselOuterDiameterMm ?? std.VesselOuterDiameterMm;
+            double wrapDeg = s.WrapAngleDeg ?? std?.WrapAngleDeg ?? 120.0;
+            double centerH = s.CenterHeightMm ?? std.CenterHeightMm;
+            double saddleW = s.SaddleWidthMm ?? std.SaddleWidthMm;
+            double webT = s.WebThicknessMm ?? std?.WebThicknessMm ?? 12.0;
+            double wearT = s.WearPlateThicknessMm ?? std?.WearPlateThicknessMm ?? 12.0;
+            double baseT = s.BasePlateThicknessMm ?? std?.BasePlateThicknessMm ?? 20.0;
+            int ribCount = s.RibCount ?? std?.RibCount ?? 4;
+            double ribT = s.RibThicknessMm ?? std?.RibThicknessMm ?? 10.0;
+            double boltD = s.AnchorBoltDiameterMm ?? std?.AnchorBoltDiameterMm ?? 24.0;
+            int boltCount = s.AnchorBoltCount ?? std?.AnchorBoltCount ?? 4;
+            double edgeDist = s.AnchorBoltEdgeDistanceMm ?? std?.AnchorBoltEdgeDistanceMm ?? 60.0;
+
+            if (!Fin(dVessel) || dVessel < 300.0 || dVessel > 12000.0)
+                throw new DslFieldException("saddleSupport.vesselOuterDiameterMm", "SaddleSupport 容器外径须在 300~12000 mm 范围内。");
             if (!Fin(wrapDeg) || wrapDeg < 120.0 || wrapDeg > 150.0)
                 throw new DslFieldException("saddleSupport.wrapAngleDeg", "SaddleSupport 包角须满足 JB/T 4712 范围 120~150°。");
             double rv = dVessel * 0.5;
@@ -99,8 +210,8 @@ namespace SteelStructureSuite.Services.Dsl
 
             double wrapRad = wrapDeg * Math.PI / 180.0;
             double halfChord = rOuterArc * Math.Sin(wrapRad * 0.5);
-            double baseL = s.BasePlateLengthMm ?? Math.Round(halfChord * 2.0, 2);
-            double baseW = s.BasePlateWidthMm ?? saddleW;
+            double baseL = s.BasePlateLengthMm ?? std?.BasePlateLengthMm ?? Math.Round(halfChord * 2.0, 2);
+            double baseW = s.BasePlateWidthMm ?? std?.BasePlateWidthMm ?? saddleW;
 
             if (!Fin(baseL) || baseL < halfChord * 1.6 || baseL > dVessel * 1.15)
                 throw new DslFieldException("saddleSupport.basePlateLengthMm", "SaddleSupport 底板长度须与包角弦长匹配。");

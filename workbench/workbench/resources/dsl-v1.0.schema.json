@@ -929,15 +929,12 @@
             "description": "JB/T 4712.1 标准弧顶鞍座（含真实圆柱弧顶垫板、弧顶腹板、竖向加劲肋与底板真实布尔锚栓通孔）",
             "additionalProperties": false,
             "required": [
-              "vesselOuterDiameterMm",
-              "centerHeightMm",
-              "saddleWidthMm",
               "role"
             ],
             "properties": {
               "vesselOuterDiameterMm": {
                 "type": "number",
-                "minimum": 400,
+                "minimum": 300,
                 "maximum": 12000
               },
               "wrapAngleDeg": {
@@ -970,7 +967,7 @@
               },
               "basePlateLengthMm": {
                 "type": "number",
-                "minimum": 300,
+                "minimum": 250,
                 "maximum": 11000
               },
               "basePlateWidthMm": {
@@ -1020,7 +1017,9 @@
                 "default": 60
               },
               "standardModel": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\s*(?:[Jj][Bb]/?[Tt]\\s*4712\\.1\\s*[-_\\s]*)?[ABab]\\s*[-_]?\\s*(?:300|400|500|600|800|1000|1200|1400|1600|1800|2000|2400|2600|2800|3000|3200|3600|4000)\\s*$",
+                "description": "JB/T 4712.1 标准鞍座型号（A 轻型 / B 重型，DN 300~4000，例如 JB/T 4712.1-A1200 或 B1200）"
               },
               "role": {
                 "type": "string",
@@ -1029,7 +1028,21 @@
               "sourceId": {
                 "type": "string"
               }
-            }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "standardModel"
+                ]
+              },
+              {
+                "required": [
+                  "vesselOuterDiameterMm",
+                  "centerHeightMm",
+                  "saddleWidthMm"
+                ]
+              }
+            ]
           },
           "ellipsoidalHead": {
             "type": "object",
@@ -1063,11 +1076,11 @@
               },
               "axis": {
                 "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
                 "items": {
                   "type": "number"
-                },
-                "minItems": 3,
-                "maxItems": 3
+                }
               },
               "role": {
                 "type": "string",
@@ -1104,11 +1117,11 @@
               },
               "axis": {
                 "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
                 "items": {
                   "type": "number"
-                },
-                "minItems": 3,
-                "maxItems": 3
+                }
               },
               "role": {
                 "type": "string",
@@ -1142,11 +1155,11 @@
               },
               "boreAxis": {
                 "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
                 "items": {
                   "type": "number"
-                },
-                "minItems": 3,
-                "maxItems": 3
+                }
               },
               "role": {
                 "type": "string",
@@ -1177,12 +1190,12 @@
               "spanMm": {
                 "type": "number",
                 "minimum": 50,
-                "maximum": 1000000.0
+                "maximum": 1000000
               },
               "deltaZMm": {
                 "type": "number",
-                "minimum": -1000000.0,
-                "maximum": 1000000.0
+                "minimum": -1000000,
+                "maximum": 1000000
               },
               "sectionRollDeg": {
                 "type": "number",
@@ -1241,54 +1254,6 @@
               "startCapMm",
               "endCapMm",
               "role"
-            ],
-            "oneOf": [
-              {
-                "required": [
-                  "points",
-                  "cornerRadiiMm"
-                ],
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "helixRadiusMm"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "helixRiseMm"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "helixSweepDeg"
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "required": [
-                  "helixRadiusMm",
-                  "helixRiseMm",
-                  "helixSweepDeg"
-                ],
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "points"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "cornerRadiiMm"
-                      ]
-                    }
-                  ]
-                }
-              }
             ],
             "properties": {
               "helixRadiusMm": {
@@ -1363,7 +1328,55 @@
                 "type": "string",
                 "minLength": 1
               }
-            }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "points",
+                  "cornerRadiiMm"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "helixRadiusMm"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "helixRiseMm"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "helixSweepDeg"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "helixRadiusMm",
+                  "helixRiseMm",
+                  "helixSweepDeg"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "points"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cornerRadiiMm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           },
           "profileExtrusion": {
             "type": "object",
@@ -1417,7 +1430,7 @@
               "lengthMm": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 1000000.0
+                "maximum": 1000000
               },
               "role": {
                 "type": "string",

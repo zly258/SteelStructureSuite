@@ -93,18 +93,42 @@ def compute_model_connectivity(
             return True
         return False
 
+    def exact_min_gap_bounded(solid_a, solid_b, bg: float, max_bound: float) -> float:
+        """Exact Manifold solid.min_gap using progressive search-bound doubling.
+
+        Manifold's BVH expands its query box by search_length; passing a huge
+        far_search directly disables BVH pruning. Probing from a tight bound and
+        growing exponentially returns the exact same true gap once g < probe.
+        """
+        if max_bound <= 0.0:
+            return 0.0
+        probe = min(max_bound, max(bg + 4.0, float(gap_threshold) * 4.0, 4.0))
+        while True:
+            g = float(solid_a.min_gap(solid_b, probe))
+            if probe >= max_bound or g < probe - 1e-6:
+                return g
+            probe = min(max_bound, probe * 4.0)
+
     search = float(gap_threshold) + 0.001
     contact_pairs = 0
     within_gaps = []
-    for i in range(n):
-        bi = boxes[i]
-        for j in range(i + 1, n):
-            bj = boxes[j]
-            if bbox_gap(bi, bj) > gap_threshold:
+    # Sweep-and-prune along X axis for exact AABB broad-phase pruning
+    order_x = sorted(range(n), key=lambda idx: boxes[idx][0])
+    for pos_a in range(n):
+        ia = order_x[pos_a]
+        ba = boxes[ia]
+        max_x_a = ba[3] + gap_threshold
+        for pos_b in range(pos_a + 1, n):
+            ib = order_x[pos_b]
+            bb = boxes[ib]
+            if bb[0] > max_x_a:
+                break
+            if (max(ba[1], bb[1]) - min(ba[4], bb[4]) > gap_threshold or
+                    max(ba[2], bb[2]) - min(ba[5], bb[5]) > gap_threshold):
                 continue
-            g = float(parts[i].solid.min_gap(parts[j].solid, search))
+            g = float(parts[ia].solid.min_gap(parts[ib].solid, search))
             if g <= gap_threshold:
-                union(i, j)
+                union(ia, ib)
                 contact_pairs += 1
                 within_gaps.append(max(0.0, g))
 
@@ -117,16 +141,20 @@ def compute_model_connectivity(
     comp_issues = []
     main = comps[0]
     for comp in comps[1:]:
+        candidates = [
+            (bbox_gap(boxes[i], boxes[j]), i, j)
+            for i in comp
+            for j in main
+        ]
+        candidates.sort(key=lambda item: (item[0], item[1], item[2]))
         best = None
-        for i in comp:
-            for j in main:
-                bg = bbox_gap(boxes[i], boxes[j])
-                if best is not None and bg >= best[0]:
-                    continue
-                bound = best[0] + 0.001 if best is not None else far_search
-                g = float(parts[i].solid.min_gap(parts[j].solid, bound))
-                if best is None or g < best[0]:
-                    best = (g, i, j)
+        for bg, i, j in candidates:
+            if best is not None and bg >= best[0]:
+                break
+            bound = best[0] + 0.001 if best is not None else far_search
+            g = exact_min_gap_bounded(parts[i].solid, parts[j].solid, bg, bound)
+            if best is None or g < best[0]:
+                best = (g, i, j)
         comp_issues.append({
             "parts": [_part_node_id(parts[i]) for i in comp][:max_report_pairs],
             "part_count": len(comp),
@@ -159,16 +187,20 @@ def compute_model_connectivity(
                     "reason": "missing_node",
                 })
                 continue
+            decl_candidates = [
+                (bbox_gap(boxes[ia], boxes[ib]), ia, ib)
+                for ia in idxs_a
+                for ib in idxs_b
+            ]
+            decl_candidates.sort(key=lambda item: (item[0], item[1], item[2]))
             best_g = None
-            for ia in idxs_a:
-                for ib in idxs_b:
-                    bg = bbox_gap(boxes[ia], boxes[ib])
-                    if best_g is not None and bg >= best_g:
-                        continue
-                    bound = best_g + 0.001 if best_g is not None else far_search
-                    g = float(parts[ia].solid.min_gap(parts[ib].solid, bound))
-                    if best_g is None or g < best_g:
-                        best_g = g
+            for bg, ia, ib in decl_candidates:
+                if best_g is not None and bg >= best_g:
+                    break
+                bound = best_g + 0.001 if best_g is not None else far_search
+                g = exact_min_gap_bounded(parts[ia].solid, parts[ib].solid, bg, bound)
+                if best_g is None or g < best_g:
+                    best_g = g
             if best_g is not None:
                 declared_gaps.append(max(0.0, best_g))
             if best_g is None or best_g > gap_threshold:

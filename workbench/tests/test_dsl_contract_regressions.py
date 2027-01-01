@@ -68,6 +68,28 @@ class SharedContractFixtureTests(unittest.TestCase):
                         "dsl-validation-contract.json").read_text(encoding="utf-8-sig"))
         self.assertEqual(a, b)
 
+    def test_custom_sections_root_field_accepted_in_decode_and_build_file(self):
+        import tempfile
+        doc = json.loads((FIXTURES / "valid_linear_member.dsl.json").read_text(encoding="utf-8-sig"))
+        doc["customSections"] = [
+            {
+                "name": "CUSTOM_BOX_200",
+                "shapeType": "Box",
+                "heightMm": 200.0,
+                "widthMm": 200.0,
+                "webThicknessMm": 10.0,
+                "flangeThicknessMm": 10.0,
+            }
+        ]
+        key, params = dsl.decode(doc)
+        self.assertEqual("LinearSteelMember", key)
+        self.assertEqual("HN200x100x5.5x8", params["ColumnSection"])
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "with_custom_sections.dsl.json"
+            p.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+            model = dsl.build_file(p)
+            self.assertGreaterEqual(len(model.parts), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

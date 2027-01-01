@@ -203,5 +203,53 @@ namespace SteelStructureSuite.Tests
             var wf = DslSchematicWireframe.Build(plan30);
             Assert.NotEmpty(wf.Segments);
         }
+
+        [Fact]
+        public void SaddleSupport_StandardModel_Jbt4712DefaultsOverridesAndInvalidRejection()
+        {
+            string jsonA1200 = WrapDsl(
+                "{\"id\":\"SD_A1200\",\"structureType\":\"SaddleSupport\",\"material\":\"Q345R\"," +
+                "\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0],\"rotationDeg\":0}," +
+                "\"saddleSupport\":{\"standardModel\":\"JB/T 4712.1-A1200\",\"role\":\"saddle_support\"}}");
+            var diagA = new List<DslDiagnostic>();
+            DslStrictFieldValidator.Validate(jsonA1200, diagA);
+            Assert.DoesNotContain(diagA, d => d.Severity == CheckSeverity.Fail);
+            var gateA = DslGeometryGate.DryRun(jsonA1200, out var planA);
+            Assert.True(gateA.CanExecuteGeometry, string.Join("; ", gateA.Diagnostics.Select(d => d.Message)));
+            var opA = Assert.IsType<CreateSaddleSupportOp>(Assert.Single(planA.Operations));
+            Assert.Equal(600.0, opA.VesselRadiusMm, 3);
+            Assert.Equal(180.0, opA.SaddleWidthMm, 3);
+            Assert.Equal(16.0, opA.BasePlateThicknessMm, 3);
+
+            string jsonB1200 = WrapDsl(
+                "{\"id\":\"SD_B1200\",\"structureType\":\"SaddleSupport\",\"material\":\"Q345R\"," +
+                "\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0],\"rotationDeg\":0}," +
+                "\"saddleSupport\":{\"standardModel\":\"B1200\",\"role\":\"saddle_support\"}}");
+            var gateB = DslGeometryGate.DryRun(jsonB1200, out var planB);
+            Assert.True(gateB.CanExecuteGeometry, string.Join("; ", gateB.Diagnostics.Select(d => d.Message)));
+            var opB = Assert.IsType<CreateSaddleSupportOp>(Assert.Single(planB.Operations));
+            Assert.Equal(240.0, opB.SaddleWidthMm, 3);
+            Assert.True(opB.VolumeMm3 > opA.VolumeMm3);
+
+            // 显式字段覆盖标准表默认值
+            string jsonOverride = WrapDsl(
+                "{\"id\":\"SD_OVR\",\"structureType\":\"SaddleSupport\",\"material\":\"Q345R\"," +
+                "\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0],\"rotationDeg\":0}," +
+                "\"saddleSupport\":{\"standardModel\":\"JB/T 4712.1-A1200\",\"centerHeightMm\":950,\"basePlateThicknessMm\":24,\"role\":\"saddle_support\"}}");
+            var gateOvr = DslGeometryGate.DryRun(jsonOverride, out var planOvr);
+            Assert.True(gateOvr.CanExecuteGeometry, string.Join("; ", gateOvr.Diagnostics.Select(d => d.Message)));
+            var opOvr = Assert.IsType<CreateSaddleSupportOp>(Assert.Single(planOvr.Operations));
+            Assert.Equal(950.0, opOvr.CenterHeightMm, 3);
+            Assert.Equal(24.0, opOvr.BasePlateThicknessMm, 3);
+            Assert.Equal(180.0, opOvr.SaddleWidthMm, 3);
+            Assert.True(opOvr.VolumeMm3 > opA.VolumeMm3);
+
+            // 未知标准型号严格拦截
+            string jsonBad = WrapDsl(
+                "{\"id\":\"SD_BAD\",\"structureType\":\"SaddleSupport\",\"material\":\"Q345R\"," +
+                "\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0],\"rotationDeg\":0}," +
+                "\"saddleSupport\":{\"standardModel\":\"JB/T 4712.1-C999\",\"role\":\"saddle_support\"}}");
+            Assert.False(DslGeometryGate.DryRun(jsonBad, out _).CanExecuteGeometry);
+        }
     }
 }

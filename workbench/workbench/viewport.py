@@ -395,6 +395,12 @@ _STREAM_TRIANGLE_THRESHOLD = 200000
 _RASTER_BATCH = 16384
 
 
+_EDGE_COLOR = np.array([38, 47, 55], np.uint8)
+_SMALL_TRI_MAX_PIXELS = 64
+_SMALL_TRI_PIXEL_CHUNK = 262144
+_EDGE_SAMPLE_CHUNK = 1048576
+
+
 def _raster_triangles(rgb,depth,pts,normals,colors,cam,clip):
     if not len(pts):return
     height,width=depth.shape
@@ -409,31 +415,109 @@ def _raster_triangles(rgb,depth,pts,normals,colors,cam,clip):
     y0=np.maximum(0,np.ceil(tri[:,:,1].min(axis=1)-.5).astype(np.int64))
     y1=np.minimum(height-1,np.floor(tri[:,:,1].max(axis=1)-.5).astype(np.int64))
     a,b,c=tri[:,0],tri[:,1],tri[:,2]
-    den=(b[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,1]-c[:,1])
+    dy_bc=b[:,1]-c[:,1];dx_cb=c[:,0]-b[:,0]
+    dy_ca=c[:,1]-a[:,1];dx_ac=a[:,0]-c[:,0]
+    den=dy_bc*dx_ac+dx_cb*(a[:,1]-c[:,1])
     active=np.flatnonzero((x1>=x0)&(y1>=y0)&(abs(den)>1e-12))
+    if not len(active):return
     # Drawing near triangles first reduces unnecessary color writes. The
     # actual depth test, not this order, resolves intersections correctly.
     active=active[np.argsort(-np.max(z[active],axis=1))]
-    for j in active:
-        xs=np.arange(x0[j],x1[j]+1,dtype=float)[None,:]+.5
-        ys=np.arange(y0[j],y1[j]+1,dtype=float)[:,None]+.5
-        w0=((b[j,1]-c[j,1])*(xs-c[j,0])+(c[j,0]-b[j,0])*(ys-c[j,1]))/den[j]
-        w1=((c[j,1]-a[j,1])*(xs-c[j,0])+(a[j,0]-c[j,0])*(ys-c[j,1]))/den[j]
-        w2=1-w0-w1
-        covered=(w0>=-1e-8)&(w1>=-1e-8)&(w2>=-1e-8)
-        if clip:
-            idx,level=clip
-            vv=pts[j,:,idx]
-            covered&=(w0*vv[0]+w1*vv[1]+w2*vv[2]>=level)
-        zz=w0*z[j,0]+w1*z[j,1]+w2*z[j,2]
-        area=depth[y0[j]:y1[j]+1,x0[j]:x1[j]+1]
-        update=covered&(zz>area)
-        if not update.any():continue
-        area[update]=zz[update]
-        color_area=rgb[y0[j]:y1[j]+1,x0[j]:x1[j]+1]
-        for channel in range(3):
-            val=vertex_rgb[j,:,channel]
-            color_area[:,:,channel][update]=np.clip(w0[update]*val[0]+w1[update]*val[1]+w2[update]*val[2],0,255).astype(np.uint8)
+
+    bw=x1[active]-x0[active]+1
+    bh=y1[active]-y0[active]+1
+    bbox_area=bw*bh
+    small_mask=bbox_area<=_SMALL_TRI_MAX_PIXELS
+    small_active=active[small_mask]
+    large_active=active[~small_mask]
+
+    # Batch-rasterize small triangles to eliminate per-triangle Python/NumPy
+    # allocation overhead while preserving exact float64 Z-buffer & tie-breaking.
+    if len(small_active):
+        s_bw=bw[small_mask];s_area=bbox_area[small_mask]
+        cum_area=np.cumsum(s_area)
+        start=0;n_small=len(small_active)
+        while start<n_small:
+            limit=(cum_area[start-1] if start>0 else 0)+_SMALL_TRI_PIXEL_CHUNK
+            end=int(np.searchsorted(cum_area,limit,side="right"))
+            if end<=start:end=start+1
+            batch_idx=small_active[start:end]
+            b_bw=s_bw[start:end];b_area=s_area[start:end]
+            total_px=int(b_area.sum())
+            tri_rep=np.repeat(np.arange(len(batch_idx),dtype=np.int64),b_area)
+            offsets=np.cumsum(b_area)-b_area
+            local=np.arange(total_px,dtype=np.int64)-np.repeat(offsets,b_area)
+            bw_rep=b_bw[tri_rep]
+            ly=local//bw_rep;lx=local-ly*bw_rep
+            px=x0[batch_idx][tri_rep]+lx
+            py=y0[batch_idx][tri_rep]+ly
+            xs=px.astype(np.float64)+.5
+            ys=py.astype(np.float64)+.5
+            g_idx=batch_idx[tri_rep]
+            cx_r=c[g_idx,0];cy_r=c[g_idx,1];den_r=den[g_idx]
+            w0=(dy_bc[g_idx]*(xs-cx_r)+dx_cb[g_idx]*(ys-cy_r))/den_r
+            w1=(dy_ca[g_idx]*(xs-cx_r)+dx_ac[g_idx]*(ys-cy_r))/den_r
+            w2=1.0-w0-w1
+            covered=(w0>=-1e-8)&(w1>=-1e-8)&(w2>=-1e-8)
+            if clip:
+                c_idx,c_level=clip
+                vv=pts[g_idx,:,c_idx]
+                covered&=(w0*vv[:,0]+w1*vv[:,1]+w2*vv[:,2]>=c_level)
+            if covered.any():
+                c_px=px[covered];c_py=py[covered]
+                c_w0=w0[covered];c_w1=w1[covered];c_w2=w2[covered]
+                c_g=g_idx[covered];c_ord=tri_rep[covered]
+                zz=c_w0*z[c_g,0]+c_w1*z[c_g,1]+c_w2*z[c_g,2]
+                upd=zz>depth[c_py,c_px]
+                if upd.any():
+                    u_px=c_px[upd];u_py=c_py[upd];u_zz=zz[upd]
+                    u_w0=c_w0[upd];u_w1=c_w1[upd];u_w2=c_w2[upd]
+                    u_g=c_g[upd];u_ord=c_ord[upd]
+                    flat=u_py*width+u_px
+                    # Resolve per-pixel max depth; on exact depth ties, earliest
+                    # triangle in `active` order wins (matching strict `zz > area`).
+                    order=np.lexsort((-u_ord,u_zz,flat))
+                    flat_s=flat[order]
+                    keep=np.empty(len(flat_s),dtype=bool)
+                    keep[-1]=True
+                    if len(flat_s)>1:
+                        keep[:-1]=flat_s[:-1]!=flat_s[1:]
+                    win=order[keep]
+                    w_px=u_px[win];w_py=u_py[win];w_g=u_g[win]
+                    depth[w_py,w_px]=u_zz[win]
+                    vrgb=vertex_rgb[w_g]
+                    rgb[w_py,w_px]=np.clip(
+                        u_w0[win,None]*vrgb[:,0,:]+u_w1[win,None]*vrgb[:,1,:]+u_w2[win,None]*vrgb[:,2,:],
+                        0,255
+                    ).astype(np.uint8)
+            start=end
+
+    # Rasterize remaining larger triangles using precomputed pixel center tables.
+    if len(large_active):
+        x_centers=np.arange(width,dtype=np.float64)+.5
+        y_centers=np.arange(height,dtype=np.float64)+.5
+        for j in large_active:
+            xs=x_centers[x0[j]:x1[j]+1][None,:]
+            ys=y_centers[y0[j]:y1[j]+1][:,None]
+            dj=den[j]
+            w0=(dy_bc[j]*(xs-c[j,0])+dx_cb[j]*(ys-c[j,1]))/dj
+            w1=(dy_ca[j]*(xs-c[j,0])+dx_ac[j]*(ys-c[j,1]))/dj
+            w2=1.0-w0-w1
+            covered=(w0>=-1e-8)&(w1>=-1e-8)&(w2>=-1e-8)
+            if clip:
+                idx,level=clip
+                vv=pts[j,:,idx]
+                covered&=(w0*vv[0]+w1*vv[1]+w2*vv[2]>=level)
+            zz=w0*z[j,0]+w1*z[j,1]+w2*z[j,2]
+            area=depth[y0[j]:y1[j]+1,x0[j]:x1[j]+1]
+            update=covered&(zz>area)
+            if not update.any():continue
+            area[update]=zz[update]
+            uw0=w0[update][:,None];uw1=w1[update][:,None];uw2=w2[update][:,None]
+            vrgb=vertex_rgb[j]
+            rgb[y0[j]:y1[j]+1,x0[j]:x1[j]+1][update]=np.clip(
+                uw0*vrgb[0]+uw1*vrgb[1]+uw2*vrgb[2],0,255
+            ).astype(np.uint8)
 
 
 def _raster_edges(rgb,depth,edges,cam,clip):
@@ -441,19 +525,47 @@ def _raster_edges(rgb,depth,edges,cam,clip):
     height,width=depth.shape
     projected,ez=_project(edges,cam,width,height)
     epsilon=max(cam.half_depth*1e-7,cam.half_height/max(height,1)*.40,1e-8)
-    for j,(q0,q1) in enumerate(projected):
-        if np.any(np.maximum(q0,q1)<[0,0]) or np.any(np.minimum(q0,q1)>[width,height]):continue
-        count=max(2,min((width+height)*2,int(np.ceil(np.max(abs(q1-q0))*1.5))+1))
-        t=np.linspace(0,1,count)
-        qq=q0[None,:]+t[:,None]*(q1-q0)
-        xx=np.floor(qq[:,0]).astype(int);yy=np.floor(qq[:,1]).astype(int)
-        ze=ez[j,0]+t*(ez[j,1]-ez[j,0])
+    q0=projected[:,0];q1=projected[:,1]
+    visible=(
+        (np.maximum(q0[:,0],q1[:,0])>=0.0)&
+        (np.maximum(q0[:,1],q1[:,1])>=0.0)&
+        (np.minimum(q0[:,0],q1[:,0])<=width)&
+        (np.minimum(q0[:,1],q1[:,1])<=height)
+    )
+    vis_idx=np.flatnonzero(visible)
+    if not len(vis_idx):return
+    q0=q0[vis_idx];q1=q1[vis_idx];ez_v=ez[vis_idx]
+    edges_v=edges[vis_idx] if clip else None
+    max_span=np.max(np.abs(q1-q0),axis=1)
+    counts=np.clip(np.ceil(max_span*1.5).astype(np.int64)+1,2,(width+height)*2)
+    cum_counts=np.cumsum(counts)
+    start=0;n_vis=len(vis_idx)
+    while start<n_vis:
+        limit=(cum_counts[start-1] if start>0 else 0)+_EDGE_SAMPLE_CHUNK
+        end=int(np.searchsorted(cum_counts,limit,side="right"))
+        if end<=start:end=start+1
+        b_counts=counts[start:end]
+        total=int(b_counts.sum())
+        e_rep=np.repeat(np.arange(start,end,dtype=np.int64),b_counts)
+        offsets=np.cumsum(b_counts)-b_counts
+        local_k=np.arange(total,dtype=np.float64)-np.repeat(offsets,b_counts)
+        denom=np.repeat(b_counts-1,b_counts).astype(np.float64)
+        t=local_k/denom
+        qq_x=q0[e_rep,0]+t*(q1[e_rep,0]-q0[e_rep,0])
+        qq_y=q0[e_rep,1]+t*(q1[e_rep,1]-q0[e_rep,1])
+        xx=np.floor(qq_x).astype(np.intp)
+        yy=np.floor(qq_y).astype(np.intp)
+        ze=ez_v[e_rep,0]+t*(ez_v[e_rep,1]-ez_v[e_rep,0])
         good=(xx>=0)&(xx<width)&(yy>=0)&(yy<height)
         if clip:
-            idx,level=clip;good&=(edges[j,0,idx]+t*(edges[j,1,idx]-edges[j,0,idx])>=level)
-        xx,yy,ze=xx[good],yy[good],ze[good]
-        v=ze>=depth[yy,xx]-epsilon
-        rgb[yy[v],xx[v]]=np.array([38,47,55],np.uint8)
+            idx,level=clip
+            good&=(edges_v[e_rep,0,idx]+t*(edges_v[e_rep,1,idx]-edges_v[e_rep,0,idx])>=level)
+        if good.any():
+            xx=xx[good];yy=yy[good];ze=ze[good]
+            v=ze>=depth[yy,xx]-epsilon
+            if v.any():
+                rgb[yy[v],xx[v]]=_EDGE_COLOR
+        start=end
 
 
 def _stream_parts(scene):
@@ -891,10 +1003,22 @@ def _render_offscreen_gl(scene,w,h):
         surface.destroy()
 
 
+_HEADLESS_QAPP = None
+
+
+def _ensure_gui_app():
+    import os
+    global _HEADLESS_QAPP
+    if QGuiApplication.instance() is None:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        _HEADLESS_QAPP = QGuiApplication([])
+
+
 def render_png(model,path,mode="four",size=(1600,1200)):
     """Fixed-resolution orthographic actual mesh PNG; deterministic NumPy
     depth buffer with 2x supersampling preserves feature/silhouette edges.
     """
+    _ensure_gui_app()
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     scene=MeshScene();scene.set_dimensions(*size);scene.set_mode(mode)
     triangle_count=sum(int(p.solid.num_tri()) for p in model.parts)

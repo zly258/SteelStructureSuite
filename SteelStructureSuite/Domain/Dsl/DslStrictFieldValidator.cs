@@ -97,44 +97,6 @@ namespace SteelStructureSuite.Domain.Dsl
             "uRibCutoutKind", "deckPlateThicknessMm", "uRibCutoutRadiusMm", "xBraceCrossingClearanceMm",
             "xBraceCrossingAngleDeg");
         private static readonly AllowedKeys AssemblyGroupKeys = A("groupName", "memberRefs");
-        private static readonly AllowedKeys ProfileExtrusionKeys = A(
-            "profile", "profileBulges", "holes", "trimAgainst", "trimTubeOuterEnvelopeAgainst", "sphereFitAgainst",
-            "clipPlanes", "transverseBores", "axisX", "axisY", "direction", "lengthMm", "role", "sourceId");
-        private static readonly AllowedKeys ProfileRevolutionKeys = A(
-            "profile", "circularTube", "curveSegments", "allowAxisTouch", "helixRiseMm", "axis",
-            "radialDirection", "radiusMm", "sweepDeg", "role", "sourceId");
-        private static readonly AllowedKeys SphericalCapKeys = A(
-            "baseDiameterMm", "riseMm", "wallThicknessMm", "axis", "role");
-        private static readonly AllowedKeys EllipsoidalHeadKeys = A(
-            "outerDiameterMm", "riseMm", "wallThicknessMm", "straightFlangeMm", "axis", "role", "sourceId");
-        private static readonly AllowedKeys SphericalJointKeys = A(
-            "outerDiameterMm", "wallThicknessMm", "boreDiameterMm", "boreAxis", "role", "sourceId");
-        private static readonly AllowedKeys WeldedGratingKeys = A(
-            "role", "lengthMm", "widthMm", "bearingDepthMm", "bearingThicknessMm", "bearingPitchMm",
-            "crossbarShape", "crossbarDiameterMm", "crossbarDepthMm", "crossbarThicknessMm", "crossbarPitchMm",
-            "bandThicknessMm", "noseProjectionMm", "noseThicknessMm", "bearingCount", "crossbarCount");
-        private static readonly AllowedKeys CircularTubePathKeys = A(
-            "axisX", "axisY", "points", "cornerRadiiMm", "helixRadiusMm", "helixRiseMm", "helixSweepDeg",
-            "outerDiameterMm", "wallThicknessMm", "startCapMm", "endCapMm", "role");
-        private static readonly AllowedKeys ClippedSteelStockKeys = A(
-            "section", "spanMm", "deltaZMm", "sectionRollDeg", "memberMachining", "clipPlanes", "role");
-        private static readonly AllowedKeys TankShellKeys = A(
-            "diameterMm", "diameterReference", "totalHeightMm", "courseThicknessesMm", "courseHeightsMm", "role", "sourceId");
-        private static readonly AllowedKeys TankSpiralStairKeys = A(
-            "tankDiameterMm", "totalHeightMm", "startAngleDeg", "clockwise", "slopeDeg", "stairWidthMm",
-            "innerClearanceMm", "stepRiseMm", "treadThicknessMm", "stringerHeightMm", "stringerThicknessMm",
-            "handrailHeightMm", "railDiameterMm", "postSpacingMm", "bracketSpacingMm", "bracketThicknessMm",
-            "bracketDepthMm", "role", "sourceId");
-        private static readonly AllowedKeys TankRoofPlatformKeys = A(
-            "tankDiameterMm", "elevationMm", "innerRadiusMm", "outerRadiusMm", "startAngleDeg", "sweepAngleDeg",
-            "deckThicknessMm", "radialBeamHeightMm", "radialBeamWidthMm", "radialBeamCount", "ringBeamHeightMm",
-            "ringBeamWidthMm", "supportHeightMm", "supportSizeMm", "handrailHeightMm", "postSpacingMm",
-            "railDiameterMm", "role", "sourceId");
-        private static readonly AllowedKeys SaddleSupportKeys = A(
-            "vesselOuterDiameterMm", "wrapAngleDeg", "centerHeightMm", "saddleWidthMm", "webThicknessMm",
-            "wearPlateThicknessMm", "basePlateLengthMm", "basePlateWidthMm", "basePlateThicknessMm",
-            "ribCount", "ribThicknessMm", "anchorBoltDiameterMm", "anchorBoltCount", "anchorBoltSpacingYmm",
-            "anchorBoltEdgeDistanceMm", "standardModel", "role", "sourceId");
         private static readonly AllowedKeys PlaneKeys = A("point", "normal");
         private static readonly AllowedKeys BoreKeys = A(
             "center", "axis", "diameterMm", "depthMm", "expectedRemovedVolumeMm3");
@@ -142,20 +104,11 @@ namespace SteelStructureSuite.Domain.Dsl
             "type", "start", "end", "mid", "center", "semiAxisR", "semiAxisZ",
             "startAngleDeg", "endAngleDeg", "points");
 
-        private static readonly Dictionary<string, string> ExplicitTypeProperty = new Dictionary<string, string>(StringComparer.Ordinal)
+        private static readonly Dictionary<string, AllowedKeys> NestedScopeKeys = new Dictionary<string, AllowedKeys>(StringComparer.Ordinal)
         {
-            { "ProfileExtrusion", "profileExtrusion" },
-            { "ProfileRevolution", "profileRevolution" },
-            { "SphericalCap", "sphericalCap" },
-            { "EllipsoidalHead", "ellipsoidalHead" },
-            { "SphericalJoint", "sphericalJoint" },
-            { "WeldedGratingPanel", "weldedGratingPanel" },
-            { "CircularTubePath", "circularTubePath" },
-            { "ClippedSteelStock", "clippedSteelStock" },
-            { "TankShell", "tankShell" },
-            { "TankSpiralStair", "tankSpiralStair" },
-            { "TankRoofPlatform", "tankRoofPlatform" },
-            { "SaddleSupport", "saddleSupport" }
+            { "clipPlane", PlaneKeys },
+            { "transverseBore", BoreKeys },
+            { "curveSegment", CurveSegmentKeys }
         };
 
         /// <summary>校验原始 JSON 键名白名单；成功无诊断返回，否则追加 DSL-SCHEMA-001 / DSL-FIELD-DUP。</summary>
@@ -223,60 +176,47 @@ namespace SteelStructureSuite.Domain.Dsl
         /// <summary>供能力导出器生成 dsl-validation-contract.json：按作用域导出全部严格键白名单。</summary>
         public static Dictionary<string, List<string>> BuildAllowedKeyMap()
         {
-            var map = new Dictionary<string, AllowedKeys>(StringComparer.Ordinal)
-            {
-                { "root", RootKeys },
-                { "validationPolicy", PolicyKeys },
-                { "metadataUnits", UnitsKeys },
-                { "axisGrid", AxisGridKeys },
-                { "axisGridXAxis", AxisXKeys },
-                { "axisGridYAxis", AxisYKeys },
-                { "gridModeling", GridModelingKeys },
-                { "gridModelingOptions", GridModelingOptionKeys },
-                { "structure", StructureKeys },
-                { "placement", PlacementKeys },
-                { "geometry", GeometryKeys },
-                { "sections", SectionsKeys },
-                { "customSection", CustomSectionKeys },
-                { "options", OptionKeys },
-                { "engineering", EngineeringKeys },
-                { "pattern", PatternKeys },
-                { "hostConstraint", HostConstraintKeys },
-                { "connection", ConnectionKeys },
-                { "connectionFrame", ConnectionFrameKeys },
-                { "connectionMembers", ConnectionMembersKeys },
-                { "connectionLoads", ConnectionLoadsKeys },
-                { "connectionDetailing", ConnectionDetailingKeys },
-                { "assemblyGroup", AssemblyGroupKeys },
-                { "profileExtrusion", ProfileExtrusionKeys },
-                { "profileRevolution", ProfileRevolutionKeys },
-                { "sphericalCap", SphericalCapKeys },
-                { "ellipsoidalHead", EllipsoidalHeadKeys },
-                { "sphericalJoint", SphericalJointKeys },
-                { "weldedGratingPanel", WeldedGratingKeys },
-                { "circularTubePath", CircularTubePathKeys },
-                { "clippedSteelStock", ClippedSteelStockKeys },
-                { "tankShell", TankShellKeys },
-                { "tankSpiralStair", TankSpiralStairKeys },
-                { "tankRoofPlatform", TankRoofPlatformKeys },
-                { "saddleSupport", SaddleSupportKeys },
-                { "clipPlane", PlaneKeys },
-                { "transverseBore", BoreKeys },
-                { "curveSegment", CurveSegmentKeys }
-            };
             var result = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-            foreach (var pair in map)
+            void AddScope(string name, IEnumerable<string> keys)
             {
-                var keys = pair.Value.Keys.ToList();
-                keys.Sort(StringComparer.Ordinal);
-                result[pair.Key] = keys;
+                var list = keys.ToList();
+                list.Sort(StringComparer.Ordinal);
+                result[name] = list;
             }
+            AddScope("root", RootKeys.Keys);
+            AddScope("validationPolicy", PolicyKeys.Keys);
+            AddScope("metadataUnits", UnitsKeys.Keys);
+            AddScope("axisGrid", AxisGridKeys.Keys);
+            AddScope("axisGridXAxis", AxisXKeys.Keys);
+            AddScope("axisGridYAxis", AxisYKeys.Keys);
+            AddScope("gridModeling", GridModelingKeys.Keys);
+            AddScope("gridModelingOptions", GridModelingOptionKeys.Keys);
+            AddScope("structure", StructureKeys.Keys);
+            AddScope("placement", PlacementKeys.Keys);
+            AddScope("geometry", GeometryKeys.Keys);
+            AddScope("sections", SectionsKeys.Keys);
+            AddScope("customSection", CustomSectionKeys.Keys);
+            AddScope("options", OptionKeys.Keys);
+            AddScope("engineering", EngineeringKeys.Keys);
+            AddScope("pattern", PatternKeys.Keys);
+            AddScope("hostConstraint", HostConstraintKeys.Keys);
+            AddScope("connection", ConnectionKeys.Keys);
+            AddScope("connectionFrame", ConnectionFrameKeys.Keys);
+            AddScope("connectionMembers", ConnectionMembersKeys.Keys);
+            AddScope("connectionLoads", ConnectionLoadsKeys.Keys);
+            AddScope("connectionDetailing", ConnectionDetailingKeys.Keys);
+            AddScope("assemblyGroup", AssemblyGroupKeys.Keys);
+            foreach (var prim in DslExplicitPrimitiveRegistry.All)
+                AddScope(prim.PropertyName, prim.Fields.Select(f => f.Name));
+            AddScope("clipPlane", PlaneKeys.Keys);
+            AddScope("transverseBore", BoreKeys.Keys);
+            AddScope("curveSegment", CurveSegmentKeys.Keys);
             return result;
         }
 
         /// <summary>供契约导出：显式几何类型与其专属字段的映射。</summary>
         public static Dictionary<string, string> BuildExplicitTypePropertyMap()
-            => new Dictionary<string, string>(ExplicitTypeProperty, StringComparer.Ordinal);
+            => DslExplicitPrimitiveRegistry.BuildExplicitTypePropertyMap();
 
         private static void ValidateStructure(XmlElement el, string path, List<DslDiagnostic> diagnostics)
         {
@@ -292,7 +232,7 @@ namespace SteelStructureSuite.Domain.Dsl
                     Message = "禁止使用 decomposeToMembers=true：几何/工作台入口不执行自动拆分，请改为显式独立构件节点。"
                 });
             }
-            ExplicitTypeProperty.TryGetValue(stype, out string explicitKey);
+            DslExplicitPrimitiveRegistry.TryGetByStructureType(stype, out var explicitDescriptor);
             // 统一白名单：允许空 geometry/sections/options/engineering 以保持水合往返无损；
             // 显式几何与原生字段的混用由语义/几何门禁继续严格拦截。
             CheckObject(el, StructureKeys, path, diagnostics, null);
@@ -304,43 +244,21 @@ namespace SteelStructureSuite.Domain.Dsl
             CheckObject(Child(el, "engineering"), EngineeringKeys, path + ".engineering", diagnostics, null);
             CheckObject(Child(el, "pattern"), PatternKeys, path + ".pattern", diagnostics, null);
             CheckObject(Child(el, "hostConstraint"), HostConstraintKeys, path + ".hostConstraint", diagnostics, null);
-            ValidateExplicitBody(el, stype, explicitKey, path, diagnostics);
+            ValidateExplicitBody(el, explicitDescriptor, path, diagnostics);
         }
 
-        private static void ValidateExplicitBody(XmlElement el, string stype, string explicitKey, string path, List<DslDiagnostic> diagnostics)
+        private static void ValidateExplicitBody(XmlElement el, DslExplicitPrimitiveRegistry.ExplicitPrimitiveDescriptor descriptor, string path, List<DslDiagnostic> diagnostics)
         {
-            if (string.IsNullOrEmpty(explicitKey)) return;
-            var spec = Child(el, explicitKey);
+            if (descriptor == null) return;
+            var spec = Child(el, descriptor.PropertyName);
             if (spec == null) return;
-            string spath = path + "." + explicitKey;
-            if (stype == "ProfileExtrusion")
+            string spath = path + "." + descriptor.PropertyName;
+            CheckObject(spec, null, spath, diagnostics, descriptor.FieldNameSet);
+            foreach (var nested in descriptor.NestedArrays)
             {
-                CheckObject(spec, ProfileExtrusionKeys, spath, diagnostics, null);
-                foreach (var plane in ObjectArray(spec, "clipPlanes"))
-                    CheckObject(plane.Item1, PlaneKeys, spath + ".clipPlanes[" + plane.Item2 + "]", diagnostics, null);
-                foreach (var bore in ObjectArray(spec, "transverseBores"))
-                    CheckObject(bore.Item1, BoreKeys, spath + ".transverseBores[" + bore.Item2 + "]", diagnostics, null);
-            }
-            else if (stype == "ProfileRevolution")
-            {
-                CheckObject(spec, ProfileRevolutionKeys, spath, diagnostics, null);
-                foreach (var seg in ObjectArray(spec, "curveSegments"))
-                    CheckObject(seg.Item1, CurveSegmentKeys, spath + ".curveSegments[" + seg.Item2 + "]", diagnostics, null);
-            }
-            else if (stype == "SphericalCap") CheckObject(spec, SphericalCapKeys, spath, diagnostics, null);
-            else if (stype == "EllipsoidalHead") CheckObject(spec, EllipsoidalHeadKeys, spath, diagnostics, null);
-            else if (stype == "SphericalJoint") CheckObject(spec, SphericalJointKeys, spath, diagnostics, null);
-            else if (stype == "WeldedGratingPanel") CheckObject(spec, WeldedGratingKeys, spath, diagnostics, null);
-            else if (stype == "CircularTubePath") CheckObject(spec, CircularTubePathKeys, spath, diagnostics, null);
-            else if (stype == "TankShell") CheckObject(spec, TankShellKeys, spath, diagnostics, null);
-            else if (stype == "TankSpiralStair") CheckObject(spec, TankSpiralStairKeys, spath, diagnostics, null);
-            else if (stype == "TankRoofPlatform") CheckObject(spec, TankRoofPlatformKeys, spath, diagnostics, null);
-            else if (stype == "SaddleSupport") CheckObject(spec, SaddleSupportKeys, spath, diagnostics, null);
-            else if (stype == "ClippedSteelStock")
-            {
-                CheckObject(spec, ClippedSteelStockKeys, spath, diagnostics, null);
-                foreach (var plane in ObjectArray(spec, "clipPlanes"))
-                    CheckObject(plane.Item1, PlaneKeys, spath + ".clipPlanes[" + plane.Item2 + "]", diagnostics, null);
+                if (!NestedScopeKeys.TryGetValue(nested.ScopeName, out var nestedAllowed)) continue;
+                foreach (var item in ObjectArray(spec, nested.ArrayField))
+                    CheckObject(item.Item1, nestedAllowed, spath + "." + nested.ArrayField + "[" + item.Item2 + "]", diagnostics, null);
             }
         }
 

@@ -203,6 +203,182 @@ namespace SteelStructureSuite.Services.Interaction
                 AddJigRing(c + axis * z0, axis, Math.Max(50.0, rOut), 0, sweep, 16);
                 if (Math.Abs(z1 - z0) > 1.0)
                     AddJigRing(c + axis * z1, axis, Math.Max(50.0, rOut), 0, sweep, 16);
+                return;
+            }
+
+            if (op is CreateTankShellOp ts && ts.Source?.TankShell != null)
+            {
+                if (_localSegments.Count >= 800) return;
+                Point3d c = ToPt(ts.Source.Placement?.Origin);
+                if (ts.Courses != null && ts.Courses.Count > 0)
+                {
+                    var first = ts.Courses[0];
+                    var last = ts.Courses[ts.Courses.Count - 1];
+                    AddJigRing(c, Vector3d.ZAxis, Math.Max(50.0, first.OuterRadiusMm), first.ZBottomMm, Math.PI * 2.0, 16);
+                    int step = Math.Max(1, ts.Courses.Count / 6);
+                    for (int i = 0; i < ts.Courses.Count; i++)
+                    {
+                        if (i != ts.Courses.Count - 1 && (i + 1) % step != 0) continue;
+                        var course = ts.Courses[i];
+                        AddJigRing(c, Vector3d.ZAxis, Math.Max(50.0, course.OuterRadiusMm), course.ZTopMm, Math.PI * 2.0, 16);
+                    }
+                    double rRef = Math.Max(50.0, ts.MaxOuterRadiusMm);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        double ang = k * Math.PI * 0.5;
+                        Vector3d radial = new Vector3d(Math.Cos(ang) * rRef, Math.Sin(ang) * rRef, 0.0);
+                        _localSegments.Add(Tuple.Create(
+                            c + radial + Vector3d.ZAxis * first.ZBottomMm,
+                            c + radial + Vector3d.ZAxis * last.ZTopMm));
+                    }
+                }
+                else
+                {
+                    double rRef = Math.Max(50.0, ts.MaxOuterRadiusMm);
+                    AddJigRing(c, Vector3d.ZAxis, rRef, 0.0, Math.PI * 2.0, 16);
+                    if (ts.TotalHeightMm > 1.0)
+                        AddJigRing(c, Vector3d.ZAxis, rRef, ts.TotalHeightMm, Math.PI * 2.0, 16);
+                }
+                return;
+            }
+
+            if (op is CreateTankSpiralStairOp ss && ss.Source?.TankSpiralStair != null)
+            {
+                if (_localSegments.Count >= 800) return;
+                Point3d c = ToPt(ss.Source.Placement?.Origin);
+                double totalH = Math.Max(10.0, ss.Source.TankSpiralStair.TotalHeightMm);
+                double rIn = Math.Max(50.0, ss.InnerRadiusMm);
+                double rOut = Math.Max(rIn + 10.0, ss.OuterRadiusMm);
+                double a0 = ss.StartAngleRad;
+                double sweep = ss.SweepAngleRad * (ss.DirectionSign >= 0 ? 1.0 : -1.0);
+                int segs = 24;
+                Point3d prevIn = c + new Vector3d(rIn * Math.Cos(a0), rIn * Math.Sin(a0), 0.0);
+                Point3d prevOut = c + new Vector3d(rOut * Math.Cos(a0), rOut * Math.Sin(a0), 0.0);
+                _localSegments.Add(Tuple.Create(prevIn, prevOut));
+                for (int i = 1; i <= segs; i++)
+                {
+                    double frac = (double)i / segs;
+                    double ang = a0 + sweep * frac;
+                    double z = totalH * frac;
+                    Point3d curIn = c + new Vector3d(rIn * Math.Cos(ang), rIn * Math.Sin(ang), z);
+                    Point3d curOut = c + new Vector3d(rOut * Math.Cos(ang), rOut * Math.Sin(ang), z);
+                    _localSegments.Add(Tuple.Create(prevIn, curIn));
+                    _localSegments.Add(Tuple.Create(prevOut, curOut));
+                    if (i % 4 == 0 || i == segs)
+                        _localSegments.Add(Tuple.Create(curIn, curOut));
+                    prevIn = curIn;
+                    prevOut = curOut;
+                }
+                double aEnd = a0 + sweep;
+                _localSegments.Add(Tuple.Create(
+                    c + new Vector3d(rOut * Math.Cos(a0), rOut * Math.Sin(a0), 0.0),
+                    c + new Vector3d(rOut * Math.Cos(a0), rOut * Math.Sin(a0), totalH)));
+                _localSegments.Add(Tuple.Create(
+                    c + new Vector3d(rOut * Math.Cos(aEnd), rOut * Math.Sin(aEnd), 0.0),
+                    c + new Vector3d(rOut * Math.Cos(aEnd), rOut * Math.Sin(aEnd), totalH)));
+                return;
+            }
+
+            if (op is CreateTankRoofPlatformOp rp && rp.Source?.TankRoofPlatform != null)
+            {
+                if (_localSegments.Count >= 800) return;
+                Point3d c = ToPt(rp.Source.Placement?.Origin);
+                double z = rp.ElevationMm;
+                double rIn = Math.Max(0.0, rp.InnerRadiusMm);
+                double rOut = Math.Max(rIn + 50.0, rp.OuterRadiusMm);
+                double a0 = rp.StartAngleRad;
+                double sweep = rp.IsFullRing ? Math.PI * 2.0 : rp.SweepAngleRad;
+                int segs = 16;
+                AddJigPlanarArc(c, z, rOut, a0, sweep, segs);
+                if (rIn > 1.0)
+                    AddJigPlanarArc(c, z, rIn, a0, sweep, segs);
+                if (!rp.IsFullRing)
+                {
+                    double a1 = a0 + sweep;
+                    _localSegments.Add(Tuple.Create(
+                        c + new Vector3d(rIn * Math.Cos(a0), rIn * Math.Sin(a0), z),
+                        c + new Vector3d(rOut * Math.Cos(a0), rOut * Math.Sin(a0), z)));
+                    _localSegments.Add(Tuple.Create(
+                        c + new Vector3d(rIn * Math.Cos(a1), rIn * Math.Sin(a1), z),
+                        c + new Vector3d(rOut * Math.Cos(a1), rOut * Math.Sin(a1), z)));
+                }
+                if (Math.Abs(z) > 1.0)
+                {
+                    int legs = rp.IsFullRing ? 4 : 2;
+                    for (int k = 0; k < legs; k++)
+                    {
+                        double ang = rp.IsFullRing ? (a0 + k * Math.PI * 0.5) : (k == 0 ? a0 : a0 + sweep);
+                        Vector3d radial = new Vector3d(rOut * Math.Cos(ang), rOut * Math.Sin(ang), 0.0);
+                        _localSegments.Add(Tuple.Create(c + radial, c + radial + Vector3d.ZAxis * z));
+                    }
+                }
+                return;
+            }
+
+            if (op is CreateSaddleSupportOp sd && sd.Source?.SaddleSupport != null)
+            {
+                if (_localSegments.Count >= 800) return;
+                Point3d c = ToPt(sd.Source.Placement?.Origin);
+                double halfX = Math.Max(10.0, sd.BasePlateWidthMm) * 0.5;
+                double halfY = Math.Max(10.0, sd.BasePlateLengthMm) * 0.5;
+                double saddleHalfX = Math.Max(10.0, sd.SaddleWidthMm) * 0.5;
+                double rv = Math.Max(50.0, sd.VesselRadiusMm);
+                double centerH = Math.Max(rv + 10.0, sd.CenterHeightMm);
+                double halfWrap = Math.Max(0.1, sd.WrapAngleRad * 0.5);
+
+                // Baseplate rectangle at z = 0
+                Point3d b0 = c + new Vector3d(-halfX, -halfY, 0.0);
+                Point3d b1 = c + new Vector3d(halfX, -halfY, 0.0);
+                Point3d b2 = c + new Vector3d(halfX, halfY, 0.0);
+                Point3d b3 = c + new Vector3d(-halfX, halfY, 0.0);
+                _localSegments.Add(Tuple.Create(b0, b1));
+                _localSegments.Add(Tuple.Create(b1, b2));
+                _localSegments.Add(Tuple.Create(b2, b3));
+                _localSegments.Add(Tuple.Create(b3, b0));
+
+                // Cradle arc lines at x = -saddleHalfX and x = +saddleHalfX
+                int arcSegs = 12;
+                Point3d prevNeg = Point3d.Origin, prevPos = Point3d.Origin;
+                Point3d firstNeg = Point3d.Origin, firstPos = Point3d.Origin;
+                for (int i = 0; i <= arcSegs; i++)
+                {
+                    double phi = -halfWrap + (2.0 * halfWrap * i / arcSegs);
+                    double y = rv * Math.Sin(phi);
+                    double z = centerH - rv * Math.Cos(phi);
+                    Point3d pNeg = c + new Vector3d(-saddleHalfX, y, z);
+                    Point3d pPos = c + new Vector3d(saddleHalfX, y, z);
+                    if (i == 0)
+                    {
+                        firstNeg = pNeg;
+                        firstPos = pPos;
+                    }
+                    else
+                    {
+                        _localSegments.Add(Tuple.Create(prevNeg, pNeg));
+                        _localSegments.Add(Tuple.Create(prevPos, pPos));
+                    }
+                    prevNeg = pNeg;
+                    prevPos = pPos;
+                }
+                _localSegments.Add(Tuple.Create(firstNeg, firstPos));
+                _localSegments.Add(Tuple.Create(prevNeg, prevPos));
+                _localSegments.Add(Tuple.Create(b0, firstNeg));
+                _localSegments.Add(Tuple.Create(b1, firstPos));
+                _localSegments.Add(Tuple.Create(b2, prevPos));
+                _localSegments.Add(Tuple.Create(b3, prevNeg));
+            }
+        }
+
+        private void AddJigPlanarArc(Point3d center, double zOffset, double radius, double startRad, double sweepRad, int segs)
+        {
+            if (radius < 1.0 || segs < 2) return;
+            Point3d prev = center + new Vector3d(radius * Math.Cos(startRad), radius * Math.Sin(startRad), zOffset);
+            for (int i = 1; i <= segs; i++)
+            {
+                double ang = startRad + sweepRad * i / segs;
+                Point3d cur = center + new Vector3d(radius * Math.Cos(ang), radius * Math.Sin(ang), zOffset);
+                _localSegments.Add(Tuple.Create(prev, cur));
+                prev = cur;
             }
         }
 

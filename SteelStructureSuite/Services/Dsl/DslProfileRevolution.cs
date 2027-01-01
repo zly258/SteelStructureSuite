@@ -242,29 +242,94 @@ namespace SteelStructureSuite.Services.Dsl
             var bounds=new[]{new double[3],new double[3]};
             var boundPts = hasCurve ? sampledPts : (s.Profile != null ? s.Profile.Select(v => new[] { v[0], v[1] }).ToList() : null);
             double rise = isHelix ? s.HelixRiseMm.Value : 0.0;
-            for(int k=0;k<3;k++)
+            double vol;
+            if (isHelix)
             {
-                double u=s.RadialDirection[k],v=tangent[k],phase=Math.Atan2(v,u);
-                var candidates=new List<double>{lo,hi};
-                for(int i=-3;i<=3;i++){double q=phase+i*Math.PI;if(q>lo&&q<hi)candidates.Add(q);}
-                var projections=candidates.Select(a=>u*Math.Cos(a)+v*Math.Sin(a)).ToArray();
-                double l=projections.Min(),h=projections.Max();
-                double rLo = Math.Min(0.0, rise * s.Axis[k]);
-                double rHi = Math.Max(0.0, rise * s.Axis[k]);
-                if(s.CircularTube!=null)
+                double helixLen = Math.Sqrt(Math.Pow(s.RadiusMm * Math.Abs(sweep), 2) + rise * rise);
+                double cosP = (s.RadiusMm * Math.Abs(sweep)) / helixLen;
+                double sinP = (sweep >= 0 ? 1.0 : -1.0) * (rise / helixLen);
+                vol = area * helixLen + (s.RadiusMm * sweep * sweep / helixLen) * moment;
+                if (s.CircularTube != null)
                 {
-                    bounds[0][k]=p.Origin[k]+s.RadiusMm*l-tubeRadius*Math.Sqrt(l*l+s.Axis[k]*s.Axis[k])+rLo;
-                    bounds[1][k]=p.Origin[k]+s.RadiusMm*h+tubeRadius*Math.Sqrt(h*h+s.Axis[k]*s.Axis[k])+rHi;
+                    int nb = Math.Max(360, (int)Math.Ceiling(Math.Abs(s.SweepDeg) * 2.0));
+                    for (int k = 0; k < 3; k++) { bounds[0][k] = double.PositiveInfinity; bounds[1][k] = double.NegativeInfinity; }
+                    for (int j = 0; j <= nb; j++)
+                    {
+                        double frac = (double)j / nb;
+                        double th = sweep * frac;
+                        double ct = Math.Cos(th), st = Math.Sin(th);
+                        for (int k = 0; k < 3; k++)
+                        {
+                            double er = ct * s.RadialDirection[k] + st * tangent[k];
+                            double et = -st * s.RadialDirection[k] + ct * tangent[k];
+                            double ck = p.Origin[k] + s.RadiusMm * er + rise * frac * s.Axis[k];
+                            double tk = (s.RadiusMm * sweep / helixLen) * et + (rise / helixLen) * s.Axis[k];
+                            double radProj = tubeRadius * Math.Sqrt(Math.Max(0.0, 1.0 - tk * tk));
+                            if (ck - radProj < bounds[0][k]) bounds[0][k] = ck - radProj;
+                            if (ck + radProj > bounds[1][k]) bounds[1][k] = ck + radProj;
+                        }
+                    }
                 }
                 else
                 {
-                    bounds[0][k]=boundPts.Min(a=>p.Origin[k]+(s.RadiusMm+a[0])*l+a[1]*s.Axis[k])+rLo;
-                    bounds[1][k]=boundPts.Max(a=>p.Origin[k]+(s.RadiusMm+a[0])*h+a[1]*s.Axis[k])+rHi;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double u = s.RadialDirection[k], v = tangent[k], w = s.Axis[k];
+                        double C = (rise / sweep) * w;
+                        double loK = double.PositiveInfinity, hiK = double.NegativeInfinity;
+                        foreach (var a in boundPts)
+                        {
+                            double A = (s.RadiusMm + a[0]) * u - a[1] * sinP * v;
+                            double B = (s.RadiusMm + a[0]) * v + a[1] * sinP * u;
+                            double D = a[1] * cosP * w;
+                            double M = Math.Sqrt(A * A + B * B);
+                            var qs = new List<double> { lo, hi };
+                            if (M > 1e-12 && Math.Abs(C) <= M)
+                            {
+                                double phi = Math.Atan2(B, A);
+                                double beta = Math.Asin(Math.Max(-1.0, Math.Min(1.0, C / M)));
+                                for (int m = -5; m <= 5; m++)
+                                {
+                                    double q1 = phi + beta + 2.0 * Math.PI * m;
+                                    if (q1 > lo && q1 < hi) qs.Add(q1);
+                                    double q2 = phi + (Math.PI - beta) + 2.0 * Math.PI * m;
+                                    if (q2 > lo && q2 < hi) qs.Add(q2);
+                                }
+                            }
+                            foreach (double q in qs)
+                            {
+                                double val = p.Origin[k] + A * Math.Cos(q) + B * Math.Sin(q) + C * q + D;
+                                if (val < loK) loK = val;
+                                if (val > hiK) hiK = val;
+                            }
+                        }
+                        bounds[0][k] = loK;
+                        bounds[1][k] = hiK;
+                    }
                 }
             }
-            double vol = isHelix
-                ? area * Math.Sqrt(Math.Pow(s.RadiusMm * Math.Abs(sweep), 2) + rise * rise)
-                : Math.Abs(sweep) * (area * s.RadiusMm + moment);
+            else
+            {
+                for(int k=0;k<3;k++)
+                {
+                    double u=s.RadialDirection[k],v=tangent[k],phase=Math.Atan2(v,u);
+                    var candidates=new List<double>{lo,hi};
+                    for(int i=-3;i<=3;i++){double q=phase+i*Math.PI;if(q>lo&&q<hi)candidates.Add(q);}
+                    var projections=candidates.Select(a=>u*Math.Cos(a)+v*Math.Sin(a)).ToArray();
+                    double l=projections.Min(),h=projections.Max();
+                    if(s.CircularTube!=null)
+                    {
+                        bounds[0][k]=p.Origin[k]+s.RadiusMm*l-tubeRadius*Math.Sqrt(l*l+s.Axis[k]*s.Axis[k]);
+                        bounds[1][k]=p.Origin[k]+s.RadiusMm*h+tubeRadius*Math.Sqrt(h*h+s.Axis[k]*s.Axis[k]);
+                    }
+                    else
+                    {
+                        bounds[0][k]=boundPts.Min(a=>p.Origin[k]+(s.RadiusMm+a[0])*l+a[1]*s.Axis[k]);
+                        bounds[1][k]=boundPts.Max(a=>p.Origin[k]+(s.RadiusMm+a[0])*h+a[1]*s.Axis[k]);
+                    }
+                }
+                vol = Math.Abs(sweep) * (area * s.RadiusMm + moment);
+            }
             return new CreateProfileRevolutionOp{OpId="OP-REVOLVE-"+node.Id,SourceNodeId=node.Id,Source=node,
                 Bounds=bounds,VolumeMm3=vol,IsCurvedProfile=hasCurve,TouchesRevolutionAxis=touchesAxis,IsHelicalSweep=isHelix};
         }

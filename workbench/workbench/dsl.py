@@ -103,7 +103,7 @@ def supports_file_type(k):
     return k in e.catalog() and (k == "PipeCryogenicInsulatedSupport" or is_extended(k) and (k in e.EXTENDED or k in nd.DIRECT) or not is_extended(k) and e.is_supported(k))
 
 def decode(doc):
-    _keys(doc,["$schema","dslVersion","minSuiteVersion","metadata","validationPolicy","axisGrids","gridModelings","structures","connections","assemblyGroups"],"DSL")
+    _keys(doc,["$schema","dslVersion","minSuiteVersion","metadata","validationPolicy","customSections","axisGrids","gridModelings","structures","connections","assemblyGroups"],"DSL")
     if doc.get("dslVersion")!="1.0.0":raise ValueError("仅支持 SteelStructureDSL 1.0.0")
     units=doc.get("metadata",{}).get("units",{})
     for k,v in {"length":"mm","angle":"deg","force":"kN","moment":"kN*m"}.items():
@@ -490,11 +490,42 @@ def _path_plate(raw,th,h):
             u=y-x;v=z-x;return u[0]*v[1]-u[1]*v[0]
         if cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0:return 0
         return min(dist(a,c,d),dist(b,c,d),dist(c,a,b),dist(d,a,b))
-    n=len(footprint)
-    for i in range(n):
-        for j in range(i+2,n):
-            if i==0 and j==n-1:continue
-            if sd(footprint[i],footprint[(i+1)%n],footprint[j],footprint[(j+1)%n])<=1e-8:raise ValueError("弯板轮廓自交")
+    def _pt_seg_dist_vec(px,py,ax,ay,bx,by):
+        dx=bx-ax;dy=by-ay
+        len2=dx*dx+dy*dy
+        safe=np.where(len2<1e-20,1.0,len2)
+        u=np.where(len2<1e-20,0.0,np.clip(((px-ax)*dx+(py-ay)*dy)/safe,0.0,1.0))
+        return np.hypot(px-ax-u*dx,py-ay-u*dy)
+    pts_arr=np.asarray(footprint,dtype=np.float64)
+    n=len(pts_arr)
+    if n>=4:
+        seg_a=pts_arr
+        seg_b=np.roll(pts_arr,-1,axis=0)
+        min_x=np.minimum(seg_a[:,0],seg_b[:,0]);max_x=np.maximum(seg_a[:,0],seg_b[:,0])
+        min_y=np.minimum(seg_a[:,1],seg_b[:,1]);max_y=np.maximum(seg_a[:,1],seg_b[:,1])
+        eps=1e-8
+        chunk=256
+        for i0 in range(0,n-2,chunk):
+            i1=min(i0+chunk,n-2)
+            ii=np.arange(i0,i1)[:,None]
+            jj=np.arange(i0+2,n)[None,:]
+            mask=(jj>=ii+2)&~((ii==0)&(jj==n-1))
+            mask&=(max_x[i0:i1,None]+eps>=min_x[None,i0+2:])&(max_x[None,i0+2:]+eps>=min_x[i0:i1,None])
+            mask&=(max_y[i0:i1,None]+eps>=min_y[None,i0+2:])&(max_y[None,i0+2:]+eps>=min_y[i0:i1,None])
+            ri,rj=np.nonzero(mask)
+            if not len(ri):continue
+            ci=ri+i0;cj=rj+(i0+2)
+            ax,ay=seg_a[ci,0],seg_a[ci,1];bx,by=seg_b[ci,0],seg_b[ci,1]
+            cx,cy=seg_a[cj,0],seg_a[cj,1];dx,dy=seg_b[cj,0],seg_b[cj,1]
+            abx,aby=bx-ax,by-ay;cdx,cdy=dx-cx,dy-cy
+            c1=abx*(cy-ay)-aby*(cx-ax);c2=abx*(dy-ay)-aby*(dx-ax)
+            c3=cdx*(ay-cy)-cdy*(ax-cx);c4=cdx*(by-cy)-cdy*(bx-cx)
+            if np.any((c1*c2<0.0)&(c3*c4<0.0)):raise ValueError("弯板轮廓自交")
+            dmin=np.minimum(
+                np.minimum(_pt_seg_dist_vec(ax,ay,cx,cy,dx,dy),_pt_seg_dist_vec(bx,by,cx,cy,dx,dy)),
+                np.minimum(_pt_seg_dist_vec(cx,cy,ax,ay,bx,by),_pt_seg_dist_vec(dx,dy,ax,ay,bx,by)),
+            )
+            if np.any(dmin<=eps):raise ValueError("弯板轮廓自交")
     solid=checked(poly(footprint).extrude(h),"弯板")
     faces=[]
     if "|" in raw:

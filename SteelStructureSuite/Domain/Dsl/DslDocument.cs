@@ -1189,7 +1189,7 @@ namespace SteelStructureSuite.Domain.Dsl
 #if NET8_0_OR_GREATER
         [JsonPropertyName("vesselOuterDiameterMm")]
 #endif
-        public double VesselOuterDiameterMm { get; set; }
+        public double? VesselOuterDiameterMm { get; set; }
         [DataMember(Name = "wrapAngleDeg", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("wrapAngleDeg")]
@@ -1199,12 +1199,12 @@ namespace SteelStructureSuite.Domain.Dsl
 #if NET8_0_OR_GREATER
         [JsonPropertyName("centerHeightMm")]
 #endif
-        public double CenterHeightMm { get; set; }
+        public double? CenterHeightMm { get; set; }
         [DataMember(Name = "saddleWidthMm", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("saddleWidthMm")]
 #endif
-        public double SaddleWidthMm { get; set; }
+        public double? SaddleWidthMm { get; set; }
         [DataMember(Name = "webThicknessMm", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("webThicknessMm")]

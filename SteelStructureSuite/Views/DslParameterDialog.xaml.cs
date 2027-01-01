@@ -546,6 +546,10 @@ namespace SteelStructureSuite.Views
                 else if (op is CreateCircularTubePathOp ct) { b = ct.Bounds; vol = ct.VolumeMm3; }
                 else if (op is CreateClippedSteelStockOp cs) { vol = cs.BeforeClipVolumeMm3; }
                 else if (op is CreateWeldedGratingOp wg) { b = wg.Bounds; vol = wg.VolumeMm3; }
+                else if (op is CreateTankShellOp ts) { b = ts.Bounds; vol = ts.VolumeMm3; }
+                else if (op is CreateTankSpiralStairOp ss) { b = ss.Bounds; vol = ss.VolumeMm3; }
+                else if (op is CreateTankRoofPlatformOp rp) { b = rp.Bounds; vol = rp.VolumeMm3; }
+                else if (op is CreateSaddleSupportOp sd) { b = sd.Bounds; vol = sd.VolumeMm3; }
 
                 if (vol > 0 && !double.IsNaN(vol) && !double.IsInfinity(vol))
                     totalSolidMm3 += vol;

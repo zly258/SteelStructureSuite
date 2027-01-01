@@ -58,6 +58,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
 
             var seenGridIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var seenConnectionGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenStructureIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var handleToNodeId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var pendingConnections = new List<Tuple<string, StoredConnectionRecord>>();
             var bolts=new Dictionary<string,List<ThroughBoltStored>>();
@@ -117,13 +118,25 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         continue;
                     }
 
-                    // 3. 尝试读取参数化钢结构构件（SteelDataStorage）
+                    // 3. 尝试读取显式几何原语（12 类 Dsl*Cad XRecord）
+                    if (TryReadExplicitStructure(tr, ent, out DslStructureSpec explicitSpec) && explicitSpec != null)
+                    {
+                        string nodeId = AllocateStructureNodeId(explicitSpec.Id, explicitSpec.Tag, seenStructureIds, ref structureSeq);
+                        explicitSpec.Id = nodeId;
+
+                        string handleHex = ent.Handle.ToString().ToUpperInvariant();
+                        handleToNodeId[handleHex] = nodeId;
+
+                        doc.Metadata.Description = DslGeometryGate.Notice + "; selection contains geometry-only source entities; review actual loads separately.";
+                        doc.Structures.Add(explicitSpec);
+                        res.ExportedStructureCount++;
+                        continue;
+                    }
+
+                    // 4. 尝试读取参数化钢结构构件（SteelDataStorage）
                     if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams sp) && sp != null)
                     {
-                        string nodeId = !string.IsNullOrWhiteSpace(sp.Tag)
-                            ? $"{sp.Tag.Trim()}-{structureSeq:D2}"
-                            : $"ST-EXP-{structureSeq:D2}";
-                        structureSeq++;
+                        string nodeId = AllocateStructureNodeId(null, sp.Tag, seenStructureIds, ref structureSeq);
 
                         string handleHex = ent.Handle.ToString().ToUpperInvariant();
                         handleToNodeId[handleHex] = nodeId;
@@ -217,6 +230,48 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     DslThroughBoltCad.VerifyReadBack(db,plan.Operations.OfType<CreateThroughBoltOp>().Single(op=>op.SourceNodeId==records[0].Spec.Id),records);
             }
             return res;
+        }
+
+        private static string AllocateStructureNodeId(
+            string preferredId,
+            string tag,
+            HashSet<string> seenStructureIds,
+            ref int structureSeq)
+        {
+            if (!string.IsNullOrWhiteSpace(preferredId))
+            {
+                string trimmed = preferredId.Trim();
+                if (seenStructureIds.Add(trimmed))
+                    return trimmed;
+            }
+
+            while (true)
+            {
+                string candidate = !string.IsNullOrWhiteSpace(tag)
+                    ? $"{tag.Trim()}-{structureSeq:D2}"
+                    : $"ST-EXP-{structureSeq:D2}";
+                structureSeq++;
+                if (seenStructureIds.Add(candidate))
+                    return candidate;
+            }
+        }
+
+        private static bool TryReadExplicitStructure(Transaction tr, Entity ent, out DslStructureSpec spec)
+        {
+            if (DslProfileExtrusionCad.TryRead(tr, ent, out spec)) return true;
+            if (DslProfileRevolutionCad.TryRead(tr, ent, out spec)) return true;
+            if (DslSphericalJointCad.TryRead(tr, ent, out spec)) return true;
+            if (DslSphericalCapCad.TryRead(tr, ent, out spec)) return true;
+            if (DslEllipsoidalHeadCad.TryRead(tr, ent, out spec)) return true;
+            if (DslWeldedGratingCad.TryRead(tr, ent, out spec)) return true;
+            if (DslCircularTubePathCad.TryRead(tr, ent, out spec)) return true;
+            if (DslClippedSteelStockCad.TryRead(tr, ent, out spec)) return true;
+            if (DslTankShellCad.TryRead(tr, ent, out spec)) return true;
+            if (DslTankSpiralStairCad.TryRead(tr, ent, out spec)) return true;
+            if (DslTankRoofPlatformCad.TryRead(tr, ent, out spec)) return true;
+            if (DslSaddleSupportCad.TryRead(tr, ent, out spec)) return true;
+            spec = null;
+            return false;
         }
 
         private static DslStructureSpec MapSteelParamsToDslStructure(string nodeId, SteelStructureParams sp)

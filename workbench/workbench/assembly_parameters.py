@@ -90,12 +90,12 @@ def _explicit_slot(node,target):
             if ridx is not None:return spec["cornerRadiiMm"],int(ridx)
             return spec,field
         except (KeyError,IndexError) as exc:raise ValueError("binding requires existing path coordinate") from exc
-    m=re.fullmatch(r"(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])",target or "")
+    m=re.fullmatch(r"(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|helixRiseMm|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])",target or "")
     if not m:raise ValueError("unsupported target")
     kind,field,row,col=m.groups();extrusion=kind=="profileExtrusion"
     if node["structureType"]!=("ProfileExtrusion" if extrusion else "ProfileRevolution"):raise ValueError("source type mismatch")
     spec=node[kind]
-    if extrusion and field=="lengthMm" or not extrusion and field in ("radiusMm","sweepDeg"):return spec,field
+    if extrusion and field=="lengthMm" or not extrusion and field in ("radiusMm","sweepDeg","helixRiseMm"):return spec,field
     if not extrusion and field.startswith("circularTube."):return spec["circularTube"],field.split(".")[1]
     if row is not None:
         holes=field.startswith("holes[");r=int(row);c=int(col)

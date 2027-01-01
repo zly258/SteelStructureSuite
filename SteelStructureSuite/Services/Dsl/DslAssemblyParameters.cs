@@ -278,13 +278,13 @@ namespace SteelStructureSuite.Services.Dsl
                 if(t.Groups[4].Success)return Elements(Child(ts,"cornerRadiiMm")).ElementAtOrDefault(int.Parse(t.Groups[4].Value,Inv));
                 return Child(ts,t.Groups[1].Value);
             }
-            var m=Regex.Match(target??"",@"^(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])$");
+            var m=Regex.Match(target??"",@"^(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|helixRiseMm|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])$");
             if(!m.Success)throw Bad("unsupported target "+target);
             string kind=m.Groups[1].Value,field=m.Groups[2].Value;
             bool extrusion=kind=="profileExtrusion";
             if(Child(node,"structureType")?.InnerText!=(extrusion?DslProfileExtrusion.Type:DslProfileRevolution.Type))throw Bad("explicit binding must match source type");
             var spec=Child(node,kind);
-            if(field=="lengthMm"&&extrusion||!extrusion&&(field=="radiusMm"||field=="sweepDeg"))return Child(spec,field);
+            if(field=="lengthMm"&&extrusion||!extrusion&&(field=="radiusMm"||field=="sweepDeg"||field=="helixRiseMm"))return Child(spec,field);
             if(!extrusion&&field.StartsWith("circularTube.",StringComparison.Ordinal))return Child(Child(spec,"circularTube"),field.Substring(13));
             if(m.Groups[3].Success)
             {

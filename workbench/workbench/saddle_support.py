@@ -9,6 +9,7 @@ Parity with C# Services/Dsl/DslSaddleSupport.cs + Cad/DslSaddleSupportCad.cs.
 from __future__ import annotations
 
 import math
+import re
 import numpy as np
 from manifold3d import Manifold
 from .geometry import Model, Part, checked, poly, transformed
@@ -38,6 +39,62 @@ ALLOWED_SPEC_KEYS = frozenset({
 })
 
 
+
+_STANDARD_MODEL_RE = re.compile(r"^(?:JB/?T\s*4712\.1\s*[-_\s]*)?([AB])\s*[-_]?\s*(\d{3,4})$", re.IGNORECASE)
+
+JB_T_4712_1_TABLE = {
+    "A300": {"vesselOuterDiameterMm": 325.0, "wrapAngleDeg": 120.0, "centerHeightMm": 365.0, "saddleWidthMm": 120.0, "webThicknessMm": 6.0, "wearPlateThicknessMm": 6.0, "basePlateLengthMm": 280.0, "basePlateWidthMm": 120.0, "basePlateThicknessMm": 10.0, "ribCount": 2, "ribThicknessMm": 6.0, "anchorBoltDiameterMm": 18.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 45.0},
+    "A400": {"vesselOuterDiameterMm": 426.0, "wrapAngleDeg": 120.0, "centerHeightMm": 415.0, "saddleWidthMm": 120.0, "webThicknessMm": 6.0, "wearPlateThicknessMm": 6.0, "basePlateLengthMm": 370.0, "basePlateWidthMm": 120.0, "basePlateThicknessMm": 10.0, "ribCount": 2, "ribThicknessMm": 6.0, "anchorBoltDiameterMm": 18.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 50.0},
+    "A500": {"vesselOuterDiameterMm": 529.0, "wrapAngleDeg": 120.0, "centerHeightMm": 465.0, "saddleWidthMm": 120.0, "webThicknessMm": 6.0, "wearPlateThicknessMm": 6.0, "basePlateLengthMm": 450.0, "basePlateWidthMm": 120.0, "basePlateThicknessMm": 10.0, "ribCount": 2, "ribThicknessMm": 6.0, "anchorBoltDiameterMm": 18.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 50.0},
+    "A600": {"vesselOuterDiameterMm": 600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 500.0, "saddleWidthMm": 140.0, "webThicknessMm": 6.0, "wearPlateThicknessMm": 6.0, "basePlateLengthMm": 520.0, "basePlateWidthMm": 140.0, "basePlateThicknessMm": 12.0, "ribCount": 2, "ribThicknessMm": 6.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A800": {"vesselOuterDiameterMm": 800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 600.0, "saddleWidthMm": 160.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 690.0, "basePlateWidthMm": 160.0, "basePlateThicknessMm": 14.0, "ribCount": 3, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A1000": {"vesselOuterDiameterMm": 1000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 700.0, "saddleWidthMm": 180.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 870.0, "basePlateWidthMm": 180.0, "basePlateThicknessMm": 14.0, "ribCount": 3, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A1200": {"vesselOuterDiameterMm": 1200.0, "wrapAngleDeg": 120.0, "centerHeightMm": 800.0, "saddleWidthMm": 180.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 1040.0, "basePlateWidthMm": 180.0, "basePlateThicknessMm": 16.0, "ribCount": 3, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A1400": {"vesselOuterDiameterMm": 1400.0, "wrapAngleDeg": 120.0, "centerHeightMm": 900.0, "saddleWidthMm": 200.0, "webThicknessMm": 10.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 1210.0, "basePlateWidthMm": 200.0, "basePlateThicknessMm": 16.0, "ribCount": 3, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A1600": {"vesselOuterDiameterMm": 1600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1000.0, "saddleWidthMm": 200.0, "webThicknessMm": 10.0, "wearPlateThicknessMm": 10.0, "basePlateLengthMm": 1390.0, "basePlateWidthMm": 200.0, "basePlateThicknessMm": 16.0, "ribCount": 4, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A1800": {"vesselOuterDiameterMm": 1800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1100.0, "saddleWidthMm": 220.0, "webThicknessMm": 10.0, "wearPlateThicknessMm": 10.0, "basePlateLengthMm": 1560.0, "basePlateWidthMm": 220.0, "basePlateThicknessMm": 18.0, "ribCount": 4, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "A2000": {"vesselOuterDiameterMm": 2000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1200.0, "saddleWidthMm": 240.0, "webThicknessMm": 12.0, "wearPlateThicknessMm": 10.0, "basePlateLengthMm": 1730.0, "basePlateWidthMm": 240.0, "basePlateThicknessMm": 18.0, "ribCount": 4, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "A2400": {"vesselOuterDiameterMm": 2400.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1450.0, "saddleWidthMm": 260.0, "webThicknessMm": 12.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 2080.0, "basePlateWidthMm": 260.0, "basePlateThicknessMm": 20.0, "ribCount": 5, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "A2600": {"vesselOuterDiameterMm": 2600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1550.0, "saddleWidthMm": 260.0, "webThicknessMm": 12.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 2250.0, "basePlateWidthMm": 260.0, "basePlateThicknessMm": 20.0, "ribCount": 5, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "A2800": {"vesselOuterDiameterMm": 2800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1650.0, "saddleWidthMm": 280.0, "webThicknessMm": 14.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 2420.0, "basePlateWidthMm": 280.0, "basePlateThicknessMm": 22.0, "ribCount": 5, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "A3000": {"vesselOuterDiameterMm": 3000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1800.0, "saddleWidthMm": 300.0, "webThicknessMm": 14.0, "wearPlateThicknessMm": 14.0, "basePlateLengthMm": 2600.0, "basePlateWidthMm": 300.0, "basePlateThicknessMm": 22.0, "ribCount": 6, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 80.0},
+    "A3200": {"vesselOuterDiameterMm": 3200.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1900.0, "saddleWidthMm": 300.0, "webThicknessMm": 14.0, "wearPlateThicknessMm": 14.0, "basePlateLengthMm": 2770.0, "basePlateWidthMm": 300.0, "basePlateThicknessMm": 24.0, "ribCount": 6, "ribThicknessMm": 14.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 80.0},
+    "A3600": {"vesselOuterDiameterMm": 3600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 2100.0, "saddleWidthMm": 320.0, "webThicknessMm": 16.0, "wearPlateThicknessMm": 16.0, "basePlateLengthMm": 3120.0, "basePlateWidthMm": 320.0, "basePlateThicknessMm": 24.0, "ribCount": 7, "ribThicknessMm": 14.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 80.0},
+    "A4000": {"vesselOuterDiameterMm": 4000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 2350.0, "saddleWidthMm": 360.0, "webThicknessMm": 16.0, "wearPlateThicknessMm": 16.0, "basePlateLengthMm": 3460.0, "basePlateWidthMm": 360.0, "basePlateThicknessMm": 26.0, "ribCount": 7, "ribThicknessMm": 16.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 90.0},
+    "B300": {"vesselOuterDiameterMm": 325.0, "wrapAngleDeg": 120.0, "centerHeightMm": 365.0, "saddleWidthMm": 160.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 280.0, "basePlateWidthMm": 160.0, "basePlateThicknessMm": 12.0, "ribCount": 2, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 45.0},
+    "B400": {"vesselOuterDiameterMm": 426.0, "wrapAngleDeg": 120.0, "centerHeightMm": 415.0, "saddleWidthMm": 160.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 370.0, "basePlateWidthMm": 160.0, "basePlateThicknessMm": 12.0, "ribCount": 2, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 50.0},
+    "B500": {"vesselOuterDiameterMm": 529.0, "wrapAngleDeg": 120.0, "centerHeightMm": 465.0, "saddleWidthMm": 160.0, "webThicknessMm": 8.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 460.0, "basePlateWidthMm": 160.0, "basePlateThicknessMm": 14.0, "ribCount": 2, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 23.0, "anchorBoltCount": 2, "anchorBoltEdgeDistanceMm": 50.0},
+    "B600": {"vesselOuterDiameterMm": 600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 500.0, "saddleWidthMm": 180.0, "webThicknessMm": 10.0, "wearPlateThicknessMm": 8.0, "basePlateLengthMm": 520.0, "basePlateWidthMm": 180.0, "basePlateThicknessMm": 14.0, "ribCount": 3, "ribThicknessMm": 8.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "B800": {"vesselOuterDiameterMm": 800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 600.0, "saddleWidthMm": 200.0, "webThicknessMm": 10.0, "wearPlateThicknessMm": 10.0, "basePlateLengthMm": 700.0, "basePlateWidthMm": 200.0, "basePlateThicknessMm": 16.0, "ribCount": 3, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "B1000": {"vesselOuterDiameterMm": 1000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 700.0, "saddleWidthMm": 220.0, "webThicknessMm": 12.0, "wearPlateThicknessMm": 10.0, "basePlateLengthMm": 870.0, "basePlateWidthMm": 220.0, "basePlateThicknessMm": 18.0, "ribCount": 4, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 27.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 60.0},
+    "B1200": {"vesselOuterDiameterMm": 1200.0, "wrapAngleDeg": 120.0, "centerHeightMm": 800.0, "saddleWidthMm": 240.0, "webThicknessMm": 12.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 1040.0, "basePlateWidthMm": 240.0, "basePlateThicknessMm": 20.0, "ribCount": 4, "ribThicknessMm": 10.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "B1400": {"vesselOuterDiameterMm": 1400.0, "wrapAngleDeg": 120.0, "centerHeightMm": 900.0, "saddleWidthMm": 260.0, "webThicknessMm": 14.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 1220.0, "basePlateWidthMm": 260.0, "basePlateThicknessMm": 20.0, "ribCount": 4, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "B1600": {"vesselOuterDiameterMm": 1600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1000.0, "saddleWidthMm": 280.0, "webThicknessMm": 14.0, "wearPlateThicknessMm": 12.0, "basePlateLengthMm": 1390.0, "basePlateWidthMm": 280.0, "basePlateThicknessMm": 22.0, "ribCount": 5, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "B1800": {"vesselOuterDiameterMm": 1800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1100.0, "saddleWidthMm": 300.0, "webThicknessMm": 16.0, "wearPlateThicknessMm": 14.0, "basePlateLengthMm": 1560.0, "basePlateWidthMm": 300.0, "basePlateThicknessMm": 22.0, "ribCount": 5, "ribThicknessMm": 12.0, "anchorBoltDiameterMm": 33.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 70.0},
+    "B2000": {"vesselOuterDiameterMm": 2000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1250.0, "saddleWidthMm": 320.0, "webThicknessMm": 16.0, "wearPlateThicknessMm": 14.0, "basePlateLengthMm": 1740.0, "basePlateWidthMm": 320.0, "basePlateThicknessMm": 24.0, "ribCount": 5, "ribThicknessMm": 14.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 80.0},
+    "B2400": {"vesselOuterDiameterMm": 2400.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1500.0, "saddleWidthMm": 340.0, "webThicknessMm": 18.0, "wearPlateThicknessMm": 16.0, "basePlateLengthMm": 2080.0, "basePlateWidthMm": 340.0, "basePlateThicknessMm": 26.0, "ribCount": 6, "ribThicknessMm": 14.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 80.0},
+    "B2600": {"vesselOuterDiameterMm": 2600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1600.0, "saddleWidthMm": 360.0, "webThicknessMm": 18.0, "wearPlateThicknessMm": 16.0, "basePlateLengthMm": 2260.0, "basePlateWidthMm": 360.0, "basePlateThicknessMm": 26.0, "ribCount": 6, "ribThicknessMm": 16.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 4, "anchorBoltEdgeDistanceMm": 80.0},
+    "B2800": {"vesselOuterDiameterMm": 2800.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1700.0, "saddleWidthMm": 380.0, "webThicknessMm": 20.0, "wearPlateThicknessMm": 16.0, "basePlateLengthMm": 2430.0, "basePlateWidthMm": 380.0, "basePlateThicknessMm": 28.0, "ribCount": 7, "ribThicknessMm": 16.0, "anchorBoltDiameterMm": 40.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 80.0},
+    "B3000": {"vesselOuterDiameterMm": 3000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1850.0, "saddleWidthMm": 400.0, "webThicknessMm": 20.0, "wearPlateThicknessMm": 18.0, "basePlateLengthMm": 2600.0, "basePlateWidthMm": 400.0, "basePlateThicknessMm": 30.0, "ribCount": 7, "ribThicknessMm": 16.0, "anchorBoltDiameterMm": 46.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 90.0},
+    "B3200": {"vesselOuterDiameterMm": 3200.0, "wrapAngleDeg": 120.0, "centerHeightMm": 1950.0, "saddleWidthMm": 400.0, "webThicknessMm": 20.0, "wearPlateThicknessMm": 18.0, "basePlateLengthMm": 2780.0, "basePlateWidthMm": 400.0, "basePlateThicknessMm": 30.0, "ribCount": 7, "ribThicknessMm": 18.0, "anchorBoltDiameterMm": 46.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 90.0},
+    "B3600": {"vesselOuterDiameterMm": 3600.0, "wrapAngleDeg": 120.0, "centerHeightMm": 2150.0, "saddleWidthMm": 420.0, "webThicknessMm": 22.0, "wearPlateThicknessMm": 20.0, "basePlateLengthMm": 3120.0, "basePlateWidthMm": 420.0, "basePlateThicknessMm": 32.0, "ribCount": 8, "ribThicknessMm": 18.0, "anchorBoltDiameterMm": 46.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 90.0},
+    "B4000": {"vesselOuterDiameterMm": 4000.0, "wrapAngleDeg": 120.0, "centerHeightMm": 2400.0, "saddleWidthMm": 460.0, "webThicknessMm": 24.0, "wearPlateThicknessMm": 20.0, "basePlateLengthMm": 3470.0, "basePlateWidthMm": 460.0, "basePlateThicknessMm": 34.0, "ribCount": 8, "ribThicknessMm": 20.0, "anchorBoltDiameterMm": 46.0, "anchorBoltCount": 6, "anchorBoltEdgeDistanceMm": 100.0},
+}
+
+
+def resolve_standard_model(model: str):
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError(f"Invalid or unsupported saddleSupport.standardModel: {model!r}")
+    m = _STANDARD_MODEL_RE.match(model.strip())
+    if not m:
+        raise ValueError(f"Invalid or unsupported saddleSupport.standardModel: {model!r}")
+    key = m.group(1).upper() + m.group(2)
+    row = JB_T_4712_1_TABLE.get(key)
+    if row is None:
+        raise ValueError(f"Unsupported JB/T 4712.1 saddleSupport.standardModel: {model!r}")
+    return row
+
+
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -51,34 +108,45 @@ def validate(node):
     s = node.get("saddleSupport", {})
     if p.get("mode") != "world" or p.get("rotationDeg", 0) != 0 or set(p) - {"mode", "origin", "rotationDeg"}:
         raise ValueError("SaddleSupport requires explicit world placement with rotationDeg=0")
-    req = {"vesselOuterDiameterMm", "centerHeightMm", "saddleWidthMm", "role"}
-    if not isinstance(s, dict) or not req.issubset(s) or set(s) - ALLOWED_SPEC_KEYS:
+    if not isinstance(s, dict) or "role" not in s or set(s) - ALLOWED_SPEC_KEYS:
         raise ValueError("SaddleSupport missing required fields or contains unknown keys")
     if "sourceId" in s and not isinstance(s["sourceId"], str):
         raise ValueError("Invalid saddleSupport.sourceId")
-    if "standardModel" in s and not isinstance(s["standardModel"], str):
-        raise ValueError("Invalid saddleSupport.standardModel")
+    std = None
+    if "standardModel" in s and s["standardModel"] is not None:
+        if not isinstance(s["standardModel"], str):
+            raise ValueError("Invalid saddleSupport.standardModel")
+        std = resolve_standard_model(s["standardModel"])
+    if std is None and not {"vesselOuterDiameterMm", "centerHeightMm", "saddleWidthMm"}.issubset(s):
+        raise ValueError("SaddleSupport requires standardModel or explicit vesselOuterDiameterMm, centerHeightMm, saddleWidthMm")
     if not isinstance(node.get("material"), str) or not node["material"].strip():
         raise ValueError("Explicit material required")
     if not isinstance(s.get("role"), str) or not s["role"].strip():
         raise ValueError("Explicit role required")
 
-    o = _vec(p.get("origin"), 3, 1e8)
-    d_vessel = s["vesselOuterDiameterMm"]
-    wrap_deg = s.get("wrapAngleDeg", 120.0)
-    center_h = s["centerHeightMm"]
-    saddle_w = s["saddleWidthMm"]
-    web_t = s.get("webThicknessMm", 12.0)
-    wear_t = s.get("wearPlateThicknessMm", 12.0)
-    base_t = s.get("basePlateThicknessMm", 20.0)
-    rib_count = s.get("ribCount", 4)
-    rib_t = s.get("ribThicknessMm", 10.0)
-    bolt_d = s.get("anchorBoltDiameterMm", 24.0)
-    bolt_count = s.get("anchorBoltCount", 4)
-    edge_dist = s.get("anchorBoltEdgeDistanceMm", 60.0)
+    def _pick(key, fallback=None):
+        if key in s and s[key] is not None:
+            return s[key]
+        if std is not None and key in std:
+            return std[key]
+        return fallback
 
-    if not _num(d_vessel) or not (400.0 <= d_vessel <= 12000.0):
-        raise ValueError("saddleSupport.vesselOuterDiameterMm out of range [400, 12000]")
+    o = _vec(p.get("origin"), 3, 1e8)
+    d_vessel = _pick("vesselOuterDiameterMm")
+    wrap_deg = _pick("wrapAngleDeg", 120.0)
+    center_h = _pick("centerHeightMm")
+    saddle_w = _pick("saddleWidthMm")
+    web_t = _pick("webThicknessMm", 12.0)
+    wear_t = _pick("wearPlateThicknessMm", 12.0)
+    base_t = _pick("basePlateThicknessMm", 20.0)
+    rib_count = _pick("ribCount", 4)
+    rib_t = _pick("ribThicknessMm", 10.0)
+    bolt_d = _pick("anchorBoltDiameterMm", 24.0)
+    bolt_count = _pick("anchorBoltCount", 4)
+    edge_dist = _pick("anchorBoltEdgeDistanceMm", 60.0)
+
+    if not _num(d_vessel) or not (300.0 <= d_vessel <= 12000.0):
+        raise ValueError("saddleSupport.vesselOuterDiameterMm out of range [300, 12000]")
     if not _num(wrap_deg) or not (120.0 <= wrap_deg <= 150.0):
         raise ValueError("saddleSupport.wrapAngleDeg must be in JB/T 4712 range [120, 150]")
     if not _num(wear_t) or not (6.0 <= wear_t <= 40.0):
@@ -96,8 +164,8 @@ def validate(node):
 
     wrap_rad = math.radians(wrap_deg)
     half_chord = r_outer * math.sin(wrap_rad * 0.5)
-    base_l = s.get("basePlateLengthMm", round(half_chord * 2.0, 2))
-    base_w = s.get("basePlateWidthMm", saddle_w)
+    base_l = _pick("basePlateLengthMm", round(half_chord * 2.0, 2))
+    base_w = _pick("basePlateWidthMm", saddle_w)
 
     if not _num(base_l) or not (half_chord * 1.6 <= base_l <= d_vessel * 1.15):
         raise ValueError("saddleSupport.basePlateLengthMm incompatible with wrap chord")

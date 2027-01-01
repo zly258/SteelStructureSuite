@@ -280,5 +280,95 @@ class EquipmentPrimitivesTests(unittest.TestCase):
             self.assertGreater(png_path.stat().st_size, 1000)
 
 
+    def test_saddle_support_standard_model_jbt4712_defaults_overrides_and_parity(self):
+        from workbench.saddle_support import JB_T_4712_1_TABLE
+        import re
+
+        # Type A light vs Type B heavy defaults (omitting vesselOuterDiameterMm/centerHeightMm/saddleWidthMm)
+        node_a = {
+            "id": "SD_A1200",
+            "structureType": "SaddleSupport",
+            "placement": {"mode": "world", "origin": [0, 0, 0], "rotationDeg": 0},
+            "material": "Q345R",
+            "saddleSupport": {"standardModel": "JB/T 4712.1-A1200", "role": "saddle_support"},
+        }
+        node_b = {
+            "id": "SD_B1200",
+            "structureType": "SaddleSupport",
+            "placement": {"mode": "world", "origin": [0, 0, 0], "rotationDeg": 0},
+            "material": "Q345R",
+            "saddleSupport": {"standardModel": "b1200", "role": "saddle_support"},
+        }
+        ma = self._build_doc(_wrap_doc(node_a))
+        mb = self._build_doc(_wrap_doc(node_b))
+        self._assert_connected_zero_interference(ma)
+        self._assert_connected_zero_interference(mb)
+        self.assertEqual(ma.params["VesselRadiusMm"], 600.0)
+        self.assertEqual(ma.params["SaddleWidthMm"], 180.0)
+        self.assertEqual(mb.params["SaddleWidthMm"], 240.0)
+        self.assertGreater(mb.params["Volume"], ma.params["Volume"])
+
+        # Smallest DN300 (case/space tolerant)
+        node_a300 = {
+            "id": "SD_A300",
+            "structureType": "SaddleSupport",
+            "placement": {"mode": "world", "origin": [0, 0, 0], "rotationDeg": 0},
+            "material": "Q345R",
+            "saddleSupport": {"standardModel": "  jb/t 4712.1 - a 300 ", "role": "saddle_support"},
+        }
+        m300 = self._build_doc(_wrap_doc(node_a300))
+        self._assert_connected_zero_interference(m300)
+        self.assertEqual(m300.params["VesselRadiusMm"], 162.5)
+
+        # Explicit field override takes precedence over standardModel default
+        node_ovr = {
+            "id": "SD_OVR",
+            "structureType": "SaddleSupport",
+            "placement": {"mode": "world", "origin": [0, 0, 0], "rotationDeg": 0},
+            "material": "Q345R",
+            "saddleSupport": {
+                "standardModel": "JB/T 4712.1-A1200",
+                "centerHeightMm": 950,
+                "basePlateThicknessMm": 24,
+                "role": "saddle_support",
+            },
+        }
+        m_ovr = self._build_doc(_wrap_doc(node_ovr))
+        self._assert_connected_zero_interference(m_ovr)
+        self.assertEqual(m_ovr.params["CenterHeightMm"], 950.0)
+        self.assertEqual(m_ovr.params["BasePlateThicknessMm"], 24.0)
+        self.assertEqual(m_ovr.params["SaddleWidthMm"], 180.0)
+        self.assertGreater(m_ovr.params["Volume"], ma.params["Volume"])
+
+        # Unknown / invalid standardModel strictly rejected
+        for bad in ("JB/T 4712.1-C1200", "A999", "A5000", "INVALID", ""):
+            bad_node = {
+                "id": "SD_BAD",
+                "structureType": "SaddleSupport",
+                "placement": {"mode": "world", "origin": [0, 0, 0], "rotationDeg": 0},
+                "material": "Q345R",
+                "saddleSupport": {"standardModel": bad, "role": "saddle_support"},
+            }
+            with self.assertRaises(ValueError):
+                dsl.decode(_wrap_doc(bad_node))
+
+        # C# and Python JB/T 4712.1 table exact parity (all 36 entries)
+        cs_src = (ROOT / "SteelStructureSuite/Services/Dsl/DslSaddleSupport.cs").read_text(encoding="utf-8")
+        cs_entries = {}
+        for m in re.finditer(r'\{\s*"([AB]\d+)",\s*new SaddleStandardDimensions\(([^)]+)\)\s*\}', cs_src):
+            nums = [float(x.strip()) for x in m.group(2).split(",")]
+            cs_entries[m.group(1)] = nums
+        self.assertEqual(set(cs_entries.keys()), set(JB_T_4712_1_TABLE.keys()))
+        field_order = [
+            "vesselOuterDiameterMm", "wrapAngleDeg", "centerHeightMm", "saddleWidthMm",
+            "webThicknessMm", "wearPlateThicknessMm", "basePlateLengthMm", "basePlateWidthMm",
+            "basePlateThicknessMm", "ribCount", "ribThicknessMm", "anchorBoltDiameterMm",
+            "anchorBoltCount", "anchorBoltEdgeDistanceMm",
+        ]
+        for k, py_row in JB_T_4712_1_TABLE.items():
+            py_nums = [float(py_row[f]) for f in field_order]
+            self.assertEqual(cs_entries[k], py_nums, f"C#/Python JB/T 4712.1 mismatch for {k}")
+
+
 if __name__ == "__main__":
     unittest.main()

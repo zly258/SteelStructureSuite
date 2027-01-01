@@ -336,6 +336,22 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
                                  savedConnection.Input.ConnectionType != cn.ConnectionType))
                                 report.Errors.Add(op.SourceNodeId + ": 原生节点 XRecord 回读不一致。");
+                            if(op is CreateTankShellOp tankShell &&
+                                (entity==null||!DslTankShellCad.TryRead(tr,entity,out var savedTankShell)||
+                                DslJsonCodec.SerializeWithDataContract(savedTankShell)!=DslJsonCodec.SerializeWithDataContract(tankShell.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit tank shell source XRecord differs.");
+                            if(op is CreateTankSpiralStairOp tankStair &&
+                                (entity==null||!DslTankSpiralStairCad.TryRead(tr,entity,out var savedTankStair)||
+                                DslJsonCodec.SerializeWithDataContract(savedTankStair)!=DslJsonCodec.SerializeWithDataContract(tankStair.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit tank spiral stair source XRecord differs.");
+                            if(op is CreateTankRoofPlatformOp tankPlatform &&
+                                (entity==null||!DslTankRoofPlatformCad.TryRead(tr,entity,out var savedTankPlatform)||
+                                DslJsonCodec.SerializeWithDataContract(savedTankPlatform)!=DslJsonCodec.SerializeWithDataContract(tankPlatform.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit tank roof platform source XRecord differs.");
+                            if(op is CreateSaddleSupportOp saddle &&
+                                (entity==null||!DslSaddleSupportCad.TryRead(tr,entity,out var savedSaddle)||
+                                DslJsonCodec.SerializeWithDataContract(savedSaddle)!=DslJsonCodec.SerializeWithDataContract(saddle.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit saddle support source XRecord differs.");
                             if(op is CreateEllipsoidalHeadOp head &&
                                 (entity==null||!DslEllipsoidalHeadCad.TryRead(tr,entity,out var savedHead)||
                                 DslJsonCodec.SerializeWithDataContract(savedHead)!=DslJsonCodec.SerializeWithDataContract(head.Source)))

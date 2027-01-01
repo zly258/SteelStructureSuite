@@ -203,6 +203,7 @@
     <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
     <Compile Include="Domain\Dsl\DslDocument.cs" />
     <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
+    <Compile Include="Domain\Dsl\DslExplicitPrimitiveRegistry.cs" />
     <Compile Include="Domain\Dsl\DslStrictFieldValidator.cs" />
     <Compile Include="Domain\Dsl\DslValidationContract.cs" />
     <Compile Include="Services\Dsl\DslJsonCodec.cs" />

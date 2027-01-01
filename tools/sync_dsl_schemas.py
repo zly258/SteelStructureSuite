@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTER_CS = ROOT / "SteelStructureSuite/Services/Dsl/DslCapabilityCatalogExporter.cs"
 VALIDATOR_CS = ROOT / "SteelStructureSuite/Domain/Dsl/DslStrictFieldValidator.cs"
+REGISTRY_CS = ROOT / "SteelStructureSuite/Domain/Dsl/DslExplicitPrimitiveRegistry.cs"
 ASSEMBLY_PARAMS_CS = ROOT / "SteelStructureSuite/Services/Dsl/DslAssemblyParameters.cs"
 ASSEMBLY_PARAMS_PY = ROOT / "workbench/workbench/assembly_parameters.py"
 PROFILE_REV_PY = ROOT / "workbench/workbench/profile_revolution.py"
@@ -154,6 +155,315 @@ def _eval_enum_expr(expr: str) -> list[str]:
     raise RuntimeError(f"无法解析 C# 枚举表达式：{expr}")
 
 
+
+def _unescape_cs_string(raw: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = raw[i + 1]
+            if nxt == "n":
+                out.append("\n")
+            elif nxt == "r":
+                out.append("\r")
+            elif nxt == "t":
+                out.append("\t")
+            elif nxt == '"':
+                out.append('"')
+            elif nxt == "\\":
+                out.append("\\")
+            else:
+                out.append(nxt)
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _split_cs_args(text: str) -> list[str]:
+    args: list[str] = []
+    buf: list[str] = []
+    depth_p = depth_b = depth_k = 0
+    in_str = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < n:
+                buf.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            buf.append(ch)
+        elif ch == "(":
+            depth_p += 1
+            buf.append(ch)
+        elif ch == ")":
+            depth_p -= 1
+            buf.append(ch)
+        elif ch == "{":
+            depth_b += 1
+            buf.append(ch)
+        elif ch == "}":
+            depth_b -= 1
+            buf.append(ch)
+        elif ch == "[":
+            depth_k += 1
+            buf.append(ch)
+        elif ch == "]":
+            depth_k -= 1
+            buf.append(ch)
+        elif ch == "," and depth_p == 0 and depth_b == 0 and depth_k == 0:
+            args.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        args.append(tail)
+    return args
+
+
+def _parse_cs_literal(expr: str):
+    expr = expr.strip()
+    if expr == "null":
+        return None
+    if expr == "true":
+        return True
+    if expr == "false":
+        return False
+    if expr.startswith('"') and expr.endswith('"'):
+        return _unescape_cs_string(expr[1:-1])
+    if expr.startswith("new[]"):
+        m = re.search(r"\{(.*)\}", expr, re.S)
+        if not m:
+            return []
+        return [_parse_cs_literal(a) for a in _split_cs_args(m.group(1))]
+    if re.fullmatch(r"-?\d+", expr):
+        return int(expr)
+    return float(expr)
+
+
+def _format_cs_num(v) -> str:
+    fv = float(v)
+    if fv == int(fv) and abs(fv) < 1e15:
+        return str(int(fv))
+    return f"{fv:.15g}"
+
+
+def _pretty_json_cs(compact_json: str, base_indent: int) -> str:
+    out: list[str] = []
+    indent = base_indent
+    in_str = False
+    i = 0
+    n = len(compact_json)
+    while i < n:
+        c = compact_json[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(compact_json[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+        elif c in "{[":
+            out.append(c)
+            if i + 1 < n and compact_json[i + 1] in "}]":
+                i += 1
+                continue
+            indent += 2
+            out.append("\n" + " " * indent)
+        elif c in "}]":
+            if i > 0 and compact_json[i - 1] in "{[":
+                out.append(c)
+                i += 1
+                continue
+            indent -= 2
+            out.append("\n" + " " * indent + c)
+        elif c == ",":
+            out.append(",\n" + " " * indent)
+        elif c == ":":
+            out.append(": ")
+        elif not c.isspace():
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _parse_explicit_primitive_registry() -> tuple[list[str], dict[str, dict]]:
+    src = REGISTRY_CS.read_text(encoding="utf-8-sig")
+    m_order = re.search(r"SchemaPropertyOrder\s*=\s*\{(.*?)\};", src, re.S)
+    if not m_order:
+        raise RuntimeError(f"未在 {REGISTRY_CS} 中找到 SchemaPropertyOrder")
+    order = re.findall(r'"([^"]+)"', m_order.group(1))
+    m_all = re.search(r"All\s*=\s*new\[\]\s*\{(.*?)\n\s*\};", src, re.S)
+    if not m_all:
+        raise RuntimeError(f"未在 {REGISTRY_CS} 中找到 All 列表")
+    body = m_all.group(1)
+    by_prop: dict[str, dict] = {}
+    pos = 0
+    marker = "new ExplicitPrimitiveDescriptor("
+    while True:
+        idx = body.find(marker, pos)
+        if idx < 0:
+            break
+        start = idx + len(marker)
+        depth = 1
+        in_str = False
+        i = start
+        while i < len(body) and depth > 0:
+            ch = body[i]
+            if in_str:
+                if ch == "\\" and i + 1 < len(body):
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+            else:
+                if ch == '"':
+                    in_str = True
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+            i += 1
+        arg_str = body[start : i - 1]
+        pos = i
+        args = _split_cs_args(arg_str)
+        stype = _parse_cs_literal(args[0])
+        prop_name = _parse_cs_literal(args[1])
+        desc = _parse_cs_literal(args[2])
+        req = _parse_cs_literal(args[3])
+        # Parse fields array
+        m_fields = re.search(r"\{(.*)\}", args[4], re.S)
+        field_calls = _split_cs_args(m_fields.group(1)) if m_fields else []
+        fields = []
+        for fc in field_calls:
+            mc = re.match(r"F\.(Num|Int|Str|Bool|Vec3|Raw)\((.*)\)$", fc.strip(), re.S)
+            if not mc:
+                raise RuntimeError(f"无法解析字段声明：{fc}")
+            kind, fargs_raw = mc.group(1), mc.group(2)
+            fargs = _split_cs_args(fargs_raw)
+            fname = _parse_cs_literal(fargs[0])
+            kw: dict[str, object] = {}
+            if kind == "Raw":
+                kw["raw"] = _parse_cs_literal(fargs[1])
+            else:
+                for fa in fargs[1:]:
+                    k, v = fa.split(":", 1)
+                    kw[k.strip()] = _parse_cs_literal(v)
+            fields.append((kind, fname, kw))
+        extra_json = _parse_cs_literal(args[6])
+        by_prop[prop_name] = {
+            "structureType": stype,
+            "propertyName": prop_name,
+            "description": desc,
+            "required": req,
+            "fields": fields,
+            "extraJson": extra_json,
+        }
+    return order, by_prop
+
+
+def _render_explicit_primitive_schemas_from_registry() -> str:
+    order, by_prop = _parse_explicit_primitive_registry()
+    out: list[str] = []
+    for prop_name in order:
+        d = by_prop[prop_name]
+        out.append(f'          "{prop_name}": {{\n')
+        out.append('            "type": "object",\n')
+        if d["description"] is not None:
+            out.append(f'            "description": {json.dumps(d["description"], ensure_ascii=False)},\n')
+        out.append('            "additionalProperties": false,\n')
+        req = d["required"]
+        if req:
+            out.append('            "required": [\n')
+            for i, r in enumerate(req):
+                comma = "," if i < len(req) - 1 else ""
+                out.append(f'              {json.dumps(r, ensure_ascii=False)}{comma}\n')
+            out.append("            ],\n")
+        out.append('            "properties": {\n')
+        fields = d["fields"]
+        for i, (kind, fname, kw) in enumerate(fields):
+            comma = "," if i < len(fields) - 1 else ""
+            out.append(f'              "{fname}": ')
+            if kind == "Raw":
+                out.append(_pretty_json_cs(kw["raw"], 14) + f"{comma}\n")
+                continue
+            if kind == "Vec3":
+                out.append("{\n")
+                out.append('                "type": "array",\n')
+                out.append('                "minItems": 3,\n')
+                out.append('                "maxItems": 3,\n')
+                out.append('                "items": {\n')
+                out.append('                  "type": "number"\n')
+                out.append("                }\n")
+                out.append(f"              }}{comma}\n")
+                continue
+            entries: list[str] = []
+            jtype = {"Num": "number", "Int": "integer", "Str": "string", "Bool": "boolean"}[kind]
+            entries.append(f'"type": "{jtype}"')
+            if kind == "Str":
+                if "minLen" in kw:
+                    entries.append(f'"minLength": {kw["minLen"]}')
+                if "pattern" in kw:
+                    entries.append(f'"pattern": {json.dumps(kw["pattern"], ensure_ascii=False)}')
+                if "enums" in kw:
+                    enum_lines = [f'                  {json.dumps(e, ensure_ascii=False)}' + ("," if k < len(kw["enums"]) - 1 else "") for k, e in enumerate(kw["enums"])]
+                    entries.append('"enum": [\n' + "\n".join(enum_lines) + "\n                ]")
+                if "def" in kw:
+                    entries.append(f'"default": {json.dumps(kw["def"], ensure_ascii=False)}')
+                if "desc" in kw:
+                    entries.append(f'"description": {json.dumps(kw["desc"], ensure_ascii=False)}')
+            elif kind == "Bool":
+                if "def" in kw:
+                    entries.append(f'"default": {"true" if kw["def"] else "false"}')
+                if "desc" in kw:
+                    entries.append(f'"description": {json.dumps(kw["desc"], ensure_ascii=False)}')
+            else:
+                if "desc" in kw:
+                    entries.append(f'"description": {json.dumps(kw["desc"], ensure_ascii=False)}')
+                if "min" in kw:
+                    entries.append(f'"minimum": {_format_cs_num(kw["min"])}')
+                if "exclMin" in kw:
+                    entries.append(f'"exclusiveMinimum": {_format_cs_num(kw["exclMin"])}')
+                if "max" in kw:
+                    entries.append(f'"maximum": {_format_cs_num(kw["max"])}')
+                if "def" in kw:
+                    entries.append(f'"default": {_format_cs_num(kw["def"])}')
+            out.append("{\n")
+            for k, ent in enumerate(entries):
+                ecomma = "," if k < len(entries) - 1 else ""
+                out.append(f"                {ent}{ecomma}\n")
+            out.append(f"              }}{comma}\n")
+        has_extra = bool(d["extraJson"])
+        out.append("            },\n" if has_extra else "            }\n")
+        if has_extra:
+            pretty = _pretty_json_cs(d["extraJson"], 10)
+            first_nl = pretty.find("\n")
+            last_nl = pretty.rfind("\n")
+            out.append(pretty[first_nl + 1 : last_nl] + "\n")
+        out.append("          },\n")
+    return "".join(out)
+
+
 def export_dsl_schema_from_cs() -> str:
     """从 C# DslCapabilityCatalogExporter.ExportDslSchemaJson() 重建逐字节一致的 JSON 文本。"""
     src = EXPORTER_CS.read_text(encoding="utf-8-sig")
@@ -164,7 +474,8 @@ def export_dsl_schema_from_cs() -> str:
     while pos < n:
         idx_append = body.find('sb.Append(@"', pos)
         idx_enum = body.find("AppendIndentedJsonStringArray(sb,", pos)
-        candidates = [x for x in (idx_append, idx_enum) if x >= 0]
+        idx_reg = body.find("DslExplicitPrimitiveRegistry.AppendExplicitPrimitiveSchemas(sb);", pos)
+        candidates = [x for x in (idx_append, idx_enum, idx_reg) if x >= 0]
         if not candidates:
             break
         nxt = min(candidates)
@@ -182,6 +493,9 @@ def export_dsl_schema_from_cs() -> str:
                 i += 1
             out.append("".join(buf).replace("\r\n", "\n"))
             pos = i + 1
+        elif nxt == idx_reg:
+            out.append(_render_explicit_primitive_schemas_from_registry())
+            pos = nxt + len("DslExplicitPrimitiveRegistry.AppendExplicitPrimitiveSchemas(sb);")
         else:
             end_stmt = body.find(");", nxt)
             if end_stmt < 0:
@@ -222,6 +536,9 @@ def export_assembly_parameters_schema_from_cs() -> str:
 
 
 def _parse_cs_allowed_keys(var_name: str) -> set[str]:
+    if var_name == "ProfileRevolutionKeys" and REGISTRY_CS.is_file():
+        _, by_prop = _parse_explicit_primitive_registry()
+        return {fname for _, fname, _ in by_prop["profileRevolution"]["fields"]}
     src = VALIDATOR_CS.read_text(encoding="utf-8-sig")
     m = re.search(rf"AllowedKeys\s+{re.escape(var_name)}\s*=\s*A\((.*?)\);", src, re.S)
     if not m:

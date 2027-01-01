@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -592,8 +592,10 @@ namespace SteelStructureSuite.Services.Dsl
                         Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var sd=Find(e,"saddleSupport");
                         Keys(sd,"vesselOuterDiameterMm wrapAngleDeg centerHeightMm saddleWidthMm webThicknessMm wearPlateThicknessMm basePlateLengthMm basePlateWidthMm basePlateThicknessMm ribCount ribThicknessMm anchorBoltDiameterMm anchorBoltCount anchorBoltSpacingYmm anchorBoltEdgeDistanceMm standardModel role sourceId",path+".saddleSupport",r);
-                        foreach(var k in new[]{"vesselOuterDiameterMm","centerHeightMm","saddleWidthMm","role"})
-                            if(Find(sd,k)==null)Fail(r,s.Id,path+".saddleSupport."+k,"Explicit saddleSupport required field.");
+                        bool hasStandardModel = Find(sd,"standardModel") is System.Xml.XmlElement smNode && !string.IsNullOrWhiteSpace(smNode.InnerText);
+                        foreach(var k in new[]{"vesselOuterDiameterMm","centerHeightMm","saddleWidthMm"})
+                            if(!hasStandardModel && Find(sd,k)==null)Fail(r,s.Id,path+".saddleSupport."+k,"Explicit saddleSupport required field.");
+                        if(Find(sd,"role")==null)Fail(r,s.Id,path+".saddleSupport.role","Explicit saddleSupport required field.");
                         continue;
                     }
                     if(s.StructureType==DslSphericalCap.Type)

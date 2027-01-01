@@ -505,7 +505,7 @@
             },
             {
               "type": "string",
-              "pattern": "^profileRevolution\\.(?:radiusMm|sweepDeg|circularTube\\.(?:outerDiameterMm|wallThicknessMm)|profile\\[(?:0|[1-9][0-9]{0,2})\\]\\[[01]\\])$"
+              "pattern": "^profileRevolution\\.(?:radiusMm|sweepDeg|helixRiseMm|circularTube\\.(?:outerDiameterMm|wallThicknessMm)|profile\\[(?:0|[1-9][0-9]{0,2})\\]\\[[01]\\])$"
             },
             {
               "pattern": "^options\\.memberMachining\\[(0|[1-9][0-9]{0,2})\\]\\.(?:station|fishmouthEndStation)$",
