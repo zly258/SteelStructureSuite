@@ -18,6 +18,7 @@ using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Catalog;
+using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
 using SteelStructureSuite.Services.Templates;
@@ -50,6 +51,26 @@ namespace SteelStructureSuite.Views
 
         private bool _suppressParamSync;
         private bool _pendingSaveAsAssembly;
+        private readonly WpfSchematicPreviewHost<StructurePreviewRequest, StructurePreviewResult> _previewHost;
+
+        private sealed class StructurePreviewRequest
+        {
+            public SteelStructureParams Snapshot;
+            public bool ShowBadge;
+            public bool FocusOnColumnBase;
+            public bool SingleLineMode;
+            public bool EnableHlr;
+            public double YawRad;
+            public double PitchRad;
+        }
+
+        private sealed class StructurePreviewResult
+        {
+            public SteelStructureParams Snapshot;
+            public ModelingExecutionPlan Plan;
+            public WireframeModel Wireframe;
+            public string Title;
+        }
 
         public StructureEditWindow(
             SteelStructureParams initialParams,
@@ -137,16 +158,27 @@ namespace SteelStructureSuite.Views
             }
             UpdatePlacementButtons();
 
-            SchematicView.Loaded += (s, e) => SchematicView.RenderSchematic(Data);
+            _previewHost = new WpfSchematicPreviewHost<StructurePreviewRequest, StructurePreviewResult>(
+                Dispatcher,
+                debounceMs: 120,
+                buildFunc: BuildStructurePreview,
+                onApplied: ApplyStructurePreview,
+                onFailed: ex => SetInlineHint(ex != null ? ex.Message : "示意图生成失败"));
+
+            SchematicView.Loaded += (s, e) =>
+            {
+                _previewHost.InvalidateSignature();
+                RefreshLivePreview(immediate: true);
+            };
             SchematicView.SizeChanged += (s, e) =>
             {
-                if (SchematicView.IsLoaded) SchematicView.RenderSchematic(Data);
+                if (SchematicView.IsLoaded) SchematicView.RedrawOnly();
             };
 
             _isInitializing = false;
             InitializeTypeCatalog();
             UpdatePerComponentFieldVisibilityAndLabels();
-            RefreshLivePreview();
+            RefreshLivePreview(immediate: true);
 
             UserSettings.RestoreWindowState(this, "StructureEditWindow");
             if (Width < MinWidth) Width = 1160;
@@ -154,6 +186,7 @@ namespace SteelStructureSuite.Views
             RestoreColumnSplit();
             Closed += (s, e) =>
             {
+                _previewHost?.Dispose();
                 SaveColumnSplit();
                 SaveLastSettings();
                 UserSettings.SaveWindowState(this, "StructureEditWindow");
@@ -2662,17 +2695,70 @@ namespace SteelStructureSuite.Views
             return true;
         }
 
-        private void RefreshLivePreview()
+        private void RefreshLivePreview(bool immediate = false)
         {
             if (_isInitializing) return;
-            if (!TryReadFormToData(out string err)) { SetInlineHint(err); DgPreviewBom.ItemsSource = null; return; }
-
-            if (SchematicView != null && SchematicView.IsLoaded)
+            if (!TryReadFormToData(out string err))
             {
-                SchematicView.RenderSchematic(Data);
+                _previewHost?.CancelPending();
+                SetInlineHint(err);
+                DgPreviewBom.ItemsSource = null;
+                return;
             }
 
-            var items = SteelStructureBuilder.CalculatePartBillItems(Data);
+            var snapshot = Data.Clone();
+            var inner = SchematicView?.InnerControl;
+            var req = new StructurePreviewRequest
+            {
+                Snapshot = snapshot,
+                ShowBadge = SchematicView != null ? SchematicView.ShowBadge : true,
+                FocusOnColumnBase = SchematicView != null && SchematicView.FocusOnColumnBase,
+                SingleLineMode = inner != null ? inner.SingleLineMode : true,
+                EnableHlr = inner != null ? inner.EnableHlr : true,
+                YawRad = inner != null ? inner.CameraYawRad : Math.PI * 0.25,
+                PitchRad = inner != null ? inner.CameraPitchRad : Math.PI * 0.196
+            };
+            string signature = SchematicInputSignature.ForStructureParams(
+                snapshot, req.ShowBadge, req.FocusOnColumnBase, req.SingleLineMode, req.EnableHlr);
+            _previewHost?.Request(req, signature, immediate);
+        }
+
+        private static StructurePreviewResult BuildStructurePreview(StructurePreviewRequest req, System.Threading.CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var plan = DslSchematicWireframe.ToExecutionPlan(req.Snapshot, req.FocusOnColumnBase);
+            token.ThrowIfCancellationRequested();
+            string title = req.FocusOnColumnBase ? "柱脚细部示意" : req.Snapshot.StructureType.ToString();
+            var wf = DslSchematicWireframe.BuildPrepared(
+                plan,
+                recipe: null,
+                parameterValues: null,
+                selectedParameterName: null,
+                title: title,
+                labelFormatter: null,
+                singleLineMode: req.SingleLineMode,
+                enableHlr: req.EnableHlr,
+                yawRad: req.YawRad,
+                pitchRad: req.PitchRad);
+            token.ThrowIfCancellationRequested();
+            return new StructurePreviewResult
+            {
+                Snapshot = req.Snapshot,
+                Plan = plan,
+                Wireframe = wf,
+                Title = title
+            };
+        }
+
+        private void ApplyStructurePreview(StructurePreviewResult res)
+        {
+            if (res == null || res.Snapshot == null) return;
+            if (SchematicView != null && SchematicView.IsLoaded)
+            {
+                SchematicView.ApplyPreparedWireframe(res.Snapshot, res.Plan, res.Wireframe, res.Title);
+            }
+
+            var items = SteelStructureBuilder.CalculatePartBillItems(res.Snapshot);
             DgPreviewBom.ItemsSource = items;
 
             double sumKg = items.Sum(x => x.TotalWeightKg);

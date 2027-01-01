@@ -6,12 +6,13 @@ import hashlib
 import json
 import re
 import sys
+import threading
 import traceback
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QSignalBlocker
+from PySide6.QtCore import Qt, QTimer, QSignalBlocker, Signal
 from PySide6.QtGui import QColor, QBrush, QAction, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import engine, dsl, assembly_parameters as ap
+from .preview_scheduler import PreviewScheduler, parameter_signature
 from .viewport import ModelViewport, render_png
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -84,52 +86,67 @@ def _validation_status(report):
 class ParameterEditor(QWidget):
     """Editable native model parameters with round-trip type preservation."""
 
+    parametersChanged = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._fields = {}
         self._default_values = {}
+        self._loading = False
         self.form = QFormLayout(self)
         self.form.setContentsMargins(6, 8, 6, 8)
         self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         self.form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.form.setVerticalSpacing(5)
 
+    def _emit_changed(self, *_args):
+        if not self._loading:
+            self.parametersChanged.emit()
+
     def load(self, params, definitions=None):
         definitions=definitions or {}
-        while self.form.rowCount():
-            self.form.removeRow(0)
-        self._fields.clear()
-        self._default_values = dict(params)
-        for key, value in params.items():
-            if isinstance(value, bool):
-                widget = QCheckBox()
-                widget.setChecked(value)
-                widget.setToolTip(str(key))
-            elif str(key).casefold().endswith("section") and callable(getattr(engine,"section_names",None)):
-                widget=QComboBox()
-                widget.setEditable(key not in definitions)
-                widget.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-                names=definitions[key]["choices"] if key in definitions else engine.section_names()
-                widget.addItems(list(names))
-                widget.setCurrentText(str(value or ""))
-                completer=widget.completer()
-                if completer:
-                    completer.setFilterMode(Qt.MatchFlag.MatchContains)
-                    completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-                widget.setToolTip(str(key))
-            else:
-                if isinstance(value, (dict, list, tuple)) or value is None:
-                    text = json.dumps(value, ensure_ascii=False)
+        self._loading = True
+        try:
+            while self.form.rowCount():
+                self.form.removeRow(0)
+            self._fields.clear()
+            self._default_values = dict(params)
+            for key, value in params.items():
+                if isinstance(value, bool):
+                    widget = QCheckBox()
+                    widget.setChecked(value)
+                    widget.setToolTip(str(key))
+                    widget.toggled.connect(self._emit_changed)
+                elif str(key).casefold().endswith("section") and callable(getattr(engine,"section_names",None)):
+                    widget=QComboBox()
+                    widget.setEditable(key not in definitions)
+                    widget.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+                    names=definitions[key]["choices"] if key in definitions else engine.section_names()
+                    widget.addItems(list(names))
+                    widget.setCurrentText(str(value or ""))
+                    completer=widget.completer()
+                    if completer:
+                        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+                        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+                    widget.setToolTip(str(key))
+                    widget.currentTextChanged.connect(self._emit_changed)
                 else:
-                    text = str(value)
-                widget = QLineEdit(text)
-                limits=definitions.get(key,{})
-                widget.setToolTip(f"{key}: {limits['min']}~{limits['max']}" if "min" in limits else str(key))
-                widget.setClearButtonEnabled(False)
-            label = QLabel(_label(key))
-            label.setToolTip(str(key))
-            self.form.addRow(label, widget)
-            self._fields[key] = widget
+                    if isinstance(value, (dict, list, tuple)) or value is None:
+                        text = json.dumps(value, ensure_ascii=False)
+                    else:
+                        text = str(value)
+                    widget = QLineEdit(text)
+                    limits=definitions.get(key,{})
+                    widget.setToolTip(f"{key}: {limits['min']}~{limits['max']}" if "min" in limits else str(key))
+                    widget.setClearButtonEnabled(False)
+                    widget.textChanged.connect(self._emit_changed)
+                    widget.editingFinished.connect(self._emit_changed)
+                label = QLabel(_label(key))
+                label.setToolTip(str(key))
+                self.form.addRow(label, widget)
+                self._fields[key] = widget
+        finally:
+            self._loading = False
 
     def values(self):
         result = {}
@@ -170,6 +187,9 @@ class ParameterEditor(QWidget):
 
 
 class WorkbenchWindow(QMainWindow):
+    _autoPreviewCompleted = Signal(int, object, object, bool, str)
+    _autoPreviewFailed = Signal(int, str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("SteelStructureSuite · 参数化构件工作台")
@@ -197,7 +217,15 @@ class WorkbenchWindow(QMainWindow):
         self._batch_running = False
         self._batch_started = None
         self._building = False
+        self._preview_lock = threading.Lock()
+        self._preview_scheduler = PreviewScheduler(debounce_ms=220)
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.timeout.connect(self._pump_auto_preview)
+        self._autoPreviewCompleted.connect(self._on_auto_preview_completed)
+        self._autoPreviewFailed.connect(self._on_auto_preview_failed)
         self._setup()
+        self.parameters.parametersChanged.connect(self._schedule_auto_preview)
         self._populate_tree()
         QTimer.singleShot(0, self._open_initial)
 
@@ -612,6 +640,7 @@ class WorkbenchWindow(QMainWindow):
         """Open the specific on-disk DSL, parse strictly, and preview its own
         geometry rather than silently replacing it by a catalog default."""
         if self._batch_running or self._building:return
+        self._cancel_auto_preview()
         path=Path(filename).expanduser().resolve()
         if register and path not in self.dsl_paths:
             self.dsl_paths.append(path)
@@ -666,6 +695,7 @@ class WorkbenchWindow(QMainWindow):
                 raise ValueError("DSL 文件在读取或建模期间发生变化，请重新打开。")
             update("正在更新预览视图…",0,0)
             self._apply_model(model,report)
+            self._preview_scheduler.mark_applied(parameter_signature(self.active_key, self.active_file, dict(params)), model)
             self.tabs.setCurrentIndex(0)
             self._dsl_states[path]=_validation_status(report)
         except InterruptedError as exc:
@@ -785,6 +815,7 @@ class WorkbenchWindow(QMainWindow):
                 self.tree.scrollToItem(item)
 
     def _show_type(self, key, build_now=True):
+        self._cancel_auto_preview()
         info = self._by_key[key]
         self.active_key = key
         self.active_file=None
@@ -882,9 +913,100 @@ class WorkbenchWindow(QMainWindow):
         try:return dsl.build_file(path,values,progress=update)
         finally:dialog.close();self._building=prior_building
 
+    def _cancel_auto_preview(self):
+        self._preview_timer.stop()
+        self._preview_scheduler.cancel_pending()
+
+    def _schedule_auto_preview(self):
+        if self._building or self._batch_running or not self.active_key:
+            return
+        if self.active_file is None and not self._by_key[self.active_key].get("supported"):
+            return
+        if self.active_file is not None and self._source_params is None:
+            return
+        try:
+            values = self.parameters.values()
+        except ValueError as exc:
+            self._cancel_auto_preview()
+            self.report_status.setText("参数待修正（已保留上次模型）")
+            self.statusBar().showMessage(str(exc))
+            return
+
+        sig = parameter_signature(self.active_key, self.active_file, values)
+        payload = {
+            "active_key": self.active_key,
+            "active_file": self.active_file,
+            "source_sha256": self._source_sha256,
+            "source_params": dict(self._source_params) if self._source_params is not None else None,
+            "values": dict(values),
+        }
+        self._preview_scheduler.request(payload, sig, immediate=False)
+        self._pump_auto_preview()
+
+    def _pump_auto_preview(self):
+        if self._building or self._batch_running:
+            return
+        work = self._preview_scheduler.take_due()
+        if work is not None:
+            self._preview_timer.stop()
+            t = threading.Thread(target=self._run_auto_preview_worker, args=(work,), daemon=True)
+            t.start()
+            return
+        delay = self._preview_scheduler.next_delay_ms()
+        if delay is not None:
+            self._preview_timer.start(max(10, delay))
+
+    def _run_auto_preview_worker(self, work):
+        try:
+            with self._preview_lock:
+                p = work.payload
+                active_key = p["active_key"]
+                active_file = p["active_file"]
+                source_sha256 = p["source_sha256"]
+                source_params = p["source_params"]
+                values = p["values"]
+                source_modified = bool(active_file is not None and values != source_params)
+                if active_file is not None and not source_modified:
+                    current_sha = hashlib.sha256(active_file.read_bytes()).hexdigest()
+                    if current_sha != source_sha256:
+                        raise ValueError("原 DSL 文件已被外部修改，请重新打开后检查。")
+                    model = dsl.build_file(active_file, progress=None)
+                elif active_file is not None and active_key == dsl.PARAMETRIC_ASSEMBLY_KEY:
+                    if hashlib.sha256(active_file.read_bytes()).hexdigest() != source_sha256:
+                        raise ValueError("原 DSL 文件已被外部修改，请重新打开。")
+                    model = dsl.build_file(active_file, values, progress=None)
+                elif active_file is not None:
+                    model = dsl.build_preview(active_key, values)
+                else:
+                    model = engine.build(active_key, values)
+                report = getattr(model, "assembly_inspection", None) or engine.inspect_model(model, overlap_tol=.001)
+            self._autoPreviewCompleted.emit(work.version, model, report, source_modified, work.signature)
+        except Exception as exc:
+            self._autoPreviewFailed.emit(work.version, str(exc))
+
+    def _on_auto_preview_completed(self, version, model, report, source_modified, signature):
+        if self._preview_scheduler.complete(version, model):
+            if not self._batch_running and not self._building:
+                self._source_modified = source_modified
+                self._apply_model(model, report, preserve_view=True)
+                if self._source_modified:
+                    self.report_status.setText("参数修改预览 · " + self.report_status.text())
+                    self.model_info.setText(self.model_info.text() + " · 参数预览")
+                    self.model_info.setToolTip("仅预览修改后参数，原 DSL 保持不变；批量检查仍使用原文件。")
+        self._pump_auto_preview()
+
+    def _on_auto_preview_failed(self, version, error_text):
+        if self._preview_scheduler.fail(version, RuntimeError(error_text)):
+            if not self._batch_running and not self._building:
+                self.report_status.setText("参数预览失败（已保留上次模型）")
+                self.report_text.setPlainText(error_text)
+                self.statusBar().showMessage(f"参数预览失败：{error_text}")
+        self._pump_auto_preview()
+
     def _build_active(self):
         if self._building or self._batch_running or not self.active_key:
             return
+        self._cancel_auto_preview()
         if self.active_file is None and not self._by_key[self.active_key].get("supported"):
             return
         if self.active_file is not None and self._source_params is None:
@@ -909,6 +1031,7 @@ class WorkbenchWindow(QMainWindow):
                 model = engine.build(self.active_key, values)
             report = getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001)
             self._apply_model(model, report)
+            self._preview_scheduler.mark_applied(parameter_signature(self.active_key, self.active_file, values), model)
             if self._source_modified:
                 self.report_status.setText("参数修改预览 · "+self.report_status.text())
                 self.model_info.setText(self.model_info.text()+" · 参数预览")
@@ -923,27 +1046,38 @@ class WorkbenchWindow(QMainWindow):
             QApplication.restoreOverrideCursor()
             self._set_controls(self.model is not None)
 
-    def _apply_model(self, model, report):
+    def _apply_model(self, model, report, preserve_view=False):
         report_json = _json(report)
-        self.viewport.set_model(model)
+        prev_selected = None
+        if preserve_view:
+            cur_item = self.parts.currentItem()
+            if cur_item is not None:
+                prev_selected = cur_item.data(0, ROLE)
+        self.viewport.set_model(model, preserve_view=preserve_view)
         self.model = model
         self.report = report
         self._set_controls(True)
-        with QSignalBlocker(self.explode):
-            self.explode.setValue(0)
-        with QSignalBlocker(self.clip_axis):
-            self.clip_axis.setCurrentIndex(0)
-        with QSignalBlocker(self.clip_position):
-            self.clip_position.setValue(50)
-            self.clip_position.setEnabled(False)
+        if not preserve_view:
+            with QSignalBlocker(self.explode):
+                self.explode.setValue(0)
+            with QSignalBlocker(self.clip_axis):
+                self.clip_axis.setCurrentIndex(0)
+            with QSignalBlocker(self.clip_position):
+                self.clip_position.setValue(50)
+                self.clip_position.setEnabled(False)
         with QSignalBlocker(self.parts):
             self.parts.clear()
+            restored_item = None
             for part in model.parts:
                 item = QTreeWidgetItem([str(part.id), str(part.role), str(part.section or "")])
                 item.setData(0, ROLE, str(part.id))
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(0, Qt.CheckState.Checked)
                 self.parts.addTopLevelItem(item)
+                if prev_selected is not None and str(part.id) == str(prev_selected):
+                    restored_item = item
+            if restored_item is not None:
+                self.parts.setCurrentItem(restored_item)
         status = _validation_status(report)
         prefix="DSL 几何检查" if self.active_file else "构件索引预览（非 DSL 测试）"
         self.report_status.setText(f"{prefix}：{status} ｜ {len(model.parts)} 个零件（非原生工程门禁）")
@@ -1066,6 +1200,7 @@ class WorkbenchWindow(QMainWindow):
         """
         if self._batch_running:
             raise RuntimeError("A batch is already running")
+        self._cancel_auto_preview()
         self._batch_started = datetime.now().astimezone().isoformat()
         folder = Path(output) / datetime.now().strftime("steel_batch_%Y%m%d_%H%M%S_%f")
         folder.mkdir(parents=True, exist_ok=False)
@@ -1358,6 +1493,8 @@ class WorkbenchWindow(QMainWindow):
                 return
             self._batch_cancelled = True
             self._finish_batch()
+        self._preview_timer.stop()
+        self._preview_scheduler.dispose()
         # Ensure the embedded native rendering context is released.
         self.viewport.close()
         super().closeEvent(event)

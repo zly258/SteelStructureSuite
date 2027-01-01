@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Dsl;
 
@@ -53,6 +54,7 @@ namespace SteelStructureSuite.Views.Controls
         private double _zoom = 1.0;
         private bool _dragging;
         private Point _lastMouse;
+        private readonly DispatcherTimer _hlrDebounceTimer;
 
         // 严格遵循单一强调色 #2F6F9F 与中性灰阶，无渐变阴影、无装饰图标
         private static readonly Brush BgBrush = Freeze(new SolidColorBrush(Color.FromRgb(255, 255, 255)));
@@ -80,6 +82,9 @@ namespace SteelStructureSuite.Views.Controls
         }
 
         public WireframeModel CurrentWireframe { get { return _currentWireframe; } }
+        public double CameraYawRad { get { return _yawRad; } }
+        public double CameraPitchRad { get { return _pitchRad; } }
+        public double CameraZoom { get { return _zoom; } }
 
         /// <summary>是否显示顶部视角切换工具栏。</summary>
         public bool ShowToolbar
@@ -91,7 +96,7 @@ namespace SteelStructureSuite.Views.Controls
                 _showToolbar = value;
                 if (_toolbar != null)
                     _toolbar.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-                Redraw();
+                Redraw(skipHlrCompute: true);
             }
         }
 
@@ -103,7 +108,7 @@ namespace SteelStructureSuite.Views.Controls
             {
                 if (_showFrameAndTitle == value) return;
                 _showFrameAndTitle = value;
-                Redraw();
+                Redraw(skipHlrCompute: true);
             }
         }
 
@@ -158,18 +163,35 @@ namespace SteelStructureSuite.Views.Controls
                 Background = Brushes.Transparent,
                 Cursor = Cursors.Hand
             };
+            _hlrDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
+            _hlrDebounceTimer.Tick += (_, __) =>
+            {
+                _hlrDebounceTimer.Stop();
+                if (!_dragging && _enableHlr && _currentWireframe != null)
+                {
+                    Redraw(skipHlrCompute: false);
+                }
+            };
+
             _canvas.MouseLeftButtonDown += (_, e) =>
             {
                 if (e.Handled) return;
                 _dragging = true;
+                _hlrDebounceTimer.Stop();
                 _lastMouse = e.GetPosition(_canvas);
                 _canvas.CaptureMouse();
             };
             _canvas.MouseLeftButtonUp += (_, __) =>
             {
+                bool wasDragging = _dragging;
                 _dragging = false;
                 if (_canvas.IsMouseCaptured)
                     _canvas.ReleaseMouseCapture();
+                if (wasDragging && _enableHlr && _currentWireframe != null)
+                {
+                    _hlrDebounceTimer.Stop();
+                    _hlrDebounceTimer.Start();
+                }
             };
             _canvas.MouseMove += (_, e) =>
             {
@@ -180,19 +202,20 @@ namespace SteelStructureSuite.Views.Controls
                 _lastMouse = cur;
                 _yawRad -= dx * 0.01;
                 _pitchRad = Math.Max(-Math.PI * 0.49, Math.Min(Math.PI * 0.49, _pitchRad + dy * 0.01));
-                Redraw();
+                Redraw(skipHlrCompute: true);
             };
             _canvas.MouseWheel += (_, e) =>
             {
                 double factor = e.Delta > 0 ? 1.12 : (1.0 / 1.12);
                 _zoom = Math.Max(0.35, Math.Min(5.0, _zoom * factor));
-                Redraw();
+                Redraw(skipHlrCompute: true);
             };
 
             Grid.SetRow(_canvas, 1);
             _root.Children.Add(_canvas);
             Child = _root;
-            SizeChanged += (_, __) => Redraw();
+            SizeChanged += (_, __) => Redraw(skipHlrCompute: true);
+            Unloaded += (_, __) => _hlrDebounceTimer.Stop();
         }
 
         private UIElement BuildViewToolbar()
@@ -283,15 +306,81 @@ namespace SteelStructureSuite.Views.Controls
         public void SetSelectedParameter(string parameterName, ISet<string> fallbackHighlightNodeIds = null)
         {
             string normalized = string.IsNullOrWhiteSpace(parameterName) ? null : parameterName.Trim();
-            if (string.Equals(_selectedParameterName, normalized, StringComparison.Ordinal) &&
-                fallbackHighlightNodeIds == null)
+            bool fallbackChanged = false;
+            if (fallbackHighlightNodeIds != null)
+            {
+                var nextFallback = fallbackHighlightNodeIds.Count > 0 ? fallbackHighlightNodeIds : null;
+                if (!ReferenceEquals(_fallbackHighlightNodeIds, nextFallback))
+                {
+                    if (_fallbackHighlightNodeIds == null || nextFallback == null ||
+                        _fallbackHighlightNodeIds.Count != nextFallback.Count ||
+                        !_fallbackHighlightNodeIds.SetEquals(nextFallback))
+                    {
+                        _fallbackHighlightNodeIds = nextFallback;
+                        fallbackChanged = true;
+                    }
+                }
+            }
+            if (string.Equals(_selectedParameterName, normalized, StringComparison.Ordinal) && !fallbackChanged)
             {
                 return;
             }
             _selectedParameterName = normalized;
-            if (fallbackHighlightNodeIds != null)
-                _fallbackHighlightNodeIds = fallbackHighlightNodeIds.Count > 0 ? fallbackHighlightNodeIds : null;
-            RebuildWireframeAndRedraw();
+            if (_currentWireframe != null)
+            {
+                DslSchematicWireframe.ApplySelectionOverlay(_currentWireframe, _lastRecipe, _lastParamValues, _selectedParameterName);
+                Redraw(skipHlrCompute: true);
+            }
+        }
+
+        /// <summary>
+        /// 应用后台线程已构建完成（含简化与消隐）的线框结果，仅在 UI 线程替换引用并重绘，不触发几何重建。
+        /// </summary>
+        public void ApplyPreparedWireframe(
+            ModelingExecutionPlan plan,
+            WireframeModel wireframe,
+            AssemblyParameterRecipe recipe = null,
+            IReadOnlyDictionary<string, string> parameterValues = null,
+            string selectedParameterName = null,
+            string title = null,
+            ISet<string> highlightNodeIds = null,
+            Func<AssemblyParameterDefinition, string> labelFormatter = null)
+        {
+            _hlrDebounceTimer.Stop();
+            _lastPlan = plan;
+            _lastRecipe = recipe;
+            _lastParamValues = parameterValues;
+            _lastLabelFormatter = labelFormatter;
+            _lastFallbackDims = null;
+            _lastTitle = title;
+            string effectiveSelected = selectedParameterName != null
+                ? (string.IsNullOrWhiteSpace(selectedParameterName) ? null : selectedParameterName.Trim())
+                : _selectedParameterName;
+            _selectedParameterName = effectiveSelected;
+            _fallbackHighlightNodeIds = highlightNodeIds != null && highlightNodeIds.Count > 0 ? highlightNodeIds : null;
+            _currentWireframe = wireframe;
+
+            if (_currentWireframe != null && recipe != null)
+            {
+                DslSchematicWireframe.ApplySelectionOverlay(_currentWireframe, _lastRecipe, _lastParamValues, _selectedParameterName);
+            }
+
+            bool hlrReady = !_enableHlr || (
+                _currentWireframe != null &&
+                _currentWireframe.HlrApplied &&
+                !double.IsNaN(_currentWireframe.HlrYawRad) &&
+                !double.IsNaN(_currentWireframe.HlrPitchRad) &&
+                Math.Abs(_currentWireframe.HlrYawRad - _yawRad) <= 1e-6 &&
+                Math.Abs(_currentWireframe.HlrPitchRad - _pitchRad) <= 1e-6);
+            Redraw(skipHlrCompute: hlrReady);
+        }
+
+        /// <summary>
+        /// 仅按当前缓存线框与消隐状态重绘（窗口缩放等场景使用，不重建几何也不重算 HLR）。
+        /// </summary>
+        public void RedrawOnly()
+        {
+            Redraw(skipHlrCompute: true);
         }
 
         /// <summary>
@@ -393,7 +482,7 @@ namespace SteelStructureSuite.Views.Controls
             }
         }
 
-        private void Redraw()
+        private void Redraw(bool skipHlrCompute = false)
         {
             double toolbarH = (_toolbar != null && _toolbar.Visibility == Visibility.Visible) ? 26 : 0;
             double w = _canvas.ActualWidth > 0 ? _canvas.ActualWidth : (!double.IsNaN(Width) && Width > 0 ? Width : ActualWidth);
@@ -489,19 +578,17 @@ namespace SteelStructureSuite.Views.Controls
                 return new Point(offX + (raw.X - pMidX) * scale, offY + (raw.Y - pMidY) * scale);
             };
 
-            // 1. 纯 C# 确定性消隐（随当前视角实时更新可见性）
+            // 1. 纯 C# 确定性消隐（拖拽/缩放/悬停期间跳过重算，空闲防抖或后台构建时计算）
             if (_enableHlr)
             {
-                DslSchematicWireframe.ApplyHlr(_currentWireframe, _yawRad, _pitchRad);
+                if (!skipHlrCompute)
+                {
+                    DslSchematicWireframe.ApplyHlr(_currentWireframe, _yawRad, _pitchRad);
+                }
             }
             else if (_currentWireframe.HlrApplied)
             {
-                for (int i = 0; i < _currentWireframe.Segments.Count; i++)
-                {
-                    if (_currentWireframe.Segments[i] != null)
-                        _currentWireframe.Segments[i].IsHidden = false;
-                }
-                _currentWireframe.HlrApplied = false;
+                DslSchematicWireframe.ResetHlrState(_currentWireframe);
             }
 
             // 2. 绘制全部三维线段（遮挡消隐线在底层淡化虚线，可见线与高亮线在上层）

@@ -233,6 +233,7 @@
     <Compile Include="Services\Dsl\DslPatternExpander.cs" />
     <Compile Include="Services\Dsl\DslWeldedGrating.cs" />
     <Compile Include="Services\Dsl\DslSchematicWireframe.cs" />
+    <Compile Include="Services\Dsl\SchematicPreviewScheduler.cs" />
     <Compile Include="Services\Dsl\DslCircularTubePath.cs" />
     <Compile Include="Services\Dsl\DslClippedSteelStock.cs" />
     <Compile Include="Services\Dsl\DslThroughBolt.cs" />
@@ -291,6 +292,7 @@
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
     <Compile Include="Views\Controls\DslSchematicControl.cs" />
+    <Compile Include="Views\Controls\WpfSchematicPreviewHost.cs" />
     <Compile Include="Views\Controls\ConnectionSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridParameterConverters.cs" />

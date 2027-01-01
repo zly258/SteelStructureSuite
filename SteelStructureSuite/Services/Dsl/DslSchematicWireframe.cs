@@ -190,6 +190,13 @@ namespace SteelStructureSuite.Services.Dsl
         public WireBounds3 Bounds { get; set; } = new WireBounds3();
         public bool IsSingleLine { get; set; }
         public bool HlrApplied { get; set; }
+        public double HlrYawRad { get; internal set; } = double.NaN;
+        public double HlrPitchRad { get; internal set; } = double.NaN;
+        public int HlrComputeCount { get; internal set; }
+        internal int HlrSegmentCount { get; set; } = -1;
+        internal Dictionary<string, WireBounds3> NodeBounds { get; set; } = new Dictionary<string, WireBounds3>(StringComparer.Ordinal);
+        internal Dictionary<string, double> NodeYawRad { get; set; } = new Dictionary<string, double>(StringComparer.Ordinal);
+        internal List<DimCallout> DefaultGeometryCallouts { get; set; } = new List<DimCallout>();
         public Dictionary<string, ParameterGeometryBindingInfo> ParameterBindings { get; set; } = new Dictionary<string, ParameterGeometryBindingInfo>(StringComparer.Ordinal);
 
         public string ToJson()
@@ -219,12 +226,31 @@ namespace SteelStructureSuite.Services.Dsl
 
         private sealed class BuildContext
         {
-            public readonly WireframeModel Model = new WireframeModel();
-            public readonly Dictionary<string, WireBounds3> NodeBounds = new Dictionary<string, WireBounds3>(StringComparer.Ordinal);
-            public readonly Dictionary<string, double> NodeYawRad = new Dictionary<string, double>(StringComparer.Ordinal);
+            public readonly WireframeModel Model;
+            public readonly Dictionary<string, WireBounds3> NodeBounds;
+            public readonly Dictionary<string, double> NodeYawRad;
             public readonly Dictionary<string, GridInfo> Grids = new Dictionary<string, GridInfo>(StringComparer.OrdinalIgnoreCase);
-            public readonly List<DimCallout> GeometryCallouts = new List<DimCallout>();
+            public readonly List<DimCallout> GeometryCallouts;
             public string CurrentNodeId = string.Empty;
+
+            public BuildContext()
+            {
+                Model = new WireframeModel();
+                NodeBounds = Model.NodeBounds;
+                NodeYawRad = Model.NodeYawRad;
+                GeometryCallouts = Model.DefaultGeometryCallouts;
+            }
+
+            public BuildContext(WireframeModel existing)
+            {
+                Model = existing ?? new WireframeModel();
+                if (Model.NodeBounds == null) Model.NodeBounds = new Dictionary<string, WireBounds3>(StringComparer.Ordinal);
+                if (Model.NodeYawRad == null) Model.NodeYawRad = new Dictionary<string, double>(StringComparer.Ordinal);
+                if (Model.DefaultGeometryCallouts == null) Model.DefaultGeometryCallouts = new List<DimCallout>();
+                NodeBounds = Model.NodeBounds;
+                NodeYawRad = Model.NodeYawRad;
+                GeometryCallouts = Model.DefaultGeometryCallouts;
+            }
 
             private bool _hasYaw;
             private double _yawOriginX;
@@ -597,6 +623,21 @@ namespace SteelStructureSuite.Services.Dsl
                 for (int i = 0; i < model.Triad.Count; i++)
                     result.Triad.Add(model.Triad[i]);
             }
+            if (model.NodeBounds != null)
+            {
+                foreach (var kv in model.NodeBounds)
+                    result.NodeBounds[kv.Key] = kv.Value;
+            }
+            if (model.NodeYawRad != null)
+            {
+                foreach (var kv in model.NodeYawRad)
+                    result.NodeYawRad[kv.Key] = kv.Value;
+            }
+            if (model.DefaultGeometryCallouts != null)
+            {
+                for (int i = 0; i < model.DefaultGeometryCallouts.Count; i++)
+                    result.DefaultGeometryCallouts.Add(model.DefaultGeometryCallouts[i]);
+            }
 
             return result;
         }
@@ -874,6 +915,16 @@ namespace SteelStructureSuite.Services.Dsl
             if (model == null || model.Segments == null || model.Segments.Count == 0 || model.Bounds == null || !model.Bounds.IsValid)
                 return model;
 
+            if (model.HlrApplied &&
+                model.HlrSegmentCount == model.Segments.Count &&
+                !double.IsNaN(model.HlrYawRad) &&
+                !double.IsNaN(model.HlrPitchRad) &&
+                Math.Abs(model.HlrYawRad - yawRad) <= 1e-9 &&
+                Math.Abs(model.HlrPitchRad - pitchRad) <= 1e-9)
+            {
+                return model;
+            }
+
             double cx = (model.Bounds.Min.X + model.Bounds.Max.X) * 0.5;
             double cy = (model.Bounds.Min.Y + model.Bounds.Max.Y) * 0.5;
             double cz = (model.Bounds.Min.Z + model.Bounds.Max.Z) * 0.5;
@@ -924,6 +975,10 @@ namespace SteelStructureSuite.Services.Dsl
             if (depthSpan <= 1e-3 || (allUMax - allUMin) <= 1e-3 || (allVMax - allVMin) <= 1e-3)
             {
                 model.HlrApplied = true;
+                model.HlrYawRad = yawRad;
+                model.HlrPitchRad = pitchRad;
+                model.HlrSegmentCount = model.Segments.Count;
+                model.HlrComputeCount++;
                 return model;
             }
 
@@ -1040,7 +1095,106 @@ namespace SteelStructureSuite.Services.Dsl
             }
 
             model.HlrApplied = true;
+            model.HlrYawRad = yawRad;
+            model.HlrPitchRad = pitchRad;
+            model.HlrSegmentCount = model.Segments.Count;
+            model.HlrComputeCount++;
             return model;
+        }
+
+        /// <summary>
+        /// 重置线框模型的消隐状态（关闭 HLR 或强制重算时使用）。
+        /// </summary>
+        public static void ResetHlrState(WireframeModel model)
+        {
+            if (model == null) return;
+            if (model.Segments != null)
+            {
+                for (int i = 0; i < model.Segments.Count; i++)
+                {
+                    if (model.Segments[i] != null)
+                        model.Segments[i].IsHidden = false;
+                }
+            }
+            model.HlrApplied = false;
+            model.HlrYawRad = double.NaN;
+            model.HlrPitchRad = double.NaN;
+            model.HlrSegmentCount = -1;
+        }
+
+        /// <summary>
+        /// 在已缓存的线框模型上增量刷新选中/悬停参数的引线与尺寸标注，
+        /// 不重建任何几何线段，也不重算 HLR 消隐。
+        /// </summary>
+        public static WireframeModel ApplySelectionOverlay(
+            WireframeModel model,
+            AssemblyParameterRecipe recipe,
+            IReadOnlyDictionary<string, string> parameterValues,
+            string selectedParameterName)
+        {
+            if (model == null) return null;
+
+            if (model.NodeBounds == null)
+                model.NodeBounds = new Dictionary<string, WireBounds3>(StringComparer.Ordinal);
+            if (model.NodeBounds.Count == 0 && model.Segments != null && model.Segments.Count > 0)
+            {
+                for (int i = 0; i < model.Segments.Count; i++)
+                {
+                    var s = model.Segments[i];
+                    if (s == null || string.IsNullOrEmpty(s.NodeId)) continue;
+                    WireBounds3 nb;
+                    if (!model.NodeBounds.TryGetValue(s.NodeId, out nb))
+                    {
+                        nb = new WireBounds3();
+                        model.NodeBounds[s.NodeId] = nb;
+                    }
+                    if (s.P0 != null) nb.Expand(s.P0);
+                    if (s.P1 != null) nb.Expand(s.P1);
+                }
+            }
+
+            if (model.Callouts == null)
+                model.Callouts = new List<DimCallout>();
+            else
+                model.Callouts.Clear();
+
+            var ctx = new BuildContext(model);
+            if (recipe != null && model.ParameterBindings != null && model.ParameterBindings.Count > 0)
+            {
+                BuildRecipeCallouts(ctx, recipe, parameterValues, selectedParameterName);
+            }
+            else if (model.DefaultGeometryCallouts != null && model.DefaultGeometryCallouts.Count > 0)
+            {
+                int maxGeo = Math.Min(6, model.DefaultGeometryCallouts.Count);
+                for (int i = 0; i < maxGeo; i++)
+                    model.Callouts.Add(model.DefaultGeometryCallouts[i]);
+            }
+
+            return model;
+        }
+
+        /// <summary>
+        /// 后台一次性构建完整线框（Build + 可选单线简化 + 可选 HLR），供异步调度管线直接产出就绪模型。
+        /// </summary>
+        public static WireframeModel BuildPrepared(
+            ModelingExecutionPlan plan,
+            AssemblyParameterRecipe recipe = null,
+            IReadOnlyDictionary<string, string> parameterValues = null,
+            string selectedParameterName = null,
+            string title = null,
+            Func<AssemblyParameterDefinition, string> labelFormatter = null,
+            bool singleLineMode = true,
+            bool enableHlr = true,
+            double yawRad = Math.PI * 0.25,
+            double pitchRad = Math.PI * 0.196)
+        {
+            if (plan == null) return null;
+            var wf = Build(plan, recipe, parameterValues, selectedParameterName, title, labelFormatter);
+            if (wf != null && singleLineMode)
+                wf = SimplifyToSingleLine(wf);
+            if (wf != null && enableHlr)
+                ApplyHlr(wf, yawRad, pitchRad);
+            return wf;
         }
 
         private static void ProjectCamera(

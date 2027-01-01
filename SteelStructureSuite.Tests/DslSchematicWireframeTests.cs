@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -157,9 +157,29 @@ namespace SteelStructureSuite.Tests
             TrySetProperty(ehOp, "Bounds", sampleBounds);
             AssertSingleOpValid(ehOp, ModelingIrOpKind.CreateEllipsoidalHead, coveredKinds);
 
-            // 确认 14 种枚举全部覆盖
+            // 15. CreateTankShell
+            var tsOp = new CreateTankShellOp { OpId = "OP-TS", SourceNodeId = "ts_1" };
+            TrySetProperty(tsOp, "Bounds", sampleBounds);
+            AssertSingleOpValid(tsOp, ModelingIrOpKind.CreateTankShell, coveredKinds);
+
+            // 16. CreateTankSpiralStair
+            var stOp = new CreateTankSpiralStairOp { OpId = "OP-ST2", SourceNodeId = "st2_1" };
+            TrySetProperty(stOp, "Bounds", sampleBounds);
+            AssertSingleOpValid(stOp, ModelingIrOpKind.CreateTankSpiralStair, coveredKinds);
+
+            // 17. CreateTankRoofPlatform
+            var rpOp = new CreateTankRoofPlatformOp { OpId = "OP-RP", SourceNodeId = "rp_1" };
+            TrySetProperty(rpOp, "Bounds", sampleBounds);
+            AssertSingleOpValid(rpOp, ModelingIrOpKind.CreateTankRoofPlatform, coveredKinds);
+
+            // 18. CreateSaddleSupport
+            var sdOp = new CreateSaddleSupportOp { OpId = "OP-SD", SourceNodeId = "sd_1" };
+            TrySetProperty(sdOp, "Bounds", sampleBounds);
+            AssertSingleOpValid(sdOp, ModelingIrOpKind.CreateSaddleSupport, coveredKinds);
+
+            // 确认全部 IR 枚举覆盖
             var allKinds = (ModelingIrOpKind[])Enum.GetValues(typeof(ModelingIrOpKind));
-            Assert.Equal(14, allKinds.Length);
+            Assert.Equal(18, allKinds.Length);
             foreach (var k in allKinds)
             {
                 Assert.Contains(k, coveredKinds);

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Dsl;
 
 namespace SteelStructureSuite.Views.Controls
 {
@@ -98,6 +99,28 @@ namespace SteelStructureSuite.Views.Controls
         {
             _lastParams = p;
             _inner.RenderStructure(p, _showBadge, _focusOnColumnBase);
+        }
+
+        /// <summary>
+        /// 应用后台线程构建完成的线框结果（供防抖异步预览管线使用，避免 UI 线程阻塞）。
+        /// </summary>
+        public void ApplyPreparedWireframe(SteelStructureParams p, ModelingExecutionPlan plan, WireframeModel wireframe, string title = null)
+        {
+            _lastParams = p;
+            _inner.ShowFrameAndTitle = _showBadge;
+            _inner.ShowToolbar = _showBadge || _focusOnColumnBase;
+            string resolvedTitle = !string.IsNullOrWhiteSpace(title)
+                ? title
+                : (_focusOnColumnBase ? "柱脚细部示意" : (p != null ? p.StructureType.ToString() : null));
+            _inner.ApplyPreparedWireframe(plan, wireframe, title: resolvedTitle);
+        }
+
+        /// <summary>
+        /// 仅重绘当前缓存线框（用于 SizeChanged，不重建几何也不重算 HLR）。
+        /// </summary>
+        public void RedrawOnly()
+        {
+            _inner.RedrawOnly();
         }
     }
 }

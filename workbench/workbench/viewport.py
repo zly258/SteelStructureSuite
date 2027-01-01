@@ -168,7 +168,23 @@ class MeshScene:
         self._changed()
         self.reset_cameras()
 
-    def replace(self, resources):
+    def replace(self, resources, preserve_view=False):
+        if preserve_view and self.resources:
+            prev_clip_axis = self.clip_axis
+            prev_clip_fraction = self.clip_fraction
+            prev_explode = self.explode_fraction
+            prev_selected = self.selected if self.selected in resources else None
+            prev_hidden = {k for k in self.hidden if k in resources}
+            self.resources = resources
+            self.selected = prev_selected
+            self.hidden = prev_hidden
+            self.explode_fraction = prev_explode
+            self.clip_axis = prev_clip_axis
+            self.clip_fraction = prev_clip_fraction
+            lo, hi = self.bounds(raw=True)
+            self.origin = (lo+hi)/2
+            self._changed()
+            return
         self.clear()
         self.resources = resources
         lo, hi = self.bounds(raw=True)
@@ -934,9 +950,9 @@ class ModelViewport(QWidget):
         self.render()
     def render(self):
         if self._canvas is not None:self._canvas.request_render()
-    def set_model(self,model):
+    def set_model(self,model,preserve_view=False):
         resources=prepare_model(model)
-        self.scene.replace(resources)
+        self.scene.replace(resources,preserve_view=preserve_view)
         self.render()
     def clear(self):self.scene.clear();self.render()
     def set_view(self,name):self.scene.set_mode(name);self.render()

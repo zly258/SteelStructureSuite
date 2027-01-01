@@ -5,7 +5,9 @@ using System.Windows;
 using System.Windows.Media;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
@@ -14,6 +16,25 @@ namespace SteelStructureSuite.Views
         public SteelStructureParams Data { get; }
         private readonly SectionProfile _profile;
         private bool _initializing;
+        private readonly WpfSchematicPreviewHost<BasePreviewRequest, BasePreviewResult> _previewHost;
+
+        private sealed class BasePreviewRequest
+        {
+            public SteelStructureParams Snapshot;
+            public bool ShowBadge;
+            public bool FocusOnColumnBase;
+            public bool SingleLineMode;
+            public bool EnableHlr;
+            public double YawRad;
+            public double PitchRad;
+        }
+
+        private sealed class BasePreviewResult
+        {
+            public SteelStructureParams Snapshot;
+            public ModelingExecutionPlan Plan;
+            public WireframeModel Wireframe;
+        }
 
         public ColumnBaseEditWindow(SteelStructureParams seed, SectionProfile profile)
         {
@@ -49,10 +70,29 @@ namespace SteelStructureSuite.Views
             TxtPedestalLength.Text = Data.PedestalLength.ToString("0.#", CultureInfo.InvariantCulture);
             TxtPedestalWidth.Text = Data.PedestalWidth.ToString("0.#", CultureInfo.InvariantCulture);
             TxtPedestalDepth.Text = Data.PedestalDepth.ToString("0.#", CultureInfo.InvariantCulture);
+            _previewHost = new WpfSchematicPreviewHost<BasePreviewRequest, BasePreviewResult>(
+                Dispatcher,
+                debounceMs: 120,
+                buildFunc: BuildBasePreview,
+                onApplied: ApplyBasePreview,
+                onFailed: ex =>
+                {
+                    if (TxtError != null && ex != null)
+                        TxtError.Text = ex.Message;
+                });
+            Closed += (s, e) => _previewHost?.Dispose();
+
             _initializing = false;
-            Preview.Loaded += (s, e) => Preview.RenderSchematic(Data);
-            Preview.SizeChanged += (s, e) => Preview.RenderSchematic(Data);
-            UpdateState();
+            Preview.Loaded += (s, e) =>
+            {
+                _previewHost.InvalidateSignature();
+                SchedulePreview(immediate: true);
+            };
+            Preview.SizeChanged += (s, e) =>
+            {
+                if (Preview.IsLoaded) Preview.RedrawOnly();
+            };
+            UpdateState(immediate: true);
         }
 
         private static ColumnBaseType ClampBase(ColumnBaseType t) =>
@@ -138,16 +178,16 @@ namespace SteelStructureSuite.Views
         private void OnBaseTypeRadioChecked(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
-            UpdateState();
+            UpdateState(immediate: true);
         }
 
         private void OnFieldChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             if (_initializing) return;
-            UpdateState();
+            UpdateState(immediate: false);
         }
 
-        private void UpdateState()
+        private void UpdateState(bool immediate = false)
         {
             ColumnBaseType t = SelectedType;
             bool hasSteelBase = t != ColumnBaseType.None;
@@ -167,8 +207,63 @@ namespace SteelStructureSuite.Views
             TxtPedestalDepth.IsEnabled = hasPedestal;
 
             ReadFieldsInto(Data);
-            Preview.RenderSchematic(Data);
             TxtPreviewSummary.Text = BuildSummary();
+            SchedulePreview(immediate);
+        }
+
+        private void SchedulePreview(bool immediate)
+        {
+            if (_previewHost == null || Data == null) return;
+            var snapshot = Data.Clone();
+            var inner = Preview?.InnerControl;
+            var req = new BasePreviewRequest
+            {
+                Snapshot = snapshot,
+                ShowBadge = Preview != null ? Preview.ShowBadge : true,
+                FocusOnColumnBase = Preview != null && Preview.FocusOnColumnBase,
+                SingleLineMode = inner != null ? inner.SingleLineMode : true,
+                EnableHlr = inner != null ? inner.EnableHlr : true,
+                YawRad = inner != null ? inner.CameraYawRad : Math.PI * 0.25,
+                PitchRad = inner != null ? inner.CameraPitchRad : Math.PI * 0.196
+            };
+            string sig = SchematicInputSignature.ForStructureParams(
+                snapshot, req.ShowBadge, req.FocusOnColumnBase, req.SingleLineMode, req.EnableHlr);
+            _previewHost.Request(req, sig, immediate);
+        }
+
+        private static BasePreviewResult BuildBasePreview(BasePreviewRequest req, System.Threading.CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var plan = DslSchematicWireframe.ToExecutionPlan(req.Snapshot, req.FocusOnColumnBase);
+            token.ThrowIfCancellationRequested();
+            string title = req.FocusOnColumnBase ? "柱脚细部示意" : req.Snapshot.StructureType.ToString();
+            var wf = DslSchematicWireframe.BuildPrepared(
+                plan,
+                recipe: null,
+                parameterValues: null,
+                selectedParameterName: null,
+                title: title,
+                labelFormatter: null,
+                singleLineMode: req.SingleLineMode,
+                enableHlr: req.EnableHlr,
+                yawRad: req.YawRad,
+                pitchRad: req.PitchRad);
+            token.ThrowIfCancellationRequested();
+            return new BasePreviewResult
+            {
+                Snapshot = req.Snapshot,
+                Plan = plan,
+                Wireframe = wf
+            };
+        }
+
+        private void ApplyBasePreview(BasePreviewResult res)
+        {
+            if (res == null || res.Snapshot == null || Preview == null) return;
+            if (Preview.IsLoaded)
+            {
+                Preview.ApplyPreparedWireframe(res.Snapshot, res.Plan, res.Wireframe);
+            }
         }
 
         private void ReadFieldsInto(SteelStructureParams p)
@@ -232,7 +327,7 @@ namespace SteelStructureSuite.Views
             _initializing = false;
 
             if (t == ColumnBaseType.None) SelectBaseTypeRadio(ColumnBaseType.RigidStiffenedBase);
-            UpdateState();
+            UpdateState(immediate: true);
             TxtHint.Text = "已按当前截面推荐常用尺寸，可继续手动调整。";
         }
 

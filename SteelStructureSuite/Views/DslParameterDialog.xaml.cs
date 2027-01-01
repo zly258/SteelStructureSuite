@@ -211,9 +211,31 @@ namespace SteelStructureSuite.Views
         private readonly Dictionary<string, ParameterGeometryBindingInfo> _paramBindings;
         private string _selectedParamName;
         private bool _applyingPreset;
-        private System.Windows.Threading.DispatcherTimer _refreshTimer;
+        private readonly WpfSchematicPreviewHost<DslPreviewRequest, DslPreviewResult> _previewHost;
+        private bool _hasRenderedValidSchematic;
         private string _lastCondMask = string.Empty;
         private bool _defaultCollapseApplied;
+
+        private sealed class DslPreviewRequest
+        {
+            public Dictionary<string, string> Values;
+            public string SelectedParamName;
+            public bool SingleLineMode;
+            public bool EnableHlr;
+            public double YawRad;
+            public double PitchRad;
+            public bool NeedFallbackIfInvalid;
+        }
+
+        private sealed class DslPreviewResult
+        {
+            public Dictionary<string, string> Values;
+            public ModelingExecutionPlan Plan;
+            public WireframeModel Wireframe;
+            public bool CanExecute;
+            public string ErrorMessage;
+            public bool IsFallbackWireframe;
+        }
 
         public Dictionary<string, string> SelectedValues { get; private set; }
         public string ResolvedJson { get; private set; }
@@ -250,8 +272,13 @@ namespace SteelStructureSuite.Views
                 PlacementModePanel.Visibility = Visibility.Collapsed;
             }
 
-            _refreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
-            _refreshTimer.Tick += (_, __) => { _refreshTimer.Stop(); OnLiveParameterChanged(); };
+            _previewHost = new WpfSchematicPreviewHost<DslPreviewRequest, DslPreviewResult>(
+                Dispatcher,
+                debounceMs: 180,
+                buildFunc: BuildDslPreview,
+                onApplied: ApplyDslPreview,
+                onFailed: OnDslPreviewFailed);
+            Closed += (_, __) => _previewHost?.Dispose();
 
             BindPresets();
             ResetValues(initialValues);
@@ -266,9 +293,7 @@ namespace SteelStructureSuite.Views
 
         private void ScheduleLiveRefresh()
         {
-            if (_refreshTimer == null) { OnLiveParameterChanged(); return; }
-            _refreshTimer.Stop();
-            _refreshTimer.Start();
+            RequestLivePreview(immediate: false);
         }
 
         private string ResolveParameterKey(string keyOrLabel)
@@ -476,38 +501,147 @@ namespace SteelStructureSuite.Views
 
         private void OnLiveParameterChanged()
         {
-            try
-            {
-                string mask = ComputeConditionMask();
-                if (!string.Equals(mask, _lastCondMask, StringComparison.Ordinal))
-                {
-                    BindPropertyGrid();
-                }
+            RequestLivePreview(immediate: true);
+        }
 
-                var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
-                string effectiveRecipe = BuildEffectiveRecipeJson(values);
-                string candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
-                var report = DslGeometryGate.DryRun(candidateJson, out var plan);
-                UpdateLiveSummary(plan);
-                if (report != null && report.CanExecuteGeometry)
+        private void RequestLivePreview(bool immediate)
+        {
+            string mask = ComputeConditionMask();
+            if (!string.Equals(mask, _lastCondMask, StringComparison.Ordinal))
+            {
+                BindPropertyGrid();
+            }
+
+            var values = new Dictionary<string, string>(_values, StringComparer.Ordinal);
+            bool singleLine = SchematicView != null ? SchematicView.SingleLineMode : true;
+            bool enableHlr = SchematicView != null ? SchematicView.EnableHlr : true;
+            var req = new DslPreviewRequest
+            {
+                Values = values,
+                SelectedParamName = _selectedParamName,
+                SingleLineMode = singleLine,
+                EnableHlr = enableHlr,
+                YawRad = SchematicView != null ? SchematicView.CameraYawRad : Math.PI * 0.25,
+                PitchRad = SchematicView != null ? SchematicView.CameraPitchRad : Math.PI * 0.196,
+                NeedFallbackIfInvalid = !_hasRenderedValidSchematic
+            };
+            string signature = SchematicInputSignature.ForParameterMap(values, singleLine, enableHlr);
+            _previewHost?.Request(req, signature, immediate);
+        }
+
+        private DslPreviewResult BuildDslPreview(DslPreviewRequest req, System.Threading.CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            string effectiveRecipe = BuildEffectiveRecipeJson(req.Values);
+            token.ThrowIfCancellationRequested();
+            string candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, req.Values);
+            token.ThrowIfCancellationRequested();
+            var report = DslGeometryGate.DryRun(candidateJson, out var plan);
+            token.ThrowIfCancellationRequested();
+
+            if (report != null && report.CanExecuteGeometry)
+            {
+                var wf = DslSchematicWireframe.BuildPrepared(
+                    plan,
+                    _recipe,
+                    req.Values,
+                    req.SelectedParamName,
+                    "DSL 交互示意（拖拽旋转 / 滚轮缩放）",
+                    FormatParameterDisplayName,
+                    req.SingleLineMode,
+                    req.EnableHlr,
+                    req.YawRad,
+                    req.PitchRad);
+                token.ThrowIfCancellationRequested();
+                return new DslPreviewResult
                 {
-                    TxtError.Visibility = Visibility.Collapsed;
-                    BtnOk.IsEnabled = true;
-                    SchematicView?.RenderPlan(plan, _recipe, values, _selectedParamName, "DSL 交互示意（拖拽旋转 / 滚轮缩放）", ResolveHighlightNodeIds(), FormatParameterDisplayName);
-                }
-                else
+                    Values = req.Values,
+                    Plan = plan,
+                    Wireframe = wf,
+                    CanExecute = true
+                };
+            }
+
+            WireframeModel fallbackWf = null;
+            ModelingExecutionPlan fallbackPlan = plan;
+            if (req.NeedFallbackIfInvalid)
+            {
+                if (fallbackPlan == null)
+                    DslGeometryGate.DryRun(_sourceJson, out fallbackPlan);
+                if (fallbackPlan != null)
                 {
-                    ShowError(DslDisplayText.FailureSummary(report, true));
-                    BtnOk.IsEnabled = false;
-                    if (plan == null) DslGeometryGate.DryRun(_sourceJson, out plan);
-                    SchematicView?.RenderPlan(plan, _recipe, values, _selectedParamName, "DSL 示意（当前参数待修正）", ResolveHighlightNodeIds(), FormatParameterDisplayName);
+                    fallbackWf = DslSchematicWireframe.BuildPrepared(
+                        fallbackPlan,
+                        _recipe,
+                        req.Values,
+                        req.SelectedParamName,
+                        "DSL 示意（当前参数待修正）",
+                        FormatParameterDisplayName,
+                        req.SingleLineMode,
+                        req.EnableHlr,
+                        req.YawRad,
+                        req.PitchRad);
                 }
             }
-            catch (Exception ex)
+
+            return new DslPreviewResult
             {
-                ShowError(DslDisplayText.OneLine(ex.Message));
+                Values = req.Values,
+                Plan = fallbackPlan,
+                Wireframe = fallbackWf,
+                CanExecute = false,
+                ErrorMessage = DslDisplayText.FailureSummary(report, true),
+                IsFallbackWireframe = fallbackWf != null
+            };
+        }
+
+        private void ApplyDslPreview(DslPreviewResult res)
+        {
+            if (res == null) return;
+            UpdateLiveSummary(res.Plan);
+            if (res.CanExecute)
+            {
+                TxtError.Visibility = Visibility.Collapsed;
+                BtnOk.IsEnabled = true;
+                _hasRenderedValidSchematic = true;
+                SchematicView?.ApplyPreparedWireframe(
+                    res.Plan,
+                    res.Wireframe,
+                    _recipe,
+                    res.Values,
+                    _selectedParamName,
+                    "DSL 交互示意（拖拽旋转 / 滚轮缩放）",
+                    ResolveHighlightNodeIds(),
+                    FormatParameterDisplayName);
+            }
+            else
+            {
+                ShowError(res.ErrorMessage);
                 BtnOk.IsEnabled = false;
-                if (TxtLiveSummary != null) TxtLiveSummary.Text = string.Empty;
+                // 若已有上次有效示意图，则保留不覆盖；仅首次即无效时展示源模型回退示意
+                if (!_hasRenderedValidSchematic && res.IsFallbackWireframe)
+                {
+                    SchematicView?.ApplyPreparedWireframe(
+                        res.Plan,
+                        res.Wireframe,
+                        _recipe,
+                        res.Values,
+                        _selectedParamName,
+                        "DSL 示意（当前参数待修正）",
+                        ResolveHighlightNodeIds(),
+                        FormatParameterDisplayName);
+                }
+            }
+        }
+
+        private void OnDslPreviewFailed(Exception ex)
+        {
+            ShowError(DslDisplayText.OneLine(ex != null ? ex.Message : "参数预览失败"));
+            BtnOk.IsEnabled = false;
+            if (TxtLiveSummary != null) TxtLiveSummary.Text = string.Empty;
+            // 保留上次有效示意图，不清空已有画布
+            if (!_hasRenderedValidSchematic)
+            {
                 try
                 {
                     DslGeometryGate.DryRun(_sourceJson, out var fallbackPlan);
