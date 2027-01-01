@@ -1,0 +1,24 @@
+{
+  "dslFile": "C53_Dome_Roof_Steel_Storage_Tank_60_10000m3.dsl.json",
+  "sourceSha256": "d2b6c6649517371dfe8156c8c6c9cc41c89f7fe5eaf50b929523e0c2eb84657c",
+  "backend": "workbench/viewport.py _paint_buffer (streaming NumPy Z-buffer + 2x SSAA)",
+  "manifoldVersion": "4.0.0",
+  "dslNodes": 46,
+  "solidCount": 118,
+  "skipped": 0,
+  "skippedDetails": [],
+  "triangleCount": 374092,
+  "buildMs": 544.7,
+  "renderMs": 5360.5,
+  "zBufferPixels": 753508,
+  "connectivity": {
+    "componentCount": 2,
+    "largestComponent": 108,
+    "isolatedParts": [
+      "PLAT_DECK/PLAT_DECK"
+    ],
+    "checkedPairs": 705,
+    "thresholdMm": 1.0
+  },
+  "outputPng": "C53_refactored_wb_iso.png"
+}

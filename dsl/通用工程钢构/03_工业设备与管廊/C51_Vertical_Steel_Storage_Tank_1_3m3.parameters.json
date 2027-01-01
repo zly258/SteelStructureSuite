@@ -1,0 +1,3331 @@
+{
+  "version": 1,
+  "sourceSha256": "044cc27a05cb513a5b8ae2bb94258d6eb7b1175c7546d52341e47325b8280ecd",
+  "parameters": [
+    {
+      "name": "InnerDiameterMm",
+      "type": "length",
+      "defaultValue": "1600.0",
+      "min": 1000.0,
+      "max": 2000.0,
+      "unit": "mm",
+      "label": "筒体内径",
+      "group": "罐体主尺寸",
+      "order": 1,
+      "description": "立式油罐筒体内径（02R111 p.11 3 m³ 为 1600 mm）。"
+    },
+    {
+      "name": "ShellHeightMm",
+      "type": "length",
+      "defaultValue": "1600.0",
+      "min": 1200.0,
+      "max": 4000.0,
+      "unit": "mm",
+      "label": "筒体高度",
+      "group": "罐体主尺寸",
+      "order": 2,
+      "description": "筒体直段高度（02R111 p.11 3 m³ 为 1600 mm）。"
+    },
+    {
+      "name": "HeadRiseMm",
+      "type": "length",
+      "defaultValue": "400.0",
+      "min": 220.0,
+      "max": 600.0,
+      "unit": "mm",
+      "label": "顶盖矢高",
+      "group": "板厚与封头",
+      "order": 10,
+      "description": "解析椭球顶盖 EllipsoidalHead 矢高（常规 0.25×内径）。"
+    },
+    {
+      "name": "ShellThicknessMm",
+      "type": "length",
+      "defaultValue": "5.0",
+      "min": 4.0,
+      "max": 12.0,
+      "unit": "mm",
+      "label": "筒体壁厚",
+      "group": "板厚与封头",
+      "order": 11,
+      "description": "筒体钢板厚度，联动外半径与全部外部附件。"
+    },
+    {
+      "name": "BottomThicknessMm",
+      "type": "length",
+      "defaultValue": "6.0",
+      "min": 4.0,
+      "max": 12.0,
+      "unit": "mm",
+      "label": "底板厚度",
+      "group": "板厚与封头",
+      "order": 12,
+      "description": "底板钢板厚度（02R111 p.11 3 m³ 为 6 mm）。"
+    },
+    {
+      "name": "HeadThicknessMm",
+      "type": "length",
+      "defaultValue": "6.0",
+      "min": 4.0,
+      "max": 12.0,
+      "unit": "mm",
+      "label": "顶盖壁厚",
+      "group": "板厚与封头",
+      "order": 13,
+      "description": "椭球顶盖钢板厚度（02R111 p.11 3 m³ 为 6 mm）。"
+    },
+    {
+      "name": "BottomLipMm",
+      "type": "length",
+      "defaultValue": "25.0",
+      "min": 20.0,
+      "max": 100.0,
+      "unit": "mm",
+      "label": "底板外伸边宽",
+      "group": "板厚与封头",
+      "order": 14,
+      "description": "底板超出罐壁外表面的环形余量（02R111 p.11 原图为 25 mm）。"
+    },
+    {
+      "name": "StiffLegMm",
+      "type": "length",
+      "defaultValue": "50.0",
+      "min": 40.0,
+      "max": 80.0,
+      "unit": "mm",
+      "label": "内加强圈肢宽",
+      "group": "加强角钢圈",
+      "order": 20,
+      "description": "内侧加强角钢圈边肢宽度（side=inner）。"
+    },
+    {
+      "name": "StiffThicknessMm",
+      "type": "length",
+      "defaultValue": "5.0",
+      "min": 4.0,
+      "max": 10.0,
+      "unit": "mm",
+      "label": "内加强圈肢厚",
+      "group": "加强角钢圈",
+      "order": 21,
+      "description": "内侧加强角钢圈肢厚。"
+    },
+    {
+      "name": "LadderOffsetMm",
+      "type": "length",
+      "defaultValue": "560.0",
+      "min": 520.0,
+      "max": 720.0,
+      "unit": "mm",
+      "label": "爬梯距外壁偏置",
+      "group": "罐外爬梯与护笼",
+      "order": 30,
+      "description": "直爬梯梯梁中心线距罐壁外表面的水平距离。"
+    },
+    {
+      "name": "LadderTopExtendMm",
+      "type": "length",
+      "defaultValue": "900.0",
+      "min": 800.0,
+      "max": 1300.0,
+      "unit": "mm",
+      "label": "爬梯高出罐顶",
+      "group": "罐外爬梯与护笼",
+      "order": 31,
+      "description": "爬梯立柱高出筒体顶面的安全扶手长度。"
+    },
+    {
+      "name": "CageStartHeightMm",
+      "type": "length",
+      "defaultValue": "980.0",
+      "min": 700.0,
+      "max": 2600.0,
+      "unit": "mm",
+      "label": "护笼起步高度",
+      "group": "罐外爬梯与护笼",
+      "order": 32,
+      "description": "护笼下环距底板顶面的高度（GB 4053.1 高罐建议 ≥2200 mm；低罐 <2000 mm 可视工程需求省略）。"
+    },
+    {
+      "name": "PlatformLengthMm",
+      "type": "length",
+      "defaultValue": "500.0",
+      "min": 420.0,
+      "max": 680.0,
+      "unit": "mm",
+      "label": "平台外伸长度",
+      "group": "顶部平台与护栏",
+      "order": 40,
+      "description": "到达平台沿径向外伸长度。"
+    },
+    {
+      "name": "GuardrailHeightMm",
+      "type": "length",
+      "defaultValue": "1050.0",
+      "min": 950.0,
+      "max": 1250.0,
+      "unit": "mm",
+      "label": "顶部护栏高度",
+      "group": "顶部平台与护栏",
+      "order": 41,
+      "description": "罐顶环向护栏顶面距筒体顶面高度。"
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BASE_PLATE",
+      "target": "profileRevolution.radiusMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "BottomLipMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BASE_PLATE",
+      "target": "profileRevolution.profile[0][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -1.0
+        },
+        {
+          "parameter": "BottomLipMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BASE_PLATE",
+      "target": "profileRevolution.profile[3][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -1.0
+        },
+        {
+          "parameter": "BottomLipMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BASE_PLATE",
+      "target": "profileRevolution.profile[2][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BASE_PLATE",
+      "target": "profileRevolution.profile[3][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "profileRevolution.radiusMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "profileRevolution.profile[1][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "profileRevolution.profile[2][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "profileRevolution.profile[2][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "SHELL",
+      "target": "profileRevolution.profile[3][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.radiusMm",
+      "constant": -0.5,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[0][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[1][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[1][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[2][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[2][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "StiffThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[3][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[3][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "StiffThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[4][0]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[4][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STIFF_RING_IN",
+      "target": "profileRevolution.profile[5][1]",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiffLegMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "ROOF_HEAD",
+      "target": "originZ",
+      "constant": 0.04,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ROOF_HEAD",
+      "target": "ellipsoidalHead.outerDiameterMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ROOF_HEAD",
+      "target": "ellipsoidalHead.riseMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HeadRiseMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ROOF_HEAD",
+      "target": "ellipsoidalHead.wallThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HeadThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_1",
+      "target": "originX",
+      "constant": 0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_1",
+      "target": "originY",
+      "constant": 0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_1",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_2",
+      "target": "originX",
+      "constant": -0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_2",
+      "target": "originY",
+      "constant": 0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_2",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_3",
+      "target": "originX",
+      "constant": -0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_3",
+      "target": "originY",
+      "constant": -0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_3",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_4",
+      "target": "originX",
+      "constant": 0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_4",
+      "target": "originY",
+      "constant": -0.212132034356,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.353553390593
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.707106781187
+        }
+      ]
+    },
+    {
+      "nodeId": "ANCHOR_LUG_4",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_RAIL_TOP",
+      "target": "profileRevolution.radiusMm",
+      "constant": 60.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_RAIL_TOP",
+      "target": "originZ",
+      "constant": 0.32,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_RAIL_MID",
+      "target": "profileRevolution.radiusMm",
+      "constant": 95.2,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_RAIL_MID",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 0.52
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KICKPLATE",
+      "target": "profileRevolution.radiusMm",
+      "constant": 79.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KICKPLATE",
+      "target": "originZ",
+      "constant": 2.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_1",
+      "target": "originX",
+      "constant": 51.961524227066,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_1",
+      "target": "originY",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_1",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_1",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_1",
+      "target": "originX",
+      "constant": 0.259807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_1",
+      "target": "originY",
+      "constant": 0.15,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_1",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_1",
+      "target": "originX",
+      "constant": -2.240192378865,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_1",
+      "target": "originY",
+      "constant": 4.480127018922,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_1",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_POST_2",
+      "target": "originY",
+      "constant": 60.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_2",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_2",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_BRK_2",
+      "target": "originY",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_2",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_2",
+      "target": "originX",
+      "constant": -5.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_KNEE_2",
+      "target": "originY",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_2",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_3",
+      "target": "originX",
+      "constant": -51.961524227066,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_3",
+      "target": "originY",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_3",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_3",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_3",
+      "target": "originX",
+      "constant": -0.259807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_3",
+      "target": "originY",
+      "constant": 0.15,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_3",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_3",
+      "target": "originX",
+      "constant": -2.759807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_3",
+      "target": "originY",
+      "constant": -4.180127018922,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_3",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_4",
+      "target": "originX",
+      "constant": -51.961524227066,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_4",
+      "target": "originY",
+      "constant": -30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_4",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_4",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_4",
+      "target": "originX",
+      "constant": -0.259807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_4",
+      "target": "originY",
+      "constant": -0.15,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_4",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_4",
+      "target": "originX",
+      "constant": 2.240192378865,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_4",
+      "target": "originY",
+      "constant": -4.480127018922,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_4",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_5",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_POST_5",
+      "target": "originY",
+      "constant": -60.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_5",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_5",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_5",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_BRK_5",
+      "target": "originY",
+      "constant": -0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_5",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_5",
+      "target": "originX",
+      "constant": 5.0,
+      "terms": []
+    },
+    {
+      "nodeId": "EAVE_KNEE_5",
+      "target": "originY",
+      "constant": -0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_5",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_6",
+      "target": "originX",
+      "constant": 51.961524227066,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_6",
+      "target": "originY",
+      "constant": -30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_6",
+      "target": "originZ",
+      "constant": -39.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_POST_6",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 19.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_6",
+      "target": "originX",
+      "constant": 0.259807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_6",
+      "target": "originY",
+      "constant": -0.15,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_BRK_6",
+      "target": "originZ",
+      "constant": -40.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_6",
+      "target": "originX",
+      "constant": 2.759807621135,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.433012701892
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 0.866025403784
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_6",
+      "target": "originY",
+      "constant": 4.180127018922,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": -0.25
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "EAVE_KNEE_6",
+      "target": "originZ",
+      "constant": -52.58,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_DECK",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_DECK",
+      "target": "originZ",
+      "constant": -15.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_DECK",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_L",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_L",
+      "target": "originZ",
+      "constant": -16.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_L",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -40.0,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KNEE_L",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KNEE_L",
+      "target": "originZ",
+      "constant": -72.78,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_R",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_R",
+      "target": "originZ",
+      "constant": -16.28,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_BRK_R",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -40.0,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KNEE_R",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KNEE_R",
+      "target": "originZ",
+      "constant": -72.78,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RAIL_L",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RAIL_L",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -12.3,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderTopExtendMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_L",
+      "target": "originX",
+      "constant": 0.6,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_L",
+      "target": "originZ",
+      "constant": -7.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_L",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.9,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RAIL_R",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RAIL_R",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -12.3,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderTopExtendMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_R",
+      "target": "originX",
+      "constant": 0.6,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_R",
+      "target": "originZ",
+      "constant": -7.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_TIE_R",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.9,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_1",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_1",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.15
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_1",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.6,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_1",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_1",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.15
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_1",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.6,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_2",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_2",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_L_2",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.6,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_2",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_2",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_BRK_R_2",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -25.6,
+      "terms": [
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_1",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.142857142857
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_2",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.285714285714
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_3",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.428571428571
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_4",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_4",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.571428571429
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_5",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_5",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.714285714286
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_6",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_RUNG_6",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.857142857143
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_1",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_1",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_1",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_1",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_1",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_1",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_2",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_2",
+      "target": "originZ",
+      "constant": -9.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_2",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_2",
+      "target": "originZ",
+      "constant": -9.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_2",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_2",
+      "target": "originZ",
+      "constant": -9.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_3",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_HOOP_3",
+      "target": "originZ",
+      "constant": -19.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_3",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_L_3",
+      "target": "originZ",
+      "constant": -19.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_3",
+      "target": "originX",
+      "constant": 30.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_TIE_R_3",
+      "target": "originZ",
+      "constant": -19.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_FOOT_L",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "LAD_FOOT_R",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_1",
+      "target": "originX",
+      "constant": 138.248653129544,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_1",
+      "target": "originZ",
+      "constant": -17.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_1",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_2",
+      "target": "originX",
+      "constant": 313.398653129544,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_2",
+      "target": "originZ",
+      "constant": -17.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_2",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_3",
+      "target": "originX",
+      "constant": 380.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_3",
+      "target": "originZ",
+      "constant": -17.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_3",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_4",
+      "target": "originX",
+      "constant": 313.398653129544,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_4",
+      "target": "originZ",
+      "constant": -17.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_4",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_5",
+      "target": "originX",
+      "constant": 138.248653129544,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LadderOffsetMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_5",
+      "target": "originZ",
+      "constant": -17.98,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "CAGE_BAR_5",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "CageStartHeightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_L",
+      "target": "originX",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_L",
+      "target": "originZ",
+      "constant": 0.32,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_L",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 14.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_TOP",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_TOP",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_TOP",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -38.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_MID",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_MID",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 0.52
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_L_MID",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -38.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_L",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_L",
+      "target": "originZ",
+      "constant": 0.32,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_L",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -0.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_R",
+      "target": "originX",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_R",
+      "target": "originZ",
+      "constant": 0.32,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_POST_R",
+      "target": "profileExtrusion.lengthMm",
+      "constant": 14.0,
+      "terms": [
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_TOP",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_TOP",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_TOP",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -38.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_MID",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_MID",
+      "target": "originZ",
+      "constant": 0.02,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "GuardrailHeightMm",
+          "coefficient": 0.52
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_RAIL_R_MID",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -38.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_R",
+      "target": "originX",
+      "constant": 0.3,
+      "terms": [
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_R",
+      "target": "originZ",
+      "constant": 0.32,
+      "terms": [
+        {
+          "parameter": "BottomThicknessMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellHeightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "PLAT_KICK_R",
+      "target": "profileExtrusion.lengthMm",
+      "constant": -0.6,
+      "terms": [
+        {
+          "parameter": "PlatformLengthMm",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BASE_PLATE",
+      "SHELL"
+    ],
+    [
+      "SHELL",
+      "ROOF_HEAD"
+    ]
+  ],
+  "presets": [
+    {
+      "name": "1m3",
+      "label": "1 m³ 立式油罐 (D1100×H1300, 02R111 表一)",
+      "values": {
+        "InnerDiameterMm": 1100,
+        "ShellHeightMm": 1300,
+        "HeadRiseMm": 275,
+        "ShellThicknessMm": 5,
+        "BottomThicknessMm": 5,
+        "HeadThicknessMm": 5,
+        "BottomLipMm": 25,
+        "StiffLegMm": 45,
+        "StiffThicknessMm": 5,
+        "LadderOffsetMm": 560,
+        "LadderTopExtendMm": 900,
+        "CageStartHeightMm": 880,
+        "PlatformLengthMm": 480,
+        "GuardrailHeightMm": 1050
+      }
+    },
+    {
+      "name": "3m3",
+      "label": "3 m³ 立式油罐 (D1600×H1600, 02R111 p.11)",
+      "values": {
+        "InnerDiameterMm": 1600,
+        "ShellHeightMm": 1600,
+        "HeadRiseMm": 400,
+        "ShellThicknessMm": 5,
+        "BottomThicknessMm": 6,
+        "HeadThicknessMm": 6,
+        "BottomLipMm": 25,
+        "StiffLegMm": 50,
+        "StiffThicknessMm": 5,
+        "LadderOffsetMm": 560,
+        "LadderTopExtendMm": 900,
+        "CageStartHeightMm": 980,
+        "PlatformLengthMm": 500,
+        "GuardrailHeightMm": 1050
+      }
+    }
+  ]
+}

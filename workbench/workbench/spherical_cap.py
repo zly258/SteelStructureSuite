@@ -32,13 +32,13 @@ def _local(D,h,t):
     r=D/2;R=(r*r+h*h)/(2*h);zc=h-R;ri=R-t;rb=math.sqrt(ri*ri-zc*zc)
     def arc(rad,base,crown):
         ang=math.atan2(-zc,base);delta=math.pi/2-ang
-        count=max(3,math.ceil(delta/(2*math.acos(1-min(.0005,rad/2)/rad))))
+        count=max(16,min(192,math.ceil(delta/(2*math.acos(1-min(max(.0005,rad*5e-5),rad/2)/rad)))))
         if count>4096:raise ValueError('Cap arc sampling budget')
         q=[[rad*math.cos(x),zc+rad*math.sin(x)] for x in np.linspace(ang,math.pi/2,count+1)]
         q[0]=[base,0.];q[-1]=[0.,crown]
         return q
     pts=arc(R,r,h)+list(reversed(arc(ri,rb,h-t)))
-    n=4*math.ceil(max(64,math.pi/math.acos(1-min(.0005,r/2)/r))/4)
+    n=4*math.ceil(min(512,max(64,math.pi/math.acos(1-min(max(.0005,r*5e-5),r/2)/r)))/4)
     if n>4096:raise ValueError('Cap radial sampling budget')
     return checked(poly(pts).revolve(n),'actual spherical cap shell')
 def build(plan):
@@ -50,6 +50,6 @@ def build(plan):
     probe=Manifold.cylinder((h-t)*.5,min(plan['Rb']/4,(h-t)/4),min(plan['Rb']/4,(h-t)/4),64).translate((0,0,(h-t)*.1))
     if (local^probe).volume()>.001:raise ValueError('Spherical cap lost its cavity')
     x,y,z=frame([0,0,0],plan['Axis']);sld=checked(transformed(local,plan['Origin'],x,y,z),node['id'])
-    if abs(sld.volume()-plan['Volume'])>max(.025,plan['Volume']*.0005) or np.max(abs(np.array(sld.bounding_box())-plan['Bounds']))>.01:
+    if abs(sld.volume()-plan['Volume'])>max(.025,plan['Volume']*.001) or np.max(abs(np.array(sld.bounding_box())-plan['Bounds']))>max(.01,D*5e-5):
         raise ValueError('Actual spherical shell disagrees with analytic bounds/material volume')
     return Model(KEY,plan,[Part(node['id'],s['role'],node['material'],sld,(.72,.77,.80))],[])

@@ -1,0 +1,24 @@
+{
+  "dslFile": "C52_Horizontal_Steel_Storage_Tank_5_100m3.dsl.json",
+  "sourceSha256": "263b6905d37d1e59fa7e801f8a22087d4cbb92f7d032e68b25bc4bd6f9b3d692",
+  "backend": "workbench/viewport.py _paint_buffer (streaming NumPy Z-buffer + 2x SSAA)",
+  "manifoldVersion": "4.0.0",
+  "dslNodes": 44,
+  "solidCount": 64,
+  "skipped": 0,
+  "skippedDetails": [],
+  "triangleCount": 261144,
+  "buildMs": 186.7,
+  "renderMs": 45894.1,
+  "zBufferPixels": 647876,
+  "connectivity": {
+    "componentCount": 2,
+    "largestComponent": 55,
+    "isolatedParts": [
+      "WELL_FRONT"
+    ],
+    "checkedPairs": 138,
+    "thresholdMm": 1.0
+  },
+  "outputPng": "C52_refactored_wb_iso.png"
+}

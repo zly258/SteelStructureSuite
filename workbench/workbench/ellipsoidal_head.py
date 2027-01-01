@@ -72,7 +72,7 @@ def _local(d, rise, t, h1):
     ao = d * 0.5; bo = rise; ai = ao - t; bi = bo - t
 
     def count_for(radius):
-        return max(4, math.ceil((math.pi / 2) / (2 * math.acos(1 - min(.0005, radius / 2) / radius))))
+        return max(32, min(192, math.ceil((math.pi / 2) / (2 * math.acos(1 - min(max(0.02, radius * 5e-5), radius / 2) / radius)))))
 
     no = count_for(max(ao, bo))
     pts = []
@@ -92,7 +92,7 @@ def _local(d, rise, t, h1):
         pts.append([ao, -h1])
     # close back to (ao, 0)
     rmax = max(ao, 1.0)
-    n = 4 * math.ceil(max(64, math.pi / math.acos(1 - min(.0005, rmax / 2) / rmax)) / 4)
+    n = 4 * math.ceil(min(512, max(128, math.pi / math.acos(1 - min(max(0.02, rmax * 5e-5), rmax / 2) / rmax))) / 4)
     if n > 4096:
         raise ValueError('Head radial sampling budget')
     return checked(poly(pts).revolve(n), 'actual ellipsoidal head shell')

@@ -37,6 +37,19 @@ namespace SteelStructureSuite.Views.Controls
         private bool _showFrameAndTitle = true;
         private bool _singleLineMode = true;
         private bool _enableHlr = true;
+        private bool _twoDimMode = false;
+
+        /// <summary>是否切换为二维单线 + 工程符号双视图模式（左正立面 + 右俯视平面）。</summary>
+        public bool TwoDimMode
+        {
+            get { return _twoDimMode; }
+            set
+            {
+                if (_twoDimMode == value) return;
+                _twoDimMode = value;
+                Redraw(skipHlrCompute: true);
+            }
+        }
 
         private ModelingExecutionPlan _lastPlan;
         private AssemblyParameterRecipe _lastRecipe;
@@ -252,6 +265,9 @@ namespace SteelStructureSuite.Views.Controls
             addBtn("侧视", () => { _yawRad = Math.PI * 0.5; _pitchRad = 0; _zoom = 1.0; });
             addBtn("俯视", () => { _yawRad = 0; _pitchRad = Math.PI * 0.49; _zoom = 1.0; });
             addBtn("自适应", () => { _zoom = 1.0; });
+            sp.Children.Add(new Border { Width = 1, Margin = new Thickness(4, 2, 6, 2), Background = BorderLineBrush });
+            addBtn("3D 交互预览", () => { _twoDimMode = false; });
+            addBtn("2D 单线简图", () => { _twoDimMode = true; });
 
             bar.Child = sp;
             return bar;
@@ -501,6 +517,14 @@ namespace SteelStructureSuite.Views.Controls
             if (_currentWireframe == null || _currentWireframe.Segments == null || _currentWireframe.Segments.Count == 0 || !_currentWireframe.Bounds.IsValid)
             {
                 AddCenteredMessage(visuals, "已解析参数，等待几何实体", w, h);
+                CommitCanvas(visuals);
+                return;
+            }
+
+            if (_twoDimMode)
+            {
+                var hiIds = _fallbackHighlightNodeIds;
+                DslSchematic2DRenderer.Render(visuals, _currentWireframe, w, h, hiIds, _lastTitle, _selectedParameterName);
                 CommitCanvas(visuals);
                 return;
             }
