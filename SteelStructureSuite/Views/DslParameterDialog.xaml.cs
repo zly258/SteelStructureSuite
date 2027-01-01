@@ -324,6 +324,29 @@ namespace SteelStructureSuite.Views
             SchematicView?.SetSelectedParameter(paramName, ResolveHighlightNodeIds());
         }
 
+        private string BuildRangeHint(string paramName, double? min, double? max, string unit, out bool outOfRange, out string currentText)
+        {
+            outOfRange = false;
+            currentText = string.Empty;
+            if (min == null && max == null) return string.Empty;
+            string u = string.IsNullOrWhiteSpace(unit) ? string.Empty : (" " + unit.Trim());
+            string range = (min.HasValue && max.HasValue)
+                ? min.Value.ToString("0.###", CultureInfo.InvariantCulture) + "~" + max.Value.ToString("0.###", CultureInfo.InvariantCulture)
+                : (min.HasValue ? "≥" + min.Value.ToString("0.###", CultureInfo.InvariantCulture) : "≤" + max.Value.ToString("0.###", CultureInfo.InvariantCulture));
+            string raw;
+            if (_values.TryGetValue(paramName, out raw) && !string.IsNullOrWhiteSpace(raw))
+            {
+                double cur;
+                if (double.TryParse(raw, System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture, out cur))
+                {
+                    currentText = raw.Trim() + u;
+                    if ((min.HasValue && cur < min.Value - 1e-9) || (max.HasValue && cur > max.Value + 1e-9))
+                        outOfRange = true;
+                }
+            }
+            return range + u;
+        }
+
         private void UpdateParamBindingHint(string paramName)
         {
             if (ParamBindingHintBar == null || TxtParamBindingHint == null) return;
@@ -344,7 +367,12 @@ namespace SteelStructureSuite.Views
                 {
                     string targetSummary = info.Targets != null && info.Targets.Count > 0 ? string.Join(" / ", info.Targets) : "几何";
                     int count = info.NodeIds != null ? info.NodeIds.Count : 0;
-                    TxtParamBindingHint.Text = "当前参数「" + info.DisplayLabel + "」控制 " + count.ToString(CultureInfo.InvariantCulture) + " 处几何（" + targetSummary + "）。";
+                    string rangeHint = BuildRangeHint(paramName, info.Min, info.Max, info.Unit, out bool outOfRange, out string curText);
+                    string msg = "当前参数「" + info.DisplayLabel + "」控制 " + count.ToString(CultureInfo.InvariantCulture) + " 处几何（" + targetSummary + "）";
+                    if (curText.Length > 0) msg += "；当前值 " + curText;
+                    if (rangeHint.Length > 0) msg += "；允许范围 " + rangeHint;
+                    msg += outOfRange ? "（已超范围）" : "。";
+                    TxtParamBindingHint.Text = msg;
                 }
                 return;
             }

@@ -21,6 +21,26 @@ python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry  # �
 - 交付前必须 `FAIL=0`；`WARN` 需逐条确认或修复。工具与原生 CAD 门禁（`SS_DSL_DRYRUN` / `SS_DSL_CHECK_GEOMETRY`）口径冲突时，以更严格且带具体字段路径的报错为准。
 - **共享校验边界**：字段白名单、禁用值、截面键绑定与几何阈值由 C# `DslCapabilityCatalogExporter` 导出到 `resources/dsl-validation-contract.json`；核心校验函数在 `tools/dsl_validate.py`，Skills CLI、workbench `dsl.py`/`gui.py` 共用同一份实现（打开/另存 DSL 时自动预检并显示错误路径），不再手工维护 C#/Python 两套规则。`skills/steelstructure-dsl/tests/fixtures/` 为双端共享回归夹具。
 
+## 预览渲染硬门禁（出图唯一入口）
+
+预览 PNG 不是“顺手截个图”，而是几何验收证据。以下三条为硬规则，违反即判交付不合格，不允许以“环境不方便”为由绕过：
+
+1. **出图与校验同源**：预览 PNG 只能由 `tools/render_preview.py` 生成。该脚本先 `workbench.dsl.build_file()` 从 DSL 真实重建 Manifold 网格，再调用 `workbench.viewport.render_png()` 出图（真实着色、不透明、白底、可见特征边/轮廓线、2× SSAA）。禁止用 matplotlib、PIL 线框、手写投影、简化解析体或任何“示意图”代替；`min_gap`/体积等数值检查不能替代出图，出图也不能替代数值检查。
+2. **强制渲染回执**：每张 PNG 旁边必须自动生成同名 `<name>.render.json`，含 `renderBackend`、`parts`、`triangles`、`sourceSha256` 四项（另含 manifoldVersion、pngBytes、mode、size、renderedAt）。交付说明必须写明渲染后端、三角面数、实体数与源 DSL SHA-256；缺任一项判不合格。`selfcheck.py` 的 `IMAGE-RECEIPT-*` 会校验回执字段、后端标识与 SHA-256 是否与当前 DSL 一致，可识破伪造回执、简化渲染和改图不重出图。
+3. **缺依赖直接报错不降级**：workbench、manifold3d、PySide6 任一不可用时，`render_preview.py` 必须非零退出并打印 `[RENDER-FAIL]`，禁止静默退回其他渲染器，也不允许“先出个简图凑合”。渲染失败就停在那里修环境或修 DSL。
+
+```bash
+python skills/steelstructure-dsl/tools/render_preview.py dsl/xxx.dsl.json          # 单文件
+python skills/steelstructure-dsl/tools/render_preview.py dsl/国标图集 --out-dir _gallery/preview
+python skills/steelstructure-dsl/tools/render_preview.py dsl --mode four --size 1600x1200 --overwrite
+python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --strict-render    # 缺回执即 FAIL
+```
+
+- `--mode` 可选 `four`（默认四视图）/`iso`/`front`/`side`/`top`；库内预览统一 `four`。
+- 修改 DSL 后必须重新出图：回执里的 `sourceSha256` 与当前文件不符会被判 `IMAGE-RECEIPT-STALE`。
+- 存量库尚未补齐回执时，`--strict-render` 之前先看 `IMAGE-NO-RECEIPT-SUMMARY` 的汇总数量；交付前必须清零。
+- 渲染结果只证明“该 DSL 在 Manifold 网格下的外形”，不等于 ACIS 精度、加载路径或工程合格。
+
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界；显式几何类型由 geometryOnlyStructureTypes / geometryOnlyConnectionTypes 独立列明，不算工程原生类型。
@@ -30,7 +50,7 @@ python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry  # �
 ## 工作流程
 1. 核对构件类型、实际用途、装配关系、单位（mm、度、kN）和来源尺寸。只用能力清单中已定义类型与真实截面代号。
 2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
-3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和必要视图；成套库仅保存一张轴测。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
+3. 用 `tools/render_preview.py` 从实际 DSL 真实重建 Manifold 并出图（禁止其它渲染方式），检查几何和必要视图；成套库预览统一 `four` 四视图。交付的每张图必须带 `.render.json` 回执。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
 4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际距离、贴合叶面及有效接触宽度/面积、悬空与必要剖切。零干涉、零间隙均不代表贴合方向正确（见 DRAWING_VALIDATION 中 LS1 长腿/短腿反例）。发现失效或不支持时明确记录；同一 DSL 修正后重建。
 4a. **出图前强制目视复核放大图**：必须检查楼梯局部放大图（斜梁—踏步—立柱—斜扶手坡度一致、踏步不悬空、扶手无断头/水平横穿、顶平台门洞闭合）与转角局部放大图（护栏顶杆/横杆/踢脚板连续闭合、转折处不断头留缝、梁端与柱顶/侧梁严密包合、方管端部有封板且不露空心）；并检查每根空心方/矩管的截面是否为闭合单实体、中间无拼缝。仅通过“两两零干涉”数值门禁不代表空间连线与构造正确。
 5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；缺少真实工程荷载时，可另选明确的几何入口，保留未校核标记。CAD 真机与 Manifold 离线检查相互独立。
@@ -46,7 +66,7 @@ python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry  # �
 - 工程门禁失败时先读原始诊断，修改有工程依据的真实输入，不降低荷载或关闭策略只为通过。
 - 只有实际原生门禁允许执行、且真机造型和几何/视觉复核通过，才能报告对应层级结果。Manifold 网格有效不等于 ACIS 几何或工程认证。
 - 现有离线工作台覆盖 156 类单一原生构件的实际 DSL 几何，也可对仅含独立世界坐标 structures 的多构件 DSL 文件只读预览和批量检查，保留每件来源 ID。不得自动补节点、裁切或合并。仅支持明确真实孔的 ThroughBolt 几何连接；仍不支持其余独立节点、轴网、编组、独立杆件分解、自定义逐段跨距及部分几何选项。对不支持的 DSL 明确报错，仍可在 CAD 使用原生流程。
-- 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿。极长薄构件端视图若统一比例下无法辨认，可用标注 DETAIL (FIT) 的独立细部比例；不得悄悄修改物理尺寸。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
+- 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿；必须经 `tools/render_preview.py`（workbench + Manifold 真实重建）出图并带 `.render.json` 回执，详见“预览渲染硬门禁”。极长薄构件端视图若统一比例下无法辨认，可用标注 DETAIL (FIT) 的独立细部比例；不得悄悄修改物理尺寸。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
 - 原生严格校验与源版本、DSL 文件 SHA256 相关。任一修改必须重新核验；旧报告不是新的证明。
 
 - 独立等截面型钢端部斜切使用字段 startCutYawDeg/startCutPitchDeg/endCutYawDeg/endCutPitchDeg（详见 DRAWING_VALIDATION）；保持真实毛坯长度，明确校验搭接、方向和切割体积；原生 CAD 真机验证仍单独执行。

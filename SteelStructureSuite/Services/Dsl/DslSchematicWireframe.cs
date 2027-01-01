@@ -118,6 +118,14 @@ namespace SteelStructureSuite.Services.Dsl
         public bool IsDimensionSpan { get; set; }
         public bool IsHighlighted { get; set; }
 
+        /// <summary>参数允许范围（来自 .parameters.json 的 min/max），用于填写指引。</summary>
+        public double? MinValue { get; set; }
+        public double? MaxValue { get; set; }
+        /// <summary>范围显示文本，如 "1500~4500"。</summary>
+        public string RangeText { get; set; } = string.Empty;
+        /// <summary>当前填写值是否超出允许范围。</summary>
+        public bool IsOutOfRange { get; set; }
+
         public string BuildDisplayText()
         {
             string valPart = string.IsNullOrWhiteSpace(ValueText) ? string.Empty : ValueText.Trim();
@@ -134,6 +142,14 @@ namespace SteelStructureSuite.Services.Dsl
                 body = body + " (" + AffectedCount.ToString(CultureInfo.InvariantCulture) + " 处)";
             return body ?? string.Empty;
         }
+
+        /// <summary>填写指引：把参数允许范围显示为 "范围 1500~4500 mm"（无范围时返回空串）。</summary>
+        public string BuildRangeDisplayText()
+        {
+            if (string.IsNullOrWhiteSpace(RangeText)) return string.Empty;
+            string unit = string.IsNullOrWhiteSpace(Unit) ? string.Empty : (" " + Unit.Trim());
+            return "范围 " + RangeText.Trim() + unit;
+        }
     }
 
     public sealed class AxisTriadHint
@@ -148,6 +164,10 @@ namespace SteelStructureSuite.Services.Dsl
         public string ParameterName { get; set; } = string.Empty;
         public string DisplayLabel { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public double? Min { get; set; }
+        public double? Max { get; set; }
+        public string DefaultValue { get; set; } = string.Empty;
         public List<string> NodeIds { get; set; } = new List<string>();
         public List<string> Targets { get; set; } = new List<string>();
         public bool AffectsGeometry { get; set; }
@@ -491,6 +511,10 @@ namespace SteelStructureSuite.Services.Dsl
                         ParameterName = key,
                         DisplayLabel = label,
                         Unit = unit,
+                        Type = p.Type ?? string.Empty,
+                        Min = p.Min,
+                        Max = p.Max,
+                        DefaultValue = p.DefaultValue ?? string.Empty,
                         AffectsGeometry = false
                     };
                     nodeSets[key] = new HashSet<string>(StringComparer.Ordinal);
@@ -651,6 +675,17 @@ namespace SteelStructureSuite.Services.Dsl
             bool hasSelected = !string.IsNullOrWhiteSpace(selectedParameterName)
                 && ctx.Model.ParameterBindings.ContainsKey(selectedParameterName.Trim());
 
+            var defsByName = new Dictionary<string, AssemblyParameterDefinition>(StringComparer.Ordinal);
+            if (recipe.Parameters != null)
+            {
+                foreach (var p in recipe.Parameters)
+                {
+                    if (p == null || string.IsNullOrWhiteSpace(p.Name)) continue;
+                    string key = p.Name.Trim();
+                    if (!defsByName.ContainsKey(key)) defsByName[key] = p;
+                }
+            }
+
             var orderedInfos = new List<ParameterGeometryBindingInfo>();
             if (recipe.Parameters != null)
             {
@@ -681,7 +716,9 @@ namespace SteelStructureSuite.Services.Dsl
                     var targets = selInfo.Targets.Count > 0 ? selInfo.Targets : new List<string> { "geometry" };
                     for (int ti = 0; ti < targets.Count; ti++)
                     {
-                        var callout = CreateCalloutForParameterTarget(ctx, selInfo, targets[ti], val, baseOffset * (1.0 + ti * 0.35), true, ti);
+                        AssemblyParameterDefinition selDef;
+                        defsByName.TryGetValue(selInfo.ParameterName, out selDef);
+                        var callout = CreateCalloutForParameterTarget(ctx, selInfo, targets[ti], val, baseOffset * (1.0 + ti * 0.35), true, ti, selDef);
                         if (callout != null) ctx.Model.Callouts.Add(callout);
                     }
                 }
@@ -695,13 +732,26 @@ namespace SteelStructureSuite.Services.Dsl
                 if (slot >= 6) break;
                 string primaryTarget = PickPrimaryTarget(info.Targets);
                 string val = ResolveParamValue(parameterValues, recipe, info.ParameterName);
-                var callout = CreateCalloutForParameterTarget(ctx, info, primaryTarget, val, baseOffset * (0.9 + (slot % 3) * 0.28), false, slot);
+                AssemblyParameterDefinition defInfo;
+                defsByName.TryGetValue(info.ParameterName, out defInfo);
+                var callout = CreateCalloutForParameterTarget(ctx, info, primaryTarget, val, baseOffset * (0.9 + (slot % 3) * 0.28), false, slot, defInfo);
                 if (callout != null)
                 {
                     ctx.Model.Callouts.Add(callout);
                     slot++;
                 }
             }
+        }
+
+        private static string FormatParameterRange(double? min, double? max)
+        {
+            if (min.HasValue && max.HasValue)
+                return min.Value.ToString("0.###", CultureInfo.InvariantCulture) + "~" + max.Value.ToString("0.###", CultureInfo.InvariantCulture);
+            if (min.HasValue)
+                return "≥" + min.Value.ToString("0.###", CultureInfo.InvariantCulture);
+            if (max.HasValue)
+                return "≤" + max.Value.ToString("0.###", CultureInfo.InvariantCulture);
+            return string.Empty;
         }
 
         private static string PickPrimaryTarget(List<string> targets)
@@ -745,7 +795,8 @@ namespace SteelStructureSuite.Services.Dsl
             string valueText,
             double offsetDist,
             bool highlighted,
-            int slotIndex)
+            int slotIndex,
+            AssemblyParameterDefinition def = null)
         {
             var groupBounds = new WireBounds3();
             var matchedNodes = new List<string>();
@@ -780,8 +831,25 @@ namespace SteelStructureSuite.Services.Dsl
                 ValueText = valueText ?? string.Empty,
                 Unit = info.Unit ?? string.Empty,
                 AffectedCount = Math.Max(1, info.NodeIds.Count),
-                IsHighlighted = highlighted
+                IsHighlighted = highlighted,
+                MinValue = def != null ? def.Min : info.Min,
+                MaxValue = def != null ? def.Max : info.Max,
+                RangeText = FormatParameterRange(def != null ? def.Min : info.Min, def != null ? def.Max : info.Max)
             };
+
+            if (c.MinValue.HasValue || c.MaxValue.HasValue)
+            {
+                double cur;
+                if (!string.IsNullOrWhiteSpace(valueText) &&
+                    double.TryParse(valueText.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out cur))
+                {
+                    if ((c.MinValue.HasValue && cur < c.MinValue.Value - 1e-9) ||
+                        (c.MaxValue.HasValue && cur > c.MaxValue.Value + 1e-9))
+                    {
+                        c.IsOutOfRange = true;
+                    }
+                }
+            }
 
             string t = (target ?? string.Empty).ToLowerInvariant();
             double stagger = (slotIndex % 3) * offsetDist * 0.32;
@@ -3729,6 +3797,8 @@ namespace SteelStructureSuite.Services.Dsl
                     sb.Append(",\"offsetEndPoint\":"); WritePt(sb, c.OffsetEndPoint);
                     sb.Append(",\"isDimensionSpan\":").Append(c.IsDimensionSpan ? "true" : "false");
                     sb.Append(",\"isHighlighted\":").Append(c.IsHighlighted ? "true" : "false");
+                    WriteProp(sb, "rangeText", c.RangeText, false);
+                    sb.Append(",\"isOutOfRange\":").Append(c.IsOutOfRange ? "true" : "false");
                     sb.Append('}');
                 }
             }
@@ -3847,7 +3917,9 @@ namespace SteelStructureSuite.Services.Dsl
                         OffsetPoint = ReadPt(GetObj(d, "offsetPoint")),
                         OffsetEndPoint = ReadPt(GetObj(d, "offsetEndPoint")),
                         IsDimensionSpan = GetBool(d, "isDimensionSpan"),
-                        IsHighlighted = GetBool(d, "isHighlighted")
+                        IsHighlighted = GetBool(d, "isHighlighted"),
+                        RangeText = GetStr(d, "rangeText"),
+                        IsOutOfRange = GetBool(d, "isOutOfRange")
                     });
                 }
             }

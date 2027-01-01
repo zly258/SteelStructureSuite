@@ -25,10 +25,13 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 throw new InvalidOperationException("Circular tube path requires one exact circle region.");
             }
         }
-        private static void VerifySingle(Solid3d s,double expected)
+        private static void VerifySingle(Solid3d s,double expected,bool helical=false)
         {
             double v=s.MassProperties.Volume;
-            if(double.IsNaN(v)||double.IsInfinity(v)||v<=0||Math.Abs(v-expected)>Math.Max(.02,expected*1e-7))
+            // 原生螺旋扫掠的 ACIS 体积相对解析值存在离散误差，与 ProfileRevolutionCad 的
+            // 螺旋口径一致放宽到 max(1.0mm³, 5%)；直线/圆弧路径仍保持严格 1e-7。
+            double volTol=helical?Math.Max(1.0,expected*0.05):Math.Max(.02,expected*1e-7);
+            if(double.IsNaN(v)||double.IsInfinity(v)||v<=0||Math.Abs(v-expected)>volTol)
                 throw new InvalidOperationException("Circular tube path analytic volume mismatch.");
             using(var probe=(Solid3d)s.Clone())
             {
@@ -61,7 +64,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 var profile=new SectionProfile{Shape=SectionShapeType.RoundBar,H=2*r,B=2*r,Name="Explicit helical circular envelope"};
                 var solid=CurveSweepService.SweepProfileAlongCurve(profile,path);
                 if(solid==null)throw new InvalidOperationException("Native continuous helix sweep failed: "+CurveSweepService.LastSweepError);
-                try{VerifySingle(solid,Math.PI*r*r*(op.CenterlineLengthMm-cap0-cap1));return solid;}
+                try{VerifySingle(solid,Math.PI*r*r*(op.CenterlineLengthMm-cap0-cap1),true);return solid;}
                 catch{solid.Dispose();throw;}
             }
         }
@@ -121,7 +124,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             {
                 using(var inner=SweepSolid(op,s.OuterDiameterMm/2-s.WallThicknessMm,s.StartCapMm.Value,s.EndCapMm.Value))
                     outer.BooleanOperation(BooleanOperationType.BoolSubtract,inner);
-                VerifySingle(outer,op.VolumeMm3);
+                VerifySingle(outer,op.VolumeMm3,s.HelixRadiusMm.HasValue && s.HelixRadiusMm.Value > 0.0);
                 var b=outer.GeometricExtents;
                 var actual=new[]{new[]{b.MinPoint.X,b.MinPoint.Y,b.MinPoint.Z},new[]{b.MaxPoint.X,b.MaxPoint.Y,b.MaxPoint.Z}};
                 double radiusRef = Math.Max(s.HelixRadiusMm ?? 0.0, s.OuterDiameterMm * 0.5);

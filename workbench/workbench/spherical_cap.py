@@ -14,7 +14,7 @@ def validate(node):
     if p.get('mode')!='world' or p.get('rotationDeg',0)!=0 or set(p)-{'mode','origin','rotationDeg'}:raise ValueError('Explicit world base plane center')
     if set(s)!={'baseDiameterMm','riseMm','wallThicknessMm','axis','role'}:raise ValueError('Explicit spherical cap OD, rise, wall, axis and role')
     D,h,t=[s[k] for k in ('baseDiameterMm','riseMm','wallThicknessMm')];r=D/2 if number(D) else -1
-    if not all(number(x) for x in (D,h,t)) or not 4<=D<=2000 or not .5<=h<=r or not .2<=t<=h-.2:
+    if not all(number(x) for x in (D,h,t)) or not 4<=D<=100000 or not .5<=h<=r or not .2<=t<=h-.2:
         raise ValueError('Shallow/hemispherical shell cap must have a genuine open cavity and positive wall')
     o=_vec(p.get('origin'),3,1e8);a=_vec(s['axis'],3,1.00000001)
     if abs(a@a-1)>1e-9 or not isinstance(node.get('material'),str) or not node['material'].strip() or not isinstance(s['role'],str) or not s['role'].strip():

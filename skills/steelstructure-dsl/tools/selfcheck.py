@@ -10,6 +10,7 @@ Skills CLI 与 workbench PyGUI 共用同一份实现，不再各自维护规则�
   python skills/steelstructure-dsl/tools/selfcheck.py
   python skills/steelstructure-dsl/tools/selfcheck.py --fix
   python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry
+  python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --strict-render
 """
 from __future__ import annotations
 
@@ -409,8 +410,50 @@ def check_resources(repo: Path, fix: bool, reporter: Reporter):
     return validator, catalog_sections, catalog_bolts, contract
 
 
-def check_library_images(dsl_root: Path, repo: Path, reporter: Reporter):
-    """每个内置 DSL 必须配套同名 PNG 预览图，且 library-root.txt 清单项必须齐全。"""
+RENDER_RECEIPT_FIELDS = ("renderBackend", "parts", "triangles", "sourceSha256")
+MANDATORY_RENDER_BACKEND = "workbench.viewport.render_png"
+
+
+def check_render_receipt(dsl_path: Path, png_path: Path, repo: Path, reporter: Reporter):
+    """强制渲染回执校验：PNG 必须由 workbench.render_png 从该 DSL 真实重建后生成。
+
+    已有回执但字段缺失、后端不是 workbench.viewport.render_png、或源 SHA-256
+    与当前 DSL 不一致，一律 FAIL（可识破 matplotlib/PIL 简化渲染、伪造回执与改图不重出图）。
+    缺少回执由 check_library_images 汇总处理，避免逐文件刷屏。
+    """
+    rel = dsl_path.relative_to(repo) if dsl_path.is_relative_to(repo) else dsl_path
+    receipt = dsl_path.with_name(dsl_path.name[:-len(".dsl.json")] + ".render.json")
+    try:
+        data = json.loads(receipt.read_text(encoding="utf-8-sig"))
+    except Exception as ex:
+        reporter.fail(rel, "IMAGE-RECEIPT-INVALID", f"渲染回执无法解析：{ex}")
+        return
+    if not isinstance(data, dict):
+        reporter.fail(rel, "IMAGE-RECEIPT-INVALID", "渲染回执顶层必须为对象")
+        return
+    missing = [k for k in RENDER_RECEIPT_FIELDS if not data.get(k)]
+    if missing:
+        reporter.fail(rel, "IMAGE-RECEIPT-INVALID", f"渲染回执缺少字段：{missing}")
+        return
+    backend = str(data.get("renderBackend") or "")
+    if MANDATORY_RENDER_BACKEND not in backend:
+        reporter.fail(rel, "IMAGE-RECEIPT-BACKEND",
+                      f"预览图非 workbench 真实重建渲染：{backend!r}；"
+                      "禁止 matplotlib / PIL 线框 / 简化解析体或手写投影出图")
+    actual = hashlib.sha256(dsl_path.read_bytes()).hexdigest()
+    if str(data.get("sourceSha256")) != actual:
+        reporter.fail(rel, "IMAGE-RECEIPT-STALE",
+                      "预览图回执与当前 DSL SHA256 不一致（修改 DSL 后未重新出图）")
+    if png_path.is_file() and isinstance(data.get("pngBytes"), int):
+        size = png_path.stat().st_size
+        if data["pngBytes"] != size:
+            reporter.warn(rel, "IMAGE-RECEIPT-SIZE",
+                          f"PNG 实际字节 {size} 与回执 {data['pngBytes']} 不一致")
+
+
+def check_library_images(dsl_root: Path, repo: Path, reporter: Reporter, strict_render: bool = False):
+    """每个内置 DSL 必须配套同名 PNG 预览图 + 渲染回执，且 library-root.txt 清单项必须齐全。"""
+    no_receipt = []
     for path in sorted(dsl_root.rglob("*.dsl.json")):
         rel = path.relative_to(repo) if path.is_relative_to(repo) else path
         png = path.with_name(path.name[:-len(".dsl.json")] + ".png")
@@ -420,6 +463,21 @@ def check_library_images(dsl_root: Path, repo: Path, reporter: Reporter):
         raw = png.read_bytes()
         if len(raw) < 1000 or raw[:8] != b"\x89PNG\r\n\x1a\n":
             reporter.fail(rel, "IMAGE-INVALID", f"预览图无效或损坏：{png.name}")
+            continue
+        receipt = path.with_name(path.name[:-len(".dsl.json")] + ".render.json")
+        if not receipt.is_file():
+            no_receipt.append(rel)
+            continue
+        check_render_receipt(path, png, repo, reporter)
+    if no_receipt:
+        sample = "、".join(str(x) for x in no_receipt[:3])
+        msg = (f"{len(no_receipt)} 份 DSL 尚无渲染回执（必须用 tools/render_preview.py 出图）；"
+               f"示例：{sample}")
+        root_rel = dsl_root.relative_to(repo) if dsl_root.is_relative_to(repo) else dsl_root
+        if strict_render:
+            reporter.fail(root_rel, "IMAGE-NO-RECEIPT", msg)
+        else:
+            reporter.warn(root_rel, "IMAGE-NO-RECEIPT-SUMMARY", msg)
     manifest = dsl_root / "library-root.txt"
     if manifest.is_file():
         for line in manifest.read_text(encoding="utf-8-sig").splitlines():
@@ -443,7 +501,7 @@ def check_library_images(dsl_root: Path, repo: Path, reporter: Reporter):
 
 
 def check_library(repo: Path, validator, catalog_sections, catalog_bolts, contract,
-                  fix: bool, reporter: Reporter, include_examples=True):
+                  fix: bool, reporter: Reporter, include_examples=True, strict_render=False):
     if include_examples:
         ex_dir = repo / "skills" / "steelstructure-dsl" / "resources"
         for ex in sorted(ex_dir.glob("example*.dsl.json")):
@@ -451,7 +509,7 @@ def check_library(repo: Path, validator, catalog_sections, catalog_bolts, contra
     dsl_root = repo / "dsl"
     if not dsl_root.exists():
         return
-    check_library_images(dsl_root, repo, reporter)
+    check_library_images(dsl_root, repo, reporter, strict_render=strict_render)
     for path in sorted(dsl_root.rglob("*.dsl.json")):
         check_dsl_file(path, repo, validator, catalog_sections, catalog_bolts, contract, fix, reporter)
     for path in sorted(dsl_root.rglob("*.parameters.json")):
@@ -484,6 +542,8 @@ def main(argv=None):
     parser.add_argument("--scope", choices=("all", "skills", "dsl", "examples"), default="all")
     parser.add_argument("--fix", action="store_true", help="自动修复可安全修复项")
     parser.add_argument("--geometry", action="store_true", help="额外调用 workbench 执行 Manifold 重建校验")
+    parser.add_argument("--strict-render", action="store_true",
+                        help="强制要求每份 DSL 具备 tools/render_preview.py 生成的渲染回执（缺回执即 FAIL）")
     parser.add_argument("--json-report", default="", help="输出 JSON 报告路径")
     args = parser.parse_args(argv)
 
@@ -498,7 +558,8 @@ def main(argv=None):
         contract = dv.load_contract(repo / "skills" / "steelstructure-dsl" / "resources")
     if args.scope in ("all", "dsl", "examples"):
         check_library(repo, validator, catalog_sections, catalog_bolts, contract, args.fix, reporter,
-                      include_examples=args.scope in ("all", "examples", "skills"))
+                      include_examples=args.scope in ("all", "examples", "skills"),
+                      strict_render=args.strict_render)
     if args.geometry:
         targets = []
         if args.scope in ("all", "examples"):

@@ -21,12 +21,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
 
 ACCENT_COLOR = "#2F6F9F"
 DIMMED_COLOR = "#CBD5E1"
-BG_COLOR = "#F8FAFC"
+BG_COLOR = "#FFFFFF"
 BORDER_COLOR = "#CBD5E1"
 TITLE_COLOR = "#1E293B"
 MUTED_COLOR = "#64748B"
@@ -100,6 +100,12 @@ def format_callout_text(c):
     cnt = int(c.get("affectedCount") or 1)
     if cnt > 1:
         body = f"{body} ({cnt} 处)"
+    rng = (c.get("rangeText") or "").strip()
+    if rng:
+        suffix = " " + unit if unit else ""
+        body = f"{body}\n范围 {rng}{suffix}"
+        if c.get("isOutOfRange"):
+            body += "  超范围"
     return body
 
 
@@ -165,17 +171,25 @@ def render_view(ax, model, yaw_rad, pitch_rad, view_label, highlight_nodes, show
                 pb = project_point(c["anchorEndPoint"], cx, cy, cz, cyaw, syaw, cp, sp)
                 da = project_point(c["offsetPoint"], cx, cy, cz, cyaw, syaw, cp, sp)
                 db = project_point(c["offsetEndPoint"], cx, cy, cz, cyaw, syaw, cp, sp)
-                ax.plot([pa[0], da[0]], [pa[1], da[1]], color=line_col, linewidth=0.6, linestyle=":")
-                ax.plot([pb[0], db[0]], [pb[1], db[1]], color=line_col, linewidth=0.6, linestyle=":")
-                ax.plot([da[0], db[0]], [da[1], db[1]], color=line_col, linewidth=lw)
-                lx, ly = (da[0] + db[0]) * 0.5, (da[1] + db[1]) * 0.5
+                # 尺寸界线（细实线）
+                ax.plot([pa[0], da[0]], [pa[1], da[1]], color=line_col, linewidth=0.6)
+                ax.plot([pb[0], db[0]], [pb[1], db[1]], color=line_col, linewidth=0.6)
+                # 尺寸线 + 两端箭头
+                ax.annotate("", xy=db, xytext=da,
+                            arrowprops=dict(arrowstyle="<|-|>", color=line_col, lw=lw,
+                                            mutation_scale=8, shrinkA=0, shrinkB=0),
+                            zorder=6)
+                lx, ly = (da[0] + db[0]) * 0.5, (da[1] + db[1]) * 0.5 + 6
                 xs_all.extend([da[0], db[0]])
                 ys_all.extend([da[1], db[1]])
             else:
                 pa = project_point(c["anchorPoint"], cx, cy, cz, cyaw, syaw, cp, sp)
                 po = project_point(c["offsetPoint"], cx, cy, cz, cyaw, syaw, cp, sp)
-                ax.plot([pa[0], po[0]], [pa[1], po[1]], color=line_col, linewidth=lw)
-                ax.plot([pa[0]], [pa[1]], marker="o", markersize=2.6, color=line_col)
+                # 引线 + 指向几何的箭头
+                ax.annotate("", xy=pa, xytext=po,
+                            arrowprops=dict(arrowstyle="-|>", color=line_col, lw=lw,
+                                            mutation_scale=8, shrinkA=0, shrinkB=0),
+                            zorder=6)
                 lx, ly = po[0], po[1]
                 xs_all.append(po[0])
                 ys_all.append(po[1])
@@ -191,11 +205,11 @@ def render_view(ax, model, yaw_rad, pitch_rad, view_label, highlight_nodes, show
                     ha="center",
                     va="center",
                     bbox=dict(
-                        boxstyle="round,pad=0.22",
+                        boxstyle="square,pad=0.24",
                         facecolor="#EEF4F8" if is_hi else "#FFFFFF",
-                        edgecolor=ACCENT_COLOR if is_hi else BORDER_COLOR,
-                        linewidth=0.8,
-                        alpha=0.94,
+                        edgecolor=ACCENT_COLOR if is_hi else "none",
+                        linewidth=0.9,
+                        alpha=0.97,
                     ),
                 )
 
@@ -212,6 +226,25 @@ def render_view(ax, model, yaw_rad, pitch_rad, view_label, highlight_nodes, show
         ha="left",
         va="bottom",
     )
+
+    # 图框 + 标题栏（工业制图风格，与 WPF 控件一致）
+    ax.add_patch(Rectangle((0.006, 0.006), 0.988, 0.988, transform=ax.transAxes,
+                           fill=False, edgecolor=TITLE_COLOR, linewidth=0.9, zorder=12))
+    b = model.get("bounds") or {}
+    bmin = b.get("min") or {}
+    bmax = b.get("max") or {}
+    dx = float(bmax.get("x", 0)) - float(bmin.get("x", 0))
+    dy = float(bmax.get("y", 0)) - float(bmin.get("y", 0))
+    dz = float(bmax.get("z", 0)) - float(bmin.get("z", 0))
+    tb = (
+        (model.get("title") or "DSL 参数化示意图")[:34]
+        + chr(10) + "构件 " + str(model.get("memberCount", 0)) + " | 单位 mm"
+        + f" | {dx:.0f}×{dy:.0f}×{dz:.0f}"
+    )
+    ax.text(0.992, 0.012, tb, transform=ax.transAxes, fontsize=7.2, color=TITLE_COLOR,
+            ha="right", va="bottom", multialignment="right",
+            bbox=dict(boxstyle="square,pad=0.3", facecolor="#FFFFFF",
+                      edgecolor=TITLE_COLOR, linewidth=0.7, alpha=0.97), zorder=13)
 
 
 def render_wireframe_to_png(input_json, output_png, view="iso", width=1000, height=750, highlight_param=None):

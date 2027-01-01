@@ -688,7 +688,7 @@
               "baseDiameterMm": {
                 "type": "number",
                 "minimum": 4,
-                "maximum": 20000
+                "maximum": 100000
               },
               "riseMm": {
                 "type": "number",

@@ -86,7 +86,7 @@ def _explicit_slot(node,target):
 
 def resolve(source_json,recipe_json,overrides=None):
     recipe=_parse(recipe_json)
-    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays")
+    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays presets visibilityRules")
     if recipe.get("version") not in (1,2) or recipe.get("sourceSha256")!=hashlib.sha256(source_json.encode()).hexdigest():raise ValueError("recipe source fingerprint/version mismatch")
     repeats=recipe.get("repeats")
     if recipe["version"]==1 and repeats is not None or recipe["version"]==2 and (not isinstance(repeats,list) or not 1<=len(repeats)<=32):
@@ -95,7 +95,7 @@ def resolve(source_json,recipe_json,overrides=None):
     if not isinstance(parameters,list) or not 1<=len(parameters)<=64 or not isinstance(bindings,list) or not 1<=len(bindings)<=20000:raise ValueError("invalid parameter/binding count")
     overrides=overrides or {};defs={};values={}
     for p in parameters:
-        _keys(p,"name type defaultValue min max choices label description group order")
+        _keys(p,"name type defaultValue min max choices label displayName description group order unit visibleWhen enabledWhen")
         name=p.get("name","");kind=p.get("type");default=p.get("defaultValue");value=overrides.get(name,default)
         if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}",name) or name in defs:raise ValueError("invalid or duplicate parameter name")
         if not isinstance(default,str) or not isinstance(value,str):raise ValueError("values must be invariant strings")
@@ -132,6 +132,31 @@ def resolve(source_json,recipe_json,overrides=None):
     for c in recipe.get("constraints",[]):
         _keys(c,"description minimum constant terms")
         if not finite(c.get("minimum")) or evaluate(c)<c["minimum"]-1e-7:raise ValueError("constraint failed: "+str(c.get("description")))
+    # C# DslAssemblyParameters 已支持 presets / visibilityRules；workbench 同步接受并做结构校验，
+    # 不参与几何求值（preset 只是参数取值快照，visibilityRule 只是 UI 显隐提示）。
+    presets=recipe.get("presets")
+    if presets is not None:
+        if not isinstance(presets,list) or not 1<=len(presets)<=64:raise ValueError("invalid preset count")
+        seen_presets=set()
+        for pr in presets:
+            _keys(pr,"name label displayName description values")
+            pname=pr.get("name")
+            if not isinstance(pname,str) or not pname.strip() or pname in seen_presets:raise ValueError("invalid or duplicate preset name")
+            seen_presets.add(pname)
+            values_map=pr.get("values")
+            if not isinstance(values_map,dict):raise ValueError("preset values must be an object")
+            for k,v in values_map.items():
+                if k not in defs:raise ValueError("preset references unknown parameter: "+str(k))
+                # 与 C# Dictionary<string,string> 严格一致：preset 值只能是字符串，
+                # 数值型 preset 在原生侧同样无法反序列化，不能在这里放宽。
+                if not isinstance(v,str) or not v.strip():raise ValueError("preset value must be invariant string")
+    rules=recipe.get("visibilityRules")
+    if rules is not None:
+        if not isinstance(rules,list) or len(rules)>1000:raise ValueError("invalid visibility rule count")
+        for vr in rules:
+            _keys(vr,"nodeId nodePrefix visibleWhen description")
+            if not isinstance(vr.get("visibleWhen"),str) or not vr["visibleWhen"].strip():raise ValueError("visibility rule requires visibleWhen")
+            if not isinstance(vr.get("nodeId") or vr.get("nodePrefix"),str):raise ValueError("visibility rule requires nodeId or nodePrefix")
     source=_parse(source_json)
     _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups")
     if source.get("connections"):raise ValueError("sidecar connection editing is not supported")
@@ -270,7 +295,7 @@ def resolve(source_json,recipe_json,overrides=None):
         if fields[1]!="End":raise ValueError("only existing End fishmouth station can bind")
         return span,records,fields
     for b in bindings:
-        _keys(b,"nodeId target parameter constant terms")
+        _keys(b,"nodeId target parameter constant terms op args")
         ident=b.get("nodeId");target=b.get("target")
         key=(ident,target)
         if ident not in nodes or key in slots or ident.casefold() in repeated and (ident not in template_axes or template_axes[ident]==target):raise ValueError("unknown or duplicate target")

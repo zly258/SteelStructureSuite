@@ -48,10 +48,13 @@ namespace SteelStructureSuite.Views.Controls
         private Point _lastMouse;
 
         // 严格遵循单一强调色 #2F6F9F 与中性灰阶，无渐变阴影、无装饰图标
-        private static readonly Brush BgBrush = Freeze(new SolidColorBrush(Color.FromRgb(248, 250, 252)));
+        private static readonly Brush BgBrush = Freeze(new SolidColorBrush(Color.FromRgb(255, 255, 255)));
         private static readonly Brush BorderLineBrush = Freeze(new SolidColorBrush(Color.FromRgb(203, 213, 225)));
-        private static readonly Brush ToolbarBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(241, 245, 249)));
+        private static readonly Brush ToolbarBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(247, 247, 247)));
         private static readonly Brush AccentBrush = Freeze(new SolidColorBrush(Color.FromRgb(47, 111, 159)));         // #2F6F9F
+        private static readonly Brush InkBrush = Freeze(new SolidColorBrush(Color.FromRgb(17, 24, 39)));              // 墨线
+        private static readonly Brush DimensionBrush = Freeze(new SolidColorBrush(Color.FromRgb(55, 65, 81)));        // 尺寸线
+        private static readonly Brush FrameBrush = Freeze(new SolidColorBrush(Color.FromRgb(30, 41, 59)));            // 图框
         private static readonly Brush AccentSoftBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(238, 244, 248)));
         private static readonly Brush PrimaryLineBrush = Freeze(new SolidColorBrush(Color.FromRgb(30, 41, 59)));
         private static readonly Brush SecondaryLineBrush = Freeze(new SolidColorBrush(Color.FromRgb(71, 85, 105)));
@@ -437,33 +440,21 @@ namespace SteelStructureSuite.Views.Controls
                 if (dz >= 10) DrawStaticSpanDim(visuals, proj(new WirePoint3(maxX, maxY, minZ)), proj(new WirePoint3(maxX, maxY, maxZ)), proj(new WirePoint3(maxX + dimOff * 0.6, maxY + dimOff * 0.2, minZ)), proj(new WirePoint3(maxX + dimOff * 0.6, maxY + dimOff * 0.2, maxZ)), "Z " + dz.ToString("0") + " mm");
             }
 
-            // 3. 标题与构件摘要
-            var tbTitle = new TextBlock
-            {
-                Text = string.IsNullOrWhiteSpace(_lastTitle) ? "DSL 交互示意（拖拽旋转 / 滚轮缩放）" : _lastTitle,
-                FontSize = 11.5,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = TitleBrush,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = Math.Max(80, w - 160)
-            };
-            Canvas.SetLeft(tbTitle, 8);
-            Canvas.SetTop(tbTitle, 6);
-            visuals.Add(tbTitle);
-
-            var tbMeta = new TextBlock
-            {
-                Text = _currentWireframe.MemberCount.ToString() + " 构件 | " + dx.ToString("0") + "×" + dy.ToString("0") + "×" + dz.ToString("0") + " mm",
-                FontSize = 10.5,
-                Foreground = MutedBrush
-            };
-            tbMeta.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas.SetLeft(tbMeta, Math.Max(8, w - tbMeta.DesiredSize.Width - 8));
-            Canvas.SetTop(tbMeta, 7);
-            visuals.Add(tbMeta);
+            // 3. 图框 + 标题栏（工业制图风格）
+            string viewName = "等轴测";
+            if (Math.Abs(_pitchRad) > 1.2 && Math.Abs(_yawRad) < 0.25) viewName = "俯视";
+            else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(_yawRad) < 0.25) viewName = "正视";
+            else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(Math.Abs(_yawRad) - Math.PI * 0.5) < 0.2) viewName = "侧视";
+            DrawDrawingFrame(visuals, w, h);
+            DrawTitleBlock(visuals, w, h,
+                string.IsNullOrWhiteSpace(_lastTitle) ? "DSL 参数化示意图" : _lastTitle,
+                _currentWireframe.MemberCount,
+                dx, dy, dz,
+                viewName,
+                _selectedParameterName);
 
             // 4. 三元轴
-            AddTriad(visuals, 28, h - 24, cyaw, syaw, cp, sp);
+            AddTriad(visuals, 30, h - 26, cyaw, syaw, cp, sp);
 
             // 一次性替换子元素，避免增量清屏闪烁
             CommitCanvas(visuals);
@@ -480,11 +471,9 @@ namespace SteelStructureSuite.Views.Controls
 
         private void DrawCallout(List<UIElement> visuals, DimCallout c, Func<WirePoint3, Point> proj, double canvasW, double canvasH)
         {
-            Brush lineBrush = c.IsHighlighted ? AccentBrush : CalloutLineBrush;
-            Brush textBrush = c.IsHighlighted ? AccentBrush : TitleBrush;
-            Brush bgBrush = c.IsHighlighted ? AccentSoftBgBrush : CalloutBgBrush;
-            Brush borderBrush = c.IsHighlighted ? AccentBrush : BorderLineBrush;
-            double lineThick = c.IsHighlighted ? 1.5 : 1.0;
+            Brush ink = c.IsHighlighted ? AccentBrush : InkBrush;
+            Brush thinInk = c.IsHighlighted ? AccentBrush : DimensionBrush;
+            double lineThick = c.IsHighlighted ? 1.4 : 0.9;
 
             Point labelCenter;
             if (c.IsDimensionSpan)
@@ -494,43 +483,68 @@ namespace SteelStructureSuite.Views.Controls
                 Point da = proj(c.OffsetPoint);
                 Point db = proj(c.OffsetEndPoint);
 
-                visuals.Add(new Line { X1 = a.X, Y1 = a.Y, X2 = da.X, Y2 = da.Y, Stroke = lineBrush, StrokeThickness = 0.8, StrokeDashArray = new DoubleCollection { 2, 2 } });
-                visuals.Add(new Line { X1 = b.X, Y1 = b.Y, X2 = db.X, Y2 = db.Y, Stroke = lineBrush, StrokeThickness = 0.8, StrokeDashArray = new DoubleCollection { 2, 2 } });
-                visuals.Add(new Line { X1 = da.X, Y1 = da.Y, X2 = db.X, Y2 = db.Y, Stroke = lineBrush, StrokeThickness = lineThick });
-                labelCenter = new Point((da.X + db.X) * 0.5, (da.Y + db.Y) * 0.5);
+                // 尺寸界线：从几何引出，略微超出尺寸线（工程制图 2~3mm 超出量）
+                DrawExtensionLine(visuals, a, da, thinInk);
+                DrawExtensionLine(visuals, b, db, thinInk);
+                // 尺寸线 + 两端箭头
+                visuals.Add(new Line { X1 = da.X, Y1 = da.Y, X2 = db.X, Y2 = db.Y, Stroke = ink, StrokeThickness = lineThick });
+                DrawArrowHead(visuals, da, db, ink);
+                DrawArrowHead(visuals, db, da, ink);
+                // 尺寸文字置于尺寸线上方（工程制图惯例），避免压线
+                labelCenter = new Point((da.X + db.X) * 0.5, (da.Y + db.Y) * 0.5 - 12);
             }
             else
             {
                 Point a = proj(c.AnchorPoint);
                 Point o = proj(c.OffsetPoint);
-                visuals.Add(new Line { X1 = a.X, Y1 = a.Y, X2 = o.X, Y2 = o.Y, Stroke = lineBrush, StrokeThickness = lineThick });
-                var dot = new Ellipse { Width = 5, Height = 5, Fill = lineBrush };
-                Canvas.SetLeft(dot, a.X - 2.5);
-                Canvas.SetTop(dot, a.Y - 2.5);
-                visuals.Add(dot);
-                labelCenter = o;
+                // 引线（细实线）+ 指向几何的箭头
+                visuals.Add(new Line { X1 = a.X, Y1 = a.Y, X2 = o.X, Y2 = o.Y, Stroke = ink, StrokeThickness = lineThick });
+                DrawArrowHead(visuals, a, o, ink);
+                // 引线末端水平基准线
+                double shelfDir = o.X >= a.X ? 1.0 : -1.0;
+                double shelfLen = Math.Min(46.0, Math.Max(20.0, Math.Abs(o.X - a.X) * 0.35));
+                visuals.Add(new Line { X1 = o.X, Y1 = o.Y, X2 = o.X + shelfDir * shelfLen, Y2 = o.Y, Stroke = ink, StrokeThickness = lineThick });
+                labelCenter = new Point(o.X + shelfDir * shelfLen * 0.5, o.Y);
             }
 
             string text = c.BuildDisplayText();
-            if (string.IsNullOrWhiteSpace(text)) return;
+            string rangeText = c.BuildRangeDisplayText();
+            if (string.IsNullOrWhiteSpace(text) && string.IsNullOrWhiteSpace(rangeText)) return;
 
             bool clickable = !string.IsNullOrWhiteSpace(c.ParameterName);
-            var border = new Border
+            var panel = new StackPanel { Orientation = Orientation.Vertical };
+            if (!string.IsNullOrWhiteSpace(text))
             {
-                Background = bgBrush,
-                BorderBrush = borderBrush,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(2),
-                Padding = new Thickness(4, 1, 4, 1),
-                Cursor = clickable ? Cursors.Hand : Cursors.Arrow,
-                ToolTip = clickable ? ("点击定位参数：" + text) : text,
-                Child = new TextBlock
+                panel.Children.Add(new TextBlock
                 {
                     Text = text,
                     FontSize = 10.5,
                     FontWeight = c.IsHighlighted ? FontWeights.SemiBold : FontWeights.Normal,
-                    Foreground = textBrush
-                }
+                    Foreground = c.IsOutOfRange ? AccentBrush : ink,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+            }
+            if (!string.IsNullOrWhiteSpace(rangeText))
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = c.IsOutOfRange ? (rangeText + "  超范围") : rangeText,
+                    FontSize = 8.5,
+                    Foreground = c.IsOutOfRange ? AccentBrush : MutedBrush,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+            }
+
+            var border = new Border
+            {
+                Background = CalloutBgBrush,
+                BorderBrush = c.IsHighlighted ? AccentBrush : Brushes.Transparent,
+                BorderThickness = new Thickness(c.IsHighlighted ? 1 : 0),
+                CornerRadius = new CornerRadius(0),
+                Padding = new Thickness(3, 1, 3, 1),
+                Cursor = clickable ? Cursors.Hand : Cursors.Arrow,
+                ToolTip = clickable ? ("点击定位参数：" + text + (string.IsNullOrEmpty(rangeText) ? string.Empty : "（" + rangeText + "）")) : text,
+                Child = panel
             };
 
             if (clickable)
@@ -553,6 +567,123 @@ namespace SteelStructureSuite.Views.Controls
             visuals.Add(border);
         }
 
+        /// <summary>尺寸界线：起点留 2px 间隙，终点超出尺寸线 3px（工程制图规范）。</summary>
+        private static void DrawExtensionLine(List<UIElement> visuals, Point from, Point to, Brush brush)
+        {
+            double dx = to.X - from.X, dy = to.Y - from.Y;
+            double len = Math.Sqrt(dx * dx + dy * dy);
+            if (len < 2.0) return;
+            double ux = dx / len, uy = dy / len;
+            double gap = Math.Min(3.0, len * 0.2);
+            double over = Math.Min(4.0, len * 0.15);
+            visuals.Add(new Line
+            {
+                X1 = from.X + ux * gap, Y1 = from.Y + uy * gap,
+                X2 = to.X + ux * over, Y2 = to.Y + uy * over,
+                Stroke = brush, StrokeThickness = 0.7
+            });
+        }
+
+        /// <summary>尺寸线箭头：tip 为尖端，base 方向指向尺寸线另一端。</summary>
+        private static void DrawArrowHead(List<UIElement> visuals, Point tip, Point other, Brush brush)
+        {
+            double dx = other.X - tip.X, dy = other.Y - tip.Y;
+            double len = Math.Sqrt(dx * dx + dy * dy);
+            if (len < 1e-6) return;
+            double ux = dx / len, uy = dy / len;
+            const double arrowLen = 8.0;
+            const double halfW = 2.4;
+            double bx = tip.X + ux * arrowLen, by = tip.Y + uy * arrowLen;
+            var poly = new Polygon
+            {
+                Points = new PointCollection
+                {
+                    new Point(tip.X, tip.Y),
+                    new Point(bx - uy * halfW, by + ux * halfW),
+                    new Point(bx + uy * halfW, by - ux * halfW)
+                },
+                Fill = brush,
+                Stroke = brush,
+                StrokeThickness = 0.4
+            };
+            visuals.Add(poly);
+        }
+
+        /// <summary>图框：内缩 6px 的细实线矩形，工业图纸边界。</summary>
+        private void DrawDrawingFrame(List<UIElement> visuals, double w, double h)
+        {
+            const double m = 6.0;
+            var frame = new Rectangle
+            {
+                Width = Math.Max(10, w - m * 2),
+                Height = Math.Max(10, h - m * 2),
+                Stroke = FrameBrush,
+                StrokeThickness = 1.0,
+                Fill = Brushes.Transparent
+            };
+            Canvas.SetLeft(frame, m);
+            Canvas.SetTop(frame, m);
+            visuals.Add(frame);
+        }
+
+        /// <summary>标题栏：右下角表格（图名 / 构件数 / 单位 / 视图 / 当前参数）。</summary>
+        private void DrawTitleBlock(List<UIElement> visuals, double w, double h, string title, int memberCount,
+            double dx, double dy, double dz, string viewName, string selectedParam)
+        {
+            const double rowH = 16.0;
+            const double blockW = 218.0;
+            double blockH = rowH * 3;
+            double left = Math.Max(8, w - blockW - 10);
+            double top = Math.Max(24, h - blockH - 10);
+
+            var tbBg = new Rectangle
+            {
+                Width = blockW, Height = blockH,
+                Stroke = FrameBrush, StrokeThickness = 1.0, Fill = CalloutBgBrush
+            };
+            Canvas.SetLeft(tbBg, left);
+            Canvas.SetTop(tbBg, top);
+            visuals.Add(tbBg);
+            // 行分隔线
+            for (int i = 1; i < 3; i++)
+            {
+                visuals.Add(new Line
+                {
+                    X1 = left, Y1 = top + rowH * i, X2 = left + blockW, Y2 = top + rowH * i,
+                    Stroke = FrameBrush, StrokeThickness = 0.6
+                });
+            }
+            // 列分隔线（第 2 行起左右两栏）
+            visuals.Add(new Line
+            {
+                X1 = left + 110, Y1 = top + rowH, X2 = left + 110, Y2 = top + blockH,
+                Stroke = FrameBrush, StrokeThickness = 0.6
+            });
+
+            Action<string, double, double, double, FontWeight> cell = delegate (string txt, double cx, double cy, double fs, FontWeight fw)
+            {
+                var tb = new TextBlock
+                {
+                    Text = txt ?? string.Empty,
+                    FontSize = fs,
+                    FontWeight = fw,
+                    Foreground = InkBrush,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxWidth = 100
+                };
+                Canvas.SetLeft(tb, cx);
+                Canvas.SetTop(tb, cy);
+                visuals.Add(tb);
+            };
+
+            cell(title, left + 5, top + 2, 10, FontWeights.SemiBold);
+            cell("构件 " + memberCount.ToString() + " | 单位 mm", left + 5, top + rowH + 2, 9, FontWeights.Normal);
+            cell(string.IsNullOrEmpty(selectedParam) ? "参数指引" : ("参数 " + selectedParam),
+                left + 114, top + rowH + 2, 9, FontWeights.Normal);
+            cell(dx.ToString("0") + "×" + dy.ToString("0") + "×" + dz.ToString("0"), left + 5, top + rowH * 2 + 2, 9, FontWeights.Normal);
+            cell("视图 " + viewName, left + 114, top + rowH * 2 + 2, 9, FontWeights.Normal);
+        }
+
         private static string BuildFallbackAxisLabel(string axis, string fallbackName, double actualMm, IReadOnlyList<DimLabel> dims)
         {
             var matched = dims != null ? dims.FirstOrDefault(d => string.Equals(d.AxisHint, axis, StringComparison.OrdinalIgnoreCase)) : null;
@@ -561,21 +692,16 @@ namespace SteelStructureSuite.Views.Controls
 
         private static void DrawStaticSpanDim(List<UIElement> visuals, Point a, Point b, Point da, Point db, string text)
         {
-            visuals.Add(new Line { X1 = a.X, Y1 = a.Y, X2 = da.X, Y2 = da.Y, Stroke = CalloutLineBrush, StrokeThickness = 0.8, StrokeDashArray = new DoubleCollection { 2, 2 } });
-            visuals.Add(new Line { X1 = b.X, Y1 = b.Y, X2 = db.X, Y2 = db.Y, Stroke = CalloutLineBrush, StrokeThickness = 0.8, StrokeDashArray = new DoubleCollection { 2, 2 } });
-            visuals.Add(new Line { X1 = da.X, Y1 = da.Y, X2 = db.X, Y2 = db.Y, Stroke = CalloutLineBrush, StrokeThickness = 1.1 });
-            var border = new Border
-            {
-                Background = CalloutBgBrush,
-                BorderBrush = BorderLineBrush,
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(3, 0, 3, 0),
-                Child = new TextBlock { Text = text, FontSize = 10.5, Foreground = TitleBrush }
-            };
-            border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas.SetLeft(border, (da.X + db.X) * 0.5 - border.DesiredSize.Width * 0.5);
-            Canvas.SetTop(border, (da.Y + db.Y) * 0.5 - border.DesiredSize.Height * 0.5);
-            visuals.Add(border);
+            DrawExtensionLine(visuals, a, da, DimensionBrush);
+            DrawExtensionLine(visuals, b, db, DimensionBrush);
+            visuals.Add(new Line { X1 = da.X, Y1 = da.Y, X2 = db.X, Y2 = db.Y, Stroke = InkBrush, StrokeThickness = 1.0 });
+            DrawArrowHead(visuals, da, db, InkBrush);
+            DrawArrowHead(visuals, db, da, InkBrush);
+            var tb = new TextBlock { Text = text, FontSize = 10, Foreground = InkBrush, Background = Brushes.White, Padding = new Thickness(2, 0, 2, 0) };
+            tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(tb, (da.X + db.X) * 0.5 - tb.DesiredSize.Width * 0.5);
+            Canvas.SetTop(tb, (da.Y + db.Y) * 0.5 - tb.DesiredSize.Height * 0.5);
+            visuals.Add(tb);
         }
 
         private static void AddTriad(List<UIElement> visuals, double ox, double oy, double cyaw, double syaw, double cp, double sp)
@@ -592,8 +718,8 @@ namespace SteelStructureSuite.Views.Controls
                 Canvas.SetTop(tb, oy + y2 * (len + 5) - 6);
                 visuals.Add(tb);
             };
-            axis(1, 0, 0, TitleBrush, "X");
-            axis(0, 1, 0, SecondaryLineBrush, "Y");
+            axis(1, 0, 0, InkBrush, "X");
+            axis(0, 1, 0, DimensionBrush, "Y");
             axis(0, 0, 1, AccentBrush, "Z");
         }
 
