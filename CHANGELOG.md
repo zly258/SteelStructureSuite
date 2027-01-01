@@ -2,6 +2,19 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.4] - 2026-12-31
+
+### 新增
+- **原生 HLR 消隐**：集成 native AsdkHlrApi（R23/R24/R25 三套），出图消隐改走宿主原生 API。
+- **图框与线型设置**：新增标题栏/图框配置与线型设置项。
+- **DSL 门禁与 UX**：DSL 校验门禁（外轮廓裁切、凸度孔、真实表面连通扫描）与案例库交互优化。
+- **国标图集 DSL 精修**：92 份国标图集 DSL 完成几何与参数精修。
+
+### 修复
+- **钢梯连通性**：修复 15J401 钢梯与 14 份构件的实体连通性，并补齐外轮廓裁切/凸度孔校验。
+- **案例库清单同步**：`dsl/library-root.txt` 补齐 4 份未登记的 DSL（industrial_access 工业爬梯 2 份、15J401 钢斜梯 T2A08/T2B08），避免新增构件在案例库中不可见。
+- **ZWCAD 安装器命令清单**：补入 `SS_DSL_MANUAL_BATCH_TEST`，与源码 `[CommandMethod]` 保持一致。
+
 ## [2.6.3] - 2026-12-30
 
 ### 修复

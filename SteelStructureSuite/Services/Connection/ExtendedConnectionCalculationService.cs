@@ -2082,6 +2082,20 @@ namespace SteelStructureSuite.Services.Connection
             return num / den;
         }
 
+        /// <summary>GB 50017-2017 附录 D.0.1 轴心受压构件稳定系数 φ（b 类截面）。</summary>
+        private static double CalcCompressionStabilityPhiClassB(double lambda, double fyMpa)
+        {
+            double lambdaN = (lambda / Math.PI) * Math.Sqrt(fyMpa / SteelMaterialTable.SteelElasticModulusMpa);
+            if (lambdaN <= 0.215)
+                return Math.Min(1.0, Math.Max(0.1, 1.0 - 0.650 * lambdaN * lambdaN));
+            const double alpha2 = 0.965;
+            const double alpha3 = 0.300;
+            double term = alpha2 + alpha3 * lambdaN + lambdaN * lambdaN;
+            double disc = Math.Max(term * term - 4.0 * lambdaN * lambdaN, 0.0);
+            double phi = (term - Math.Sqrt(disc)) / (2.0 * lambdaN * lambdaN);
+            return Math.Min(1.0, Math.Max(0.08, phi));
+        }
+
         private static void FinalizeResult(
             ConnectionDesignInput input,
             ConnectionCalculationResult result,
@@ -2450,14 +2464,17 @@ namespace SteelStructureSuite.Services.Connection
                 string.Format(CultureInfo.InvariantCulture, "悬臂 c1={0:F1}mm, σc={1:F2}MPa → t_req={2:F2}mm ≤ tp={3:F1}mm", c1, sigmaC, tReq, tp),
                 tReq, tp, "mm", "按柱翼缘外侧悬臂板段复核底板抗弯厚度"));
 
+            // GB 50017-2017 12.7.3 & 12.7.4：锚栓不宜用以承受柱脚底部水平反力，剪力超摩擦力时应设置抗剪键
             double vFriction = 0.40 * Math.Max(0.0, -input.AxialKn) / gammaRE;
             int anchorCount = Math.Max(2, Math.Min(4, input.AnchorBoltCount > 0 ? input.AnchorBoltCount : 2));
             BoltCatalogItem anchor = BoltCatalogService.GetByDiameter(Math.Max(20, input.AnchorBoltDiameterMm), true);
-            double vAnchorCap = vFriction + anchorCount * 0.3 * anchor.EffectiveAreaMm2 * 140.0 / 1000.0 / gammaRE;
-            result.Steps.Add(CreateStep("BP-03", "抗剪复核", "铰接柱脚基底摩擦抗剪复核", "GB 50017-2017 12.7.3",
-                "Vd ≤ μ·|N| + V_anc（μ=0.40）",
-                string.Format(CultureInfo.InvariantCulture, "Vd={0:F1}kN, 摩擦抗剪={1:F1}kN → Vcap={2:F1}kN", vDemand, vFriction, vAnchorCap),
-                vDemand, vAnchorCap, "kN", "柱脚底板与二次灌浆层摩擦力承担水平剪力"));
+            string bpShearNote = vDemand > vFriction
+                ? "水平剪力超出基底摩擦承载力，按 GB 50017-2017 12.7.4 必须增设抗剪键（禁止以锚栓抗剪叠加）"
+                : "柱脚底板与二次灌浆层摩擦力承担水平剪力，锚栓仅作定位与构造固定";
+            result.Steps.Add(CreateStep("BP-03", "抗剪复核", "铰接柱脚基底摩擦抗剪复核", "GB 50017-2017 12.7.3 / 12.7.4",
+                "Vd ≤ μ·|N| / γRE（μ=0.40，不计锚栓抗剪）",
+                string.Format(CultureInfo.InvariantCulture, "Vd={0:F1}kN ≤ V_friction={1:F1}kN", vDemand, vFriction),
+                vDemand, vFriction, "kN", bpShearNote));
 
             double hf = Math.Max(6.0, input.FlangeFilletLegMm);
             double lw = 4.0 * col.B + 2.0 * (col.H - 2.0 * col.Tf);
@@ -2611,7 +2628,11 @@ namespace SteelStructureSuite.Services.Connection
                 tReq, tp, "mm", "底板厚需满足弯矩反力与锚栓拉拔要求"));
 
             double lever = Math.Max(120.0, lp - 120.0);
-            double ntEach = Math.Max(0.0, (mDemand * 1e3 / lever - Math.Max(0.0, -input.AxialKn) * 0.4) / Math.Max(2, ancCount / 2));
+            // AxialKn > 0 为净受拉（拔力），需计入锚栓拉拔荷载；AxialKn < 0 为受压，保守计入 0.4 有利压力折减
+            double axialTermKn = input.AxialKn >= 0.0
+                ? (gamma0 * input.AxialKn * 0.5)
+                : (-Math.Abs(input.AxialKn) * 0.4);
+            double ntEach = Math.Max(0.0, (mDemand * 1e3 / lever + axialTermKn) / Math.Max(2, ancCount / 2));
             BoltStrengthValues ancStr = SteelMaterialTable.GetBoltStrength(input.AnchorBoltGrade, BoltConnectionKind.AnchorBolt, input.PlateSteelGrade);
             double ntCap = anchor.EffectiveAreaMm2 * ancStr.Ftb / 1000.0 / gammaRE;
             result.Steps.Add(CreateStep("BK-03", "锚栓抗拉", "受拉侧地脚锚栓抗拉承载力验算", "GB 50017-2017 12.7.4",
@@ -2952,7 +2973,9 @@ namespace SteelStructureSuite.Services.Connection
                 fBoltLap, nBearThin, "kN", "薄壁檩条重点控制孔壁承压与局部撕裂"));
 
             double hf = Math.Max(5.0, Math.Min(tp, input.WebFilletLegMm));
-            double tauW = vSup * 1e3 / (0.7 * hf * 2.0 * 140.0);
+            // 檩托板宽 140mm，腹板两侧各一条 140mm 长角焊缝
+            const double clipPlateWidth = 140.0;
+            double tauW = vSup * 1e3 / (0.7 * hf * 2.0 * clipPlateWidth);
             result.Steps.Add(CreateStep("PL-03", "檩托焊缝", "檩托板与刚架斜梁上翼缘角焊缝验算", "GB 51022-2015 10.2",
                 "τf ≤ ffw / γRE",
                 string.Format(CultureInfo.InvariantCulture, "hf={0:F1}mm → τf={1:F1}MPa ≤ {2:F1}MPa", hf, tauW, ffw / gammaRE),
@@ -2971,7 +2994,12 @@ namespace SteelStructureSuite.Services.Connection
             SectionProfile mainFrame = EnsureSection(input.MainSection, 450, 200, 8, 12);
             double tp = Math.Max(6.0, input.PlateThicknessMm > 0 ? Math.Min(input.PlateThicknessMm, 12.0) : 8.0);
             double angArea = 480.0; // L50x5 隅撑角钢截面积 mm²
-            double phiBuckle = 0.55; // 长细比 λ≈110 轴压稳定系数
+            // GB 50017-2017 附录 D：隅撑计算长度取 45° 斜撑的竖向投影（梁高）放大 √2，
+            // 回转半径取 L50×5 最小回转半径 9.8mm，稳定系数由长细比实算而非估值。
+            double braceLen = Math.Max(300.0, Math.Sqrt(2.0) * mainFrame.H);
+            double braceLambda = braceLen / 9.8;
+            SteelStrengthValues braceSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, Math.Max(2.0, 5.0));
+            double phiBuckle = CalcCompressionStabilityPhiClassB(braceLambda, braceSteel.Fy);
             SteelStrengthValues steel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, tp);
             double ffw = SteelMaterialTable.GetFilletWeldStrengthMpa(input.WeldElectrode);
             BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Min(16, Math.Max(12, input.BoltDiameterMm)), false);
@@ -2983,7 +3011,7 @@ namespace SteelStructureSuite.Services.Connection
             double nBraceCap = phiBuckle * angArea * steel.F / 1000.0 / gammaRE;
             result.Steps.Add(CreateStep("KB-01", "隅撑稳定", "隅撑角钢(L50×5)侧向支承轴压稳定验算", "GB 51022-2015 7.2.4",
                 "Fb = 0.02·Nf/cos45° ≤ φ·A·f / γRE",
-                string.Format(CultureInfo.InvariantCulture, "Fb={0:F2}kN, φ={1:F2}, A={2:F0}mm² → Ncap={3:F2}kN", fBrace, phiBuckle, angArea, nBraceCap),
+                string.Format(CultureInfo.InvariantCulture, "Fb={0:F2}kN, λ={1:F1}(l0={2:F0}mm), φ={3:F2}, A={4:F0}mm² → Ncap={5:F2}kN", fBrace, braceLambda, braceLen, phiBuckle, angArea, nBraceCap),
                 fBrace, nBraceCap, "kN", "隅撑与刚架梁下翼缘夹角取 45°~60°"));
 
             BoltCapacityInfo cap = ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE);
@@ -3366,7 +3394,10 @@ namespace SteelStructureSuite.Services.Connection
             double lever = Math.Max(100.0, lp - 90.0);
             double ntEach = nTens / ancCount + (mDemand * 1e3 / lever) / Math.Max(2, ancCount / 2);
             double nvEach = vDemand / ancCount;
-            double nSteelCap = anchor.EffectiveAreaMm2 * 310.0 / 1000.0 / gammaRE; // 8.8级化学/后扩底锚栓受拉设计值
+            // 8.8 级化学/后扩底锚栓钢材抗拉设计值 310 MPa（JGJ 145-2013 后锚固体系，
+            // 与 GB 50017-2017 表 4.4.6 普通螺栓体系不同源，不得套用 GetBoltStrength 返回值）
+            const double anchorSteelTensileMpa = 310.0;
+            double nSteelCap = anchor.EffectiveAreaMm2 * anchorSteelTensileMpa / 1000.0 / gammaRE;
             result.Steps.Add(CreateStep("EAP-01", "锚栓受拉", "化学/后扩底锚栓钢材受拉承载力验算", "JGJ 145-2013 6.1.2",
                 "Nt ≤ As·fy,a / (γR·γRE)",
                 string.Format(CultureInfo.InvariantCulture, "n={0}-M{1}, Nt={2:F2}kN ≤ Nsa={3:F2}kN", ancCount, anchor.DiameterMm, ntEach, nSteelCap),
@@ -3380,7 +3411,7 @@ namespace SteelStructureSuite.Services.Connection
                 string.Format(CultureInfo.InvariantCulture, "{0}, hef={1:F0}mm → N_Rd,c={2:F1}kN", input.ConcreteGrade, hef, nConeCap),
                 nTens, nConeCap, "kN", "须保证混凝土基材无裂缝或按开裂混凝土折减"));
 
-            double vSteelCap = 0.5 * anchor.EffectiveAreaMm2 * 310.0 / 1000.0 / gammaRE;
+            double vSteelCap = 0.5 * anchor.EffectiveAreaMm2 * anchorSteelTensileMpa / 1000.0 / gammaRE;
             double comb = Math.Pow(SafeDiv(ntEach, nSteelCap), 1.5) + Math.Pow(SafeDiv(nvEach, vSteelCap), 1.5);
             result.Steps.Add(CreateStep("EAP-03", "拉剪联合", "后锚固锚栓拉剪联合作用验算", "JGJ 145-2013 6.2.1",
                 "(Nt/Nrd)^1.5 + (Nv/Vrd)^1.5 ≤ 1.0",
@@ -3833,7 +3864,8 @@ namespace SteelStructureSuite.Services.Connection
                 sigmaC, fcCap, "MPa", "上下支座板与球冠/盆式承压芯体均匀传力"));
 
             double vDemand = gamma0 * Math.Abs(input.ShearKn);
-            double vCap = ancCount * anchor.EffectiveAreaMm2 * 140.0 / 1000.0 / gammaRE;
+            BoltStrengthValues brgAncStr = SteelMaterialTable.GetBoltStrength(input.AnchorBoltGrade, BoltConnectionKind.AnchorBolt, input.PlateSteelGrade);
+            double vCap = ancCount * anchor.EffectiveAreaMm2 * brgAncStr.Fvb / 1000.0 / gammaRE;
             result.Steps.Add(CreateStep("BRG-02", "抗剪限位", "支座锚栓抗剪与限位承载力验算", "GB 50017 12.6",
                 "V ≤ n·Av·fv,a / γRE",
                 string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, vCap),

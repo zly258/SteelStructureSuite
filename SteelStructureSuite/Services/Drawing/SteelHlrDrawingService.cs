@@ -191,6 +191,143 @@ namespace SteelStructureSuite.Services.Drawing
             /// <summary>当前构件的遮挡轮廓（由近到远，只包含严格位于其前方的构件）。</summary>
             public List<List<Point2d>> Occluders { get; } = new List<List<Point2d>>();
 
+            // 2D 均匀空间哈希网格 + 预计算 AABB + O(1) 圆弧去重哈希桶（保持 public API 100% 兼容）
+            private const double OccluderCellInv = 1.0 / 300.0;
+            private const double ArcCellInv = 1.0 / 2.0;
+            private int _indexedCount;
+            private List<Point2d> _indexedFirst;
+            private List<Point2d> _indexedLast;
+            private readonly List<(double MinX, double MinY, double MaxX, double MaxY)> _occBounds = new List<(double, double, double, double)>();
+            private readonly Dictionary<long, List<int>> _occGrid = new Dictionary<long, List<int>>(256);
+            private readonly Dictionary<long, List<int>> _arcGrid = new Dictionary<long, List<int>>(256);
+
+            private static long PackCellKey(int gx, int gy) => ((long)gx << 32) | (uint)gy;
+
+            private void EnsureOccluderIndex()
+            {
+                int count = Occluders.Count;
+                if (count == 0)
+                {
+                    if (_indexedCount != 0)
+                    {
+                        _indexedCount = 0;
+                        _indexedFirst = null;
+                        _indexedLast = null;
+                        _occBounds.Clear();
+                        _occGrid.Clear();
+                    }
+                    return;
+                }
+
+                List<Point2d> first = Occluders[0];
+                List<Point2d> last = Occluders[count - 1];
+                bool canIncrementalAppend =
+                    _indexedCount > 0 &&
+                    count >= _indexedCount &&
+                    ReferenceEquals(_indexedFirst, first) &&
+                    ReferenceEquals(_indexedLast, Occluders[_indexedCount - 1]);
+
+                int startIdx;
+                if (canIncrementalAppend)
+                {
+                    if (count == _indexedCount) return;
+                    startIdx = _indexedCount;
+                }
+                else
+                {
+                    _occBounds.Clear();
+                    _occGrid.Clear();
+                    startIdx = 0;
+                }
+
+                for (int idx = startIdx; idx < count; idx++)
+                {
+                    List<Point2d> hull = Occluders[idx];
+                    if (hull == null || hull.Count < 3)
+                    {
+                        _occBounds.Add((double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity));
+                        continue;
+                    }
+                    double minX = double.MaxValue, minY = double.MaxValue;
+                    double maxX = double.MinValue, maxY = double.MinValue;
+                    for (int k = 0; k < hull.Count; k++)
+                    {
+                        Point2d p = hull[k];
+                        if (p.X < minX) minX = p.X;
+                        if (p.X > maxX) maxX = p.X;
+                        if (p.Y < minY) minY = p.Y;
+                        if (p.Y > maxY) maxY = p.Y;
+                    }
+                    _occBounds.Add((minX, minY, maxX, maxY));
+
+                    int gx0 = (int)Math.Floor(minX * OccluderCellInv);
+                    int gx1 = (int)Math.Floor(maxX * OccluderCellInv);
+                    int gy0 = (int)Math.Floor(minY * OccluderCellInv);
+                    int gy1 = (int)Math.Floor(maxY * OccluderCellInv);
+                    for (int gx = gx0; gx <= gx1; gx++)
+                    {
+                        for (int gy = gy0; gy <= gy1; gy++)
+                        {
+                            long key = PackCellKey(gx, gy);
+                            if (!_occGrid.TryGetValue(key, out List<int> bucket))
+                            {
+                                bucket = new List<int>(4);
+                                _occGrid[key] = bucket;
+                            }
+                            bucket.Add(idx);
+                        }
+                    }
+                }
+
+                _indexedCount = count;
+                _indexedFirst = first;
+                _indexedLast = last;
+            }
+
+            private bool IsPointOccludedFast(Point2d pt)
+            {
+                int gx = (int)Math.Floor(pt.X * OccluderCellInv);
+                int gy = (int)Math.Floor(pt.Y * OccluderCellInv);
+                if (!_occGrid.TryGetValue(PackCellKey(gx, gy), out List<int> bucket))
+                    return false;
+
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    int idx = bucket[i];
+                    var b = _occBounds[idx];
+                    if (pt.X >= b.MinX && pt.X <= b.MaxX && pt.Y >= b.MinY && pt.Y <= b.MaxY &&
+                        PointInPolygon(pt, Occluders[idx]))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            public double ComputeHullCoveredRatioFast(IList<Point2d> hull)
+            {
+                if (hull == null || hull.Count < 3 || Occluders.Count == 0) return 0.0;
+                EnsureOccluderIndex();
+                int total = hull.Count * 2 + 1;
+                int hit = 0;
+                double cx = 0.0, cy = 0.0;
+                for (int i = 0; i < hull.Count; i++)
+                {
+                    Point2d pt = hull[i];
+                    cx += pt.X;
+                    cy += pt.Y;
+                    if (IsPointOccludedFast(pt)) hit++;
+                }
+                if (IsPointOccludedFast(new Point2d(cx / hull.Count, cy / hull.Count))) hit++;
+                for (int i = 0; i < hull.Count; i++)
+                {
+                    Point2d a = hull[i];
+                    Point2d b = hull[(i + 1) % hull.Count];
+                    if (IsPointOccludedFast(new Point2d((a.X + b.X) * 0.5, (a.Y + b.Y) * 0.5))) hit++;
+                }
+                return (double)hit / total;
+            }
+
             public void Add(Point2d a, Point2d b)
             {
                 double dx = b.X - a.X, dy = b.Y - a.Y;
@@ -215,24 +352,35 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 if (radius < 0.15) return;
                 bool hidden = Occluders.Count > 0 && IsArcMostlyOccluded(center, radius, startAngle, endAngle, isFullCircle);
-                // 同圆/同弧去重，消除兜底模式下重复圆孔叠线
-                for (int i = 0; i < _arcs.Count; i++)
+                // O(1) 3x3 邻域空间哈希去重，消除多孔视图下 O(A²) 重复圆孔叠线扫描
+                int gx = (int)Math.Floor(center.X * ArcCellInv);
+                int gy = (int)Math.Floor(center.Y * ArcCellInv);
+                for (int dx = -1; dx <= 1; dx++)
                 {
-                    var ex = _arcs[i];
-                    if (Math.Abs(ex.Center.X - center.X) <= 0.3 &&
-                        Math.Abs(ex.Center.Y - center.Y) <= 0.3 &&
-                        Math.Abs(ex.Radius - radius) <= 0.3 &&
-                        ex.IsFullCircle == isFullCircle &&
-                        (isFullCircle || (Math.Abs(ex.StartAngle - startAngle) <= 0.02 && Math.Abs(ex.EndAngle - endAngle) <= 0.02)))
+                    for (int dy = -1; dy <= 1; dy++)
                     {
-                        if (ex.Hidden && !hidden)
+                        if (!_arcGrid.TryGetValue(PackCellKey(gx + dx, gy + dy), out List<int> bucket)) continue;
+                        for (int k = 0; k < bucket.Count; k++)
                         {
-                            ex.Hidden = false;
-                            _arcs[i] = ex;
+                            int idx = bucket[k];
+                            var ex = _arcs[idx];
+                            if (Math.Abs(ex.Center.X - center.X) <= 0.3 &&
+                                Math.Abs(ex.Center.Y - center.Y) <= 0.3 &&
+                                Math.Abs(ex.Radius - radius) <= 0.3 &&
+                                ex.IsFullCircle == isFullCircle &&
+                                (isFullCircle || (Math.Abs(ex.StartAngle - startAngle) <= 0.02 && Math.Abs(ex.EndAngle - endAngle) <= 0.02)))
+                            {
+                                if (ex.Hidden && !hidden)
+                                {
+                                    ex.Hidden = false;
+                                    _arcs[idx] = ex;
+                                }
+                                return;
+                            }
                         }
-                        return;
                     }
                 }
+                int newIdx = _arcs.Count;
                 _arcs.Add(new ArcItem
                 {
                     Center = center,
@@ -242,40 +390,47 @@ namespace SteelStructureSuite.Services.Drawing
                     IsFullCircle = isFullCircle,
                     Hidden = hidden
                 });
+                long cellKey = PackCellKey(gx, gy);
+                if (!_arcGrid.TryGetValue(cellKey, out List<int> homeBucket))
+                {
+                    homeBucket = new List<int>(4);
+                    _arcGrid[cellKey] = homeBucket;
+                }
+                homeBucket.Add(newIdx);
             }
 
             private bool IsArcMostlyOccluded(Point2d center, double radius, double startAngle, double endAngle, bool isFullCircle)
             {
                 double sweep = isFullCircle ? Math.PI * 2.0 : NormalizePosAngle(endAngle - startAngle);
                 if (sweep < 1e-4) return false;
+                EnsureOccluderIndex();
                 int samples = 12;
+                int threshold = (int)Math.Ceiling(samples * 0.6);
                 int hits = 0;
                 for (int i = 0; i < samples; i++)
                 {
                     double a = startAngle + sweep * (i + 0.5) / samples;
                     var pt = new Point2d(center.X + radius * Math.Cos(a), center.Y + radius * Math.Sin(a));
-                    foreach (List<Point2d> hull in Occluders)
-                    {
-                        if (PointInPolygon(pt, hull)) { hits++; break; }
-                    }
+                    if (IsPointOccludedFast(pt) && ++hits >= threshold) return true;
+                    if (hits + (samples - 1 - i) < threshold) return false;
                 }
-                return hits >= samples * 0.6;
+                return hits >= threshold;
             }
 
             private bool IsMostlyOccluded(Point2d a, Point2d b, double len)
             {
+                EnsureOccluderIndex();
                 int samples = Math.Max(4, Math.Min(24, (int)(len / 40.0) + 1));
+                int threshold = (int)Math.Ceiling(samples * 0.6);
                 int hits = 0;
                 for (int i = 0; i < samples; i++)
                 {
                     double t = (i + 0.5) / samples;
                     var pt = new Point2d(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
-                    foreach (List<Point2d> hull in Occluders)
-                    {
-                        if (PointInPolygon(pt, hull)) { hits++; break; }
-                    }
+                    if (IsPointOccludedFast(pt) && ++hits >= threshold) return true;
+                    if (hits + (samples - 1 - i) < threshold) return false;
                 }
-                return hits >= samples * 0.6;
+                return hits >= threshold;
             }
 
             /// <summary>合并共线重叠线段并输出原生圆弧/整圆后落笔（兜底优化：放宽共线合并与短隐藏线去噪）。</summary>
@@ -299,51 +454,82 @@ namespace SteelStructureSuite.Services.Drawing
                     EmitArcItem(tr, ms, basePt, arc, arc.Hidden ? LayerHidden : LayerVisible, createdIds);
             }
 
+            private readonly struct LineKeyStruct : IEquatable<LineKeyStruct>
+            {
+                public readonly byte Kind; // 0=H, 1=V, 2=D
+                public readonly long OffsetBin;
+                public readonly int NxScaled;
+                public readonly int NyScaled;
+
+                public LineKeyStruct(byte kind, long offsetBin, int nxScaled = 0, int nyScaled = 0)
+                {
+                    Kind = kind;
+                    OffsetBin = offsetBin;
+                    NxScaled = nxScaled;
+                    NyScaled = nyScaled;
+                }
+
+                public bool Equals(LineKeyStruct other) =>
+                    Kind == other.Kind && OffsetBin == other.OffsetBin &&
+                    NxScaled == other.NxScaled && NyScaled == other.NyScaled;
+
+                public override bool Equals(object obj) => obj is LineKeyStruct other && Equals(other);
+
+                public override int GetHashCode()
+                {
+                    unchecked
+                    {
+                        int h = Kind;
+                        h = (h * 397) ^ OffsetBin.GetHashCode();
+                        h = (h * 397) ^ NxScaled;
+                        h = (h * 397) ^ NyScaled;
+                        return h;
+                    }
+                }
+            }
+
             private static List<Seg> Merge(IEnumerable<Seg> src, double tol)
             {
-                var groups = new Dictionary<string, List<Tuple<double, double, Seg>>>(StringComparer.Ordinal);
+                var groups = new Dictionary<LineKeyStruct, List<(double T0, double T1, Seg Seg)>>();
                 foreach (Seg seg in src)
                 {
                     double t0, t1;
-                    string key = LineKey(seg.A, seg.B, tol, out t0, out t1);
-                    if (!groups.TryGetValue(key, out List<Tuple<double, double, Seg>> list))
+                    LineKeyStruct key = LineKey(seg.A, seg.B, tol, out t0, out t1);
+                    if (!groups.TryGetValue(key, out List<(double T0, double T1, Seg Seg)> list))
                     {
-                        list = new List<Tuple<double, double, Seg>>();
+                        list = new List<(double, double, Seg)>(4);
                         groups[key] = list;
                     }
-                    list.Add(Tuple.Create(Math.Min(t0, t1), Math.Max(t0, t1), seg));
+                    list.Add((Math.Min(t0, t1), Math.Max(t0, t1), seg));
                 }
 
-                var result = new List<Seg>();
+                var result = new List<Seg>(groups.Count);
                 foreach (var kv in groups)
                 {
-                    List<Tuple<double, double, Seg>> list = kv.Value
-                        .OrderBy(x => x.Item1)
-                        .ToList();
-
-                    // 未发生合并的单条线段直接保留精确原始端点，杜绝圆弧/斜线端点漂移产生锯齿和缝隙
+                    List<(double T0, double T1, Seg Seg)> list = kv.Value;
                     if (list.Count == 1)
                     {
-                        result.Add(list[0].Item3);
+                        result.Add(list[0].Seg);
                         continue;
                     }
+                    list.Sort((x, y) => x.T0.CompareTo(y.T0));
 
-                    Seg rep = list[0].Item3;
-                    double start = list[0].Item1;
-                    double end = list[0].Item2;
+                    Seg rep = list[0].Seg;
+                    double start = list[0].T0;
+                    double end = list[0].T1;
                     bool mergedAny = false;
                     for (int i = 1; i < list.Count; i++)
                     {
-                        if (list[i].Item1 <= end + tol)
+                        if (list[i].T0 <= end + tol)
                         {
-                            end = Math.Max(end, list[i].Item2);
+                            end = Math.Max(end, list[i].T1);
                             mergedAny = true;
                             continue;
                         }
                         result.Add(mergedAny ? Rebuild(rep, start, end, kv.Key) : rep);
-                        rep = list[i].Item3;
-                        start = list[i].Item1;
-                        end = list[i].Item2;
+                        rep = list[i].Seg;
+                        start = list[i].T0;
+                        end = list[i].T1;
                         mergedAny = false;
                     }
                     result.Add(mergedAny ? Rebuild(rep, start, end, kv.Key) : rep);
@@ -351,18 +537,17 @@ namespace SteelStructureSuite.Services.Drawing
                 return result;
             }
 
-            private static Seg Rebuild(Seg source, double t0, double t1, string key)
+            private static Seg Rebuild(Seg source, double t0, double t1, LineKeyStruct key)
             {
-                string[] parts = key.Split('|');
                 Point2d a, b;
 
-                if (parts[0] == "H")
+                if (key.Kind == 0)
                 {
                     double y = (source.A.Y + source.B.Y) * 0.5;
                     a = new Point2d(t0, y);
                     b = new Point2d(t1, y);
                 }
-                else if (parts[0] == "V")
+                else if (key.Kind == 1)
                 {
                     double x = (source.A.X + source.B.X) * 0.5;
                     a = new Point2d(x, t0);
@@ -373,8 +558,8 @@ namespace SteelStructureSuite.Services.Drawing
                     double dx = source.B.X - source.A.X;
                     double dy = source.B.Y - source.A.Y;
                     double len = Math.Sqrt(dx * dx + dy * dy);
-                    double nx = len > 1e-9 ? dx / len : double.Parse(parts[1], CultureInfo.InvariantCulture);
-                    double ny = len > 1e-9 ? dy / len : double.Parse(parts[2], CultureInfo.InvariantCulture);
+                    double nx = len > 1e-9 ? dx / len : key.NxScaled * 1e-5;
+                    double ny = len > 1e-9 ? dy / len : key.NyScaled * 1e-5;
                     if (nx < -1e-9 || (Math.Abs(nx) <= 1e-9 && ny < 0)) { nx = -nx; ny = -ny; }
                     double off = nx * source.A.Y - ny * source.A.X;
                     a = new Point2d(t0 * nx - off * ny, t0 * ny + off * nx);
@@ -383,26 +568,25 @@ namespace SteelStructureSuite.Services.Drawing
                 return new Seg { A = a, B = b, Hidden = source.Hidden };
             }
 
-            private static string LineKey(Point2d a, Point2d b, double tol, out double t0, out double t1)
+            private static LineKeyStruct LineKey(Point2d a, Point2d b, double tol, out double t0, out double t1)
             {
                 double dx = b.X - a.X, dy = b.Y - a.Y;
                 double len = Math.Sqrt(dx * dx + dy * dy);
                 double bucket = tol * 2.0;
 
-                // 必须同时满足角度水平/竖直，防止短圆弧弦被误判为水平/竖直线造成阶梯锯齿
                 if (len > 1e-6 && Math.Abs(dy) <= len * 1e-3 && Math.Abs(dy) <= 0.05)
                 {
                     t0 = Math.Min(a.X, b.X);
                     t1 = Math.Max(a.X, b.X);
                     double y = (a.Y + b.Y) * 0.5;
-                    return "H|" + Math.Round(y / bucket).ToString(CultureInfo.InvariantCulture);
+                    return new LineKeyStruct(0, (long)Math.Round(y / bucket));
                 }
                 if (len > 1e-6 && Math.Abs(dx) <= len * 1e-3 && Math.Abs(dx) <= 0.05)
                 {
                     t0 = Math.Min(a.Y, b.Y);
                     t1 = Math.Max(a.Y, b.Y);
                     double x = (a.X + b.X) * 0.5;
-                    return "V|" + Math.Round(x / bucket).ToString(CultureInfo.InvariantCulture);
+                    return new LineKeyStruct(1, (long)Math.Round(x / bucket));
                 }
 
                 double nx = dx / len, ny = dy / len;
@@ -415,40 +599,50 @@ namespace SteelStructureSuite.Services.Drawing
                 t0 = a.X * nx + a.Y * ny;
                 t1 = b.X * nx + b.Y * ny;
                 if (t0 > t1) { double tmp = t0; t0 = t1; t1 = tmp; }
-                return "D|" + Math.Round(nx, 5).ToString(CultureInfo.InvariantCulture) +
-                       "|" + Math.Round(ny, 5).ToString(CultureInfo.InvariantCulture) +
-                       "|" + Math.Round(off / bucket).ToString(CultureInfo.InvariantCulture);
+                return new LineKeyStruct(
+                    2,
+                    (long)Math.Round(off / bucket),
+                    (int)Math.Round(nx * 1e5),
+                    (int)Math.Round(ny * 1e5));
             }
 
             private static List<Seg> RemoveCovered(List<Seg> hidden, List<Seg> visible, double tol)
             {
                 if (hidden.Count == 0 || visible.Count == 0) return hidden;
 
-                var visGroups = new Dictionary<string, List<Tuple<double, double>>>(StringComparer.Ordinal);
+                var visGroups = new Dictionary<LineKeyStruct, List<(double S, double E)>>();
                 foreach (Seg seg in visible)
                 {
                     double t0, t1;
-                    string key = LineKey(seg.A, seg.B, tol, out t0, out t1);
-                    if (!visGroups.TryGetValue(key, out List<Tuple<double, double>> list))
+                    LineKeyStruct key = LineKey(seg.A, seg.B, tol, out t0, out t1);
+                    if (!visGroups.TryGetValue(key, out List<(double S, double E)> list))
                     {
-                        list = new List<Tuple<double, double>>();
+                        list = new List<(double, double)>(4);
                         visGroups[key] = list;
                     }
-                    list.Add(Tuple.Create(Math.Min(t0, t1), Math.Max(t0, t1)));
+                    list.Add((Math.Min(t0, t1), Math.Max(t0, t1)));
                 }
 
-                var kept = new List<Seg>();
+                var kept = new List<Seg>(hidden.Count);
                 foreach (Seg seg in hidden)
                 {
                     double t0, t1;
-                    string key = LineKey(seg.A, seg.B, tol, out t0, out t1);
-                    if (!visGroups.TryGetValue(key, out List<Tuple<double, double>> list))
+                    LineKeyStruct key = LineKey(seg.A, seg.B, tol, out t0, out t1);
+                    if (!visGroups.TryGetValue(key, out List<(double S, double E)> list))
                     {
                         kept.Add(seg);
                         continue;
                     }
                     double s = Math.Min(t0, t1), e = Math.Max(t0, t1);
-                    bool covered = list.Any(v => v.Item1 - tol <= s && v.Item2 + tol >= e);
+                    bool covered = false;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (list[i].S - tol <= s && list[i].E + tol >= e)
+                        {
+                            covered = true;
+                            break;
+                        }
+                    }
                     if (!covered) kept.Add(seg);
                 }
                 return kept;
@@ -1952,7 +2146,7 @@ namespace SteelStructureSuite.Services.Drawing
                 }
 
                 // 完全被前方构件遮住的内部钢板不再出线，避免接头处堆叠无意义的矩形。
-                if (cur.IsPlate && batch.Occluders.Count > 0 && HullCoveredRatio(cur.Hull, batch.Occluders) >= 0.92)
+                if (cur.IsPlate && batch.Occluders.Count > 0 && batch.ComputeHullCoveredRatioFast(cur.Hull) >= 0.92)
                     continue;
 
                 DrawOrthographicPart2D(batch, cur, proj2d, towardCamera);

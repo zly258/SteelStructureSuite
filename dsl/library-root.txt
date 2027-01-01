@@ -1,4 +1,4 @@
-# SteelStructureSuite DSL 内置案例库清单（共 379 项：国标图集 92 + 通用工程钢构 177 + 其他 110）
+# SteelStructureSuite DSL 内置案例库清单（共 383 项：国标图集 94 + 通用工程钢构 177 + 其他 110 + industrial_access 2）
 国标图集/02J331_地沟及盖板/01_地沟护边角钢框_直段.dsl.json
 国标图集/02J331_地沟及盖板/02_轻型钢格板沟盖板_G325.dsl.json
 国标图集/02J331_地沟及盖板/03_重型钢格板沟盖板_G505.dsl.json
@@ -59,6 +59,8 @@
 国标图集/15J401_钢梯/02_钢斜梯/10_带踢脚板防滑钢斜梯.dsl.json
 国标图集/15J401_钢梯/02_钢斜梯/11_落地柱支撑室外单跑钢梯.dsl.json
 国标图集/15J401_钢梯/02_钢斜梯/12_带雨棚钢斜梯_室外型.dsl.json
+国标图集/15J401_钢梯/02_钢斜梯/T2A08_45度钢斜梯_15J401_A6.dsl.json
+国标图集/15J401_钢梯/02_钢斜梯/T2B08_45度钢斜梯_15J401_A6.dsl.json
 国标图集/15J401_钢梯/03_螺旋梯与专用钢梯/01_中柱式螺旋钢梯_180度.dsl.json
 国标图集/15J401_钢梯/03_螺旋梯与专用钢梯/02_中柱式螺旋钢梯_360度.dsl.json
 国标图集/15J401_钢梯/03_螺旋梯与专用钢梯/03_中柱式螺旋钢梯_带顶部出口平台.dsl.json
@@ -378,3 +380,6 @@
 其他/07_工艺塔架/110_Substation_Outdoor_Gantry_Complex.dsl.json
 其他/08_钢结构桥梁/Parker_Pony_Truss_Primary_Steel.dsl.json
 其他/09_全厂区综合/Full_Plant_Zone_Complex.dsl.json
+# 工业爬梯（industrial_access）
+industrial_access/caged_access_ladder_51parts.dsl.json
+industrial_access/vertical_access_ladder_16parts.dsl.json

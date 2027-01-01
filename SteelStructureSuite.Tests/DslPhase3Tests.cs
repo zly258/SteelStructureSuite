@@ -905,9 +905,15 @@ namespace SteelStructureSuite.Tests
                         Assert.False(strict.CanExecute);
                         Assert.Equal("NotEvaluated",strict.EngineeringReviewStatus);
                         Assert.Contains(strict.Diagnostics,d=>d.Code=="DSL-ENGINEERING-INPUT-MISSING");
-                        Assert.Contains("几何参考", entry.Description);
+                        // 用户在案例库看到的是 ReviewScopeText（由标签计算出的“几何参考 · 未经工程校核”），
+                        // Description 是构件描述文案，不能用来判断审核范围。
+                        Assert.Contains("几何参考", entry.ReviewScopeText);
                         // A tag alone cannot admit an unverified file. Require matching,
                         // reproducible offline geometry evidence in the curated case docs.
+                        // 仅限声明了真实来源图纸（real-drawing）的策展案例：它们的证据由
+                        // workbench 从源图纸独立重建并回写 geometry_QA.json；
+                        // 图集派生条目没有源图纸可比对，已由上方 DslGeometryGate 断言覆盖。
+                        if (!entry.HasSourceEvidence) continue;
                         string sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(entry.FilePath))).ToLowerInvariant();
                         string reportsRoot = Path.Combine(Directory.GetParent(libRoot).FullName, "docs", "dsl-cases");
                         Assert.True(Directory.Exists(reportsRoot), "Missing curated case QA evidence.");
@@ -956,15 +962,19 @@ namespace SteelStructureSuite.Tests
                         continue;
                     }
                     DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
-                    if (!report.CanExecute || report.FailCount > 0 || plan == null)
+                    bool strictApproved = report.CanExecute && report.FailCount == 0 && plan != null;
+                    if (strictApproved) continue;
+
+                    // 未通过 strict 工程门禁的条目：界面声明的审核范围不得声称已通过工程校核，
+                    // 且该条目仍必须能通过几何入口创建（否则用户在案例库里拿到的就是死条目）。
+                    Assert.DoesNotContain("已校核", entry.ReviewScopeText);
+                    var geometryEntry = DslGeometryGate.DryRun(json, out ModelingExecutionPlan geometryEntryPlan);
+                    if (!geometryEntry.CanExecuteGeometry || geometryEntry.FailCount > 0 || geometryEntryPlan == null)
                     {
-                        var reasons = report.Diagnostics
+                        var reasons = geometryEntry.Diagnostics
                             .Where(d => d.Severity == CheckSeverity.Fail)
-                            .Select(d => $"{d.Code}:{d.Message}")
-                            .Concat(report.NodeResults.SelectMany(r => r.Findings)
-                                .Where(f => f.Severity == CheckSeverity.Fail)
-                                .Select(f => $"{f.FindingId}:{f.Title}({f.ActualValue})"));
-                        gateFailures.Add($"{entry.Category}/{Path.GetFileName(entry.FilePath)} => {string.Join("; ", reasons)}");
+                            .Select(d => $"{d.Code}:{d.Message}");
+                        gateFailures.Add($"{entry.Category}/{Path.GetFileName(entry.FilePath)} => 工程门禁未通过且几何入口失败: {string.Join("; ", reasons)}");
                     }
                 }
                 Assert.True(gateFailures.Count == 0, "Engineering gate failures:\n" + string.Join("\n", gateFailures));

@@ -374,38 +374,54 @@ namespace SteelStructureSuite.Views
 
         private async void OnChooseUserFolderClick(object sender, RoutedEventArgs e)
         {
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
+            try
             {
-                dlg.Description = "选择 用户案例库目录（含分类子目录）";
-                dlg.ShowNewFolderButton = false;
-                if (!string.IsNullOrWhiteSpace(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
-                if (dlg.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner(this)) != System.Windows.Forms.DialogResult.OK) return;
-                string selected = dlg.SelectedPath;
-                int choiceVersion = ++_folderChoiceVersion;
-                string path = await Task.Run(() =>
+                using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    return DslLibraryService.TryGetExistingLibraryRoot(selected, out string normalized) ? normalized : null;
-                });
-                if (_closed || choiceVersion != _folderChoiceVersion) return;
-                if (path == null)
-                {
-                    MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "案例库", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    dlg.Description = "选择 用户案例库目录（含分类子目录）";
+                    dlg.ShowNewFolderButton = false;
+                    if (!string.IsNullOrWhiteSpace(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
+                    if (dlg.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner(this)) != System.Windows.Forms.DialogResult.OK) return;
+                    string selected = dlg.SelectedPath;
+                    int choiceVersion = ++_folderChoiceVersion;
+                    string path = await Task.Run(() =>
+                    {
+                        return DslLibraryService.TryGetExistingLibraryRoot(selected, out string normalized) ? normalized : null;
+                    });
+                    if (_closed || choiceVersion != _folderChoiceVersion) return;
+                    if (path == null)
+                    {
+                        MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "案例库", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    UserSettings.SetString(UserLibraryPathKey, path);
+                    UserSettings.Save();
+                    ResetDirectoryFilters(userOnly: !DslLibraryService.SameDirectory(path, _builtInLibraryRoot));
+                    await ReloadEntriesAsync();
                 }
-                UserSettings.SetString(UserLibraryPathKey, path);
-                UserSettings.Save();
-                ResetDirectoryFilters(userOnly: !DslLibraryService.SameDirectory(path, _builtInLibraryRoot));
-                await ReloadEntriesAsync();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                if (!_closed) TxtStatus.Text = "切换用户目录失败：" + ex.Message;
             }
         }
 
         private async void OnResetUserFolderClick(object sender, RoutedEventArgs e)
         {
-            ++_folderChoiceVersion;
-            UserSettings.SetString(UserLibraryPathKey, null);
-            UserSettings.Save();
-            ResetDirectoryFilters(userOnly: false);
-            await ReloadEntriesAsync();
+            try
+            {
+                ++_folderChoiceVersion;
+                UserSettings.SetString(UserLibraryPathKey, null);
+                UserSettings.Save();
+                ResetDirectoryFilters(userOnly: false);
+                await ReloadEntriesAsync();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                if (!_closed) TxtStatus.Text = "重置用户目录失败：" + ex.Message;
+            }
         }
 
         private void ResetDirectoryFilters(bool userOnly)
@@ -421,7 +437,18 @@ namespace SteelStructureSuite.Views
             finally { _updatingFilters = false; }
         }
 
-        private async void OnRefreshClick(object sender, RoutedEventArgs e) => await ReloadEntriesAsync();
+        private async void OnRefreshClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await ReloadEntriesAsync();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                if (!_closed) TxtStatus.Text = "刷新案例库失败：" + ex.Message;
+            }
+        }
 
         private void OnCloseClick(object sender, RoutedEventArgs e) => DialogResult = false;
     }

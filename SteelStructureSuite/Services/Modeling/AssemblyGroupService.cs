@@ -69,16 +69,18 @@ namespace SteelStructureSuite.Services.Modeling
                 .ToList();
         }
 
+        private static readonly Regex ZhGroupNameRegex =
+            new Regex(@"^ZH-(\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
         /// <summary>自动生成不重复的下一个组合体独立编号（如 ZH-001、ZH-002）。</summary>
         public static string SuggestNextGroupName(Database db)
         {
             List<GroupInfo> existing = ScanAllGroups(db);
             int maxNum = 0;
-            var rx = new Regex(@"^ZH-(\d+)$", RegexOptions.IgnoreCase);
 
             foreach (GroupInfo g in existing)
             {
-                Match m = rx.Match(g.GroupName ?? string.Empty);
+                Match m = ZhGroupNameRegex.Match(g.GroupName ?? string.Empty);
                 if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int num))
                 {
                     if (num > maxNum) maxNum = num;

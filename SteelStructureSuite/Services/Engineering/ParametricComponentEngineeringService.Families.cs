@@ -1218,7 +1218,8 @@ namespace SteelStructureSuite.Services.Engineering
             double hf = 6.0;
             double lw = Math.Max(120.0, hw * 0.75);
             double tauWeld = (vBeamKn * 1000.0) / (2.0 * 0.7 * hf * lw);
-            double nvBoltKn = 2.0 * (201.0 * 140.0 / 1000.0); // 2-M16 普通螺栓单剪设计值
+            double fvBoltOrd = SteelMaterialTable.GetBoltStrength(BoltGrade.Grade4_8, BoltConnectionKind.OrdinaryBolt, SteelGrade.Q355).Fvb;
+            double nvBoltKn = 2.0 * (Math.PI * 16.0 * 16.0 / 4.0) * fvBoltOrd / 1000.0; // 2-M16 普通螺栓（4.8级）单剪，GB 50017-2017 表 4.4.6
             double rConn = Math.Max(tauWeld / fvWeld, vBeamKn / nvBoltKn);
             AddStep(res, "PS-05", "连接验算", "梁端角焊缝与连接螺栓抗剪验算", "GB 50017-2017 第 11.3.5 / 11.4.1 条",
                 "τf = V / (2·0.7·hf·lw) <= ffw；V <= n·Nvb",
@@ -1344,7 +1345,8 @@ namespace SteelStructureSuite.Services.Engineering
             double hfM = Clamp(tw * 0.85, 5.0, 12.0);
             double lwM = Math.Max(140.0, hw * 0.80);
             double tauWeldM = (vKn * 1000.0) / (2.0 * 0.7 * hfM * lwM);
-            double nvBoltsM = 4.0 * (314.0 * 140.0 / 1000.0); // 4-M20 普通/高强螺栓单剪
+            double fvBoltM = SteelMaterialTable.GetBoltStrength(BoltGrade.Grade4_8, BoltConnectionKind.OrdinaryBolt, SteelGrade.Q355).Fvb;
+            double nvBoltsM = 4.0 * (Math.PI * 20.0 * 20.0 / 4.0) * fvBoltM / 1000.0; // 4-M20 普通螺栓（4.8级）单剪，GB 50017-2017 表 4.4.6
             double rConnM = Math.Max(tauWeldM / fvWeldM, vKn / nvBoltsM);
             AddStep(res, "MB-06", "连接验算", isCol ? "柱脚焊缝与锚栓抗剪验算" : "端部腹板角焊缝与螺栓抗剪验算", "GB 50017-2017 第 11.3.5 / 11.4.1 条",
                 "τf = V / (2·0.7·hf·lw) <= ffw；V <= n·Nvb",

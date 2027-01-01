@@ -664,11 +664,13 @@ namespace SteelStructureSuite.Services.Engineering
                 double nSagKn = 4.0 * qy * lySpanM; // 累计4道檩条坡向分力
                 double aSag = 0.78 * Math.PI * 12.0 * 12.0 / 4.0; // M12 拉条有效截面积
                 double sigmaSag = (nSagKn * 1000.0) / aSag;
+                // 拉条按 Q235B 圆钢（见 LT/LA 料表），强度设计值查 GB 50017-2017 表 4.4.1
+                double fSag = SteelMaterialTable.GetSteelStrength(SteelGrade.Q235, 12.0).F;
                 AddStep(res, "PG-06", "拉条验算", "Φ12 屋面拉条抗拉强度验算", "GB 51022-2015 第 9.1.4 条",
-                    "σsag = Nsag / Aeff <= f(Q235=215)",
-                    $"按 4 根檩条累计坡向分力 Nsag={F2(nSagKn)}kN, Aeff={F1(aSag)}mm² => σsag={F1(sigmaSag)} MPa <= 215 MPa",
-                    sigmaSag, 215.0, "MPa", sigmaSag / 215.0,
-                    StatusFromRatio(sigmaSag / 215.0), "屋脊处配斜拉条与 Φ32×2.5 撑杆");
+                    $"σsag = Nsag / Aeff <= f(Q235={F0(fSag)})",
+                    $"按 4 根檩条累计坡向分力 Nsag={F2(nSagKn)}kN, Aeff={F1(aSag)}mm² => σsag={F1(sigmaSag)} MPa <= {F0(fSag)} MPa",
+                    sigmaSag, fSag, "MPa", sigmaSag / fSag,
+                    StatusFromRatio(sigmaSag / fSag), "屋脊处配斜拉条与 Φ32×2.5 撑杆");
             }
 
             AddFinding(res, "PG-R1", "拉条构造", "GB 51022-2015 第 9.1.4 条",

@@ -37,6 +37,10 @@ namespace SteelStructureSuite.Services.Dsl
         /// This does not authorize execution; DslGeometryGate must still pass.</summary>
         public bool IsGeometryReference => Tags.Any(t=>string.Equals(t?.Trim(),"geometry-reference",StringComparison.OrdinalIgnoreCase));
         public bool HasNominalInterfaceReview => Tags.Any(t=>string.Equals(t?.Trim(),"nominal-interface-review",StringComparison.OrdinalIgnoreCase));
+        /// <summary>声明了真实来源图纸的策展案例（real-drawing）。只有这类条目才有可复现的
+        /// 离线几何证据（geometry_QA.json / native_gate_report.json）可供核对；
+        /// 图集派生条目没有源图纸可比对，由 DslGeometryGate 门禁负责。</summary>
+        public bool HasSourceEvidence => Tags.Any(t=>string.Equals(t?.Trim(),"real-drawing",StringComparison.OrdinalIgnoreCase));
         public string ReviewScopeText => IsGeometryReference ? (HasNominalInterfaceReview?"几何参考 · 接口待复核 · 未校核":"几何参考 · 未经工程校核") : "几何放置 · 不自动工程校核";
 
         public string BrowseToolTip
