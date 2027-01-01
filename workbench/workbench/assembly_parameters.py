@@ -41,6 +41,10 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def _explicit_slot(node,target):
+    head=re.fullmatch(r"ellipsoidalHead\.(outerDiameterMm|riseMm|wallThicknessMm|straightFlangeMm)",target or "")
+    if head:
+        if node.get("structureType")!="EllipsoidalHead":raise ValueError("ellipsoidal head binding requires actual head")
+        return node["ellipsoidalHead"],head.group(1)
     cap=re.fullmatch(r"sphericalCap\.(baseDiameterMm|riseMm|wallThicknessMm)",target or "")
     if cap:
         if node.get("structureType")!="SphericalCap":raise ValueError("spherical cap binding requires actual cap")
@@ -358,10 +362,10 @@ def resolve(source_json,recipe_json,overrides=None):
             container[slot]=values[p]
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
-            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap."))
+            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap.","ellipsoidalHead."))
             angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg","rotationDeg","options.sectionRollDeg")
             if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
-            if (explicit or target in ("endPointOffsetZ","rotationDeg","options.sectionRollDeg") or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
+            if (explicit or target in ("endPointOffsetZ","rotationDeg","options.sectionRollDeg") or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n
