@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Dsl
 {
@@ -98,6 +99,12 @@ namespace SteelStructureSuite.Services.Dsl
         public int Layer { get; set; } = 2;
         public bool Dashed { get; set; }
         public double Thickness { get; set; } = 1.6;
+        public bool IsHidden { get; set; }
+        public bool Visible
+        {
+            get { return !IsHidden; }
+            set { IsHidden = !value; }
+        }
     }
 
     public sealed class DimCallout
@@ -181,6 +188,8 @@ namespace SteelStructureSuite.Services.Dsl
         public List<DimCallout> Callouts { get; set; } = new List<DimCallout>();
         public List<AxisTriadHint> Triad { get; set; } = new List<AxisTriadHint>();
         public WireBounds3 Bounds { get; set; } = new WireBounds3();
+        public bool IsSingleLine { get; set; }
+        public bool HlrApplied { get; set; }
         public Dictionary<string, ParameterGeometryBindingInfo> ParameterBindings { get; set; } = new Dictionary<string, ParameterGeometryBindingInfo>(StringComparer.Ordinal);
 
         public string ToJson()
@@ -351,6 +360,736 @@ namespace SteelStructureSuite.Services.Dsl
                     new WirePoint3(center.X + v.X * r, center.Y + v.Y * r, center.Z + v.Z * r),
                     WireSegmentKind.Bolt, 1.1, false, 3);
             }
+        }
+
+        /// <summary>
+        /// 将内置参数化构件模型 SteelStructureParams 适配为无 AutoCAD 依赖的 DslStructureBuildSpec（完整覆盖同名与枚举字段）。
+        /// </summary>
+        public static DslStructureBuildSpec ToBuildSpec(SteelStructureParams p)
+        {
+            if (p == null) return new DslStructureBuildSpec();
+
+            string baseTypeStr = p.BaseType.ToString();
+
+            var spec = new DslStructureBuildSpec
+            {
+                Tag = string.IsNullOrWhiteSpace(p.Tag) ? "ST-01" : p.Tag,
+                StructureType = p.StructureType,
+                Origin = new DslWorldPoint
+                {
+                    X = p.OriginX,
+                    Y = p.OriginY,
+                    Z = p.OriginZ,
+                    RotationRad = p.RotationRad
+                },
+                Span = p.Span,
+                Length = p.Length,
+                Height = p.Height,
+                SubHeight = p.SubHeight,
+                BayCount = p.BayCount,
+                ColumnSection = p.ColumnSection ?? string.Empty,
+                BeamSection = p.BeamSection ?? string.Empty,
+                BraceSection = p.BraceSection ?? string.Empty,
+                Material = p.Material ?? "Q355B",
+                SectionAlign = p.SectionAlign.ToString(),
+                SectionOrientation = p.SectionOrientation.ToString(),
+                SectionRollDeg = p.SectionRollDeg,
+                MemberMachining = p.MemberMachining ?? string.Empty,
+                MemberTaperEndDiameterMm = p.MemberTaperEndDiameterMm,
+                PlanAlign = p.PlanAlign.ToString(),
+                PlateThicknessMm = p.PlateThickness > 0 ? p.PlateThickness : 12.0,
+                BaseType = baseTypeStr,
+                StairLayout = p.StairLayout.ToString(),
+                SupportRoot = p.SupportRoot.ToString(),
+                PipeClamp = p.PipeClamp.ToString(),
+                PipeNominalDia = p.PipeNominalDia > 0 ? (double?)p.PipeNominalDia : null,
+                PipeCount = p.PipeCount > 0 ? (int?)p.PipeCount : null,
+                ZoneBaysXText = p.ZoneBaysXText ?? string.Empty,
+                ZoneBaysYText = p.ZoneBaysYText ?? string.Empty,
+                RackTierCount = p.RackTierCount,
+                RackBaySpacingsText = p.RackBaySpacingsText ?? string.Empty,
+                RackBraceMode = p.RackBraceMode.ToString(),
+                PipeSpecsText = p.PipeSpecsText ?? string.Empty,
+                PipeSpacingsText = p.PipeSpacingsText ?? string.Empty,
+                EndPointOffsetZ = p.EndPointOffsetZ,
+                StartCutYawDeg = p.StartCutYawDeg,
+                StartCutPitchDeg = p.StartCutPitchDeg,
+                EndCutYawDeg = p.EndCutYawDeg,
+                EndCutPitchDeg = p.EndCutPitchDeg,
+                SupportInverted = p.SupportInverted,
+                SkipStartPost = p.SkipStartPost,
+                StairTurnLeft = p.StairTurnLeft,
+                StairWellGap = p.StairWellGap > 0 ? (double?)p.StairWellGap : null,
+                SpiralStepCount = p.SpiralStepCount > 0 ? (int?)p.SpiralStepCount : null,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth > 0 ? (double?)p.SpiralTreadDepth : null,
+                SpiralTreadThickness = p.SpiralTreadThickness > 0 ? (double?)p.SpiralTreadThickness : null,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight > 0 ? (double?)p.SpiralTreadLipHeight : null,
+                SpiralAngleLeg = p.SpiralAngleLeg > 0 ? (double?)p.SpiralAngleLeg : null,
+                SpiralAngleThickness = p.SpiralAngleThickness > 0 ? (double?)p.SpiralAngleThickness : null,
+                PlateShapeMode = p.PlateShapeMode.ToString(),
+                PlateOrientation = p.PlateOrientation.ToString(),
+                PlateSurfaceType = p.PlateSurfaceType.ToString(),
+                PlateContourSerialized = p.PlateContourSerialized,
+                PlateBoltEnabled = p.PlateBoltEnabled,
+                PlateBoltRows = p.PlateBoltEnabled && p.PlateBoltRows > 0 ? (int?)p.PlateBoltRows : null,
+                PlateBoltColumns = p.PlateBoltEnabled && p.PlateBoltColumns > 0 ? (int?)p.PlateBoltColumns : null,
+                PlateBoltDiameter = p.PlateBoltEnabled && p.PlateBoltDiameter > 0 ? (double?)p.PlateBoltDiameter : null,
+                PlateBoltLength = p.PlateBoltEnabled && p.PlateBoltLength > 0 ? (double?)p.PlateBoltLength : null,
+                PlateBoltDesignation = p.PlateBoltEnabled ? p.PlateBoltDesignation : null,
+                PlateBoltGrade = p.PlateBoltEnabled ? p.PlateBoltGrade : null,
+                PlateBoltEdgeMargin = p.PlateBoltEnabled && p.PlateBoltEdgeMargin > 0 ? (double?)p.PlateBoltEdgeMargin : null,
+                PlateBottomWidth = p.PlateBottomWidth > 0 ? (double?)p.PlateBottomWidth : null,
+                PlateBottomLength = p.PlateBottomLength > 0 ? (double?)p.PlateBottomLength : null,
+                PlateWeirNotchWidth = p.PlateWeirNotchWidth > 0 ? (double?)p.PlateWeirNotchWidth : null,
+                PlateWeirNotchDepth = p.PlateWeirNotchDepth > 0 ? (double?)p.PlateWeirNotchDepth : null,
+                PlateWeirNotchCount = p.PlateWeirNotchCount > 0 ? (int?)p.PlateWeirNotchCount : null
+            };
+
+            if (p.BasePlateThickness > 0) spec.BasePlateThickness = p.BasePlateThickness;
+            if (p.BasePlateMargin > 0) spec.BasePlateMargin = p.BasePlateMargin;
+            if (p.BaseStiffenerHeight > 0) spec.BaseStiffenerHeight = p.BaseStiffenerHeight;
+            if (p.AnchorBoltDia > 0) spec.AnchorBoltDia = p.AnchorBoltDia;
+            if (p.AnchorBoltCount > 0) spec.AnchorBoltCount = p.AnchorBoltCount;
+            if (p.PedestalWidth > 0) spec.PedestalWidth = p.PedestalWidth;
+            if (p.PedestalLength > 0) spec.PedestalLength = p.PedestalLength;
+            if (p.PedestalDepth > 0) spec.PedestalDepth = p.PedestalDepth;
+
+            return spec;
+        }
+
+        /// <summary>
+        /// 将内置参数化构件包装为仅含单个 CreateStructureOp 的 ModelingExecutionPlan，交由统一线框引擎处理。
+        /// </summary>
+        public static ModelingExecutionPlan ToExecutionPlan(SteelStructureParams p, bool focusOnColumnBase = false)
+        {
+            var spec = ToBuildSpec(p);
+            if (focusOnColumnBase)
+            {
+                double stubH = Math.Max(450.0, (spec.BaseStiffenerHeight ?? 180.0) * 2.5);
+                if (spec.Height <= 0 || spec.Height > stubH)
+                    spec.Height = stubH;
+                if (string.IsNullOrWhiteSpace(spec.BaseType)
+                    || string.Equals(spec.BaseType, "None", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(spec.BaseType, "NoBase", StringComparison.OrdinalIgnoreCase))
+                {
+                    spec.BaseType = "ExposedPinned";
+                }
+            }
+
+            var plan = new ModelingExecutionPlan();
+            bool isZone = !string.IsNullOrWhiteSpace(spec.ZoneBaysXText)
+                || !string.IsNullOrWhiteSpace(spec.ZoneBaysYText)
+                || spec.StructureType.ToString().IndexOf("HallAssembly", StringComparison.OrdinalIgnoreCase) >= 0;
+            plan.Operations.Add(new CreateStructureOp
+            {
+                OpId = "OP-BUILTIN-01",
+                SourceNodeId = string.IsNullOrWhiteSpace(spec.Tag) ? "builtin_01" : spec.Tag,
+                StructureType = spec.StructureType,
+                IsZoneAssembly = isZone,
+                BuildSpec = spec
+            });
+            return plan;
+        }
+
+        /// <summary>
+        /// 统一入口（内置参数化构件重载）：支持单线简化与纯 C# HLR 消隐。
+        /// </summary>
+        public static WireframeModel Build(
+            SteelStructureParams p,
+            bool singleLine = true,
+            bool applyHlr = true,
+            bool focusOnColumnBase = false,
+            string title = null,
+            double hlrYawRad = Math.PI * 0.25,
+            double hlrPitchRad = Math.PI * 0.196)
+        {
+            var plan = ToExecutionPlan(p, focusOnColumnBase);
+            string resolvedTitle = !string.IsNullOrWhiteSpace(title)
+                ? title
+                : (p != null ? p.StructureType.ToString() : "参数化构件");
+            var model = Build(plan, null, null, null, resolvedTitle, null);
+            if (singleLine)
+                model = SimplifyToSingleLine(model);
+            if (applyHlr)
+                ApplyHlr(model, hlrYawRad, hlrPitchRad);
+            return model;
+        }
+
+        /// <summary>
+        /// 将线框简化为单线工程示意图（杆件折叠为单根中心线、薄板/方盒保留单面外轮廓、去除重复平行边），保持原始三维 Bounds 不变。
+        /// </summary>
+        public static WireframeModel SimplifyToSingleLine(WireframeModel model)
+        {
+            if (model == null || model.Segments == null || model.Segments.Count == 0)
+                return model;
+
+            var byNode = new Dictionary<string, List<WireSegment>>(StringComparer.Ordinal);
+            var nodeOrder = new List<string>();
+            for (int i = 0; i < model.Segments.Count; i++)
+            {
+                var seg = model.Segments[i];
+                if (seg == null || seg.P0 == null || seg.P1 == null) continue;
+                string nid = seg.NodeId ?? string.Empty;
+                List<WireSegment> list;
+                if (!byNode.TryGetValue(nid, out list))
+                {
+                    list = new List<WireSegment>();
+                    byNode[nid] = list;
+                    nodeOrder.Add(nid);
+                }
+                list.Add(seg);
+            }
+
+            var simplified = new List<WireSegment>(model.Segments.Count);
+            for (int ni = 0; ni < nodeOrder.Count; ni++)
+            {
+                var segs = byNode[nodeOrder[ni]];
+                SimplifyNodeSegments(segs, simplified);
+            }
+
+            var result = new WireframeModel
+            {
+                Title = model.Title,
+                MemberCount = model.MemberCount,
+                Bounds = model.Bounds != null
+                    ? new WireBounds3
+                    {
+                        Min = new WirePoint3(model.Bounds.Min.X, model.Bounds.Min.Y, model.Bounds.Min.Z),
+                        Max = new WirePoint3(model.Bounds.Max.X, model.Bounds.Max.Y, model.Bounds.Max.Z),
+                        IsValid = model.Bounds.IsValid
+                    }
+                    : new WireBounds3(),
+                IsSingleLine = true,
+                HlrApplied = false
+            };
+
+            var finalSegs = simplified.Count > 0 ? simplified : model.Segments;
+            for (int i = 0; i < finalSegs.Count; i++)
+            {
+                var s = finalSegs[i];
+                if (s == null || s.P0 == null || s.P1 == null) continue;
+                result.Segments.Add(new WireSegment
+                {
+                    P0 = new WirePoint3(s.P0.X, s.P0.Y, s.P0.Z),
+                    P1 = new WirePoint3(s.P1.X, s.P1.Y, s.P1.Z),
+                    Kind = s.Kind,
+                    NodeId = s.NodeId,
+                    Layer = s.Layer,
+                    Dashed = s.Dashed,
+                    IsHidden = false,
+                    Thickness = s.Thickness
+                });
+            }
+
+            if (model.Callouts != null)
+            {
+                for (int i = 0; i < model.Callouts.Count; i++)
+                    result.Callouts.Add(model.Callouts[i]);
+            }
+            if (model.ParameterBindings != null)
+            {
+                foreach (var kv in model.ParameterBindings)
+                    result.ParameterBindings[kv.Key] = kv.Value;
+            }
+            if (model.Triad != null)
+            {
+                for (int i = 0; i < model.Triad.Count; i++)
+                    result.Triad.Add(model.Triad[i]);
+            }
+
+            return result;
+        }
+
+        private static void SimplifyNodeSegments(List<WireSegment> segs, List<WireSegment> output)
+        {
+            if (segs == null || segs.Count == 0) return;
+
+            var consumed = new bool[segs.Count];
+
+            // 1) 将带中心线的型钢构件（柱/梁/线性杆件：4 条棱边 + 8 条端框 + 2 条腹板 + 1 条 Reference 中心线）折叠为 1 条单线 Primary
+            var centerIndices = new List<int>();
+            for (int i = 0; i < segs.Count; i++)
+            {
+                var s = segs[i];
+                if (s.Kind == WireSegmentKind.Reference && SegLength(s) > 1.0)
+                    centerIndices.Add(i);
+            }
+
+            var promotedCenters = new List<WireSegment>();
+            for (int ci = 0; ci < centerIndices.Count; ci++)
+            {
+                int idx = centerIndices[ci];
+                if (consumed[idx]) continue;
+                var c = segs[idx];
+                double cLen = SegLength(c);
+                double cdx = (c.P1.X - c.P0.X) / cLen;
+                double cdy = (c.P1.Y - c.P0.Y) / cLen;
+                double cdz = (c.P1.Z - c.P0.Z) / cLen;
+                double maxOffset = Math.Max(450.0, Math.Min(1200.0, cLen * 0.45));
+
+                var matchedFlanges = new List<int>();
+                for (int j = 0; j < segs.Count; j++)
+                {
+                    if (j == idx || consumed[j]) continue;
+                    var o = segs[j];
+                    if (o.Kind != WireSegmentKind.Primary && o.Kind != WireSegmentKind.Secondary && o.Kind != WireSegmentKind.Brace)
+                        continue;
+                    double oLen = SegLength(o);
+                    if (oLen < 1.0) continue;
+                    if (Math.Abs(oLen - cLen) > Math.Max(40.0, cLen * 0.25)) continue;
+                    double odx = (o.P1.X - o.P0.X) / oLen;
+                    double ody = (o.P1.Y - o.P0.Y) / oLen;
+                    double odz = (o.P1.Z - o.P0.Z) / oLen;
+                    double dot = Math.Abs(cdx * odx + cdy * ody + cdz * odz);
+                    if (dot < 0.985) continue;
+
+                    double midDist = PointToSegmentDistance(MidPoint(o), c.P0, c.P1);
+                    if (midDist <= maxOffset)
+                        matchedFlanges.Add(j);
+                }
+
+                if (matchedFlanges.Count >= 2)
+                {
+                    WireSegmentKind promotedKind = segs[matchedFlanges[0]].Kind;
+                    consumed[idx] = true;
+                    double maxFlangeDist = 0.0;
+                    for (int k = 0; k < matchedFlanges.Count; k++)
+                    {
+                        int fj = matchedFlanges[k];
+                        consumed[fj] = true;
+                        double d = PointToSegmentDistance(MidPoint(segs[fj]), c.P0, c.P1);
+                        if (d > maxFlangeDist) maxFlangeDist = d;
+                    }
+
+                    // 同步移除该杆件两端的截面端框与腹板短边
+                    double capRadius = Math.Max(30.0, maxFlangeDist * 1.45);
+                    for (int j = 0; j < segs.Count; j++)
+                    {
+                        if (consumed[j]) continue;
+                        var o = segs[j];
+                        if (o.Kind != WireSegmentKind.Primary && o.Kind != WireSegmentKind.Secondary) continue;
+                        double oLen = SegLength(o);
+                        if (oLen > capRadius * 2.2) continue;
+                        double d0 = Math.Min(PointDist(o.P0, c.P0), PointDist(o.P0, c.P1));
+                        double d1 = Math.Min(PointDist(o.P1, c.P0), PointDist(o.P1, c.P1));
+                        if (d0 <= capRadius && d1 <= capRadius)
+                            consumed[j] = true;
+                    }
+
+                    promotedCenters.Add(new WireSegment
+                    {
+                        P0 = new WirePoint3(c.P0.X, c.P0.Y, c.P0.Z),
+                        P1 = new WirePoint3(c.P1.X, c.P1.Y, c.P1.Z),
+                        Kind = promotedKind,
+                        NodeId = c.NodeId,
+                        Layer = promotedKind == WireSegmentKind.Primary ? 3 : 2,
+                        Dashed = false,
+                        Thickness = promotedKind == WireSegmentKind.Primary ? 1.8 : 1.4
+                    });
+                }
+            }
+
+            // 1b) 将成对平行的双翼缘主构件（如门式刚架斜梁上下翼缘）合并为 1 条单线中轴
+            for (int i = 0; i < segs.Count; i++)
+            {
+                if (consumed[i]) continue;
+                var a = segs[i];
+                if (a.Kind != WireSegmentKind.Primary) continue;
+                double lenA = SegLength(a);
+                if (lenA < 500.0) continue;
+                double adx = (a.P1.X - a.P0.X) / lenA;
+                double ady = (a.P1.Y - a.P0.Y) / lenA;
+                double adz = (a.P1.Z - a.P0.Z) / lenA;
+                double maxPairDist = Math.Min(500.0, lenA * 0.12);
+
+                int bestJ = -1;
+                double bestDist = double.PositiveInfinity;
+                for (int j = i + 1; j < segs.Count; j++)
+                {
+                    if (consumed[j]) continue;
+                    var b = segs[j];
+                    if (b.Kind != WireSegmentKind.Primary) continue;
+                    double lenB = SegLength(b);
+                    if (Math.Abs(lenA - lenB) > Math.Max(20.0, lenA * 0.02)) continue;
+                    double bdx = (b.P1.X - b.P0.X) / lenB;
+                    double bdy = (b.P1.Y - b.P0.Y) / lenB;
+                    double bdz = (b.P1.Z - b.P0.Z) / lenB;
+                    double dot = adx * bdx + ady * bdy + adz * bdz;
+                    if (Math.Abs(dot) < 0.995) continue;
+                    WirePoint3 bp0 = dot >= 0 ? b.P0 : b.P1;
+                    WirePoint3 bp1 = dot >= 0 ? b.P1 : b.P0;
+                    double d0 = PointDist(a.P0, bp0);
+                    double d1 = PointDist(a.P1, bp1);
+                    if (d0 > 1.0 && d0 <= maxPairDist && d1 > 1.0 && d1 <= maxPairDist && Math.Abs(d0 - d1) <= Math.Max(25.0, d0 * 0.25))
+                    {
+                        double avg = (d0 + d1) * 0.5;
+                        if (avg < bestDist)
+                        {
+                            bestDist = avg;
+                            bestJ = j;
+                        }
+                    }
+                }
+
+                if (bestJ >= 0)
+                {
+                    var b = segs[bestJ];
+                    double lenB = SegLength(b);
+                    double dot = adx * ((b.P1.X - b.P0.X) / lenB) + ady * ((b.P1.Y - b.P0.Y) / lenB) + adz * ((b.P1.Z - b.P0.Z) / lenB);
+                    WirePoint3 bp0 = dot >= 0 ? b.P0 : b.P1;
+                    WirePoint3 bp1 = dot >= 0 ? b.P1 : b.P0;
+                    consumed[i] = true;
+                    consumed[bestJ] = true;
+                    promotedCenters.Add(new WireSegment
+                    {
+                        P0 = new WirePoint3((a.P0.X + bp0.X) * 0.5, (a.P0.Y + bp0.Y) * 0.5, (a.P0.Z + bp0.Z) * 0.5),
+                        P1 = new WirePoint3((a.P1.X + bp1.X) * 0.5, (a.P1.Y + bp1.Y) * 0.5, (a.P1.Z + bp1.Z) * 0.5),
+                        Kind = WireSegmentKind.Primary,
+                        NodeId = a.NodeId,
+                        Layer = Math.Max(a.Layer, b.Layer),
+                        Dashed = false,
+                        Thickness = Math.Max(a.Thickness, b.Thickness)
+                    });
+                }
+            }
+
+            // 2) 将未消费的 12 边薄板/底板/方盒棱柱简化为单面 4 边外轮廓
+            var remaining = new List<WireSegment>();
+            for (int i = 0; i < segs.Count; i++)
+            {
+                if (!consumed[i]) remaining.Add(segs[i]);
+            }
+
+            if (remaining.Count >= 12 && remaining.Count <= 20)
+            {
+                var plateSegs = remaining.Where(x => x.Kind == WireSegmentKind.Plate || x.Kind == WireSegmentKind.Primary).ToList();
+                if (plateSegs.Count == 12 && IsAxisAlignedBoxEdges(plateSegs, out double bx0, out double by0, out double bz0, out double bx1, out double by1, out double bz1))
+                {
+                    double sx = bx1 - bx0, sy = by1 - by0, sz = bz1 - bz0;
+                    var nonPlate = remaining.Where(x => x.Kind != WireSegmentKind.Plate && x.Kind != WireSegmentKind.Primary && x.Kind != WireSegmentKind.Reference).ToList();
+                    var simplifiedFace = BuildSingleFaceOutline(bx0, by0, bz0, bx1, by1, bz1, sx, sy, sz, plateSegs[0].Kind, plateSegs[0].NodeId, plateSegs[0].Layer);
+                    remaining = simplifiedFace;
+                    remaining.AddRange(nonPlate);
+                }
+            }
+
+            // 3) 合并提升的单线中心线与剩余线段，并去重近重合线段
+            var merged = new List<WireSegment>(promotedCenters.Count + remaining.Count);
+            merged.AddRange(promotedCenters);
+            merged.AddRange(remaining);
+
+            var dedup = new List<WireSegment>(merged.Count);
+            for (int i = 0; i < merged.Count; i++)
+            {
+                var s = merged[i];
+                if (SegLength(s) <= 1e-3) continue;
+                bool dup = false;
+                for (int j = 0; j < dedup.Count; j++)
+                {
+                    if (AreSegmentsEquivalent(s, dedup[j], 1.0))
+                    {
+                        if (s.Layer > dedup[j].Layer) dedup[j] = s;
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) dedup.Add(s);
+            }
+
+            output.AddRange(dedup);
+        }
+
+        private static bool IsAxisAlignedBoxEdges(List<WireSegment> segs, out double minX, out double minY, out double minZ, out double maxX, out double maxY, out double maxZ)
+        {
+            minX = minY = minZ = double.PositiveInfinity;
+            maxX = maxY = maxZ = double.NegativeInfinity;
+            for (int i = 0; i < segs.Count; i++)
+            {
+                var p0 = segs[i].P0;
+                var p1 = segs[i].P1;
+                int diffAxes = (Math.Abs(p1.X - p0.X) > 1e-3 ? 1 : 0)
+                    + (Math.Abs(p1.Y - p0.Y) > 1e-3 ? 1 : 0)
+                    + (Math.Abs(p1.Z - p0.Z) > 1e-3 ? 1 : 0);
+                if (diffAxes != 1) return false;
+                if (p0.X < minX) minX = p0.X; if (p0.X > maxX) maxX = p0.X;
+                if (p0.Y < minY) minY = p0.Y; if (p0.Y > maxY) maxY = p0.Y;
+                if (p0.Z < minZ) minZ = p0.Z; if (p0.Z > maxZ) maxZ = p0.Z;
+                if (p1.X < minX) minX = p1.X; if (p1.X > maxX) maxX = p1.X;
+                if (p1.Y < minY) minY = p1.Y; if (p1.Y > maxY) maxY = p1.Y;
+                if (p1.Z < minZ) minZ = p1.Z; if (p1.Z > maxZ) maxZ = p1.Z;
+            }
+            return (maxX - minX) > 1e-3 && (maxY - minY) > 1e-3 && (maxZ - minZ) > 1e-3;
+        }
+
+        private static List<WireSegment> BuildSingleFaceOutline(
+            double x0, double y0, double z0, double x1, double y1, double z1,
+            double sx, double sy, double sz, WireSegmentKind kind, string nodeId, int layer)
+        {
+            var list = new List<WireSegment>(4);
+            Action<WirePoint3, WirePoint3> add = delegate (WirePoint3 a, WirePoint3 b)
+            {
+                list.Add(new WireSegment { P0 = a, P1 = b, Kind = kind, NodeId = nodeId, Layer = layer, Thickness = 1.4, Dashed = false });
+            };
+            if (sz <= sx && sz <= sy)
+            {
+                double zm = (z0 + z1) * 0.5;
+                var a = new WirePoint3(x0, y0, zm); var b = new WirePoint3(x1, y0, zm);
+                var c = new WirePoint3(x1, y1, zm); var d = new WirePoint3(x0, y1, zm);
+                add(a, b); add(b, c); add(c, d); add(d, a);
+            }
+            else if (sy <= sx && sy <= sz)
+            {
+                double ym = (y0 + y1) * 0.5;
+                var a = new WirePoint3(x0, ym, z0); var b = new WirePoint3(x1, ym, z0);
+                var c = new WirePoint3(x1, ym, z1); var d = new WirePoint3(x0, ym, z1);
+                add(a, b); add(b, c); add(c, d); add(d, a);
+            }
+            else
+            {
+                double xm = (x0 + x1) * 0.5;
+                var a = new WirePoint3(xm, y0, z0); var b = new WirePoint3(xm, y1, z0);
+                var c = new WirePoint3(xm, y1, z1); var d = new WirePoint3(xm, y0, z1);
+                add(a, b); add(b, c); add(c, d); add(d, a);
+            }
+            return list;
+        }
+
+        private sealed class ProjectedOccluder
+        {
+            public string SourceNodeId;
+            public double UMin, UMax, VMin, VMax;
+            public double FrontDepth;
+        }
+
+        /// <summary>
+        /// 纯 C# 确定性简易消隐（HLR）：按当前轴测相机方向计算前景遮挡体，将位于其后方且投影落入其内部的线段标记 IsHidden = true。
+        /// 零外部进程、零 WPF/AutoCAD 依赖，同一输入与视角多次调用结果完全一致。
+        /// </summary>
+        public static WireframeModel ApplyHlr(
+            WireframeModel model,
+            double yawRad = Math.PI * 0.25,
+            double pitchRad = Math.PI * 0.196)
+        {
+            if (model == null || model.Segments == null || model.Segments.Count == 0 || model.Bounds == null || !model.Bounds.IsValid)
+                return model;
+
+            double cx = (model.Bounds.Min.X + model.Bounds.Max.X) * 0.5;
+            double cy = (model.Bounds.Min.Y + model.Bounds.Max.Y) * 0.5;
+            double cz = (model.Bounds.Min.Z + model.Bounds.Max.Z) * 0.5;
+            double diag = Math.Max(10.0, Math.Max(model.Bounds.SizeX, Math.Max(model.Bounds.SizeY, model.Bounds.SizeZ)));
+            double cyaw = Math.Cos(yawRad), syaw = Math.Sin(yawRad);
+            double cp = Math.Cos(pitchRad), sp = Math.Sin(pitchRad);
+
+            int n = model.Segments.Count;
+            var u0 = new double[n]; var v0 = new double[n]; var d0 = new double[n];
+            var u1 = new double[n]; var v1 = new double[n]; var d1 = new double[n];
+            double minDepth = double.PositiveInfinity, maxDepth = double.NegativeInfinity;
+            double allUMin = double.PositiveInfinity, allUMax = double.NegativeInfinity;
+            double allVMin = double.PositiveInfinity, allVMax = double.NegativeInfinity;
+
+            var nodeIndices = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            var nodeKeys = new List<string>();
+
+            for (int i = 0; i < n; i++)
+            {
+                var s = model.Segments[i];
+                if (s == null) continue;
+                s.IsHidden = false;
+                if (s.P0 == null || s.P1 == null) continue;
+
+                ProjectCamera(s.P0, cx, cy, cz, cyaw, syaw, cp, sp, out u0[i], out v0[i], out d0[i]);
+                ProjectCamera(s.P1, cx, cy, cz, cyaw, syaw, cp, sp, out u1[i], out v1[i], out d1[i]);
+
+                double dLo = Math.Min(d0[i], d1[i]), dHi = Math.Max(d0[i], d1[i]);
+                if (dLo < minDepth) minDepth = dLo;
+                if (dHi > maxDepth) maxDepth = dHi;
+                if (u0[i] < allUMin) allUMin = u0[i]; if (u0[i] > allUMax) allUMax = u0[i];
+                if (u1[i] < allUMin) allUMin = u1[i]; if (u1[i] > allUMax) allUMax = u1[i];
+                if (v0[i] < allVMin) allVMin = v0[i]; if (v0[i] > allVMax) allVMax = v0[i];
+                if (v1[i] < allVMin) allVMin = v1[i]; if (v1[i] > allVMax) allVMax = v1[i];
+
+                string nid = s.NodeId ?? string.Empty;
+                List<int> idxs;
+                if (!nodeIndices.TryGetValue(nid, out idxs))
+                {
+                    idxs = new List<int>();
+                    nodeIndices[nid] = idxs;
+                    nodeKeys.Add(nid);
+                }
+                idxs.Add(i);
+            }
+
+            double depthSpan = maxDepth - minDepth;
+            if (depthSpan <= 1e-3 || (allUMax - allUMin) <= 1e-3 || (allVMax - allVMin) <= 1e-3)
+            {
+                model.HlrApplied = true;
+                return model;
+            }
+
+            double depthEps = Math.Max(2.0, depthSpan * 0.04);
+            var occluders = new List<ProjectedOccluder>();
+
+            // 1) 多节点装配：为每个具有投影面积的前景节点生成近似遮挡盒
+            if (nodeKeys.Count >= 2)
+            {
+                for (int ki = 0; ki < nodeKeys.Count; ki++)
+                {
+                    string nid = nodeKeys[ki];
+                    var idxs = nodeIndices[nid];
+                    double nu0 = double.PositiveInfinity, nu1 = double.NegativeInfinity;
+                    double nv0 = double.PositiveInfinity, nv1 = double.NegativeInfinity;
+                    double ndMax = double.NegativeInfinity;
+                    int geomCount = 0;
+                    for (int j = 0; j < idxs.Count; j++)
+                    {
+                        int idx = idxs[j];
+                        var kind = model.Segments[idx].Kind;
+                        if (kind == WireSegmentKind.AxisGrid || kind == WireSegmentKind.GroupBounds || kind == WireSegmentKind.CutPlane)
+                            continue;
+                        geomCount++;
+                        if (u0[idx] < nu0) nu0 = u0[idx]; if (u0[idx] > nu1) nu1 = u0[idx];
+                        if (u1[idx] < nu0) nu0 = u1[idx]; if (u1[idx] > nu1) nu1 = u1[idx];
+                        if (v0[idx] < nv0) nv0 = v0[idx]; if (v0[idx] > nv1) nv1 = v0[idx];
+                        if (v1[idx] < nv0) nv0 = v1[idx]; if (v1[idx] > nv1) nv1 = v1[idx];
+                        double dMid = (d0[idx] + d1[idx]) * 0.5;
+                        if (dMid > ndMax) ndMax = dMid;
+                    }
+                    double uw = nu1 - nu0, vh = nv1 - nv0;
+                    if (geomCount >= 2 && uw > diag * 0.02 && vh > diag * 0.02)
+                    {
+                        double mu = uw * 0.03, mv = vh * 0.03;
+                        occluders.Add(new ProjectedOccluder
+                        {
+                            SourceNodeId = nid,
+                            UMin = nu0 + mu,
+                            UMax = nu1 - mu,
+                            VMin = nv0 + mv,
+                            VMax = nv1 - mv,
+                            FrontDepth = ndMax
+                        });
+                    }
+                }
+            }
+
+            // 2) 单节点或大型三维结构：基于前向 38% 深度切面生成前景遮挡包络（向内缩进 2% 以保留外轮廓实线）
+            double frontCutoff = minDepth + depthSpan * 0.62;
+            double fu0 = double.PositiveInfinity, fu1 = double.NegativeInfinity;
+            double fv0 = double.PositiveInfinity, fv1 = double.NegativeInfinity;
+            int frontCount = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var s = model.Segments[i];
+                if (s == null || s.Kind == WireSegmentKind.AxisGrid || s.Kind == WireSegmentKind.GroupBounds || s.Kind == WireSegmentKind.CutPlane)
+                    continue;
+                double dMid = (d0[i] + d1[i]) * 0.5;
+                if (dMid >= frontCutoff)
+                {
+                    frontCount++;
+                    if (u0[i] < fu0) fu0 = u0[i]; if (u0[i] > fu1) fu1 = u0[i];
+                    if (u1[i] < fu0) fu0 = u1[i]; if (u1[i] > fu1) fu1 = u1[i];
+                    if (v0[i] < fv0) fv0 = v0[i]; if (v0[i] > fv1) fv1 = v0[i];
+                    if (v1[i] < fv0) fv0 = v1[i]; if (v1[i] > fv1) fv1 = v1[i];
+                }
+            }
+            if (frontCount >= 2 && (fu1 - fu0) > diag * 0.05 && (fv1 - fv0) > diag * 0.05)
+            {
+                double mu = (fu1 - fu0) * 0.02;
+                double mv = (fv1 - fv0) * 0.02;
+                occluders.Add(new ProjectedOccluder
+                {
+                    SourceNodeId = null,
+                    UMin = fu0 + mu,
+                    UMax = fu1 - mu,
+                    VMin = fv0 + mv,
+                    VMax = fv1 - mv,
+                    FrontDepth = frontCutoff
+                });
+            }
+
+            // 3) 逐线段判定可见性
+            for (int i = 0; i < n; i++)
+            {
+                var s = model.Segments[i];
+                if (s == null || s.P0 == null || s.P1 == null) continue;
+                if (s.Kind == WireSegmentKind.AxisGrid || s.Kind == WireSegmentKind.GroupBounds || s.Kind == WireSegmentKind.CutPlane)
+                    continue;
+
+                double um = (u0[i] + u1[i]) * 0.5;
+                double vm = (v0[i] + v1[i]) * 0.5;
+                double dm = (d0[i] + d1[i]) * 0.5;
+                double dMaxSeg = Math.Max(d0[i], d1[i]);
+
+                for (int oi = 0; oi < occluders.Count; oi++)
+                {
+                    var occ = occluders[oi];
+                    if (occ.SourceNodeId != null && string.Equals(occ.SourceNodeId, s.NodeId, StringComparison.Ordinal))
+                        continue;
+
+                    bool behind = occ.SourceNodeId != null
+                        ? (occ.FrontDepth > dm + depthEps)
+                        : (occ.FrontDepth > dMaxSeg + depthEps || (occ.FrontDepth > dm + depthEps && dm < minDepth + depthSpan * 0.45));
+
+                    if (!behind) continue;
+                    if (um > occ.UMin && um < occ.UMax && vm > occ.VMin && vm < occ.VMax)
+                    {
+                        s.IsHidden = true;
+                        break;
+                    }
+                }
+            }
+
+            model.HlrApplied = true;
+            return model;
+        }
+
+        private static void ProjectCamera(
+            WirePoint3 p, double cx, double cy, double cz,
+            double cyaw, double syaw, double cp, double sp,
+            out double u, out double v, out double depth)
+        {
+            double rx = p.X - cx, ry = p.Y - cy, rz = p.Z - cz;
+            double x1 = rx * cyaw - ry * syaw;
+            double y1 = rx * syaw + ry * cyaw;
+            u = x1;
+            v = y1 * sp - rz * cp;
+            depth = y1 * cp + rz * sp;
+        }
+
+        private static double SegLength(WireSegment s)
+        {
+            if (s == null || s.P0 == null || s.P1 == null) return 0.0;
+            return PointDist(s.P0, s.P1);
+        }
+
+        private static double PointDist(WirePoint3 a, WirePoint3 b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y, dz = b.Z - a.Z;
+            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+        }
+
+        private static WirePoint3 MidPoint(WireSegment s)
+        {
+            return new WirePoint3((s.P0.X + s.P1.X) * 0.5, (s.P0.Y + s.P1.Y) * 0.5, (s.P0.Z + s.P1.Z) * 0.5);
+        }
+
+        private static double PointToSegmentDistance(WirePoint3 p, WirePoint3 a, WirePoint3 b)
+        {
+            double abx = b.X - a.X, aby = b.Y - a.Y, abz = b.Z - a.Z;
+            double len2 = abx * abx + aby * aby + abz * abz;
+            if (len2 < 1e-9) return PointDist(p, a);
+            double t = ((p.X - a.X) * abx + (p.Y - a.Y) * aby + (p.Z - a.Z) * abz) / len2;
+            if (t < 0.0) t = 0.0;
+            else if (t > 1.0) t = 1.0;
+            var proj = new WirePoint3(a.X + abx * t, a.Y + aby * t, a.Z + abz * t);
+            return PointDist(p, proj);
+        }
+
+        private static bool AreSegmentsEquivalent(WireSegment a, WireSegment b, double tol)
+        {
+            bool same = PointDist(a.P0, b.P0) <= tol && PointDist(a.P1, b.P1) <= tol;
+            if (same) return true;
+            return PointDist(a.P0, b.P1) <= tol && PointDist(a.P1, b.P0) <= tol;
         }
 
         /// <summary>
@@ -1184,15 +1923,22 @@ namespace SteelStructureSuite.Services.Dsl
         private static bool HasExplicitColumnBase(DslStructureBuildSpec s)
         {
             if (s == null) return false;
+            if (!string.IsNullOrWhiteSpace(s.BaseType))
+            {
+                string bt = s.BaseType.Trim();
+                if (string.Equals(bt, "None", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(bt, "NoBase", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(bt, "无", StringComparison.Ordinal))
+                {
+                    return false;
+                }
+                return true;
+            }
             if (s.BasePlateThickness.HasValue && s.BasePlateThickness.Value > 0.0) return true;
             if (s.BasePlateMargin.HasValue && s.BasePlateMargin.Value > 0.0) return true;
             if (s.AnchorBoltCount.HasValue && s.AnchorBoltCount.Value > 0) return true;
             if (s.PedestalWidth.HasValue && s.PedestalWidth.Value > 0.0) return true;
-            if (string.IsNullOrWhiteSpace(s.BaseType)) return false;
-            string bt = s.BaseType.Trim();
-            return !string.Equals(bt, "None", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(bt, "NoBase", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(bt, "无", StringComparison.Ordinal);
+            return false;
         }
 
         private static void AddStructureOp(BuildContext ctx, CreateStructureOp op)
@@ -1841,7 +2587,7 @@ namespace SteelStructureSuite.Services.Dsl
 
         private static void DrawPlateBolts(BuildContext ctx, double cx, double cy, double cz, double w, double h, WirePoint3 u, WirePoint3 v, DslStructureBuildSpec s)
         {
-            if (s.PlateBoltEnabled != true && !s.PlateBoltRows.HasValue && !s.PlateBoltColumns.HasValue)
+            if (s.PlateBoltEnabled != true)
                 return;
             int rows = Math.Max(1, Math.Min(8, s.PlateBoltRows ?? 2));
             int cols = Math.Max(1, Math.Min(8, s.PlateBoltColumns ?? 2));
@@ -3769,6 +4515,7 @@ namespace SteelStructureSuite.Services.Dsl
                     sb.Append(",\"layer\":").Append(s.Layer.ToString(CultureInfo.InvariantCulture));
                     sb.Append(",\"dashed\":").Append(s.Dashed ? "true" : "false");
                     sb.Append(",\"thickness\":").Append(FmtD(s.Thickness));
+                    sb.Append(",\"isHidden\":").Append(s.IsHidden ? "true" : "false");
                     sb.Append('}');
                 }
             }
@@ -3889,7 +4636,8 @@ namespace SteelStructureSuite.Services.Dsl
                         NodeId = GetStr(d, "nodeId"),
                         Layer = GetInt(d, "layer"),
                         Dashed = GetBool(d, "dashed"),
-                        Thickness = GetDouble(d, "thickness")
+                        Thickness = GetDouble(d, "thickness"),
+                        IsHidden = GetBool(d, "isHidden")
                     });
                 }
             }

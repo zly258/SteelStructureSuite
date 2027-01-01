@@ -960,5 +960,267 @@ namespace SteelStructureSuite.Tests
     { ""nodeId"": ""rg_rung_09"", ""target"": ""columnSection"", ""parameter"": ""RungSection"" }
   ]
 }";
+
+        [Fact]
+        public void SteelStructureParamsAdapter_RepresentativeTypes_MapsAllKeyFieldsAccurately()
+        {
+            var types = new[]
+            {
+                ParametricStructureType.SteelColumn,
+                ParametricStructureType.LinearSteelMember,
+                ParametricStructureType.SteelPlate,
+                ParametricStructureType.PortalFrame,
+                ParametricStructureType.PortalHallAssembly,
+                ParametricStructureType.StraightStair,
+                ParametricStructureType.SafetyCagedLadder,
+                ParametricStructureType.RoofTruss,
+                ParametricStructureType.SpacePlatform,
+                ParametricStructureType.PipeRackAssembly
+            };
+
+            foreach (var st in types)
+            {
+                var prm = new SteelStructureParams
+                {
+                    StructureType = st,
+                    OriginX = 1200,
+                    OriginY = -500,
+                    OriginZ = 300,
+                    RotationRad = 0.25,
+                    Span = 12000,
+                    Height = 6000,
+                    Length = 8000,
+                    SubHeight = 1500,
+                    BayCount = 2,
+                    PlateThickness = 16,
+                    ColumnSection = "HW300x300x10x15",
+                    BeamSection = "HN400x200x8x13",
+                    BraceSection = "L75x6",
+                    BasePlateThickness = 24
+                };
+
+                var spec = DslSchematicWireframe.ToBuildSpec(prm);
+                Assert.NotNull(spec);
+                Assert.Equal(st, spec.StructureType);
+                Assert.NotNull(spec.Origin);
+                Assert.Equal(1200, spec.Origin.X, 6);
+                Assert.Equal(-500, spec.Origin.Y, 6);
+                Assert.Equal(300, spec.Origin.Z, 6);
+                Assert.Equal(0.25, spec.Origin.RotationRad, 6);
+                Assert.Equal(12000, spec.Span, 6);
+                Assert.Equal(6000, spec.Height, 6);
+                Assert.Equal(8000, spec.Length, 6);
+                Assert.Equal(1500, spec.SubHeight, 6);
+                Assert.Equal(2, spec.BayCount);
+                Assert.Equal(16, spec.PlateThicknessMm, 6);
+                Assert.Equal("HW300x300x10x15", spec.ColumnSection);
+                Assert.Equal("HN400x200x8x13", spec.BeamSection);
+                Assert.Equal("L75x6", spec.BraceSection);
+                Assert.Equal(24.0, spec.BasePlateThickness.GetValueOrDefault(), 6);
+
+                var plan = DslSchematicWireframe.ToExecutionPlan(prm);
+                Assert.NotNull(plan);
+                Assert.NotNull(plan.Operations);
+                Assert.Single(plan.Operations);
+                var op = Assert.IsType<CreateStructureOp>(plan.Operations[0]);
+                Assert.Equal(st, op.BuildSpec.StructureType);
+            }
+        }
+
+        [Fact]
+        public void UnifiedBuiltInBuild_RepresentativeTypes_ProducesValidFiniteWireframeAndMatchesBounds()
+        {
+            var types = new[]
+            {
+                ParametricStructureType.SteelColumn,
+                ParametricStructureType.LinearSteelMember,
+                ParametricStructureType.SteelPlate,
+                ParametricStructureType.PortalFrame,
+                ParametricStructureType.PortalHallAssembly,
+                ParametricStructureType.StraightStair,
+                ParametricStructureType.SafetyCagedLadder,
+                ParametricStructureType.RoofTruss,
+                ParametricStructureType.SpacePlatform,
+                ParametricStructureType.PipeRackAssembly
+            };
+
+            foreach (var st in types)
+            {
+                var prm = new SteelStructureParams
+                {
+                    StructureType = st,
+                    Span = 12000,
+                    Height = 6000,
+                    Length = 6000,
+                    SubHeight = 1200,
+                    BayCount = 2,
+                    PlateThickness = 14,
+                    ColumnSection = "HW300x300x10x15",
+                    BeamSection = "HN400x200x8x13",
+                    BraceSection = "L75x6"
+                };
+
+                var wf = DslSchematicWireframe.Build(prm, singleLine: true, applyHlr: true);
+                Assert.NotNull(wf);
+                Assert.True(wf.IsSingleLine);
+                Assert.True(wf.HlrApplied);
+                Assert.NotEmpty(wf.Segments);
+                Assert.True(wf.Bounds.IsValid);
+                foreach (var seg in wf.Segments)
+                {
+                    Assert.NotNull(seg);
+                    Assert.True(seg.P0.IsFinite());
+                    Assert.True(seg.P1.IsFinite());
+                    Assert.Equal(!seg.IsHidden, seg.Visible);
+                }
+            }
+
+            // 验证门式刚架驱动尺寸与包络一致
+            var portal = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.PortalFrame,
+                Span = 18000,
+                Height = 6000,
+                SubHeight = 1500,
+                ColumnSection = "HW300x300x10x15",
+                BeamSection = "HN450x200x9x14"
+            };
+            var portalWf = DslSchematicWireframe.Build(portal, singleLine: true, applyHlr: true);
+            Assert.True(portalWf.Bounds.SizeX >= 17000.0, "PortalFrame X 包络应匹配 18000mm 跨度");
+            Assert.True(portalWf.Bounds.SizeZ >= 5500.0, "PortalFrame Z 包络应匹配 6000mm 檐口高");
+
+            // 验证柱脚聚焦模式正常生成有效有限线框
+            var colBase = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.SteelColumn,
+                Height = 6000,
+                ColumnSection = "HW300x300x10x15",
+                BasePlateThickness = 24
+            };
+            var colBaseWf = DslSchematicWireframe.Build(colBase, singleLine: true, applyHlr: true, focusOnColumnBase: true);
+            Assert.NotNull(colBaseWf);
+            Assert.NotEmpty(colBaseWf.Segments);
+            Assert.True(colBaseWf.Bounds.IsValid);
+        }
+
+        [Fact]
+        public void SingleLineSimplification_ReducesDetailedFlangeAndBoxSegments()
+        {
+            // 1) 单根型钢：详细模式为翼缘/腹板多线框，单线简化后收束为轴线并保留包络
+            var memberParams = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.LinearSteelMember,
+                Length = 6000,
+                Span = 6000,
+                BeamSection = "HN400x200x8x13"
+            };
+            var memberDetailed = DslSchematicWireframe.Build(memberParams, singleLine: false, applyHlr: false);
+            var memberSimple = DslSchematicWireframe.SimplifyToSingleLine(memberDetailed);
+            Assert.True(memberSimple.IsSingleLine);
+            Assert.True(memberSimple.Segments.Count < memberDetailed.Segments.Count,
+                "单线简化后型钢线段数必须严格少于详细翼缘框线");
+            Assert.True(memberSimple.Segments.Count <= 2, "单根型钢应简化为轴线");
+            Assert.Equal(memberDetailed.Bounds.Min.X, memberSimple.Bounds.Min.X, 6);
+            Assert.Equal(memberDetailed.Bounds.Max.X, memberSimple.Bounds.Max.X, 6);
+
+            // 2) 钢板：详细模式为 12 边立体盒子，单线简化后收束为 4 边外轮廓
+            var plateParams = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.SteelPlate,
+                Span = 1200,
+                Length = 800,
+                PlateThickness = 20
+            };
+            var plateDetailed = DslSchematicWireframe.Build(plateParams, singleLine: false, applyHlr: false);
+            var plateSimple = DslSchematicWireframe.SimplifyToSingleLine(plateDetailed);
+            Assert.True(plateDetailed.Segments.Count >= 12);
+            Assert.True(plateSimple.Segments.Count < plateDetailed.Segments.Count);
+            Assert.Equal(4, plateSimple.Segments.Count);
+
+            // 3) 门式刚架：整体单线简化后线段数严格少于详细线框
+            var portalParams = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.PortalFrame,
+                Span = 18000,
+                Height = 6000,
+                ColumnSection = "HW300x300x10x15",
+                BeamSection = "HN450x200x9x14"
+            };
+            var portalDetailed = DslSchematicWireframe.Build(portalParams, singleLine: false, applyHlr: false);
+            var portalSimple = DslSchematicWireframe.SimplifyToSingleLine(portalDetailed);
+            Assert.True(portalSimple.Segments.Count > 0);
+            Assert.True(portalSimple.Segments.Count < portalDetailed.Segments.Count);
+        }
+
+        [Fact]
+        public void PureCSharpHlr_MarksOccludedSegmentsHiddenAndIsDeterministic()
+        {
+            // 场景 1：顶层平台钢板在等轴测视角下直接遮挡下方立柱的多节点总成
+            var plan = new ModelingExecutionPlan();
+            plan.Operations.Add(new CreateStructureOp
+            {
+                SourceNodeId = "front_plate",
+                BuildSpec = new DslStructureBuildSpec
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    Origin = new DslWorldPoint { X = 0, Y = 0, Z = 2000 },
+                    Span = 6000,
+                    Length = 6000,
+                    PlateThicknessMm = 20
+                }
+            });
+            plan.Operations.Add(new CreateStructureOp
+            {
+                SourceNodeId = "rear_col",
+                BuildSpec = new DslStructureBuildSpec
+                {
+                    StructureType = ParametricStructureType.SteelColumn,
+                    Origin = new DslWorldPoint { X = 0, Y = 0, Z = 0 },
+                    Height = 1500,
+                    ColumnSection = "HW300x300x10x15"
+                }
+            });
+
+            var wf = DslSchematicWireframe.SimplifyToSingleLine(DslSchematicWireframe.Build(plan));
+            DslSchematicWireframe.ApplyHlr(wf, yawRad: Math.PI * 0.25, pitchRad: Math.PI * 0.196);
+
+            Assert.True(wf.HlrApplied);
+            int total = wf.Segments.Count;
+            int hidden = wf.Segments.Count(s => s.IsHidden);
+            int visible = wf.Segments.Count(s => s.Visible);
+            Assert.True(total > 0);
+            Assert.True(hidden > 0, "被前景板遮挡的后景线段必须被标记为 IsHidden=true");
+            Assert.True(visible > 0 && visible < total);
+            Assert.Equal(total, hidden + visible);
+
+            // 确定性校验：同一模型与视角重复调用结果完全一致
+            var mask1 = wf.Segments.Select(s => s.IsHidden).ToArray();
+            DslSchematicWireframe.ApplyHlr(wf, yawRad: Math.PI * 0.25, pitchRad: Math.PI * 0.196);
+            var mask2 = wf.Segments.Select(s => s.IsHidden).ToArray();
+            Assert.Equal(mask1, mask2);
+
+            // JSON 序列化往返保留 IsHidden 标记
+            string json = WireframeJsonCodec.Serialize(wf);
+            var roundTrip = WireframeJsonCodec.Deserialize(json);
+            Assert.NotNull(roundTrip);
+            Assert.Equal(wf.Segments.Count, roundTrip.Segments.Count);
+            Assert.Equal(mask1, roundTrip.Segments.Select(s => s.IsHidden).ToArray());
+
+            // 场景 2：多跨三维门钢厂房在默认等轴测视角下也产生确定性消隐
+            var hall = new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.PortalHallAssembly,
+                Span = 18000,
+                Height = 6000,
+                Length = 18000,
+                BayCount = 3,
+                ColumnSection = "HW300x300x10x15",
+                BeamSection = "HN450x200x9x14"
+            };
+            var hallWf = DslSchematicWireframe.Build(hall, singleLine: true, applyHlr: true);
+            Assert.True(hallWf.HlrApplied);
+            Assert.True(hallWf.Segments.Any(s => s.IsHidden), "多跨三维厂房后排构件应有确定性消隐标记");
+            Assert.True(hallWf.Segments.Any(s => s.Visible));
+        }
     }
 }

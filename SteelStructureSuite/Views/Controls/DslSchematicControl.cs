@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Dsl;
 
 namespace SteelStructureSuite.Views.Controls
@@ -29,6 +30,12 @@ namespace SteelStructureSuite.Views.Controls
 
         private readonly Canvas _canvas;
         private readonly Grid _root;
+        private readonly UIElement _toolbar;
+
+        private bool _showToolbar = true;
+        private bool _showFrameAndTitle = true;
+        private bool _singleLineMode = true;
+        private bool _enableHlr = true;
 
         private ModelingExecutionPlan _lastPlan;
         private AssemblyParameterRecipe _lastRecipe;
@@ -74,12 +81,62 @@ namespace SteelStructureSuite.Views.Controls
 
         public WireframeModel CurrentWireframe { get { return _currentWireframe; } }
 
+        /// <summary>是否显示顶部视角切换工具栏。</summary>
+        public bool ShowToolbar
+        {
+            get { return _showToolbar; }
+            set
+            {
+                if (_showToolbar == value) return;
+                _showToolbar = value;
+                if (_toolbar != null)
+                    _toolbar.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+                Redraw();
+            }
+        }
+
+        /// <summary>是否绘制工业制图图框、标题栏与三元轴（缩略图模式可关闭）。</summary>
+        public bool ShowFrameAndTitle
+        {
+            get { return _showFrameAndTitle; }
+            set
+            {
+                if (_showFrameAndTitle == value) return;
+                _showFrameAndTitle = value;
+                Redraw();
+            }
+        }
+
+        /// <summary>是否启用单线简化模式（默认开启，型钢收束为轴线、钢板收束为外轮廓，去除实体盒子感）。</summary>
+        public bool SingleLineMode
+        {
+            get { return _singleLineMode; }
+            set
+            {
+                if (_singleLineMode == value) return;
+                _singleLineMode = value;
+                RebuildWireframeAndRedraw();
+            }
+        }
+
+        /// <summary>是否启用纯 C# 确定性消隐（被遮挡线段淡化虚线显示）。</summary>
+        public bool EnableHlr
+        {
+            get { return _enableHlr; }
+            set
+            {
+                if (_enableHlr == value) return;
+                _enableHlr = value;
+                Redraw();
+            }
+        }
+
         public DslSchematicControl()
         {
             HorizontalAlignment = HorizontalAlignment.Stretch;
             VerticalAlignment = VerticalAlignment.Stretch;
-            MinHeight = 240;
-            MinWidth = 220;
+            MinHeight = 80;
+            MinWidth = 80;
             Background = BgBrush;
             BorderBrush = BorderLineBrush;
             BorderThickness = new Thickness(1);
@@ -90,9 +147,9 @@ namespace SteelStructureSuite.Views.Controls
             _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            var toolbar = BuildViewToolbar();
-            Grid.SetRow(toolbar, 0);
-            _root.Children.Add(toolbar);
+            _toolbar = BuildViewToolbar();
+            Grid.SetRow(_toolbar, 0);
+            _root.Children.Add(_toolbar);
 
             _canvas = new Canvas
             {
@@ -237,17 +294,61 @@ namespace SteelStructureSuite.Views.Controls
             RebuildWireframeAndRedraw();
         }
 
+        /// <summary>
+        /// 统一内置参数化构件渲染入口（通过 DslSchematicWireframe.ToExecutionPlan 适配后复用同一条单线简化 + 消隐管线）。
+        /// </summary>
+        public void RenderStructure(SteelStructureParams p, bool showBadge = true, bool focusOnColumnBase = false)
+        {
+            _showFrameAndTitle = showBadge;
+            _showToolbar = showBadge || focusOnColumnBase;
+            if (_toolbar != null)
+                _toolbar.Visibility = _showToolbar ? Visibility.Visible : Visibility.Collapsed;
+
+            if (p == null)
+            {
+                _lastPlan = null;
+                _lastRecipe = null;
+                _lastParamValues = null;
+                _lastLabelFormatter = null;
+                _lastFallbackDims = null;
+                _lastTitle = null;
+                _selectedParameterName = null;
+                _fallbackHighlightNodeIds = null;
+                _currentWireframe = null;
+                Redraw();
+                return;
+            }
+
+            _lastPlan = DslSchematicWireframe.ToExecutionPlan(p, focusOnColumnBase);
+            _lastRecipe = null;
+            _lastParamValues = null;
+            _lastLabelFormatter = null;
+            _lastFallbackDims = null;
+            _lastTitle = focusOnColumnBase ? "柱脚细部示意" : p.StructureType.ToString();
+            _selectedParameterName = null;
+            _fallbackHighlightNodeIds = null;
+            RebuildWireframeAndRedraw();
+        }
+
         private void RebuildWireframeAndRedraw()
         {
-            _currentWireframe = _lastPlan != null
-                ? DslSchematicWireframe.Build(
+            if (_lastPlan != null)
+            {
+                var wf = DslSchematicWireframe.Build(
                     _lastPlan,
                     _lastRecipe,
                     _lastParamValues,
                     _selectedParameterName,
                     _lastTitle,
-                    _lastLabelFormatter)
-                : null;
+                    _lastLabelFormatter);
+                if (wf != null && _singleLineMode)
+                    wf = DslSchematicWireframe.SimplifyToSingleLine(wf);
+                _currentWireframe = wf;
+            }
+            else
+            {
+                _currentWireframe = null;
+            }
             Redraw();
         }
 
@@ -294,9 +395,10 @@ namespace SteelStructureSuite.Views.Controls
 
         private void Redraw()
         {
+            double toolbarH = (_toolbar != null && _toolbar.Visibility == Visibility.Visible) ? 26 : 0;
             double w = _canvas.ActualWidth > 0 ? _canvas.ActualWidth : (!double.IsNaN(Width) && Width > 0 ? Width : ActualWidth);
-            double h = _canvas.ActualHeight > 0 ? _canvas.ActualHeight : (!double.IsNaN(Height) && Height > 0 ? Height - 26 : ActualHeight - 26);
-            if (w < 60 || h < 60) return;
+            double h = _canvas.ActualHeight > 0 ? _canvas.ActualHeight : (!double.IsNaN(Height) && Height > 0 ? Height - toolbarH : ActualHeight - toolbarH);
+            if (w < 30 || h < 30) return;
 
             var visuals = new List<UIElement>();
 
@@ -368,7 +470,11 @@ namespace SteelStructureSuite.Views.Controls
                 if (pt.Y > pMaxY) pMaxY = pt.Y;
             }
 
-            double padLeft = 26, padRight = 26, padTop = 30, padBottom = 34;
+            bool compactCard = !_showFrameAndTitle && (w < 200 || h < 160);
+            double padLeft = compactCard ? 10 : 26;
+            double padRight = compactCard ? 10 : 26;
+            double padTop = compactCard ? 10 : (_showFrameAndTitle ? 30 : 16);
+            double padBottom = compactCard ? 10 : (_showFrameAndTitle ? 34 : 18);
             double availW = Math.Max(40, w - padLeft - padRight);
             double availH = Math.Max(40, h - padTop - padBottom);
             double scale = Math.Min(availW / Math.Max(1.0, pMaxX - pMinX), availH / Math.Max(1.0, pMaxY - pMinY)) * _zoom;
@@ -383,20 +489,47 @@ namespace SteelStructureSuite.Views.Controls
                 return new Point(offX + (raw.X - pMidX) * scale, offY + (raw.Y - pMidY) * scale);
             };
 
-            // 1. 绘制全部三维线段（支持选中参数高亮与淡化）
+            // 1. 纯 C# 确定性消隐（随当前视角实时更新可见性）
+            if (_enableHlr)
+            {
+                DslSchematicWireframe.ApplyHlr(_currentWireframe, _yawRad, _pitchRad);
+            }
+            else if (_currentWireframe.HlrApplied)
+            {
+                for (int i = 0; i < _currentWireframe.Segments.Count; i++)
+                {
+                    if (_currentWireframe.Segments[i] != null)
+                        _currentWireframe.Segments[i].IsHidden = false;
+                }
+                _currentWireframe.HlrApplied = false;
+            }
+
+            // 2. 绘制全部三维线段（遮挡消隐线在底层淡化虚线，可见线与高亮线在上层）
             var activeHighlight = ResolveActiveHighlightNodes();
             bool hasHighlight = activeHighlight != null && activeHighlight.Count > 0;
             var orderedSegs = _currentWireframe.Segments
-                .OrderBy(x => x.Layer)
+                .OrderBy(x => (_enableHlr && x.IsHidden) ? 0 : 1)
+                .ThenBy(x => x.Layer)
                 .ThenBy(x => (hasHighlight && !string.IsNullOrEmpty(x.NodeId) && activeHighlight.Contains(x.NodeId)) ? 1 : 0);
 
             foreach (var s in orderedSegs)
             {
                 bool isHi = hasHighlight && !string.IsNullOrEmpty(s.NodeId) && activeHighlight.Contains(s.NodeId);
-                Brush brush = hasHighlight ? (isHi ? AccentBrush : DimmedBrush) : BrushForKind(s.Kind);
-                double thick = hasHighlight
-                    ? (isHi ? Math.Max(2.2, s.Thickness + 0.8) : Math.Max(0.75, s.Thickness * 0.65))
-                    : s.Thickness;
+                bool isHidden = _enableHlr && s.IsHidden && !isHi;
+                Brush brush;
+                double thick;
+                if (isHidden)
+                {
+                    brush = DimmedBrush;
+                    thick = Math.Max(0.7, s.Thickness * 0.65);
+                }
+                else
+                {
+                    brush = hasHighlight ? (isHi ? AccentBrush : DimmedBrush) : BrushForKind(s.Kind);
+                    thick = hasHighlight
+                        ? (isHi ? Math.Max(2.2, s.Thickness + 0.8) : Math.Max(0.75, s.Thickness * 0.65))
+                        : s.Thickness;
+                }
                 var pa = proj(s.P0);
                 var pb = proj(s.P1);
                 var line = new Line
@@ -410,7 +543,8 @@ namespace SteelStructureSuite.Views.Controls
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round
                 };
-                if (s.Dashed) line.StrokeDashArray = new DoubleCollection { 4, 3 };
+                if (isHidden) line.StrokeDashArray = new DoubleCollection { 3, 3 };
+                else if (s.Dashed) line.StrokeDashArray = new DoubleCollection { 4, 3 };
                 visuals.Add(line);
             }
 
@@ -433,28 +567,29 @@ namespace SteelStructureSuite.Views.Controls
                 drewCallouts = true;
             }
 
-            if (!drewCallouts)
+            if (!drewCallouts && !compactCard)
             {
                 if (dx >= 10) DrawStaticSpanDim(visuals, proj(new WirePoint3(minX, minY, minZ)), proj(new WirePoint3(maxX, minY, minZ)), proj(new WirePoint3(minX, minY - dimOff * 0.6, minZ)), proj(new WirePoint3(maxX, minY - dimOff * 0.6, minZ)), "X " + dx.ToString("0") + " mm");
                 if (dy >= 10) DrawStaticSpanDim(visuals, proj(new WirePoint3(maxX, minY, minZ)), proj(new WirePoint3(maxX, maxY, minZ)), proj(new WirePoint3(maxX + dimOff * 0.6, minY, minZ)), proj(new WirePoint3(maxX + dimOff * 0.6, maxY, minZ)), "Y " + dy.ToString("0") + " mm");
                 if (dz >= 10) DrawStaticSpanDim(visuals, proj(new WirePoint3(maxX, maxY, minZ)), proj(new WirePoint3(maxX, maxY, maxZ)), proj(new WirePoint3(maxX + dimOff * 0.6, maxY + dimOff * 0.2, minZ)), proj(new WirePoint3(maxX + dimOff * 0.6, maxY + dimOff * 0.2, maxZ)), "Z " + dz.ToString("0") + " mm");
             }
 
-            // 3. 图框 + 标题栏（工业制图风格）
-            string viewName = "等轴测";
-            if (Math.Abs(_pitchRad) > 1.2 && Math.Abs(_yawRad) < 0.25) viewName = "俯视";
-            else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(_yawRad) < 0.25) viewName = "正视";
-            else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(Math.Abs(_yawRad) - Math.PI * 0.5) < 0.2) viewName = "侧视";
-            DrawDrawingFrame(visuals, w, h);
-            DrawTitleBlock(visuals, w, h,
-                string.IsNullOrWhiteSpace(_lastTitle) ? "DSL 参数化示意图" : _lastTitle,
-                _currentWireframe.MemberCount,
-                dx, dy, dz,
-                viewName,
-                _selectedParameterName);
-
-            // 4. 三元轴
-            AddTriad(visuals, 30, h - 26, cyaw, syaw, cp, sp);
+            // 3. 图框 + 标题栏 + 三元轴（工业制图风格；缩略图或 ShowFrameAndTitle=false 时省略）
+            if (_showFrameAndTitle && w >= 180 && h >= 160)
+            {
+                string viewName = "等轴测";
+                if (Math.Abs(_pitchRad) > 1.2 && Math.Abs(_yawRad) < 0.25) viewName = "俯视";
+                else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(_yawRad) < 0.25) viewName = "正视";
+                else if (Math.Abs(_pitchRad) < 0.2 && Math.Abs(Math.Abs(_yawRad) - Math.PI * 0.5) < 0.2) viewName = "侧视";
+                DrawDrawingFrame(visuals, w, h);
+                DrawTitleBlock(visuals, w, h,
+                    string.IsNullOrWhiteSpace(_lastTitle) ? "DSL 参数化示意图" : _lastTitle,
+                    _currentWireframe.MemberCount,
+                    dx, dy, dz,
+                    viewName,
+                    _selectedParameterName);
+                AddTriad(visuals, 30, h - 26, cyaw, syaw, cp, sp);
+            }
 
             // 一次性替换子元素，避免增量清屏闪烁
             CommitCanvas(visuals);
