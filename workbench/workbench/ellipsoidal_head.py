@@ -25,9 +25,13 @@ def validate(node):
     s = node.get('ellipsoidalHead', {})
     if p.get('mode') != 'world' or p.get('rotationDeg', 0) != 0 or set(p) - {'mode', 'origin', 'rotationDeg'}:
         raise ValueError('Explicit world base plane center')
-    if set(s) != {'outerDiameterMm', 'riseMm', 'wallThicknessMm', 'straightFlangeMm', 'axis', 'role'}:
-        raise ValueError('Explicit ellipsoidal head OD, rise, wall, straight flange, axis and role')
-    d = s['outerDiameterMm']; rise = s['riseMm']; t = s['wallThicknessMm']; h1 = s['straightFlangeMm']
+    required = {'outerDiameterMm', 'riseMm', 'wallThicknessMm', 'axis', 'role'}
+    allowed = required | {'straightFlangeMm', 'sourceId'}
+    if not isinstance(s, dict) or not required.issubset(s) or set(s) - allowed:
+        raise ValueError('Explicit ellipsoidal head OD, rise, wall, axis and role')
+    if 'sourceId' in s and (not isinstance(s['sourceId'], str)):
+        raise ValueError('Invalid ellipsoidalHead.sourceId')
+    d = s['outerDiameterMm']; rise = s['riseMm']; t = s['wallThicknessMm']; h1 = s.get('straightFlangeMm', 0.0)
     if (not all(number(x) for x in (d, rise, t, h1))
             or not 10.0 <= d <= 20000.0 or not 1.0 <= rise <= 10000.0
             or not 0.0 <= h1 <= 5000.0):
@@ -96,7 +100,7 @@ def _local(d, rise, t, h1):
 
 def build(plan):
     node = plan['Node']; s = node['ellipsoidalHead']
-    local = _local(s['outerDiameterMm'], s['riseMm'], s['wallThicknessMm'], s['straightFlangeMm'])
+    local = _local(s['outerDiameterMm'], s['riseMm'], s['wallThicknessMm'], s.get('straightFlangeMm', 0.0))
     if len(local.decompose()) != 1:
         raise ValueError('Ellipsoidal head must be a single connected solid')
     x, y, z = frame([0, 0, 0], plan['Axis'])

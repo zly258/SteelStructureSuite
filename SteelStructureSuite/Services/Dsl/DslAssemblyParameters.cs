@@ -222,6 +222,30 @@ namespace SteelStructureSuite.Services.Dsl
                 if(Child(node,"structureType")?.InnerText!=DslEllipsoidalHead.Type)throw Bad("ellipsoidal head binding requires actual head");
                 return Child(Child(node,"ellipsoidalHead"),head.Groups[1].Value);
             }
+            var tshell=Regex.Match(target??"", @"^tankShell\.(diameterMm|totalHeightMm)$");
+            if(tshell.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslTankShell.Type)throw Bad("tankShell binding requires TankShell node");
+                return Child(Child(node,"tankShell"),tshell.Groups[1].Value);
+            }
+            var tstair=Regex.Match(target??"", @"^tankSpiralStair\.(tankDiameterMm|totalHeightMm|startAngleDeg|slopeDeg|stairWidthMm|innerClearanceMm|stepRiseMm|handrailHeightMm)$");
+            if(tstair.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslTankSpiralStair.Type)throw Bad("tankSpiralStair binding requires TankSpiralStair node");
+                return Child(Child(node,"tankSpiralStair"),tstair.Groups[1].Value);
+            }
+            var tplat=Regex.Match(target??"", @"^tankRoofPlatform\.(tankDiameterMm|elevationMm|innerRadiusMm|outerRadiusMm|startAngleDeg|sweepAngleDeg|deckThicknessMm|supportHeightMm|handrailHeightMm)$");
+            if(tplat.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslTankRoofPlatform.Type)throw Bad("tankRoofPlatform binding requires TankRoofPlatform node");
+                return Child(Child(node,"tankRoofPlatform"),tplat.Groups[1].Value);
+            }
+            var saddle=Regex.Match(target??"", @"^saddleSupport\.(vesselOuterDiameterMm|wrapAngleDeg|centerHeightMm|saddleWidthMm|webThicknessMm|wearPlateThicknessMm|basePlateLengthMm|basePlateWidthMm|basePlateThicknessMm|anchorBoltDiameterMm|anchorBoltSpacingYmm)$");
+            if(saddle.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslSaddleSupport.Type)throw Bad("saddleSupport binding requires SaddleSupport node");
+                return Child(Child(node,"saddleSupport"),saddle.Groups[1].Value);
+            }
             var cap=Regex.Match(target??"", @"^sphericalCap\.(baseDiameterMm|riseMm|wallThicknessMm)$");
             if(cap.Success)
             {
@@ -337,6 +361,29 @@ namespace SteelStructureSuite.Services.Dsl
                 if(!Finite(result)||Math.Abs(result)>1e8)throw Bad("expression result out of bounds");
                 return result;
             }
+            double EvalExpr(AssemblyAffineExpression expr,bool defaults=false,int depth=0)
+            {
+                if(expr==null)throw Bad("missing expression");
+                if(depth>MaxExpressionDepth)throw Bad("expression nesting exceeds limit");
+                if(!string.IsNullOrEmpty(expr.Op))
+                {
+                    if(expr.Terms!=null&&expr.Terms.Count>0)throw Bad("op expression cannot mix terms");
+                    var args=(expr.Args??new List<AssemblyAffineExpression>()).Select(a=>EvalExpr(a,defaults,depth+1)).ToList();
+                    return EvaluateBoundedOp(expr.Op,args);
+                }
+                if(expr.Args!=null&&expr.Args.Count>0)throw Bad("args requires op");
+                return Evaluate(expr.Constant,expr.Terms,defaults);
+            }
+            double EvalBinding(AssemblyParameterBinding b,bool defaults=false)
+            {
+                if(!string.IsNullOrEmpty(b.Op))
+                {
+                    if(b.Terms!=null&&b.Terms.Count>0)throw Bad("op expression cannot mix terms");
+                    return EvalExpr(new AssemblyAffineExpression{Constant=b.Constant,Terms=b.Terms,Op=b.Op,Args=b.Args},defaults);
+                }
+                if(b.Args!=null&&b.Args.Count>0)throw Bad("args requires op");
+                return Evaluate(b.Constant,b.Terms,defaults);
+            }
             foreach(var c in recipe.Constraints??new List<AssemblyParameterConstraint>())
                 if(c==null||!Finite(c.Minimum)||Evaluate(c.Constant,c.Terms)<c.Minimum-1e-7)throw Bad("constraint failed: "+c?.Description);
             var source=ParseXml(sourceJson); var root=source.DocumentElement;
@@ -393,7 +440,7 @@ namespace SteelStructureSuite.Services.Dsl
                 return clone;
             }
             double EvalExpression(AssemblyAffineExpression expr,bool defaults=false)
-                =>expr!=null?Evaluate(expr.Constant,expr.Terms,defaults):throw Bad("missing repeat expression");
+                =>EvalExpr(expr,defaults);
             foreach(var r in recipe.Repeats??new List<AssemblyLinearRepeat>())
             {
                 if(r==null||!Name.IsMatch(r.NodePrefix??"")||r.IdDigits<1||r.IdDigits>3||
@@ -560,9 +607,9 @@ namespace SteelStructureSuite.Services.Dsl
                     if(k>=records.Length)throw Bad("clipped stock machining index absent");
                     var f=records[k].Split(',');
                     if(!((f[0]=="H"&&f.Length==5)||(f[0]=="S"&&f.Length==7)||(f[0]=="R"&&f.Length==6))||
-                        !double.TryParse(f[col],NumberStyles.Float,Inv,out double original)||Math.Abs(original-Evaluate(b.Constant,b.Terms,true))>1e-7)
+                        !double.TryParse(f[col],NumberStyles.Float,Inv,out double original)||Math.Abs(original-EvalBinding(b,true))>1e-7)
                         throw Bad("default must reproduce original closed stock machining coordinate");
-                    f[col]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",f);machining.InnerText=string.Join(";",records);continue;
+                    f[col]=EvalBinding(b).ToString("R",Inv);records[k]=string.Join(",",f);machining.InnerText=string.Join(";",records);continue;
                 }
                 if(holesByNode.ContainsKey(b.NodeId)&&b.Target!=null&&b.Target.StartsWith("profileExtrusion.holes[",StringComparison.Ordinal))
                     throw Bad("hole grid cannot mix with individual source hole overrides");
@@ -574,7 +621,7 @@ namespace SteelStructureSuite.Services.Dsl
                     int k=int.Parse(fishmatch.Groups[1].Value,Inv);
                     var prior=HorizontalEndStation(sourceFishmouthNodes[b.NodeId],k);
                     double old=double.Parse(prior.fields[5],Inv);
-                    if(Math.Abs(old-prior.span)>1e-7||Math.Abs(old-Evaluate(b.Constant,b.Terms,true))>1e-7)
+                    if(Math.Abs(old-prior.span)>1e-7||Math.Abs(old-EvalBinding(b,true))>1e-7)
                         throw Bad("F end station default must reproduce original centered junction");
                     fishmouthEndSlots.Add((b,node,k));continue;
                 }
@@ -590,8 +637,8 @@ namespace SteelStructureSuite.Services.Dsl
                     var fields=records[k].Split(',');
                     if(!((fields[0]=="H"&&fields.Length==5)||(fields[0]=="S"&&fields.Length==7)||((fields[0]=="R"||fields[0]=="N")&&fields.Length==6))||
                         !double.TryParse(fields[2],NumberStyles.Float,Inv,out double originalStation)||
-                        Math.Abs(originalStation-Evaluate(b.Constant,b.Terms,true))>1e-7)throw Bad("default station must reproduce existing H/S/R/N machining station");
-                    fields[2]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",fields);machining.InnerText=string.Join(";",records);continue;
+                        Math.Abs(originalStation-EvalBinding(b,true))>1e-7)throw Bad("default station must reproduce existing H/S/R/N machining station");
+                    fields[2]=EvalBinding(b).ToString("R",Inv);records[k]=string.Join(",",fields);machining.InnerText=string.Join(";",records);continue;
                 }
                 XmlElement slot;
                 bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal)||b.Target.StartsWith("circularTubePath.",StringComparison.Ordinal)||b.Target.StartsWith("clippedSteelStock.",StringComparison.Ordinal)||b.Target.StartsWith("sphericalCap.",StringComparison.Ordinal);
@@ -640,19 +687,19 @@ namespace SteelStructureSuite.Services.Dsl
                 else
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
-                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslEllipsoidalHead.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
+                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslEllipsoidalHead.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type||Child(node,"structureType")?.InnerText==DslTankShell.Type||Child(node,"structureType")?.InnerText==DslTankSpiralStair.Type||Child(node,"structureType")?.InnerText==DslTankRoofPlatform.Type||Child(node,"structureType")?.InnerText==DslSaddleSupport.Type;
                     if(explicitTarget||b.Target=="endPointOffsetZ"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
                     {
                         bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg";
                         if(b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||
                             (angle?def.Type!="angle":def.Type=="angle")))throw Bad("explicit binding unit mismatch");
-                        double evaluated=Evaluate(b.Constant,b.Terms,true);
+                        double evaluated=EvalBinding(b,true);
                         if(!double.TryParse(slot.InnerText,NumberStyles.Float,Inv,out double original)||
                             Math.Abs(original-evaluated)>1e-7)
                             throw Bad($"default binding does not reproduce source coordinate: node={b.NodeId} target={b.Target} source={slot.InnerText} computed={evaluated:G15} diff={Math.Abs(original-evaluated):G6}");
                     }
                     else if(b.Terms!=null&&b.Terms.Any(t=>t!=null&&definitions.TryGetValue(t.Parameter??"",out var def)&&def.Type=="angle"))throw Bad("angle cannot bind length or count");
-                    double n=Evaluate(b.Constant,b.Terms);
+                    double n=EvalBinding(b);
                     if(b.Target=="bayCount"&&n!=Math.Truncate(n))throw Bad("bayCount must be integer");
                     slot.InnerText=n.ToString("R",Inv);
                 }
@@ -673,7 +720,7 @@ namespace SteelStructureSuite.Services.Dsl
             foreach(var end in fishmouthEndSlots)
             {
                 var current=HorizontalEndStation(end.node,end.index);
-                double final=Evaluate(end.binding.Constant,end.binding.Terms);
+                double final=EvalBinding(end.binding);
                 if(Math.Abs(final-current.span)>1e-7)throw Bad("F end station must match final edited true member span");
                 current.fields[5]=final.ToString("R",Inv);current.records[end.index]=string.Join(",",current.fields);
                 Child(Child(end.node,"options"),"memberMachining").InnerText=string.Join(";",current.records);

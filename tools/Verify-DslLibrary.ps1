@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     自动启动 CAD（ZWCAD / AutoCAD），逐份校验并建模指定目录下的全部 SteelStructureDSL (*.dsl.json)，
     导出俯视/等轴测/前视/右视四张原始视图并合成带标注的 2x2 四视图 PNG 与 report.json，方便 Agent 排查三维外形。
@@ -22,7 +22,9 @@ param(
     [switch]$InstallPlugin,
     [switch]$AllowOutdatedPlugin,
     [switch]$CompositeOnly,
-    [int]$TimeoutSeconds = 420
+    [int]$TimeoutSeconds = 420,
+    [switch]$SkipConnectivityGate,
+    [double]$ConnectivityThresholdMm = 1.0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -652,3 +654,17 @@ if (-not $proc.HasExited) {
 # 4. 裁剪并合成 2x2 四视图与总览图册
 Write-Host '[4/4] 合成 2x2 四视图 PNG 与 report.json...' -ForegroundColor Cyan
 Invoke-QuadComposite -Items $items -ResultTsvPath $resultTsv -RawOutDir $rawDir -QuadOutDir $quadDir -OutRoot $OutputDir
+
+# 5. 真实表面连通性硬门禁 (Manifold solid.min_gap)
+if (-not $SkipConnectivityGate) {
+    $connScript = Join-Path $repoRoot 'tools\scan_dsl_connectivity.py'
+    if (Test-Path -LiteralPath $connScript) {
+        Write-Host '[5/5] 执行真实表面连通性硬门禁 (Manifold solid.min_gap)...' -ForegroundColor Cyan
+        $connJson = Join-Path $OutputDir 'connectivity.json'
+        $dslFileArgs = @($items | ForEach-Object { $_.FilePath })
+        & python $connScript --threshold $ConnectivityThresholdMm --json $connJson --files @dslFileArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "真实表面连通性门禁未通过（exit=$LASTEXITCODE），详见：$connJson"
+        }
+    }
+}

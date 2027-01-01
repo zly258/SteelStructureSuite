@@ -52,6 +52,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             else if(item.Explicit is CreateCircularTubePathOp tube)DslCircularTubePathCad.Persist(tr,solid,tube,record.Rotation,shift);
             else if(item.Explicit is CreateWeldedGratingOp g)DslWeldedGratingCad.Persist(tr,solid,g,record.Rotation,shift);
             else if(item.Explicit is CreateEllipsoidalHeadOp head)DslEllipsoidalHeadCad.Persist(tr,solid,head,record.Rotation,shift);
+            else if(item.Explicit is CreateTankShellOp ts)DslTankShellCad.Persist(tr,solid,ts,record.Rotation,shift);
+            else if(item.Explicit is CreateTankSpiralStairOp ss)DslTankSpiralStairCad.Persist(tr,solid,ss,record.Rotation,shift);
+            else if(item.Explicit is CreateTankRoofPlatformOp rp)DslTankRoofPlatformCad.Persist(tr,solid,rp,record.Rotation,shift);
+            else if(item.Explicit is CreateSaddleSupportOp sd)DslSaddleSupportCad.Persist(tr,solid,sd,record.Rotation,shift);
             else if(item.Explicit is CreateSphericalCapOp cap)DslSphericalCapCad.Persist(tr,solid,cap,record.Rotation,shift);
             else if(item.Explicit is CreateSphericalJointOp j)DslSphericalJointCad.Persist(tr,solid,j,record.Rotation,shift);
             else throw new InvalidOperationException("Unknown explicit assembly geometry");
@@ -79,6 +83,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             {if(!DslWeldedGratingCad.TryRead(tr,solid,out actual))return false;expected=DslWeldedGratingCad.WorldSpec(g,record.Rotation,shift);}
             else if(item.Explicit is CreateEllipsoidalHeadOp head)
             {if(!DslEllipsoidalHeadCad.TryRead(tr,solid,out actual))return false;expected=DslEllipsoidalHeadCad.WorldSpec(head,record.Rotation,shift);}
+            else if(item.Explicit is CreateTankShellOp ts)
+            {if(!DslTankShellCad.TryRead(tr,solid,out actual))return false;expected=DslTankShellCad.WorldSpec(ts,record.Rotation,shift);}
+            else if(item.Explicit is CreateTankSpiralStairOp ss)
+            {if(!DslTankSpiralStairCad.TryRead(tr,solid,out actual))return false;expected=DslTankSpiralStairCad.WorldSpec(ss,record.Rotation,shift);}
+            else if(item.Explicit is CreateTankRoofPlatformOp rp)
+            {if(!DslTankRoofPlatformCad.TryRead(tr,solid,out actual))return false;expected=DslTankRoofPlatformCad.WorldSpec(rp,record.Rotation,shift);}
+            else if(item.Explicit is CreateSaddleSupportOp sd)
+            {if(!DslSaddleSupportCad.TryRead(tr,solid,out actual))return false;expected=DslSaddleSupportCad.WorldSpec(sd,record.Rotation,shift);}
             else if(item.Explicit is CreateSphericalCapOp cap)
             {if(!DslSphericalCapCad.TryRead(tr,solid,out actual))return false;expected=DslSphericalCapCad.WorldSpec(cap,record.Rotation,shift);}
             else if(item.Explicit is CreateSphericalJointOp j)
@@ -199,7 +211,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     CheckCancel();meter.MeterProgress();
                     // Explicit geometry stays a separate native solid with its exact source
                     // Xrecord, never a fake ParametricStructureType or default stock member.
-                    if(op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateWeldedGratingOp || op is CreateSphericalJointOp || op is CreateSphericalCapOp || op is CreateEllipsoidalHeadOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp)
+                    if(op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateWeldedGratingOp || op is CreateSphericalJointOp || op is CreateSphericalCapOp || op is CreateEllipsoidalHeadOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp || op is CreateTankShellOp || op is CreateTankSpiralStairOp || op is CreateTankRoofPlatformOp || op is CreateSaddleSupportOp)
                     {
                         var shift=new Vector3d(record.X,record.Y,record.Z);
                         var solid=op is CreateProfileExtrusionOp e?DslProfileExtrusionCad.Build(e,record.Rotation,shift):
@@ -208,10 +220,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                             op is CreateCircularTubePathOp tube?DslCircularTubePathCad.Build(tube,record.Rotation,shift):
                             op is CreateClippedSteelStockOp clipped?DslClippedSteelStockCad.Build(clipped,record.Rotation,shift):
                             op is CreateEllipsoidalHeadOp head?DslEllipsoidalHeadCad.Build(head,record.Rotation,shift):
+                            op is CreateTankShellOp ts?DslTankShellCad.Build(ts,record.Rotation,shift):
+                            op is CreateTankSpiralStairOp ss?DslTankSpiralStairCad.Build(ss,record.Rotation,shift):
+                            op is CreateTankRoofPlatformOp rp?DslTankRoofPlatformCad.Build(rp,record.Rotation,shift):
+                            op is CreateSaddleSupportOp sd?DslSaddleSupportCad.Build(sd,record.Rotation,shift):
                             op is CreateSphericalCapOp cap?DslSphericalCapCad.Build(cap,record.Rotation,shift):DslSphericalJointCad.Build((CreateSphericalJointOp)op,record.Rotation,shift);
                         var explicitItem=new Prepared{NodeId=op.SourceNodeId,Explicit=op,Solid=solid};prepared.Add(explicitItem);
                         string role=op is CreateProfileExtrusionOp ee?ee.Spec.Role:op is CreateProfileRevolutionOp rr?rr.Source.ProfileRevolution.Role:
-                            op is CreateWeldedGratingOp gg?gg.Source.WeldedGratingPanel.Role:op is CreateCircularTubePathOp tt?tt.Source.CircularTubePath.Role:op is CreateClippedSteelStockOp cc?cc.Source.ClippedSteelStock.Role:op is CreateEllipsoidalHeadOp hh?hh.Source.EllipsoidalHead.Role:op is CreateSphericalCapOp cp?cp.Source.SphericalCap.Role:((CreateSphericalJointOp)op).Source.SphericalJoint.Role;
+                            op is CreateWeldedGratingOp gg?gg.Source.WeldedGratingPanel.Role:op is CreateCircularTubePathOp tt?tt.Source.CircularTubePath.Role:op is CreateClippedSteelStockOp cc?cc.Source.ClippedSteelStock.Role:op is CreateEllipsoidalHeadOp hh?hh.Source.EllipsoidalHead.Role:op is CreateTankShellOp tsr?tsr.Source.TankShell.Role:op is CreateTankSpiralStairOp ssr?ssr.Source.TankSpiralStair.Role:op is CreateTankRoofPlatformOp rpr?rpr.Source.TankRoofPlatform.Role:op is CreateSaddleSupportOp sdr?sdr.Source.SaddleSupport.Role:op is CreateSphericalCapOp cp?cp.Source.SphericalCap.Role:((CreateSphericalJointOp)op).Source.SphericalJoint.Role;
                         switch(role)
                         {
                             case "column":solid.Color=Color.FromRgb(110,143,178);break;

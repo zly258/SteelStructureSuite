@@ -192,6 +192,10 @@ namespace SteelStructureSuite.Domain.Dsl
                 var st = doc.Structures[i];
                 if (st == null) continue;
                 if (st.EllipsoidalHead != null) features.Add("ellipsoidalHead");
+                if (st.TankShell != null) features.Add("tankShell");
+                if (st.TankSpiralStair != null) features.Add("tankSpiralStair");
+                if (st.TankRoofPlatform != null) features.Add("tankRoofPlatform");
+                if (st.SaddleSupport != null) features.Add("saddleSupport");
                 if (st.SphericalCap != null) features.Add("sphericalCap");
                 if (st.SphericalJoint != null) features.Add("sphericalJoint");
                 if (st.ProfileExtrusion != null) features.Add("profileExtrusion");

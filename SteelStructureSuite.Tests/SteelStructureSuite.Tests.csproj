@@ -122,6 +122,10 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSphericalJoint.cs" Link="Linked\Dsl\DslSphericalJoint.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSphericalCap.cs" Link="Linked\Dsl\DslSphericalCap.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEllipsoidalHead.cs" Link="Linked\Dsl\DslEllipsoidalHead.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslTankShell.cs" Link="Linked\Dsl\DslTankShell.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslTankSpiralStair.cs" Link="Linked\Dsl\DslTankSpiralStair.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslTankRoofPlatform.cs" Link="Linked\Dsl\DslTankRoofPlatform.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSaddleSupport.cs" Link="Linked\Dsl\DslSaddleSupport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslVectorMath.cs" Link="Linked\Dsl\DslVectorMath.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslHostConstraintValidator.cs" Link="Linked\Dsl\DslHostConstraintValidator.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslPatternExpander.cs" Link="Linked\Dsl\DslPatternExpander.cs" />

@@ -366,6 +366,15 @@ def check_resources(repo: Path, fix: bool, reporter: Reporter):
                               "Skills Schema 与 workbench/resources Schema 内容不一致")
         except Exception as ex:
             reporter.fail(wb_schema_path.relative_to(repo), "SCHEMA-PARITY", f"Schema 解析失败：{ex}")
+    ap_schema_path = res / "assembly-parameters-v2.schema.json"
+    wb_ap_schema_path = repo / "workbench" / "workbench" / "resources" / "assembly-parameters-v2.schema.json"
+    if ap_schema_path.exists() and wb_ap_schema_path.exists():
+        try:
+            if json.loads(ap_schema_path.read_text(encoding="utf-8-sig")) != json.loads(wb_ap_schema_path.read_text(encoding="utf-8-sig")):
+                reporter.fail(ap_schema_path.relative_to(repo), "SCHEMA-PARITY",
+                              "Skills assembly-parameters-v2 Schema 与 workbench/resources 副本不一致")
+        except Exception as ex:
+            reporter.fail(ap_schema_path.relative_to(repo), "SCHEMA-PARITY", f"参数化配方 Schema 解析失败：{ex}")
 
     catalog_sections = dv.load_catalog_sections(res)
     catalog_bolts = set()
@@ -536,12 +545,45 @@ def check_geometry_supported(repo: Path, paths, reporter: Reporter):
             reporter.fail(rel, "GEOM-BUILD", f"工作台重建失败：{type(ex).__name__}: {ex}")
 
 
+def check_connectivity_gate(repo: Path, paths, threshold: float, reporter: Reporter):
+    """真实表面连通性硬门禁（基于 Manifold solid.min_gap，禁止 AABB 零干涉假通过）。"""
+    tools_dir = str(repo / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    wb_dir = str(repo / "workbench")
+    if wb_dir not in sys.path:
+        sys.path.insert(0, wb_dir)
+    try:
+        import scan_dsl_connectivity as conn_gate
+    except Exception as ex:
+        reporter.fail("tools/scan_dsl_connectivity.py", "CONN-IMPORT", f"无法加载真实连通性门禁：{ex}")
+        return
+    for path in paths:
+        rel = path.relative_to(repo) if path.is_relative_to(repo) else path
+        rec = conn_gate.scan_file(path, gap_threshold=threshold)
+        if rec.get("status") == "unsupported":
+            reporter.info(rel, "CONN-SKIP", f"工作台不支持该 DSL 特性，跳过连通性门禁：{rec.get('error', '')}")
+        elif rec.get("status") == "build_error":
+            reporter.fail(rel, "CONN-BUILD", f"连通性门禁重建失败：{rec.get('error', '')}")
+        elif not rec.get("pass"):
+            reporter.fail(
+                rel,
+                "GEOM-CONNECTIVITY",
+                f"真实表面连通性未通过：components={rec.get('components')}, "
+                f"isolated={rec.get('isolated_count')}, max_real_gap_mm={rec.get('max_real_gap_mm')}, "
+                f"declared_failures={len(rec.get('declared_contact_failures') or [])}, "
+                f"interference={rec.get('interference')}",
+            )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="SteelStructureSuite DSL Skills 严格自检与修复")
     parser.add_argument("--root", default="", help="仓库根目录（默认自动定位）")
     parser.add_argument("--scope", choices=("all", "skills", "dsl", "examples"), default="all")
     parser.add_argument("--fix", action="store_true", help="自动修复可安全修复项")
     parser.add_argument("--geometry", action="store_true", help="额外调用 workbench 执行 Manifold 重建校验")
+    parser.add_argument("--connectivity", action="store_true", help="执行基于 Manifold solid.min_gap 的真实表面连通性硬门禁")
+    parser.add_argument("--connectivity-threshold", type=float, default=1.0, help="真实表面连通性间隙阈值 mm（默认 1.0）")
     parser.add_argument("--strict-render", action="store_true",
                         help="强制要求每份 DSL 具备 tools/render_preview.py 生成的渲染回执（缺回执即 FAIL）")
     parser.add_argument("--json-report", default="", help="输出 JSON 报告路径")
@@ -567,6 +609,13 @@ def main(argv=None):
         if args.scope in ("all", "dsl"):
             targets += sorted((repo / "dsl").rglob("*.dsl.json"))
         check_geometry_supported(repo, targets, reporter)
+    if args.connectivity:
+        conn_targets = []
+        if args.scope in ("all", "examples"):
+            conn_targets += sorted((repo / "skills" / "steelstructure-dsl" / "resources").glob("example*.dsl.json"))
+        if args.scope in ("all", "dsl"):
+            conn_targets += sorted((repo / "dsl").rglob("*.dsl.json"))
+        check_connectivity_gate(repo, conn_targets, args.connectivity_threshold, reporter)
 
     if args.fix and reporter.fixed:
         print(f"已自动修复 {len(reporter.fixed)} 项：")

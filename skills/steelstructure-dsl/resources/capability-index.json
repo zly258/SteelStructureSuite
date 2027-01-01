@@ -13,7 +13,11 @@
     "EllipsoidalHead",
     "WeldedGratingPanel",
     "CircularTubePath",
-    "ClippedSteelStock"
+    "ClippedSteelStock",
+    "TankShell",
+    "TankSpiralStair",
+    "TankRoofPlatform",
+    "SaddleSupport"
   ],
   "geometryOnlyConnectionTypes": [
     "ThroughBolt"

@@ -139,6 +139,10 @@ namespace SteelStructureSuite.Services.Dsl
             if (op is CreateProfileRevolutionOp rev && rev.Bounds != null) { bounds = rev.Bounds; return true; }
             if (op is CreateProfileExtrusionOp ext && ext.Bounds != null) { bounds = ext.Bounds; return true; }
             if (op is CreateEllipsoidalHeadOp head && head.Bounds != null) { bounds = head.Bounds; return true; }
+            if (op is CreateTankShellOp ts && ts.Bounds != null) { bounds = ts.Bounds; return true; }
+            if (op is CreateTankSpiralStairOp ss && ss.Bounds != null) { bounds = ss.Bounds; return true; }
+            if (op is CreateTankRoofPlatformOp rp && rp.Bounds != null) { bounds = rp.Bounds; return true; }
+            if (op is CreateSaddleSupportOp sd && sd.Bounds != null) { bounds = sd.Bounds; return true; }
             if (op is CreateSphericalCapOp cap && cap.Bounds != null) { bounds = cap.Bounds; return true; }
             if (op is CreateSphericalJointOp joint && joint.Bounds != null) { bounds = joint.Bounds; return true; }
             if (op is CreateCircularTubePathOp tube && tube.Bounds != null) { bounds = tube.Bounds; return true; }

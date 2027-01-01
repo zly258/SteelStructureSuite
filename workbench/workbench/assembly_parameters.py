@@ -41,6 +41,22 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def _explicit_slot(node,target):
+    ts=re.fullmatch(r"tankShell\.(diameterMm|totalHeightMm)",target or "")
+    if ts:
+        if node.get("structureType")!="TankShell":raise ValueError("tankShell binding requires TankShell")
+        return node["tankShell"],ts.group(1)
+    stair=re.fullmatch(r"tankSpiralStair\.(tankDiameterMm|totalHeightMm|startAngleDeg|slopeDeg|stairWidthMm|innerClearanceMm|stepRiseMm|handrailHeightMm)",target or "")
+    if stair:
+        if node.get("structureType")!="TankSpiralStair":raise ValueError("tankSpiralStair binding requires TankSpiralStair")
+        return node["tankSpiralStair"],stair.group(1)
+    plat=re.fullmatch(r"tankRoofPlatform\.(tankDiameterMm|elevationMm|innerRadiusMm|outerRadiusMm|startAngleDeg|sweepAngleDeg|deckThicknessMm|supportHeightMm|handrailHeightMm)",target or "")
+    if plat:
+        if node.get("structureType")!="TankRoofPlatform":raise ValueError("tankRoofPlatform binding requires TankRoofPlatform")
+        return node["tankRoofPlatform"],plat.group(1)
+    sad=re.fullmatch(r"saddleSupport\.(vesselOuterDiameterMm|wrapAngleDeg|centerHeightMm|saddleWidthMm|webThicknessMm|wearPlateThicknessMm|basePlateLengthMm|basePlateWidthMm|basePlateThicknessMm|anchorBoltDiameterMm|anchorBoltSpacingYmm)",target or "")
+    if sad:
+        if node.get("structureType")!="SaddleSupport":raise ValueError("saddleSupport binding requires SaddleSupport")
+        return node["saddleSupport"],sad.group(1)
     head=re.fullmatch(r"ellipsoidalHead\.(outerDiameterMm|riseMm|wallThicknessMm|straightFlangeMm)",target or "")
     if head:
         if node.get("structureType")!="EllipsoidalHead":raise ValueError("ellipsoidal head binding requires actual head")
@@ -116,7 +132,29 @@ def resolve(source_json,recipe_json,overrides=None):
                 if not finite(n) or not lo<=n<=hi or kind=="integer" and n!=math.trunc(n):raise ValueError("parameter out of bounds")
         defs[name]=p;values[name]=value
     if set(overrides)-set(defs):raise ValueError("unknown override")
-    def evaluate(x,defaults=False):
+    def _op(op,args):
+        if not isinstance(op,str) or op not in ("hypot","atan2","min","max","floor"):raise ValueError("unsupported math op: "+str(op))
+        if not isinstance(args,list) or not 1<=len(args)<=4 or any(not finite(a) or abs(a)>1e8 for a in args):raise ValueError("invalid args for op: "+op)
+        if op=="hypot":
+            if len(args)<2 or len(args)>3:raise ValueError("hypot expects 2 or 3 arguments")
+            res=math.sqrt(sum(a*a for a in args))
+        elif op=="atan2":
+            if len(args)!=2:raise ValueError("atan2 expects 2 arguments (y, x)")
+            res=math.atan2(args[0],args[1])*180.0/math.pi
+        elif op=="min":res=min(args)
+        elif op=="max":res=max(args)
+        else:
+            if len(args)!=1:raise ValueError("floor expects 1 argument")
+            res=math.floor(args[0])
+        if not finite(res) or abs(res)>1e8:raise ValueError("math op result out of bounds: "+op)
+        return res
+    def evaluate(x,defaults=False,depth=0):
+        if not isinstance(x,dict):raise ValueError("expression must be an object")
+        if x.get("op") is not None:
+            if depth>4:raise ValueError("expression nesting exceeds limit")
+            if x.get("terms") is not None:raise ValueError("op expression cannot mix terms")
+            return _op(x["op"],[evaluate(a,defaults,depth+1) for a in (x.get("args") or [])])
+        if x.get("args") is not None:raise ValueError("args requires op")
         constant=x.get("constant",0);terms=x.get("terms")
         if not finite(constant) or abs(constant)>1e8 or not isinstance(terms,list) or not 1<=len(terms)<=32:raise ValueError("invalid affine expression")
         result=constant
@@ -162,7 +200,7 @@ def resolve(source_json,recipe_json,overrides=None):
             if not isinstance(vr.get("visibleWhen"),str) or not vr["visibleWhen"].strip():raise ValueError("visibility rule requires visibleWhen")
             if not isinstance(vr.get("nodeId") or vr.get("nodePrefix"),str):raise ValueError("visibility rule requires nodeId or nodePrefix")
     source=_parse(source_json)
-    _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups")
+    _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups customSections")
     if source.get("connections"):raise ValueError("sidecar connection editing is not supported")
     if "$schema" in source and not isinstance(source["$schema"],str):raise ValueError("$schema must be a string")
     nodes={};original_ids=set()
@@ -362,10 +400,18 @@ def resolve(source_json,recipe_json,overrides=None):
             container[slot]=values[p]
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
-            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap.","ellipsoidalHead."))
-            angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg","rotationDeg","options.sectionRollDeg")
-            if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
-            if (explicit or target in ("endPointOffsetZ","rotationDeg","options.sectionRollDeg") or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
+            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap.","ellipsoidalHead.","tankShell.","tankSpiralStair.","tankRoofPlatform.","saddleSupport."))
+            angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg","rotationDeg","options.sectionRollDeg","tankSpiralStair.startAngleDeg","tankSpiralStair.slopeDeg","tankRoofPlatform.startAngleDeg","tankRoofPlatform.sweepAngleDeg","saddleSupport.wrapAngleDeg")
+            def _unit_ok(expr):
+                if not isinstance(expr,dict):return False
+                if expr.get("op") is not None:
+                    args=expr.get("args")
+                    return isinstance(args,list) and len(args)>=1 and all(_unit_ok(a) for a in args)
+                terms=expr.get("terms")
+                if not isinstance(terms,list):return False
+                return all((defs.get(t.get("parameter"),{}).get("type")=="angle")==angle for t in terms)
+            if not _unit_ok(b):raise ValueError("binding unit mismatch")
+            if (explicit or target in ("endPointOffsetZ","rotationDeg","options.sectionRollDeg") or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock","TankShell","TankSpiralStair","TankRoofPlatform","SaddleSupport") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n

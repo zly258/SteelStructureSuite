@@ -33,6 +33,8 @@ namespace SteelStructureSuite.Services.Dsl
             if (zRotationDegDelta.HasValue && spec.Placement != null &&
                 spec.ProfileExtrusion == null && spec.ProfileRevolution == null &&
                 spec.SphericalCap == null && spec.EllipsoidalHead == null &&
+                spec.TankShell == null && spec.TankSpiralStair == null &&
+                spec.TankRoofPlatform == null && spec.SaddleSupport == null &&
                 spec.SphericalJoint == null && spec.CircularTubePath == null)
             {
                 spec.Placement.RotationDeg = spec.Placement.RotationDeg.GetValueOrDefault() + zRotationDegDelta.Value;

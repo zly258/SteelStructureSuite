@@ -22,7 +22,11 @@ namespace SteelStructureSuite.Services.Dsl
         CreateCircularTubePath = 10,
         CreateClippedSteelStock = 11,
         CreateSphericalCap = 12,
-        CreateEllipsoidalHead = 13
+        CreateEllipsoidalHead = 13,
+        CreateTankShell = 14,
+        CreateTankSpiralStair = 15,
+        CreateTankRoofPlatform = 16,
+        CreateSaddleSupport = 17
     }
 
     /// <summary>无头建模 IR 单步指令接口。</summary>

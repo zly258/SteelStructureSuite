@@ -114,9 +114,33 @@ def decode(doc):
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","sphericalCap","ellipsoidalHead","weldedGratingPanel","circularTubePath","clippedSteelStock"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","sphericalCap","ellipsoidalHead","weldedGratingPanel","circularTubePath","clippedSteelStock","tankShell","tankSpiralStair","tankRoofPlatform","saddleSupport"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
+    if key=="TankShell":
+        from .tank_shell import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
+    if key=="TankSpiralStair":
+        from .tank_spiral_stair import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
+    if key=="TankRoofPlatform":
+        from .tank_roof_platform import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
+    if key=="SaddleSupport":
+        from .saddle_support import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
     if key=="EllipsoidalHead":
         from .ellipsoidal_head import validate
         if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
@@ -165,7 +189,7 @@ def decode(doc):
         for k,v in STRICT.items():
             if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
         return key,validate(s)
-    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "sphericalCap" in s or "ellipsoidalHead" in s or "weldedGratingPanel" in s or "circularTubePath" in s or "clippedSteelStock" in s:raise ValueError("Explicit profile requires its own structure type")
+    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "sphericalCap" in s or "ellipsoidalHead" in s or "weldedGratingPanel" in s or "circularTubePath" in s or "clippedSteelStock" in s or "tankShell" in s or "tankSpiralStair" in s or "tankRoofPlatform" in s or "saddleSupport" in s:raise ValueError("Explicit profile requires its own structure type")
     if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
     if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
     p=s.get("placement") or {}
@@ -272,7 +296,7 @@ def load(path, precheck=True):
     if precheck:
         precheck_file(path)
     nodes=_decode_nodes(read(path))
-    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") for _,key,_ in nodes):
+    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock","TankShell","TankSpiralStair","TankRoofPlatform","SaddleSupport") for _,key,_ in nodes):
         if not ap.has_sidecar(path):return ASSEMBLY_KEY,{}
     if ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
@@ -560,6 +584,18 @@ def build_preview(key, params):
         return build(p)
     if key=="CircularTubePath":
         from .tube_path import build
+        return build(p)
+    if key=="TankShell":
+        from .tank_shell import build
+        return build(p)
+    if key=="TankSpiralStair":
+        from .tank_spiral_stair import build
+        return build(p)
+    if key=="TankRoofPlatform":
+        from .tank_roof_platform import build
+        return build(p)
+    if key=="SaddleSupport":
+        from .saddle_support import build
         return build(p)
     if key=="EllipsoidalHead":
         from .ellipsoidal_head import build

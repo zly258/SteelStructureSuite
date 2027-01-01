@@ -139,7 +139,7 @@ namespace SteelStructureSuite.Services.Dsl
                 string path = $"$.structures[{i}]";
                 if (st == null) continue;
 
-                if(st.ProfileExtrusion!=null||st.ProfileRevolution!=null||st.SphericalCap!=null||st.EllipsoidalHead!=null||st.SphericalJoint!=null||st.WeldedGratingPanel!=null||st.CircularTubePath!=null||st.ClippedSteelStock!=null)
+                if(st.ProfileExtrusion!=null||st.ProfileRevolution!=null||st.SphericalCap!=null||st.EllipsoidalHead!=null||st.SphericalJoint!=null||st.WeldedGratingPanel!=null||st.CircularTubePath!=null||st.ClippedSteelStock!=null||st.TankShell!=null||st.TankSpiralStair!=null||st.TankRoofPlatform!=null||st.SaddleSupport!=null)
                 {
                     result.Diagnostics.Add(new DslDiagnostic{Code="DSL-PROFILE-GEOM-ONLY",Severity=CheckSeverity.Fail,
                         NodeId=st.Id,Path=path+".profileExtrusion",Message="Explicit profile geometry is supported only by the geometry-only gate, not engineering approval."});

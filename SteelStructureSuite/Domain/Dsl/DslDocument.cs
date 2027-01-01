@@ -617,6 +617,30 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("ellipsoidalHead")]
 #endif
         public DslEllipsoidalHeadSpec EllipsoidalHead { get; set; }
+
+        [DataMember(Name = "tankShell", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tankShell")]
+#endif
+        public DslTankShellSpec TankShell { get; set; }
+
+        [DataMember(Name = "tankSpiralStair", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tankSpiralStair")]
+#endif
+        public DslTankSpiralStairSpec TankSpiralStair { get; set; }
+
+        [DataMember(Name = "tankRoofPlatform", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tankRoofPlatform")]
+#endif
+        public DslTankRoofPlatformSpec TankRoofPlatform { get; set; }
+
+        [DataMember(Name = "saddleSupport", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("saddleSupport")]
+#endif
+        public DslSaddleSupportSpec SaddleSupport { get; set; }
         [DataMember(Name = "sphericalJoint", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("sphericalJoint")]
@@ -902,6 +926,345 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("axis")]
 #endif
         public List<double> Axis { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    /// <summary>多圈变壁厚立式储罐罐壁规格定义（GB 50341 分圈变厚，单位：mm）。</summary>
+    [DataContract]
+    public sealed class DslTankShellSpec
+    {
+        [DataMember(Name = "diameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("diameterMm")]
+#endif
+        public double DiameterMm { get; set; }
+        [DataMember(Name = "diameterReference", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("diameterReference")]
+#endif
+        public string DiameterReference { get; set; }
+        [DataMember(Name = "totalHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("totalHeightMm")]
+#endif
+        public double? TotalHeightMm { get; set; }
+        [DataMember(Name = "courseThicknessesMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("courseThicknessesMm")]
+#endif
+        public List<double> CourseThicknessesMm { get; set; }
+        [DataMember(Name = "courseHeightsMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("courseHeightsMm")]
+#endif
+        public List<double> CourseHeightsMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    /// <summary>连续 45° 螺旋盘梯规格定义（含三角架与双侧扶手，单位：mm/deg）。</summary>
+    [DataContract]
+    public sealed class DslTankSpiralStairSpec
+    {
+        [DataMember(Name = "tankDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tankDiameterMm")]
+#endif
+        public double TankDiameterMm { get; set; }
+        [DataMember(Name = "totalHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("totalHeightMm")]
+#endif
+        public double TotalHeightMm { get; set; }
+        [DataMember(Name = "startAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startAngleDeg")]
+#endif
+        public double? StartAngleDeg { get; set; }
+        [DataMember(Name = "clockwise", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("clockwise")]
+#endif
+        public bool? Clockwise { get; set; }
+        [DataMember(Name = "slopeDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("slopeDeg")]
+#endif
+        public double? SlopeDeg { get; set; }
+        [DataMember(Name = "stairWidthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stairWidthMm")]
+#endif
+        public double? StairWidthMm { get; set; }
+        [DataMember(Name = "innerClearanceMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("innerClearanceMm")]
+#endif
+        public double? InnerClearanceMm { get; set; }
+        [DataMember(Name = "stepRiseMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stepRiseMm")]
+#endif
+        public double? StepRiseMm { get; set; }
+        [DataMember(Name = "treadThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("treadThicknessMm")]
+#endif
+        public double? TreadThicknessMm { get; set; }
+        [DataMember(Name = "stringerHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stringerHeightMm")]
+#endif
+        public double? StringerHeightMm { get; set; }
+        [DataMember(Name = "stringerThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stringerThicknessMm")]
+#endif
+        public double? StringerThicknessMm { get; set; }
+        [DataMember(Name = "handrailHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("handrailHeightMm")]
+#endif
+        public double? HandrailHeightMm { get; set; }
+        [DataMember(Name = "railDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("railDiameterMm")]
+#endif
+        public double? RailDiameterMm { get; set; }
+        [DataMember(Name = "postSpacingMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("postSpacingMm")]
+#endif
+        public double? PostSpacingMm { get; set; }
+        [DataMember(Name = "bracketSpacingMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bracketSpacingMm")]
+#endif
+        public double? BracketSpacingMm { get; set; }
+        [DataMember(Name = "bracketThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bracketThicknessMm")]
+#endif
+        public double? BracketThicknessMm { get; set; }
+        [DataMember(Name = "bracketDepthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bracketDepthMm")]
+#endif
+        public double? BracketDepthMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    /// <summary>罐顶扇形/扇环平台规格定义（铺板+径向/环向梁+支柱+栏杆，单位：mm/deg）。</summary>
+    [DataContract]
+    public sealed class DslTankRoofPlatformSpec
+    {
+        [DataMember(Name = "tankDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tankDiameterMm")]
+#endif
+        public double TankDiameterMm { get; set; }
+        [DataMember(Name = "elevationMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("elevationMm")]
+#endif
+        public double? ElevationMm { get; set; }
+        [DataMember(Name = "innerRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("innerRadiusMm")]
+#endif
+        public double InnerRadiusMm { get; set; }
+        [DataMember(Name = "outerRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerRadiusMm")]
+#endif
+        public double OuterRadiusMm { get; set; }
+        [DataMember(Name = "startAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startAngleDeg")]
+#endif
+        public double? StartAngleDeg { get; set; }
+        [DataMember(Name = "sweepAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sweepAngleDeg")]
+#endif
+        public double SweepAngleDeg { get; set; }
+        [DataMember(Name = "deckThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("deckThicknessMm")]
+#endif
+        public double? DeckThicknessMm { get; set; }
+        [DataMember(Name = "radialBeamHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("radialBeamHeightMm")]
+#endif
+        public double? RadialBeamHeightMm { get; set; }
+        [DataMember(Name = "radialBeamWidthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("radialBeamWidthMm")]
+#endif
+        public double? RadialBeamWidthMm { get; set; }
+        [DataMember(Name = "radialBeamCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("radialBeamCount")]
+#endif
+        public int? RadialBeamCount { get; set; }
+        [DataMember(Name = "ringBeamHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("ringBeamHeightMm")]
+#endif
+        public double? RingBeamHeightMm { get; set; }
+        [DataMember(Name = "ringBeamWidthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("ringBeamWidthMm")]
+#endif
+        public double? RingBeamWidthMm { get; set; }
+        [DataMember(Name = "supportHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("supportHeightMm")]
+#endif
+        public double? SupportHeightMm { get; set; }
+        [DataMember(Name = "supportSizeMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("supportSizeMm")]
+#endif
+        public double? SupportSizeMm { get; set; }
+        [DataMember(Name = "handrailHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("handrailHeightMm")]
+#endif
+        public double? HandrailHeightMm { get; set; }
+        [DataMember(Name = "postSpacingMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("postSpacingMm")]
+#endif
+        public double? PostSpacingMm { get; set; }
+        [DataMember(Name = "railDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("railDiameterMm")]
+#endif
+        public double? RailDiameterMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    /// <summary>JB/T 4712 标准弧顶鞍座规格定义（弧形垫板+弧顶腹板+加劲肋+真锚栓孔，单位：mm/deg）。</summary>
+    [DataContract]
+    public sealed class DslSaddleSupportSpec
+    {
+        [DataMember(Name = "vesselOuterDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("vesselOuterDiameterMm")]
+#endif
+        public double VesselOuterDiameterMm { get; set; }
+        [DataMember(Name = "wrapAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wrapAngleDeg")]
+#endif
+        public double? WrapAngleDeg { get; set; }
+        [DataMember(Name = "centerHeightMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("centerHeightMm")]
+#endif
+        public double CenterHeightMm { get; set; }
+        [DataMember(Name = "saddleWidthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("saddleWidthMm")]
+#endif
+        public double SaddleWidthMm { get; set; }
+        [DataMember(Name = "webThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("webThicknessMm")]
+#endif
+        public double? WebThicknessMm { get; set; }
+        [DataMember(Name = "wearPlateThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wearPlateThicknessMm")]
+#endif
+        public double? WearPlateThicknessMm { get; set; }
+        [DataMember(Name = "basePlateLengthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("basePlateLengthMm")]
+#endif
+        public double? BasePlateLengthMm { get; set; }
+        [DataMember(Name = "basePlateWidthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("basePlateWidthMm")]
+#endif
+        public double? BasePlateWidthMm { get; set; }
+        [DataMember(Name = "basePlateThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("basePlateThicknessMm")]
+#endif
+        public double? BasePlateThicknessMm { get; set; }
+        [DataMember(Name = "ribCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("ribCount")]
+#endif
+        public int? RibCount { get; set; }
+        [DataMember(Name = "ribThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("ribThicknessMm")]
+#endif
+        public double? RibThicknessMm { get; set; }
+        [DataMember(Name = "anchorBoltDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltDiameterMm")]
+#endif
+        public double? AnchorBoltDiameterMm { get; set; }
+        [DataMember(Name = "anchorBoltCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltCount")]
+#endif
+        public int? AnchorBoltCount { get; set; }
+        [DataMember(Name = "anchorBoltSpacingYmm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltSpacingYmm")]
+#endif
+        public double? AnchorBoltSpacingYmm { get; set; }
+        [DataMember(Name = "anchorBoltEdgeDistanceMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltEdgeDistanceMm")]
+#endif
+        public double? AnchorBoltEdgeDistanceMm { get; set; }
+        [DataMember(Name = "standardModel", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("standardModel")]
+#endif
+        public string StandardModel { get; set; }
         [DataMember(Name = "role", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("role")]

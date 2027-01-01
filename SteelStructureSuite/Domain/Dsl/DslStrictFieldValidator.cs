@@ -48,7 +48,7 @@ namespace SteelStructureSuite.Domain.Dsl
         private static readonly AllowedKeys StructureKeys = A(
             "id", "tag", "structureType", "placement", "geometry", "profileExtrusion", "profileRevolution",
             "sphericalCap", "ellipsoidalHead", "sphericalJoint", "weldedGratingPanel", "circularTubePath",
-            "clippedSteelStock", "sections", "material", "decomposeToMembers", "options", "engineering",
+            "clippedSteelStock", "tankShell", "tankSpiralStair", "tankRoofPlatform", "saddleSupport", "sections", "material", "decomposeToMembers", "options", "engineering",
             "trimToHost", "hostConstraint", "pattern");
         private static readonly AllowedKeys PlacementKeys = A(
             "mode", "origin", "gridId", "xAxis", "yAxis", "level", "levelLabel", "offset", "rotationDeg");
@@ -118,6 +118,23 @@ namespace SteelStructureSuite.Domain.Dsl
             "outerDiameterMm", "wallThicknessMm", "startCapMm", "endCapMm", "role");
         private static readonly AllowedKeys ClippedSteelStockKeys = A(
             "section", "spanMm", "deltaZMm", "sectionRollDeg", "memberMachining", "clipPlanes", "role");
+        private static readonly AllowedKeys TankShellKeys = A(
+            "diameterMm", "diameterReference", "totalHeightMm", "courseThicknessesMm", "courseHeightsMm", "role", "sourceId");
+        private static readonly AllowedKeys TankSpiralStairKeys = A(
+            "tankDiameterMm", "totalHeightMm", "startAngleDeg", "clockwise", "slopeDeg", "stairWidthMm",
+            "innerClearanceMm", "stepRiseMm", "treadThicknessMm", "stringerHeightMm", "stringerThicknessMm",
+            "handrailHeightMm", "railDiameterMm", "postSpacingMm", "bracketSpacingMm", "bracketThicknessMm",
+            "bracketDepthMm", "role", "sourceId");
+        private static readonly AllowedKeys TankRoofPlatformKeys = A(
+            "tankDiameterMm", "elevationMm", "innerRadiusMm", "outerRadiusMm", "startAngleDeg", "sweepAngleDeg",
+            "deckThicknessMm", "radialBeamHeightMm", "radialBeamWidthMm", "radialBeamCount", "ringBeamHeightMm",
+            "ringBeamWidthMm", "supportHeightMm", "supportSizeMm", "handrailHeightMm", "postSpacingMm",
+            "railDiameterMm", "role", "sourceId");
+        private static readonly AllowedKeys SaddleSupportKeys = A(
+            "vesselOuterDiameterMm", "wrapAngleDeg", "centerHeightMm", "saddleWidthMm", "webThicknessMm",
+            "wearPlateThicknessMm", "basePlateLengthMm", "basePlateWidthMm", "basePlateThicknessMm",
+            "ribCount", "ribThicknessMm", "anchorBoltDiameterMm", "anchorBoltCount", "anchorBoltSpacingYmm",
+            "anchorBoltEdgeDistanceMm", "standardModel", "role", "sourceId");
         private static readonly AllowedKeys PlaneKeys = A("point", "normal");
         private static readonly AllowedKeys BoreKeys = A(
             "center", "axis", "diameterMm", "depthMm", "expectedRemovedVolumeMm3");
@@ -134,7 +151,11 @@ namespace SteelStructureSuite.Domain.Dsl
             { "SphericalJoint", "sphericalJoint" },
             { "WeldedGratingPanel", "weldedGratingPanel" },
             { "CircularTubePath", "circularTubePath" },
-            { "ClippedSteelStock", "clippedSteelStock" }
+            { "ClippedSteelStock", "clippedSteelStock" },
+            { "TankShell", "tankShell" },
+            { "TankSpiralStair", "tankSpiralStair" },
+            { "TankRoofPlatform", "tankRoofPlatform" },
+            { "SaddleSupport", "saddleSupport" }
         };
 
         /// <summary>校验原始 JSON 键名白名单；成功无诊断返回，否则追加 DSL-SCHEMA-001 / DSL-FIELD-DUP。</summary>
@@ -235,6 +256,10 @@ namespace SteelStructureSuite.Domain.Dsl
                 { "weldedGratingPanel", WeldedGratingKeys },
                 { "circularTubePath", CircularTubePathKeys },
                 { "clippedSteelStock", ClippedSteelStockKeys },
+                { "tankShell", TankShellKeys },
+                { "tankSpiralStair", TankSpiralStairKeys },
+                { "tankRoofPlatform", TankRoofPlatformKeys },
+                { "saddleSupport", SaddleSupportKeys },
                 { "clipPlane", PlaneKeys },
                 { "transverseBore", BoreKeys },
                 { "curveSegment", CurveSegmentKeys }
@@ -307,6 +332,10 @@ namespace SteelStructureSuite.Domain.Dsl
             else if (stype == "SphericalJoint") CheckObject(spec, SphericalJointKeys, spath, diagnostics, null);
             else if (stype == "WeldedGratingPanel") CheckObject(spec, WeldedGratingKeys, spath, diagnostics, null);
             else if (stype == "CircularTubePath") CheckObject(spec, CircularTubePathKeys, spath, diagnostics, null);
+            else if (stype == "TankShell") CheckObject(spec, TankShellKeys, spath, diagnostics, null);
+            else if (stype == "TankSpiralStair") CheckObject(spec, TankSpiralStairKeys, spath, diagnostics, null);
+            else if (stype == "TankRoofPlatform") CheckObject(spec, TankRoofPlatformKeys, spath, diagnostics, null);
+            else if (stype == "SaddleSupport") CheckObject(spec, SaddleSupportKeys, spath, diagnostics, null);
             else if (stype == "ClippedSteelStock")
             {
                 CheckObject(spec, ClippedSteelStockKeys, spath, diagnostics, null);

@@ -16,7 +16,7 @@ import time
 
 import numpy as np
 from PySide6.QtCore import Qt, Signal, QTimer, QRectF
-from PySide6.QtGui import (QImage, QPixmap, QPainter, QColor, QFont,
+from PySide6.QtGui import (QGuiApplication, QImage, QPixmap, QPainter, QColor, QFont,
                            QSurfaceFormat, QOpenGLContext, QOffscreenSurface, QVector3D, QPen)
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QApplication
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
@@ -918,3 +918,279 @@ def render_png(model,path,mode="four",size=(1600,1200)):
     if not im.save(str(path),"PNG") or not path.is_file() or not path.stat().st_size:
         raise RuntimeError("PNG export failed")
     return path
+
+
+HEADLESS_RENDER_BACKEND = (
+    "workbench.viewport.render_png (DSL -> Manifold 真实重建, NumPy 软件 Z-buffer, 2x SSAA)"
+)
+
+
+def _ensure_workbench_importable():
+    import sys
+    workbench_root = str(Path(__file__).resolve().parent.parent)
+    if workbench_root not in sys.path:
+        sys.path.insert(0, workbench_root)
+
+
+def _parse_size_spec(spec: str) -> tuple[int, int]:
+    raw = str(spec).strip().lower().replace("*", "x")
+    parts = raw.split("x")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid --size value {spec!r}; expected WxH such as 1600x1200")
+    w, h = int(parts[0]), int(parts[1])
+    if w < 64 or h < 64 or w > 8192 or h > 8192:
+        raise ValueError(f"--size dimensions out of range [64, 8192]: {w}x{h}")
+    return w, h
+
+
+def _load_param_overrides(spec: str | None) -> dict | None:
+    if spec is None or not str(spec).strip():
+        return None
+    import json
+    candidate = Path(spec)
+    if candidate.is_file():
+        data = json.loads(candidate.read_text(encoding="utf-8-sig"))
+    else:
+        data = json.loads(spec)
+    if not isinstance(data, dict):
+        raise ValueError("--params must be a JSON object or path to a JSON object file")
+    return data
+
+
+def _default_png_path(dsl_path: Path) -> Path:
+    name = dsl_path.name
+    if name.lower().endswith(".dsl.json"):
+        return dsl_path.with_name(name[:-9] + ".png")
+    return dsl_path.with_suffix(".png")
+
+
+def _camera_audit_metadata(mode: str) -> dict:
+    if mode == "four":
+        view_names = ("front", "iso", "top", "side")
+    elif mode in VIEW_AXES:
+        view_names = (mode,)
+    else:
+        raise ValueError(f"Unsupported view mode: {mode!r}; expected 'four' or one of {sorted(VIEW_AXES)}")
+    views = {}
+    for name in view_names:
+        direction, up, label = VIEW_AXES[name]
+        views[name] = {
+            "direction": [float(v) for v in direction],
+            "up": [float(v) for v in up],
+            "label": label,
+            "projection": "orthographic",
+        }
+    return {
+        "mode": mode,
+        "projection": "orthographic",
+        "background": "#FFFFFF",
+        "views": views,
+    }
+
+
+def render_dsl_headless(
+    dsl_path: str | Path,
+    out_png: str | Path | None = None,
+    receipt_path: str | Path | None = None,
+    mode: str = "four",
+    size: tuple[int, int] = (1600, 1200),
+    overrides: dict | None = None,
+    connectivity_threshold_mm: float = 1.0,
+) -> dict:
+    """Headlessly build a DSL model with Manifold, render pure-white PNG via
+    `render_png`, compute real `solid.min_gap` connectivity, and write an audit
+    receipt JSON. Safe for headless/offscreen environments without a display.
+    """
+    import hashlib
+    import json
+    import os
+    from datetime import datetime, timezone
+
+    _ensure_workbench_importable()
+    from workbench import assembly_parameters as ap
+    from workbench import connectivity as conn_mod
+    from workbench import dsl as dsl_mod
+
+    dsl_file = Path(dsl_path).resolve()
+    if not dsl_file.is_file():
+        raise FileNotFoundError(f"DSL file not found: {dsl_file}")
+
+    w, h = int(size[0]), int(size[1])
+    if w < 64 or h < 64:
+        raise ValueError(f"Invalid render size: {w}x{h}")
+    camera_meta = _camera_audit_metadata(mode)
+
+    if QGuiApplication.instance() is None:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        _app = QGuiApplication([])  # noqa: F841 - keep reference alive for Qt paint calls
+
+    source_sha256 = hashlib.sha256(dsl_file.read_bytes()).hexdigest()
+    model = dsl_mod.build_file(dsl_file, overrides=overrides)
+
+    declared_contacts = None
+    sidecar = ap.sidecar_path(dsl_file)
+    if sidecar.is_file():
+        try:
+            recipe = json.loads(sidecar.read_text(encoding="utf-8-sig"))
+            if isinstance(recipe, dict) and isinstance(recipe.get("contacts"), list):
+                declared_contacts = recipe["contacts"]
+        except Exception:
+            declared_contacts = None
+
+    png_file = Path(out_png).resolve() if out_png else _default_png_path(dsl_file)
+    render_png(model, png_file, mode=mode, size=(w, h))
+
+    conn_report = conn_mod.compute_model_connectivity(
+        model,
+        gap_threshold=float(connectivity_threshold_mm),
+        declared_contacts=declared_contacts,
+        check_interference=False,
+    )
+
+    part_count = len(model.parts)
+    triangle_count = sum(int(p.solid.num_tri()) for p in model.parts)
+    if part_count <= 1:
+        max_real_gap_mm = None
+        max_real_gap_note = "single-part model; no inter-part gap pairs"
+    else:
+        max_real_gap_mm = conn_report["max_real_gap_mm"]
+        if max_real_gap_mm is None:
+            max_real_gap_note = "no inter-part pairs evaluated"
+        else:
+            max_real_gap_note = (
+                "maximum real Manifold solid.min_gap (mm) across component/declared contact pairs"
+            )
+
+    receipt_file = (
+        Path(receipt_path).resolve()
+        if receipt_path
+        else png_file.with_suffix(".render.json")
+    )
+    receipt = {
+        "renderBackend": HEADLESS_RENDER_BACKEND,
+        "headless": True,
+        "renderedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "sourceDsl": str(dsl_file),
+        "sourceSha256": source_sha256,
+        "pngPath": str(png_file),
+        "pngBytes": png_file.stat().st_size,
+        "parts": part_count,
+        "triangles": triangle_count,
+        "resolution": [w, h],
+        "size": {"width": w, "height": h},
+        "background": "#FFFFFF",
+        "viewMode": mode,
+        "camera": camera_meta,
+        "maxRealGapMm": max_real_gap_mm,
+        "maxRealGapNote": max_real_gap_note,
+        "connectivity": {
+            "connected": bool(conn_report["pass"]),
+            "thresholdMm": float(connectivity_threshold_mm),
+            "componentCount": conn_report["components"],
+            "contactPairsWithinThreshold": conn_report["contacts_within_threshold"],
+            "isolatedCount": conn_report["isolated_count"],
+            "isolatedParts": conn_report["isolated_parts"],
+            "componentGaps": conn_report["component_gaps"],
+            "declaredContactsChecked": conn_report["declared_contacts_checked"],
+            "declaredContactFailures": conn_report["declared_contact_failures"],
+        },
+        "overridesApplied": bool(overrides),
+    }
+
+    receipt_file.parent.mkdir(parents=True, exist_ok=True)
+    receipt_file.write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    receipt["receiptPath"] = str(receipt_file)
+    return receipt
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+    import sys
+
+    parser = argparse.ArgumentParser(
+        prog="workbench.viewport",
+        description=(
+            "Headless DSL -> Manifold real mesh renderer. Produces a pure-white "
+            "(#FFFFFF) shaded PNG and an auditable JSON receipt."
+        ),
+    )
+    parser.add_argument("dsl", help="Path to input .dsl.json file")
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Output PNG path (default: <dsl_stem>.png alongside input)",
+    )
+    parser.add_argument(
+        "--receipt",
+        default=None,
+        help="Output receipt JSON path (default: <out_stem>.render.json)",
+    )
+    parser.add_argument(
+        "--mode",
+        default="four",
+        choices=["four", "iso", "front", "side", "top"],
+        help="Viewport layout / camera mode (default: four)",
+    )
+    parser.add_argument(
+        "--size",
+        default="1600x1200",
+        help="Output PNG resolution as WxH (default: 1600x1200)",
+    )
+    parser.add_argument(
+        "--params",
+        default=None,
+        help="Optional parameter override JSON string or path to a JSON file",
+    )
+    parser.add_argument(
+        "--connectivity-threshold",
+        type=float,
+        default=1.0,
+        help="Connectivity gap threshold in mm for solid.min_gap (default: 1.0)",
+    )
+    parser.add_argument(
+        "--strict-connectivity",
+        action="store_true",
+        help="Exit non-zero if real Manifold connectivity check fails",
+    )
+
+    try:
+        args = parser.parse_args(argv)
+        size = _parse_size_spec(args.size)
+        overrides = _load_param_overrides(args.params)
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 2
+    except Exception as exc:
+        print(f"[VIEWPORT-CLI-ERROR] {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        receipt = render_dsl_headless(
+            dsl_path=args.dsl,
+            out_png=args.out,
+            receipt_path=args.receipt,
+            mode=args.mode,
+            size=size,
+            overrides=overrides,
+            connectivity_threshold_mm=args.connectivity_threshold,
+        )
+    except Exception as exc:
+        print(f"[VIEWPORT-CLI-ERROR] {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(receipt, ensure_ascii=False, indent=2))
+    if args.strict_connectivity and not receipt["connectivity"]["connected"]:
+        print(
+            f"[VIEWPORT-CLI-CONNECTIVITY-FAIL] maxRealGapMm={receipt['maxRealGapMm']}",
+            file=sys.stderr,
+        )
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    raise SystemExit(main())

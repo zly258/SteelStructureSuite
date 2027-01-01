@@ -93,7 +93,7 @@ namespace SteelStructureSuite.Services.Dsl
             var explicitProfileOps=new List<IModelingIrOp>();
             var explicitOpById = new Dictionary<string, IModelingIrOp>(StringComparer.OrdinalIgnoreCase);
             var nodeById = new Dictionary<string, DslStructureSpec>(StringComparer.OrdinalIgnoreCase);
-            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalCap.Type||s?.StructureType==DslEllipsoidalHead.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalCap.Type||s?.StructureType==DslEllipsoidalHead.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type||s?.StructureType==DslTankShell.Type||s?.StructureType==DslTankSpiralStair.Type||s?.StructureType==DslTankRoofPlatform.Type||s?.StructureType==DslSaddleSupport.Type).ToList();
             // 通用 trimToHost / hostConstraint 引用先后顺序校验
             {
                 var seenAll = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -161,7 +161,7 @@ namespace SteelStructureSuite.Services.Dsl
                             progress($"正在校验显式几何构件 {Math.Min(ni + 1, explicitNodes.Count)}/{explicitNodes.Count}：{node?.Id}");
                         try
                         {
-                            var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node);
+                            var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):node.StructureType==DslTankShell.Type?(IModelingIrOp)DslTankShell.Plan(node):node.StructureType==DslTankSpiralStair.Type?(IModelingIrOp)DslTankSpiralStair.Plan(node):node.StructureType==DslTankRoofPlatform.Type?(IModelingIrOp)DslTankRoofPlatform.Plan(node):node.StructureType==DslSaddleSupport.Type?(IModelingIrOp)DslSaddleSupport.Plan(node):DslWeldedGrating.Plan(node);
                             AppendTrimToHostDepends(builtOp, node.TrimToHost);
                             explicitProfileOps.Add(builtOp);
                             if (!string.IsNullOrWhiteSpace(node.Id)) explicitOpById[node.Id] = builtOp;
@@ -455,6 +455,10 @@ namespace SteelStructureSuite.Services.Dsl
             if (op is CreateProfileRevolutionOp r) list = r.DependsOnList;
             else if (op is CreateSphericalCapOp c) list = c.DependsOnList;
             else if (op is CreateEllipsoidalHeadOp h) list = h.DependsOnList;
+            else if (op is CreateTankShellOp ts) list = ts.DependsOnList;
+            else if (op is CreateTankSpiralStairOp ss) list = ss.DependsOnList;
+            else if (op is CreateTankRoofPlatformOp rp) list = rp.DependsOnList;
+            else if (op is CreateSaddleSupportOp sd) list = sd.DependsOnList;
             else if (op is CreateSphericalJointOp j) list = j.DependsOnList;
             else if (op is CreateWeldedGratingOp g) list = g.DependsOnList;
             else if (op is CreateProfileExtrusionOp e)
@@ -542,6 +546,54 @@ namespace SteelStructureSuite.Services.Dsl
                         Keys(head,"outerDiameterMm riseMm wallThicknessMm straightFlangeMm axis role sourceId",path+".ellipsoidalHead",r);
                         foreach(var k in new[]{"outerDiameterMm","riseMm","wallThicknessMm","axis","role"})
                             if(Find(head,k)==null)Fail(r,s.Id,path+".ellipsoidalHead."+k,"Explicit ellipsoidal head required field.");
+                        continue;
+                    }
+                    if(s.StructureType==DslTankShell.Type)
+                    {
+                        Keys(e,"id tag structureType placement material tankShell trimToHost hostConstraint pattern",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
+                        var ts=Find(e,"tankShell");
+                        Keys(ts,"diameterMm diameterReference totalHeightMm courseThicknessesMm courseHeightsMm role sourceId",path+".tankShell",r);
+                        foreach(var k in new[]{"diameterMm","courseThicknessesMm","role"})
+                            if(Find(ts,k)==null)Fail(r,s.Id,path+".tankShell."+k,"Explicit tankShell required field.");
+                        continue;
+                    }
+                    if(s.StructureType==DslTankSpiralStair.Type)
+                    {
+                        Keys(e,"id tag structureType placement material tankSpiralStair trimToHost hostConstraint pattern",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
+                        var ss=Find(e,"tankSpiralStair");
+                        Keys(ss,"tankDiameterMm totalHeightMm startAngleDeg clockwise slopeDeg stairWidthMm innerClearanceMm stepRiseMm treadThicknessMm stringerHeightMm stringerThicknessMm handrailHeightMm railDiameterMm postSpacingMm bracketSpacingMm bracketThicknessMm bracketDepthMm role sourceId",path+".tankSpiralStair",r);
+                        foreach(var k in new[]{"tankDiameterMm","totalHeightMm","role"})
+                            if(Find(ss,k)==null)Fail(r,s.Id,path+".tankSpiralStair."+k,"Explicit tankSpiralStair required field.");
+                        continue;
+                    }
+                    if(s.StructureType==DslTankRoofPlatform.Type)
+                    {
+                        Keys(e,"id tag structureType placement material tankRoofPlatform trimToHost hostConstraint pattern",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
+                        var rp=Find(e,"tankRoofPlatform");
+                        Keys(rp,"tankDiameterMm elevationMm innerRadiusMm outerRadiusMm startAngleDeg sweepAngleDeg deckThicknessMm radialBeamHeightMm radialBeamWidthMm radialBeamCount ringBeamHeightMm ringBeamWidthMm supportHeightMm supportSizeMm handrailHeightMm postSpacingMm railDiameterMm role sourceId",path+".tankRoofPlatform",r);
+                        foreach(var k in new[]{"tankDiameterMm","innerRadiusMm","outerRadiusMm","sweepAngleDeg","role"})
+                            if(Find(rp,k)==null)Fail(r,s.Id,path+".tankRoofPlatform."+k,"Explicit tankRoofPlatform required field.");
+                        continue;
+                    }
+                    if(s.StructureType==DslSaddleSupport.Type)
+                    {
+                        Keys(e,"id tag structureType placement material saddleSupport trimToHost hostConstraint pattern",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
+                        var sd=Find(e,"saddleSupport");
+                        Keys(sd,"vesselOuterDiameterMm wrapAngleDeg centerHeightMm saddleWidthMm webThicknessMm wearPlateThicknessMm basePlateLengthMm basePlateWidthMm basePlateThicknessMm ribCount ribThicknessMm anchorBoltDiameterMm anchorBoltCount anchorBoltSpacingYmm anchorBoltEdgeDistanceMm standardModel role sourceId",path+".saddleSupport",r);
+                        foreach(var k in new[]{"vesselOuterDiameterMm","centerHeightMm","saddleWidthMm","role"})
+                            if(Find(sd,k)==null)Fail(r,s.Id,path+".saddleSupport."+k,"Explicit saddleSupport required field.");
                         continue;
                     }
                     if(s.StructureType==DslSphericalCap.Type)

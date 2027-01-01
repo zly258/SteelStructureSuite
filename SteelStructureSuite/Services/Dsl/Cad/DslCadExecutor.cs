@@ -94,6 +94,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         }
                         else if(op is CreateEllipsoidalHeadOp head)
                             ExecuteEllipsoidalHead(db,head,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        else if(op is CreateTankShellOp tankShell)
+                            ExecuteTankShell(db,tankShell,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        else if(op is CreateTankSpiralStairOp tankStair)
+                            ExecuteTankSpiralStair(db,tankStair,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        else if(op is CreateTankRoofPlatformOp tankPlat)
+                            ExecuteTankRoofPlatform(db,tankPlat,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        else if(op is CreateSaddleSupportOp saddle)
+                            ExecuteSaddleSupport(db,saddle,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
                         else if(op is CreateSphericalCapOp cap)
                             ExecuteSphericalCap(db,cap,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
                         else if(op is CreateSphericalJointOp joint)
@@ -197,7 +205,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 {
                     current = op;
                     if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
-                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateSphericalCapOp || op is CreateEllipsoidalHeadOp || op is CreateWeldedGratingOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp) continue;
+                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateSphericalCapOp || op is CreateEllipsoidalHeadOp || op is CreateWeldedGratingOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp || op is CreateTankShellOp || op is CreateTankSpiralStairOp || op is CreateTankRoofPlatformOp || op is CreateSaddleSupportOp) continue;
                     throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
                 }
                 foreach (var op in plan.Operations)
@@ -209,6 +217,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
                     else if(op is CreateEllipsoidalHeadOp head)
                         ExecuteEllipsoidalHead(db,head,primary,nodes,created,result,null);
+                    else if(op is CreateTankShellOp tankShell)
+                        ExecuteTankShell(db,tankShell,primary,nodes,created,result,null);
+                    else if(op is CreateTankSpiralStairOp tankStair)
+                        ExecuteTankSpiralStair(db,tankStair,primary,nodes,created,result,null);
+                    else if(op is CreateTankRoofPlatformOp tankPlat)
+                        ExecuteTankRoofPlatform(db,tankPlat,primary,nodes,created,result,null);
+                    else if(op is CreateSaddleSupportOp saddle)
+                        ExecuteSaddleSupport(db,saddle,primary,nodes,created,result,null);
                     else if(op is CreateSphericalCapOp cap)
                         ExecuteSphericalCap(db,cap,primary,nodes,created,result,null);
                     else if (op is CreateSphericalJointOp joint)
@@ -439,6 +455,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             else if (op is CreateProfileRevolutionOp) label = "旋转体";
             else if (op is CreateSphericalCapOp) label = "球冠";
             else if (op is CreateEllipsoidalHeadOp) label = "椭球封头";
+            else if (op is CreateTankShellOp) label = "立式储罐罐壁";
+            else if (op is CreateTankSpiralStairOp) label = "螺旋盘梯";
+            else if (op is CreateTankRoofPlatformOp) label = "罐顶扇形平台";
+            else if (op is CreateSaddleSupportOp) label = "弧顶鞍座";
             else if (op is CreateSphericalJointOp) label = "球形节点";
             else if (op is CreateWeldedGratingOp) label = "焊接格栅";
             else if (op is CreateCircularTubePathOp) label = "圆管路径";
@@ -581,6 +601,106 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
             var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
             result.SymbolTable.RegisterEntities(op.SourceNodeId,"EllipsoidalHead",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteTankShell(Database db,CreateTankShellOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslTankShellCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    ApplyTrimToHost(tr,solid,op.Source.TrimToHost,primary);
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(180,194,210);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslTankShellCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"TankShell",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteTankSpiralStair(Database db,CreateTankSpiralStairOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslTankSpiralStairCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    ApplyTrimToHost(tr,solid,op.Source.TrimToHost,primary);
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(110,143,178);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslTankSpiralStairCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"TankSpiralStair",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteTankRoofPlatform(Database db,CreateTankRoofPlatformOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslTankRoofPlatformCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    ApplyTrimToHost(tr,solid,op.Source.TrimToHost,primary);
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(107,138,168);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslTankRoofPlatformCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"TankRoofPlatform",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteSaddleSupport(Database db,CreateSaddleSupportOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslSaddleSupportCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    ApplyTrimToHost(tr,solid,op.Source.TrimToHost,primary);
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(148,140,125);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslSaddleSupportCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"SaddleSupport",handles);
             result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
             result.CreatedStructureCount++;result.CreatedEntityCount++;
         }

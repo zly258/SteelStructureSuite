@@ -1165,6 +1165,26 @@ namespace SteelStructureSuite.Services.Dsl
                     ctx.Model.MemberCount++;
                     AddEllipsoidalHeadOp(ctx, hop);
                 }
+                else if (op is CreateTankShellOp tsop)
+                {
+                    ctx.Model.MemberCount++;
+                    AddTankShellOp(ctx, tsop);
+                }
+                else if (op is CreateTankSpiralStairOp ssop)
+                {
+                    ctx.Model.MemberCount++;
+                    AddTankSpiralStairOp(ctx, ssop);
+                }
+                else if (op is CreateTankRoofPlatformOp rpop)
+                {
+                    ctx.Model.MemberCount++;
+                    AddTankRoofPlatformOp(ctx, rpop);
+                }
+                else if (op is CreateSaddleSupportOp sdop)
+                {
+                    ctx.Model.MemberCount++;
+                    AddSaddleSupportOp(ctx, sdop);
+                }
                 else if (op is CreateSphericalCapOp cop)
                 {
                     ctx.Model.MemberCount++;
@@ -3596,6 +3616,157 @@ namespace SteelStructureSuite.Services.Dsl
         // =========================================================================
         // 7. CreateEllipsoidalHeadOp / CreateSphericalCapOp / CreateSphericalJointOp
         // =========================================================================
+        private static void AddTankShellOp(BuildContext ctx, CreateTankShellOp op)
+        {
+            var ori = op.Source?.Placement?.Origin;
+            if (ori == null || ori.Count < 3 || op.Courses.Count == 0)
+            {
+                if (op.Bounds != null) AddBoundsPrism(ctx, op.Bounds, WireSegmentKind.Secondary);
+                return;
+            }
+            var o = new WirePoint3(ori[0], ori[1], ori[2]);
+            var zAxis = new WirePoint3(0, 0, 1);
+            var u = new WirePoint3(1, 0, 0);
+            var v = new WirePoint3(0, 1, 0);
+            foreach (var c in op.Courses)
+            {
+                ctx.AddRing(o, zAxis, u, v, c.OuterRadiusMm, c.ZBottomMm, Math.PI * 2.0, 28, WireSegmentKind.Primary, 1.5, false, 3);
+                ctx.AddRing(o, zAxis, u, v, c.OuterRadiusMm, c.ZTopMm, Math.PI * 2.0, 28, WireSegmentKind.Primary, 1.5, false, 3);
+                ctx.AddRing(o, zAxis, u, v, c.InnerRadiusMm, c.ZTopMm, Math.PI * 2.0, 24, WireSegmentKind.Reference, 1.0, true, 1);
+            }
+            for (int k = 0; k < 8; k++)
+            {
+                double ang = Math.PI * 2.0 * k / 8.0;
+                foreach (var c in op.Courses)
+                {
+                    ctx.AddLine(RingPoint(o, zAxis, u, v, c.OuterRadiusMm, c.ZBottomMm, ang),
+                                RingPoint(o, zAxis, u, v, c.OuterRadiusMm, c.ZTopMm, ang),
+                                WireSegmentKind.Secondary, 1.1, false, 2);
+                }
+            }
+        }
+
+        private static void AddTankSpiralStairOp(BuildContext ctx, CreateTankSpiralStairOp op)
+        {
+            var ori = op.Source?.Placement?.Origin;
+            var s = op.Source?.TankSpiralStair;
+            if (ori == null || ori.Count < 3 || s == null)
+            {
+                if (op.Bounds != null) AddBoundsPrism(ctx, op.Bounds, WireSegmentKind.Secondary);
+                return;
+            }
+            double ox = ori[0], oy = ori[1], oz = ori[2];
+            double totalH = s.TotalHeightMm;
+            double hrH = s.HandrailHeightMm ?? 1050.0;
+            double strH = s.StringerHeightMm ?? 200.0;
+            double brkDepth = s.BracketDepthMm ?? 450.0;
+            int segs = Math.Max(20, (int)Math.Ceiling(op.SweepAngleRad / (Math.PI / 16.0)));
+            foreach (var rPair in new[] { Tuple.Create(op.InnerRadiusMm, 0.0), Tuple.Create(op.OuterRadiusMm, 0.0), Tuple.Create(op.InnerRadiusMm, hrH), Tuple.Create(op.OuterRadiusMm, hrH) })
+            {
+                WirePoint3 prev = default(WirePoint3);
+                for (int i = 0; i <= segs; i++)
+                {
+                    double frac = (double)i / segs;
+                    double th = op.StartAngleRad + op.DirectionSign * op.SweepAngleRad * frac;
+                    var cur = new WirePoint3(ox + rPair.Item1 * Math.Cos(th), oy + rPair.Item1 * Math.Sin(th), oz + totalH * frac + rPair.Item2);
+                    if (i > 0) ctx.AddLine(prev, cur, rPair.Item2 > 0 ? WireSegmentKind.Secondary : WireSegmentKind.Primary, 1.4, false, 2);
+                    prev = cur;
+                }
+            }
+            for (int i = 0; i < op.BracketCount; i++)
+            {
+                double frac = op.BracketCount == 1 ? 0.5 : (double)i / (op.BracketCount - 1);
+                double th = op.StartAngleRad + op.DirectionSign * op.SweepAngleRad * frac;
+                double zTop = oz + totalH * frac - strH;
+                var pTank = new WirePoint3(ox + op.TankRadiusMm * Math.Cos(th), oy + op.TankRadiusMm * Math.Sin(th), zTop);
+                var pOut = new WirePoint3(ox + op.OuterRadiusMm * Math.Cos(th), oy + op.OuterRadiusMm * Math.Sin(th), zTop);
+                var pBot = new WirePoint3(ox + op.TankRadiusMm * Math.Cos(th), oy + op.TankRadiusMm * Math.Sin(th), zTop - brkDepth);
+                ctx.AddLine(pTank, pOut, WireSegmentKind.Secondary, 1.1, false, 2);
+                ctx.AddLine(pTank, pBot, WireSegmentKind.Secondary, 1.1, false, 2);
+                ctx.AddLine(pBot, pOut, WireSegmentKind.Secondary, 1.1, false, 2);
+            }
+        }
+
+        private static void AddTankRoofPlatformOp(BuildContext ctx, CreateTankRoofPlatformOp op)
+        {
+            var ori = op.Source?.Placement?.Origin;
+            var s = op.Source?.TankRoofPlatform;
+            if (ori == null || ori.Count < 3 || s == null)
+            {
+                if (op.Bounds != null) AddBoundsPrism(ctx, op.Bounds, WireSegmentKind.Secondary);
+                return;
+            }
+            double ox = ori[0], oy = ori[1], oz = ori[2] + op.ElevationMm;
+            double hrH = s.HandrailHeightMm ?? 1050.0;
+            int segs = Math.Max(16, (int)Math.Ceiling(op.SweepAngleRad / (Math.PI / 18.0)));
+            foreach (var spec in new[] { Tuple.Create(op.InnerRadiusMm, 0.0, WireSegmentKind.Primary), Tuple.Create(op.OuterRadiusMm, 0.0, WireSegmentKind.Primary), Tuple.Create(op.OuterRadiusMm, hrH, WireSegmentKind.Secondary) })
+            {
+                WirePoint3 prev = default(WirePoint3);
+                for (int i = 0; i <= segs; i++)
+                {
+                    double th = op.StartAngleRad + op.SweepAngleRad * i / segs;
+                    var cur = new WirePoint3(ox + spec.Item1 * Math.Cos(th), oy + spec.Item1 * Math.Sin(th), oz + spec.Item2);
+                    if (i > 0) ctx.AddLine(prev, cur, spec.Item3, 1.4, false, 2);
+                    prev = cur;
+                }
+            }
+            for (int i = 0; i < op.RadialBeamCount; i++)
+            {
+                double frac = op.IsFullRing ? (double)i / op.RadialBeamCount : (op.RadialBeamCount == 1 ? 0.5 : (double)i / (op.RadialBeamCount - 1));
+                double th = op.StartAngleRad + op.SweepAngleRad * frac;
+                ctx.AddLine(new WirePoint3(ox + op.InnerRadiusMm * Math.Cos(th), oy + op.InnerRadiusMm * Math.Sin(th), oz),
+                            new WirePoint3(ox + op.OuterRadiusMm * Math.Cos(th), oy + op.OuterRadiusMm * Math.Sin(th), oz),
+                            WireSegmentKind.Primary, 1.3, false, 2);
+            }
+        }
+
+        private static void AddSaddleSupportOp(BuildContext ctx, CreateSaddleSupportOp op)
+        {
+            var ori = op.Source?.Placement?.Origin;
+            if (ori == null || ori.Count < 3)
+            {
+                if (op.Bounds != null) AddBoundsPrism(ctx, op.Bounds, WireSegmentKind.Secondary);
+                return;
+            }
+            double ox = ori[0], oy = ori[1], oz = ori[2];
+            double hw = op.BasePlateWidthMm * 0.5, hl = op.BasePlateLengthMm * 0.5;
+            double sw = op.SaddleWidthMm * 0.5;
+            // 底板矩形轮廓
+            var p1 = new WirePoint3(ox - hw, oy - hl, oz);
+            var p2 = new WirePoint3(ox + hw, oy - hl, oz);
+            var p3 = new WirePoint3(ox + hw, oy + hl, oz);
+            var p4 = new WirePoint3(ox - hw, oy + hl, oz);
+            ctx.AddLine(p1, p2, WireSegmentKind.Primary, 1.5, false, 3);
+            ctx.AddLine(p2, p3, WireSegmentKind.Primary, 1.5, false, 3);
+            ctx.AddLine(p3, p4, WireSegmentKind.Primary, 1.5, false, 3);
+            ctx.AddLine(p4, p1, WireSegmentKind.Primary, 1.5, false, 3);
+            // 弧顶接触曲线（前后两缘）
+            double halfWrap = op.WrapAngleRad * 0.5;
+            int segs = 16;
+            foreach (double dx in new[] { -sw, sw })
+            {
+                WirePoint3 prev = default(WirePoint3);
+                for (int i = 0; i <= segs; i++)
+                {
+                    double a = -halfWrap + op.WrapAngleRad * i / segs;
+                    double y = op.VesselRadiusMm * Math.Sin(a);
+                    double z = op.CenterHeightMm - op.VesselRadiusMm * Math.Cos(a);
+                    var cur = new WirePoint3(ox + dx, oy + y, oz + z);
+                    if (i > 0) ctx.AddLine(prev, cur, WireSegmentKind.Primary, 1.6, false, 3);
+                    prev = cur;
+                }
+            }
+            // 锚栓孔圆圈示意
+            var zAxis = new WirePoint3(0, 0, 1);
+            var u = new WirePoint3(1, 0, 0);
+            var v = new WirePoint3(0, 1, 0);
+            foreach (var h in op.AnchorHoles)
+            {
+                ctx.AddRing(new WirePoint3(ox + h.XMm, oy + h.YMm, oz + op.BasePlateThicknessMm),
+                    zAxis, u, v, h.DiameterMm * 0.5, 0.0, Math.PI * 2.0, 12, WireSegmentKind.Reference, 1.0, false, 1);
+            }
+        }
+
         private static void AddEllipsoidalHeadOp(BuildContext ctx, CreateEllipsoidalHeadOp op)
         {
             var s = op.Source != null ? op.Source.EllipsoidalHead : null;

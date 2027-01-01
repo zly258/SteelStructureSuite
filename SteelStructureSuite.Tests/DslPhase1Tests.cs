@@ -1216,21 +1216,25 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("https://json-schema.org/draft/2020-12/schema", root.GetProperty("$schema").GetString());
 
             var structEnum = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties").GetProperty("structureType").GetProperty("enum");
-            Assert.Equal(164, structEnum.GetArrayLength());
-            Assert.Equal(Enum.GetNames(typeof(ParametricStructureType)).OrderBy(x=>x),structEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ProfileExtrusion"&&x!="ProfileRevolution"&&x!="SphericalJoint"&&x!="SphericalCap"&&x!="EllipsoidalHead"&&x!="WeldedGratingPanel"&&x!="CircularTubePath"&&x!="ClippedSteelStock").OrderBy(x=>x));
+            Assert.Equal(168, structEnum.GetArrayLength());
+            Assert.Equal(Enum.GetNames(typeof(ParametricStructureType)).OrderBy(x=>x),structEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ProfileExtrusion"&&x!="ProfileRevolution"&&x!="SphericalJoint"&&x!="SphericalCap"&&x!="EllipsoidalHead"&&x!="WeldedGratingPanel"&&x!="CircularTubePath"&&x!="ClippedSteelStock"&&x!="TankShell"&&x!="TankSpiralStair"&&x!="TankRoofPlatform"&&x!="SaddleSupport").OrderBy(x=>x));
             Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileExtrusion");
             Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileRevolution");
             Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="EllipsoidalHead");
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="TankShell");
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="TankSpiralStair");
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="TankRoofPlatform");
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="SaddleSupport");
             var explicitProperties = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties");
             Assert.True(explicitProperties.GetProperty("profileExtrusion").GetProperty("properties").TryGetProperty("trimAgainst", out _));
             Assert.True(explicitProperties.GetProperty("profileExtrusion").GetProperty("properties").TryGetProperty("profileBulges", out _));
             Assert.True(explicitProperties.GetProperty("profileRevolution").GetProperty("properties").TryGetProperty("circularTube", out _));
-            Assert.Equal(2, explicitProperties.GetProperty("profileRevolution").GetProperty("oneOf").GetArrayLength());
+            Assert.Equal(3, explicitProperties.GetProperty("profileRevolution").GetProperty("oneOf").GetArrayLength());
             Assert.Equal(2, explicitProperties.GetProperty("circularTubePath").GetProperty("oneOf").GetArrayLength());
             Assert.True(explicitProperties.GetProperty("sphericalCap").GetProperty("properties").TryGetProperty("wallThicknessMm",out _));
             Assert.True(explicitProperties.GetProperty("ellipsoidalHead").GetProperty("properties").TryGetProperty("straightFlangeMm",out _));
             var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
-            Assert.Equal(new[]{"ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock"},index.GeometryOnlyStructureTypes);
+            Assert.Equal(new[]{"ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","EllipsoidalHead","WeldedGratingPanel","CircularTubePath","ClippedSteelStock","TankShell","TankSpiralStair","TankRoofPlatform","SaddleSupport"},index.GeometryOnlyStructureTypes);
             Assert.Equal(new[]{"ThroughBolt"},index.GeometryOnlyConnectionTypes);
             Assert.Equal(207,index.Entries.Count);
 

@@ -223,6 +223,10 @@
     <Compile Include="Services\Dsl\DslSphericalJoint.cs" />
     <Compile Include="Services\Dsl\DslSphericalCap.cs" />
     <Compile Include="Services\Dsl\DslEllipsoidalHead.cs" />
+    <Compile Include="Services\Dsl\DslTankShell.cs" />
+    <Compile Include="Services\Dsl\DslTankSpiralStair.cs" />
+    <Compile Include="Services\Dsl\DslTankRoofPlatform.cs" />
+    <Compile Include="Services\Dsl\DslSaddleSupport.cs" />
     <Compile Include="Services\Dsl\DslVectorMath.cs" />
     <Compile Include="Services\Dsl\DslHostConstraintValidator.cs" />
     <Compile Include="Services\Dsl\DslPatternExpander.cs" />
@@ -261,6 +265,10 @@
     <Compile Include="Services\Dsl\Cad\DslSphericalJointCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslSphericalCapCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslEllipsoidalHeadCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslTankShellCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslTankSpiralStairCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslTankRoofPlatformCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslSaddleSupportCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslWeldedGratingCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslCircularTubePathCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslClippedSteelStockCad.cs" />
