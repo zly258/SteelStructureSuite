@@ -208,6 +208,8 @@ namespace SteelStructureSuite.Views
         private readonly AssemblyParameterRecipe _recipe;
         private readonly string _focusGroup;
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, ParameterGeometryBindingInfo> _paramBindings;
+        private string _selectedParamName;
         private bool _applyingPreset;
         private System.Windows.Threading.DispatcherTimer _refreshTimer;
         private string _lastCondMask = string.Empty;
@@ -232,6 +234,7 @@ namespace SteelStructureSuite.Views
             _recipeJson = recipeJson ?? throw new ArgumentNullException(nameof(recipeJson));
             _recipe = DslAssemblyParameters.ReadRecipe(_recipeJson);
             _focusGroup = focusGroup;
+            _paramBindings = DslSchematicWireframe.BuildParameterBindingsMap(_recipe, FormatParameterDisplayName);
 
             Title = isEditMode ? "编辑总成参数" : "参数设置";
             TxtModelName.Text = string.IsNullOrWhiteSpace(modelName) ? "参数化 DSL 总成" : modelName;
@@ -254,6 +257,10 @@ namespace SteelStructureSuite.Views
             ResetValues(initialValues);
             BindPropertyGrid();
             PropGrid.PropertyValueChanged += _ => ScheduleLiveRefresh();
+            PropGrid.PropertySelected += OnPropertySelected;
+            PropGrid.PropertyHovered += OnPropertyHovered;
+            if (SchematicView != null)
+                SchematicView.CalloutClicked += OnSchematicCalloutClicked;
             OnLiveParameterChanged();
         }
 
@@ -262,6 +269,87 @@ namespace SteelStructureSuite.Views
             if (_refreshTimer == null) { OnLiveParameterChanged(); return; }
             _refreshTimer.Stop();
             _refreshTimer.Start();
+        }
+
+        private string ResolveParameterKey(string keyOrLabel)
+        {
+            if (string.IsNullOrWhiteSpace(keyOrLabel)) return null;
+            string token = keyOrLabel.Trim();
+            if (_paramBindings != null && _paramBindings.ContainsKey(token))
+                return token;
+            if (_recipe?.Parameters != null)
+            {
+                foreach (var p in _recipe.Parameters)
+                {
+                    if (p == null || string.IsNullOrWhiteSpace(p.Name)) continue;
+                    if (string.Equals(p.Name, token, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(FormatParameterDisplayName(p), token, StringComparison.OrdinalIgnoreCase))
+                        return p.Name;
+                }
+            }
+            return null;
+        }
+
+        private void OnPropertySelected(string keyOrLabel)
+        {
+            string key = ResolveParameterKey(keyOrLabel);
+            _selectedParamName = key;
+            UpdateParamBindingHint(key);
+            SchematicView?.SetSelectedParameter(key, ResolveHighlightNodeIds());
+        }
+
+        private void OnPropertyHovered(string keyOrLabel)
+        {
+            if (string.IsNullOrWhiteSpace(keyOrLabel))
+            {
+                UpdateParamBindingHint(_selectedParamName);
+                SchematicView?.SetSelectedParameter(_selectedParamName, ResolveHighlightNodeIds());
+                return;
+            }
+            string key = ResolveParameterKey(keyOrLabel);
+            UpdateParamBindingHint(key);
+            SchematicView?.SetSelectedParameter(key, ResolveHighlightNodeIds());
+        }
+
+        private void OnSchematicCalloutClicked(string paramName)
+        {
+            if (string.IsNullOrWhiteSpace(paramName)) return;
+            _selectedParamName = paramName;
+            if (!PropGrid.FocusField(paramName) && TxtParamFilter != null && !string.IsNullOrEmpty(TxtParamFilter.Text))
+            {
+                TxtParamFilter.Text = string.Empty;
+                PropGrid.FocusField(paramName);
+            }
+            UpdateParamBindingHint(paramName);
+            SchematicView?.SetSelectedParameter(paramName, ResolveHighlightNodeIds());
+        }
+
+        private void UpdateParamBindingHint(string paramName)
+        {
+            if (ParamBindingHintBar == null || TxtParamBindingHint == null) return;
+            if (string.IsNullOrWhiteSpace(paramName))
+            {
+                ParamBindingHintBar.Visibility = Visibility.Collapsed;
+                return;
+            }
+            ParameterGeometryBindingInfo info;
+            if (_paramBindings != null && _paramBindings.TryGetValue(paramName, out info))
+            {
+                ParamBindingHintBar.Visibility = Visibility.Visible;
+                if (!info.AffectsGeometry)
+                {
+                    TxtParamBindingHint.Text = "提示：「" + info.DisplayLabel + "」该参数不影响当前几何。";
+                }
+                else
+                {
+                    string targetSummary = info.Targets != null && info.Targets.Count > 0 ? string.Join(" / ", info.Targets) : "几何";
+                    int count = info.NodeIds != null ? info.NodeIds.Count : 0;
+                    TxtParamBindingHint.Text = "当前参数「" + info.DisplayLabel + "」控制 " + count.ToString(CultureInfo.InvariantCulture) + " 处几何（" + targetSummary + "）。";
+                }
+                return;
+            }
+            ParamBindingHintBar.Visibility = Visibility.Visible;
+            TxtParamBindingHint.Text = "提示：「" + paramName + "」该参数不影响当前几何。";
         }
 
         private HashSet<string> ResolveHighlightNodeIds()
@@ -372,20 +460,19 @@ namespace SteelStructureSuite.Views
                 string effectiveRecipe = BuildEffectiveRecipeJson(values);
                 string candidateJson = DslAssemblyParameters.Resolve(_sourceJson, effectiveRecipe, values);
                 var report = DslGeometryGate.DryRun(candidateJson, out var plan);
-                var dims = BuildSchematicDimLabels(values);
                 UpdateLiveSummary(plan);
                 if (report != null && report.CanExecuteGeometry)
                 {
                     TxtError.Visibility = Visibility.Collapsed;
                     BtnOk.IsEnabled = true;
-                    SchematicView?.RenderPlan(plan, dims, "DSL 交互示意（拖拽旋转 / 滚轮缩放）", ResolveHighlightNodeIds());
+                    SchematicView?.RenderPlan(plan, _recipe, values, _selectedParamName, "DSL 交互示意（拖拽旋转 / 滚轮缩放）", ResolveHighlightNodeIds(), FormatParameterDisplayName);
                 }
                 else
                 {
                     ShowError(DslDisplayText.FailureSummary(report, true));
                     BtnOk.IsEnabled = false;
                     if (plan == null) DslGeometryGate.DryRun(_sourceJson, out plan);
-                    SchematicView?.RenderPlan(plan, dims, "DSL 示意（当前参数待修正）", ResolveHighlightNodeIds());
+                    SchematicView?.RenderPlan(plan, _recipe, values, _selectedParamName, "DSL 示意（当前参数待修正）", ResolveHighlightNodeIds(), FormatParameterDisplayName);
                 }
             }
             catch (Exception ex)
@@ -396,7 +483,7 @@ namespace SteelStructureSuite.Views
                 try
                 {
                     DslGeometryGate.DryRun(_sourceJson, out var fallbackPlan);
-                    SchematicView?.RenderPlan(fallbackPlan, BuildSchematicDimLabels(_values), "DSL 示意（当前参数待修正）");
+                    SchematicView?.RenderPlan(fallbackPlan, _recipe, _values, _selectedParamName, "DSL 示意（当前参数待修正）", ResolveHighlightNodeIds(), FormatParameterDisplayName);
                 }
                 catch
                 {
@@ -462,41 +549,6 @@ namespace SteelStructureSuite.Views
             TxtLiveSummary.Text = string.Join("  |  ", parts);
         }
 
-        private List<DslSchematicControl.DimLabel> BuildSchematicDimLabels(IReadOnlyDictionary<string, string> values)
-        {
-            var list = new List<DslSchematicControl.DimLabel>();
-            if (_recipe?.Parameters == null) return list;
-
-            foreach (var p in _recipe.Parameters)
-            {
-                if (p == null || string.IsNullOrWhiteSpace(p.Name)) continue;
-                string pType = (p.Type ?? string.Empty).ToLowerInvariant();
-                if (pType != "length" && pType != "angle") continue;
-                if (!values.TryGetValue(p.Name, out string raw) || string.IsNullOrWhiteSpace(raw)) continue;
-
-                string label = FormatParameterDisplayName(p);
-                string unit = pType == "length" ? " mm" : "°";
-                string axis = InferAxisHint(p.Name);
-                list.Add(new DslSchematicControl.DimLabel
-                {
-                    Label = label,
-                    ValueText = raw.Trim() + unit,
-                    AxisHint = axis
-                });
-            }
-            return list;
-        }
-
-        private static string InferAxisHint(string paramName)
-        {
-            if (string.IsNullOrWhiteSpace(paramName)) return string.Empty;
-            string n = paramName.ToLowerInvariant();
-            if (n.Contains("height") || n.Contains("rise") || n.Contains("elev") || n.EndsWith("z")) return "Z";
-            if (n.Contains("width") || n.Contains("depth") || n.Contains("row") || n.EndsWith("y")) return "Y";
-            if (n.Contains("span") || n.Contains("length") || n.Contains("run") || n.Contains("bay") || n.EndsWith("x")) return "X";
-            return string.Empty;
-        }
-
         private void ResetValues(IReadOnlyDictionary<string, string> initialValues)
         {
             _values.Clear();
@@ -545,6 +597,11 @@ namespace SteelStructureSuite.Views
 
                 if (!groupOrder.Contains(group)) groupOrder.Add(group);
                 string desc = BuildDescription(def, label);
+                ParameterGeometryBindingInfo bindInfo;
+                if (_paramBindings == null || !_paramBindings.TryGetValue(key, out bindInfo) || !bindInfo.AffectsGeometry)
+                {
+                    desc = "该参数不影响当前几何。 " + desc;
+                }
                 string pType = (def.Type ?? string.Empty).ToLowerInvariant();
                 bool isEnabled = DslAssemblyParameters.EvaluateCondition(def.EnabledWhen, _values);
                 string unit = !string.IsNullOrWhiteSpace(def.Unit)

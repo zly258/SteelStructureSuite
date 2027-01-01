@@ -227,6 +227,7 @@
     <Compile Include="Services\Dsl\DslHostConstraintValidator.cs" />
     <Compile Include="Services\Dsl\DslPatternExpander.cs" />
     <Compile Include="Services\Dsl\DslWeldedGrating.cs" />
+    <Compile Include="Services\Dsl\DslSchematicWireframe.cs" />
     <Compile Include="Services\Dsl\DslCircularTubePath.cs" />
     <Compile Include="Services\Dsl\DslClippedSteelStock.cs" />
     <Compile Include="Services\Dsl\DslThroughBolt.cs" />

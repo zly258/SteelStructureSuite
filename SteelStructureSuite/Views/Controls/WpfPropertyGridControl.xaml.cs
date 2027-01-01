@@ -21,10 +21,46 @@ namespace SteelStructureSuite.Views.Controls
     /// </summary>
     public partial class WpfPropertyGridControl : UserControl
     {
+        private sealed class FieldRowEntry
+        {
+            public Border RowBorder;
+            public Expander GroupExpander;
+            public UIElement Editor;
+            public string Label;
+            public string Description;
+            public string ParameterKey;
+        }
+
+        private static readonly Brush SelectedRowBgBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(238, 244, 248)));
+        private static readonly Brush HoverRowBgBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(245, 248, 250)));
+        private static readonly Brush AccentEdgeBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(47, 111, 159)));
+
         private readonly Dictionary<string, bool> _groupExpanded = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private readonly List<FieldRowEntry> _rowEntries = new List<FieldRowEntry>();
+        private FieldRowEntry _selectedRow;
+        private string _selectedKeyOrLabel;
         private bool _isBinding;
 
         public event Action<string> PropertyValueChanged;
+        public event Action<string> PropertySelected;
+        public event Action<string> PropertyHovered;
+
+        private static Brush FreezeBrush(SolidColorBrush b)
+        {
+            if (b.CanFreeze) b.Freeze();
+            return b;
+        }
+
+        private static string ExtractParameterKey(string description)
+        {
+            if (string.IsNullOrWhiteSpace(description)) return string.Empty;
+            const string marker = "参数键：";
+            int idx = description.LastIndexOf(marker, StringComparison.Ordinal);
+            if (idx < 0) return string.Empty;
+            string tail = description.Substring(idx + marker.Length).Trim();
+            int ws = tail.IndexOfAny(new char[] { ' ', (char)9, (char)10, (char)13, '。', '，', ';' });
+            return ws >= 0 ? tail.Substring(0, ws).Trim() : tail;
+        }
 
         public WpfPropertyGridControl()
         {
@@ -44,6 +80,8 @@ namespace SteelStructureSuite.Views.Controls
             try
             {
                 RootCategoriesPanel.Children.Clear();
+                _rowEntries.Clear();
+                _selectedRow = null;
                 if (fields == null) return;
 
                 var visibleFields = fields
@@ -93,12 +131,18 @@ namespace SteelStructureSuite.Views.Controls
                     var catFields = grouped[cat];
                     for (int i = 0; i < catFields.Count; i++)
                     {
-                        UIElement rowEl = BuildFieldRow(catFields[i], labelWidth: labelWidth);
+                        UIElement rowEl = BuildFieldRow(catFields[i], labelWidth: labelWidth, groupExpander: expander);
                         rowsPanel.Children.Add(rowEl);
                     }
 
                     expander.Content = rowsPanel;
                     RootCategoriesPanel.Children.Add(expander);
+                }
+
+                if (!string.IsNullOrWhiteSpace(_selectedKeyOrLabel))
+                {
+                    var match = FindRowEntry(_selectedKeyOrLabel);
+                    if (match != null) ApplyRowSelectionVisual(match);
                 }
             }
             finally
@@ -136,14 +180,16 @@ namespace SteelStructureSuite.Views.Controls
             return Math.Max(64, Math.Min(120, width + 8));
         }
 
-        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, double labelWidth)
+        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, double labelWidth, Expander groupExpander)
         {
             // 行与行之间只用留白分隔，不画横线：属性网格保持“表单”观感，
             // 避免密集横线把面板切成表格。
             var rowBorder = new Border
             {
-                Padding = new Thickness(0, 3, 0, 3),
-                Background = Brushes.Transparent
+                Padding = new Thickness(4, 3, 2, 3),
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.Transparent,
+                BorderThickness = new Thickness(2, 0, 0, 0)
             };
 
             var grid = new Grid();
@@ -185,7 +231,101 @@ namespace SteelStructureSuite.Views.Controls
             }
 
             rowBorder.Child = grid;
+            if (!string.IsNullOrWhiteSpace(spec.Description))
+                rowBorder.ToolTip = spec.Description;
+
+            var entry = new FieldRowEntry
+            {
+                RowBorder = rowBorder,
+                GroupExpander = groupExpander,
+                Editor = editor,
+                Label = spec.Label ?? string.Empty,
+                Description = spec.Description ?? string.Empty,
+                ParameterKey = ExtractParameterKey(spec.Description)
+            };
+            _rowEntries.Add(entry);
+
+            rowBorder.PreviewMouseLeftButtonDown += (_, __) => SelectRowEntry(entry, true);
+            rowBorder.GotKeyboardFocus += (_, __) => SelectRowEntry(entry, true);
+            rowBorder.MouseEnter += (_, __) =>
+            {
+                if (_selectedRow != entry)
+                    rowBorder.Background = HoverRowBgBrush;
+                PropertyHovered?.Invoke(!string.IsNullOrEmpty(entry.ParameterKey) ? entry.ParameterKey : entry.Label);
+            };
+            rowBorder.MouseLeave += (_, __) =>
+            {
+                if (_selectedRow != entry)
+                    rowBorder.Background = Brushes.Transparent;
+                PropertyHovered?.Invoke(null);
+            };
+
             return rowBorder;
+        }
+
+        public bool FocusField(string keyOrLabel)
+        {
+            var entry = FindRowEntry(keyOrLabel);
+            if (entry == null) return false;
+            if (entry.GroupExpander != null && !entry.GroupExpander.IsExpanded)
+                entry.GroupExpander.IsExpanded = true;
+            SelectRowEntry(entry, true);
+            entry.RowBorder.BringIntoView();
+            if (entry.Editor != null && entry.Editor.Focusable)
+                entry.Editor.Focus();
+            return true;
+        }
+
+        public void SetSelectedField(string keyOrLabel)
+        {
+            _selectedKeyOrLabel = keyOrLabel;
+            var entry = FindRowEntry(keyOrLabel);
+            ApplyRowSelectionVisual(entry);
+        }
+
+        private FieldRowEntry FindRowEntry(string keyOrLabel)
+        {
+            if (string.IsNullOrWhiteSpace(keyOrLabel)) return null;
+            string target = keyOrLabel.Trim();
+            for (int i = 0; i < _rowEntries.Count; i++)
+            {
+                var e = _rowEntries[i];
+                if (!string.IsNullOrEmpty(e.ParameterKey) && string.Equals(e.ParameterKey, target, StringComparison.OrdinalIgnoreCase))
+                    return e;
+            }
+            for (int i = 0; i < _rowEntries.Count; i++)
+            {
+                var e = _rowEntries[i];
+                if (string.Equals(e.Label, target, StringComparison.OrdinalIgnoreCase))
+                    return e;
+            }
+            return null;
+        }
+
+        private void SelectRowEntry(FieldRowEntry entry, bool raiseEvent)
+        {
+            if (entry == null) return;
+            _selectedKeyOrLabel = !string.IsNullOrEmpty(entry.ParameterKey) ? entry.ParameterKey : entry.Label;
+            ApplyRowSelectionVisual(entry);
+            if (raiseEvent && !_isBinding)
+            {
+                PropertySelected?.Invoke(_selectedKeyOrLabel);
+            }
+        }
+
+        private void ApplyRowSelectionVisual(FieldRowEntry entry)
+        {
+            if (_selectedRow != null && _selectedRow.RowBorder != null)
+            {
+                _selectedRow.RowBorder.Background = Brushes.Transparent;
+                _selectedRow.RowBorder.BorderBrush = Brushes.Transparent;
+            }
+            _selectedRow = entry;
+            if (_selectedRow != null && _selectedRow.RowBorder != null)
+            {
+                _selectedRow.RowBorder.Background = SelectedRowBgBrush;
+                _selectedRow.RowBorder.BorderBrush = AccentEdgeBrush;
+            }
         }
 
         private UIElement CreateEditorForField(StructureParameterModel.FieldSpec spec)

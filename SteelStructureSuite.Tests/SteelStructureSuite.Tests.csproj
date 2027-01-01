@@ -108,6 +108,7 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSemanticValidator.cs" Link="Linked\Dsl\DslSemanticValidator.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\IModelingIrOp.cs" Link="Linked\Dsl\IModelingIrOp.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\ModelingExecutionPlan.cs" Link="Linked\Dsl\ModelingExecutionPlan.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSchematicWireframe.cs" Link="Linked\Dsl\DslSchematicWireframe.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslIrCompiler.cs" Link="Linked\Dsl\DslIrCompiler.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDisplayText.cs" Link="Linked\Dsl\DslDisplayText.cs" />
