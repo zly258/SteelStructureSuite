@@ -28,6 +28,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyBoundingCalculator.cs" Link="Linked\AssemblyBoundingCalculator.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\GaDrawingModels.cs" Link="Linked\GaDrawingModels.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridParams.cs" Link="Linked\AxisGridParams.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridDetailPlan.cs" Link="Linked\AxisGridDetailPlan.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridLinkageModels.cs" Link="Linked\AxisGridLinkageModels.cs" />

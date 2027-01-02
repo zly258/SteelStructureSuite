@@ -908,10 +908,30 @@ namespace SteelStructureSuite.Services.Modeling
             try
             {
                 var serializer = new XmlSerializer(typeof(AxisGridParams));
+                AxisGridParams parsed;
                 using (var sr = new StringReader(payload))
                 {
-                    return serializer.Deserialize(sr) as AxisGridParams;
+                    parsed = serializer.Deserialize(sr) as AxisGridParams;
                 }
+                if (parsed == null) return null;
+
+                // XmlSerializer 反序列化时会将 XML 集合项追加到字段默认初始化列表中，
+                // 按原始 XML 节点显式替换 XSpacings/YSpacings/Levels/LevelLabels，避免轴距与标高被重复叠加。
+                var doc = new System.Xml.XmlDocument();
+                doc.LoadXml(payload);
+                System.Xml.XmlElement root = doc.DocumentElement;
+                if (root != null)
+                {
+                    if (TryReadXmlDoubleList(root, nameof(AxisGridParams.XSpacings), out List<double> xSpacings))
+                        parsed.XSpacings = xSpacings;
+                    if (TryReadXmlDoubleList(root, nameof(AxisGridParams.YSpacings), out List<double> ySpacings))
+                        parsed.YSpacings = ySpacings;
+                    if (TryReadXmlDoubleList(root, nameof(AxisGridParams.Levels), out List<double> levels))
+                        parsed.Levels = levels;
+                    if (TryReadXmlStringList(root, nameof(AxisGridParams.LevelLabels), out List<string> levelLabels))
+                        parsed.LevelLabels = levelLabels;
+                }
+                return parsed;
             }
             catch (Exception ex)
             {
@@ -919,6 +939,35 @@ namespace SteelStructureSuite.Services.Modeling
                 System.Diagnostics.Trace.TraceWarning($"[AxisGridStorage] Deserialize 失败: {ex.Message}");
                 return null;
             }
+        }
+
+        private static bool TryReadXmlDoubleList(System.Xml.XmlElement root, string nodeName, out List<double> values)
+        {
+            values = null;
+            System.Xml.XmlNode listNode = root.SelectSingleNode(nodeName);
+            if (listNode == null) return false;
+            values = new List<double>();
+            foreach (System.Xml.XmlNode child in listNode.ChildNodes)
+            {
+                if (child.NodeType != System.Xml.XmlNodeType.Element) continue;
+                if (double.TryParse(child.InnerText?.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+                    values.Add(v);
+            }
+            return true;
+        }
+
+        private static bool TryReadXmlStringList(System.Xml.XmlElement root, string nodeName, out List<string> values)
+        {
+            values = null;
+            System.Xml.XmlNode listNode = root.SelectSingleNode(nodeName);
+            if (listNode == null) return false;
+            values = new List<string>();
+            foreach (System.Xml.XmlNode child in listNode.ChildNodes)
+            {
+                if (child.NodeType != System.Xml.XmlNodeType.Element) continue;
+                values.Add(child.InnerText ?? string.Empty);
+            }
+            return true;
         }
     }
 }

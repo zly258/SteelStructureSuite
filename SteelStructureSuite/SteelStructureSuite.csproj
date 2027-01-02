@@ -61,6 +61,7 @@
     <Compile Include="Commands\GalleryCommands.cs" />
     <Compile Include="Commands\DslBatchTestCommands.cs" />
     <Compile Include="Commands\DslParametricAssemblyCommands.cs" />
+    <Compile Include="Commands\GeneralArrangementDrawingCommands.cs" />
 
     <!-- 3. Domain (枚举与领域数据模型) -->
     <Compile Include="Domain\Enums\SectionShapeType.cs" />
@@ -93,6 +94,7 @@
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
     <Compile Include="Domain\Models\StructureRecordItem.cs" />
     <Compile Include="Domain\Models\DrawingGenerationOptions.cs" />
+    <Compile Include="Domain\Models\GaDrawingModels.cs" />
     <Compile Include="Domain\Models\AxisGridParams.cs" />
     <Compile Include="Domain\Models\AxisGridDetailPlan.cs" />
     <Compile Include="Domain\Models\AxisGridLinkageModels.cs" />
@@ -202,6 +204,7 @@
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
     <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
     <Compile Include="Services\Drawing\AxisGridDetailService.cs" />
+    <Compile Include="Services\Drawing\GeneralArrangementDrawingService.cs" />
 
     <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
     <Compile Include="Domain\Dsl\DslDocument.cs" />
@@ -469,6 +472,14 @@
     </Page>
     <Compile Include="Views\BatchDrawingWindow.xaml.cs">
       <DependentUpon>BatchDrawingWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\GaDrawingWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\GaDrawingWindow.xaml.cs">
+      <DependentUpon>GaDrawingWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\TemplateManagerWindow.xaml">

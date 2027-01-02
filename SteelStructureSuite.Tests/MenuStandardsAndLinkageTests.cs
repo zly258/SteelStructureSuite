@@ -118,7 +118,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
             Assert.Equal(new[] { "SS_CALC_CENTER" }, drawingPanel.RibbonLargeCommands);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF", "SS_DSTV_EXPORT" }, drawingCommands);
+            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_GA_DRAW", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF", "SS_DSTV_EXPORT" }, drawingCommands);
 
             var calcGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_CALC");
             Assert.Equal("计算与复核", calcGroup.Title);

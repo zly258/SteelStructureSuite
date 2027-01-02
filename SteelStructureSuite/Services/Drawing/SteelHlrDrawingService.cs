@@ -4707,7 +4707,7 @@ namespace SteelStructureSuite.Services.Drawing
             tr.AddNewlyCreatedDBObject(txt, true);
         }
 
-        private static void AppendFittedSimSunText(
+        internal static void AppendFittedSimSunText(
             Transaction tr,
             BlockTableRecord ms,
             Point3d pos,
@@ -5856,7 +5856,7 @@ namespace SteelStructureSuite.Services.Drawing
             return cutLoops.Count + cutOpenSegments.Count;
         }
 
-        private static void ExtractSolidSectionLoops(
+        internal static void ExtractSolidSectionLoops(
             Solid3d solid,
             Plane cutPlane,
             Func<Point3d, Point2d> toCut2d,

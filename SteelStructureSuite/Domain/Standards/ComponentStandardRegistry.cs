@@ -840,7 +840,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CALC_CENTER" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG"
+                        "SS_DRAWING", "SS_GA_DRAW", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
@@ -875,6 +875,7 @@ namespace SteelStructureSuite.Domain.Standards
                             MaxRows = 3,
                             Items = new List<StandardCatalogEntry>
                             {
+                                RequireCmd("SS_GA_DRAW"),
                                 RequireCmd("SS_BATCHDRAW"),
                                 RequireCmd("SS_SECTION_DRAW"),
                                 RequireCmd("SS_DWGMERGE"),
@@ -2540,6 +2541,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50105-2010", "第4~5章 / GB/T 50001-2017",
                     "点选单个构件或组合体自动消隐投影并生成带尺寸标注与零件表的 A1~A4 施工详图。",
                     false, true, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_GA_DRAW", "总图出图", "算量出图报告", "出图与统计", "SS_GA_DRAW", "drawing",
+                    "GB/T 50105-2010", "第3~5章 / GB/T 50001-2017 总图与平立剖",
+                    "自动扫描全模型三维实体并联动结构轴网，一键生成总平面布置图、按标高楼层平面图、四向立面图、指定轴号剖面图、轴网标注与图纸目录。",
+                    false, false, null, null, "GB/T 50001-2017"),
 
                 Entry("CMD_BATCHDRAW", "批量出图", "算量出图报告", "出图与统计", "SS_BATCHDRAW", "drawing",
                     "GB/T 50105-2010", "第4~5章 / 相同构件归并",

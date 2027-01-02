@@ -1,0 +1,154 @@
+<Window x:Class="SteelStructureSuite.Views.GaDrawingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
+        Title="全模型总图出图（平面布置 / 立面 / 剖面）"
+        Width="560"
+        MinWidth="520"
+        SizeToContent="Height"
+        MaxHeight="740"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Background="{StaticResource Brush.SurfaceSubtle}" BorderBrush="{StaticResource Brush.BorderLight}" BorderThickness="1" Padding="10,7" Margin="0,0,0,8">
+                    <TextBlock x:Name="TxtModelSummary" Text="正在读取模型信息..." TextWrapping="Wrap" />
+                </Border>
+
+                <GroupBox Header="图纸内容" Margin="0,0,0,8">
+                    <StackPanel>
+                        <WrapPanel>
+                            <CheckBox x:Name="ChkOverallPlan" Content="总平面布置图" IsChecked="True" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkLevelPlans" Content="按标高平面布置图（三维轴网）" IsChecked="True" Margin="0,2,0,2" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,3,0,0">
+                            <CheckBox x:Name="ChkFront" Content="正立面图" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkBack" Content="背立面图" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkLeft" Content="左立面图" IsChecked="True" Margin="0,2,12,2" />
+                            <CheckBox x:Name="ChkRight" Content="右立面图" IsChecked="True" Margin="0,2,0,2" />
+                        </WrapPanel>
+                        <CheckBox x:Name="ChkDefaultMidSections" Content="未指定轴号时自动输出横向/纵向中剖面（1-1、A-A）" IsChecked="True" Margin="0,4,0,2" />
+
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="X 轴剖面轴号" VerticalAlignment="Center" />
+                            <TextBox x:Name="TxtSectionXAxes" Grid.Row="0" Grid.Column="2" ToolTip="逗号或空格分隔，例如：1, 3；留空不额外生成" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Y 轴剖面轴号" VerticalAlignment="Center" Margin="0,4,0,0" />
+                            <TextBox x:Name="TxtSectionYAxes" Grid.Row="1" Grid.Column="2" Margin="0,4,0,0" ToolTip="逗号或空格分隔，例如：A, B；留空不额外生成" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="自定义水平剖切(mm)" VerticalAlignment="Center" Margin="0,4,0,0" />
+                            <TextBox x:Name="TxtCustomLevels" Grid.Row="2" Grid.Column="2" Margin="0,4,0,0" ToolTip="绝对标高，逗号分隔，例如：3500, 7200" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="平面剖切高度偏移(mm)" VerticalAlignment="Center" Margin="0,4,0,0" />
+                            <TextBox x:Name="TxtPlanCutOffset" Grid.Row="3" Grid.Column="2" Text="1200" Margin="0,4,0,0" ToolTip="相对各层楼面标高向上的水平剖切高度，国标常用 1200 mm" />
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="标注与图面" Margin="0,0,0,8">
+                    <StackPanel>
+                        <WrapPanel>
+                            <CheckBox x:Name="ChkDims" Content="轴距与总尺寸标注" IsChecked="True" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkLevelMarks" Content="标高符号" IsChecked="True" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkTags" Content="构件位号标注" IsChecked="True" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkSectionMarks" Content="平面剖切索引" IsChecked="True" Margin="0,2,0,2" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,3,0,0">
+                            <CheckBox x:Name="ChkCutHatch" Content="剖切截面填充" IsChecked="True" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkHidden" Content="显示隐藏虚线" IsChecked="False" Margin="0,2,14,2" />
+                            <CheckBox x:Name="ChkIndexBom" Content="附带图纸目录与汇总表" IsChecked="True" Margin="0,2,0,2" />
+                        </WrapPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="图幅、比例与标题栏" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="标准图幅" />
+                        <controls:SearchableComboBox x:Name="CmbSheetSize" Grid.Row="0" Grid.Column="2" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="绘图比例" />
+                        <controls:SearchableComboBox x:Name="CmbScale" Grid.Row="0" Grid.Column="6" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="工程名称" Margin="0,5,0,0" />
+                        <TextBox x:Name="TxtProject" Grid.Row="1" Grid.Column="2" Margin="0,5,0,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="图号前缀" Margin="0,5,0,0" />
+                        <TextBox x:Name="TxtPrefix" Grid.Row="1" Grid.Column="6" Text="GA-" Margin="0,5,0,0" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="设计" Margin="0,5,0,0" />
+                        <TextBox x:Name="TxtDesigner" Grid.Row="2" Grid.Column="2" Margin="0,5,0,0" />
+                        <TextBlock Grid.Row="2" Grid.Column="4" Text="校对" Margin="0,5,0,0" />
+                        <TextBox x:Name="TxtReviewer" Grid.Row="2" Grid.Column="6" Margin="0,5,0,0" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="审核" Margin="0,5,0,0" />
+                        <TextBox x:Name="TxtApprover" Grid.Row="3" Grid.Column="2" Margin="0,5,0,0" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="输出方式">
+                    <StackPanel>
+                        <RadioButton x:Name="RbCurrentDwg" Content="在当前图纸空白区域横向排布全部图框" GroupName="GaOutput" IsChecked="True" Checked="OnOutputModeChanged" />
+                        <RadioButton x:Name="RbNewDwg" Content="另存为独立 DWG 文件" GroupName="GaOutput" Margin="0,4,0,0" Checked="OnOutputModeChanged" />
+                        <Grid x:Name="PanelNewDwg" Margin="18,4,0,0" IsEnabled="False">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtNewDwgPath" Grid.Column="0" />
+                            <Button Grid.Column="2" Content="浏览" Click="OnBrowseClick" MinWidth="64" />
+                        </Grid>
+                        <CheckBox x:Name="ChkOpenAfterSave" Content="保存后自动打开新 DWG" IsChecked="True" Margin="18,4,0,0" IsEnabled="False" />
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="生成总图" Style="{StaticResource Button.Primary}" MinWidth="96" IsDefault="True" Click="OnOkClick" />
+            <Button Content="取消" MinWidth="76" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>
