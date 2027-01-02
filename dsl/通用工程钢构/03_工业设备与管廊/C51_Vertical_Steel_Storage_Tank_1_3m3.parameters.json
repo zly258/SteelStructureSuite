@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "5f917e0241a35e6d2f2822a42c78561da87d10de378211b0dc5e99e5abc99630",
+  "sourceSha256": "82233a9664ee02e424a45f326fab742b9c9392b031106be0bb0ba929289a4c77",
   "parameters": [
     {
       "name": "InnerDiameterMm",
@@ -695,7 +695,7 @@
     {
       "nodeId": "EAVE_RAIL_TOP",
       "target": "originZ",
-      "constant": 0.32,
+      "constant": 0.04,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -965,7 +965,7 @@
     {
       "nodeId": "EAVE_BRK_2",
       "target": "originY",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -995,7 +995,7 @@
     {
       "nodeId": "EAVE_KNEE_2",
       "target": "originY",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1358,7 +1358,7 @@
     {
       "nodeId": "EAVE_BRK_5",
       "target": "originY",
-      "constant": -0.3,
+      "constant": -0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1388,7 +1388,7 @@
     {
       "nodeId": "EAVE_KNEE_5",
       "target": "originY",
-      "constant": -0.3,
+      "constant": -0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1564,7 +1564,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1605,7 +1605,7 @@
     {
       "nodeId": "PLAT_BRK_L",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1646,7 +1646,7 @@
     {
       "nodeId": "PLAT_KNEE_L",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1676,7 +1676,7 @@
     {
       "nodeId": "PLAT_BRK_R",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1717,7 +1717,7 @@
     {
       "nodeId": "PLAT_KNEE_R",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1785,7 +1785,7 @@
     {
       "nodeId": "LAD_TIE_L",
       "target": "originX",
-      "constant": 0.6,
+      "constant": 0.88,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1872,7 +1872,7 @@
     {
       "nodeId": "LAD_TIE_R",
       "target": "originX",
-      "constant": 0.6,
+      "constant": 0.88,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1921,7 +1921,7 @@
     {
       "nodeId": "LAD_BRK_L_1",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1962,7 +1962,7 @@
     {
       "nodeId": "LAD_BRK_R_1",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -2003,7 +2003,7 @@
     {
       "nodeId": "LAD_BRK_L_2",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -2044,7 +2044,7 @@
     {
       "nodeId": "LAD_BRK_R_2",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -2743,7 +2743,7 @@
     {
       "nodeId": "CAGE_BAR_3",
       "target": "originX",
-      "constant": 380.3,
+      "constant": 380.018003,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -2909,7 +2909,7 @@
     {
       "nodeId": "PLAT_POST_L",
       "target": "originZ",
-      "constant": 0.32,
+      "constant": 0.04,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -2935,7 +2935,7 @@
     {
       "nodeId": "PLAT_RAIL_L_TOP",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.58,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -2980,7 +2980,7 @@
     {
       "nodeId": "PLAT_RAIL_L_MID",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.58,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -3025,7 +3025,7 @@
     {
       "nodeId": "PLAT_KICK_L",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -3085,7 +3085,7 @@
     {
       "nodeId": "PLAT_POST_R",
       "target": "originZ",
-      "constant": 0.32,
+      "constant": 0.04,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -3111,7 +3111,7 @@
     {
       "nodeId": "PLAT_RAIL_R_TOP",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.58,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -3156,7 +3156,7 @@
     {
       "nodeId": "PLAT_RAIL_R_MID",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.58,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -3201,7 +3201,7 @@
     {
       "nodeId": "PLAT_KICK_R",
       "target": "originX",
-      "constant": 0.3,
+      "constant": 0.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",

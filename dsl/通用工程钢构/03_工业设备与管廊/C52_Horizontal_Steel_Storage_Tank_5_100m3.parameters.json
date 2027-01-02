@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "d106f85da190f03c69469463a401e5d81d0ddde7dd580c2b59273b3853850fa9",
+  "sourceSha256": "c18a73f7e20d529fd8c0442e591543fb8905b2cda02f0a937c3b53801c3eed67",
   "parameters": [
     {
       "name": "InnerDiameterMm",
@@ -641,7 +641,7 @@
     {
       "nodeId": "COVER_PLATE",
       "target": "originZ",
-      "constant": 0.5,
+      "constant": 0.47,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -975,7 +975,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "originZ",
-      "constant": 0.2,
+      "constant": 0.12,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -1188,7 +1188,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_L",
       "target": "originY",
-      "constant": 145.1,
+      "constant": 145.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1233,7 +1233,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_R",
       "target": "originY",
-      "constant": 145.1,
+      "constant": 145.02,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1278,7 +1278,7 @@
     {
       "nodeId": "PLAT_POST_1",
       "target": "originX",
-      "constant": 920.0,
+      "constant": 920.08,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -1319,7 +1319,7 @@
     {
       "nodeId": "PLAT_POST_2",
       "target": "originX",
-      "constant": 1032.0,
+      "constant": 1031.92,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -1457,7 +1457,7 @@
     {
       "nodeId": "PLAT_POST_4",
       "target": "originY",
-      "constant": 117.0,
+      "constant": 116.92,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -1724,7 +1724,7 @@
     {
       "nodeId": "PLAT_KICK_R",
       "target": "originZ",
-      "constant": 16.3,
+      "constant": 16.14,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
