@@ -217,8 +217,16 @@ def scan_file(path: Path, gap_threshold: float = 1.0, max_report_pairs: int = 20
     return rec
 
 
-def _collect_targets(paths, files_arg, root_arg) -> list[Path]:
+def _collect_targets(paths, files_arg, root_arg, files_from="") -> list[Path]:
     raw_items = list(paths or []) + list(files_arg or [])
+    if files_from:
+        list_path = Path(str(files_from).strip())
+        if not list_path.is_file():
+            raise FileNotFoundError(f"files-from 清单不存在: {list_path}")
+        for line in list_path.read_text(encoding="utf-8-sig").splitlines():
+            item = line.strip()
+            if item:
+                raw_items.append(item)
     if not raw_items:
         root = Path(root_arg)
         if root.is_file():
@@ -246,10 +254,15 @@ def main(argv=None) -> int:
     ap.add_argument("--md", default="", help="输出 Markdown 摘要路径")
     ap.add_argument("--max-pairs", type=int, default=20)
     ap.add_argument("--files", nargs="*", default=[], help="显式指定 DSL 文件列表")
+    ap.add_argument("--files-from", default="", help="从 UTF-8 文本文件逐行读取 DSL 文件路径（避免 Windows 命令行过长）")
     ap.add_argument("--strict-unsupported", action="store_true", help="将不支持离线重建的 DSL 也视为失败")
     args = ap.parse_args(argv)
 
-    files = _collect_targets(args.paths, args.files, args.root)
+    try:
+        files = _collect_targets(args.paths, args.files, args.root, args.files_from)
+    except Exception as ex:
+        print(f"ERROR: {ex}", file=sys.stderr)
+        return 2
     if not files:
         empty_summary = {
             "total": 0,

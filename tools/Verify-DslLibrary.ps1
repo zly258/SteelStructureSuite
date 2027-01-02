@@ -661,8 +661,9 @@ if (-not $SkipConnectivityGate) {
     if (Test-Path -LiteralPath $connScript) {
         Write-Host '[5/5] 执行真实表面连通性硬门禁 (Manifold solid.min_gap)...' -ForegroundColor Cyan
         $connJson = Join-Path $OutputDir 'connectivity.json'
-        $dslFileArgs = @($items | ForEach-Object { $_.FilePath })
-        & python $connScript --threshold $ConnectivityThresholdMm --json $connJson --files @dslFileArgs
+        $connList = Join-Path $OutputDir 'connectivity_files.txt'
+        [System.IO.File]::WriteAllLines($connList, [string[]]@($items | ForEach-Object { $_.FilePath }), [System.Text.UTF8Encoding]::new($false))
+        & python $connScript --threshold $ConnectivityThresholdMm --json $connJson --files-from $connList
         if ($LASTEXITCODE -ne 0) {
             throw "真实表面连通性门禁未通过（exit=$LASTEXITCODE），详见：$connJson"
         }
