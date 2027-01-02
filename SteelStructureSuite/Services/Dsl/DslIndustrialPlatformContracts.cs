@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#if NET8_0_OR_GREATER
 using System.Text.Json.Serialization;
+#endif
 
 namespace SteelStructureSuite.Services.Dsl;
 
@@ -9,24 +11,84 @@ namespace SteelStructureSuite.Services.Dsl;
 /// </summary>
 public sealed record DslIndustrialPlatformLadderSpec
 {
-    [JsonPropertyName("deckWidthMm")] public double DeckWidthMm { get; init; } = 1200.0;
-    [JsonPropertyName("deckDepthMm")] public double DeckDepthMm { get; init; } = 850.0;
-    [JsonPropertyName("deckElevationMm")] public double DeckElevationMm { get; init; } = 3000.0;
-    [JsonPropertyName("deckThicknessMm")] public double DeckThicknessMm { get; init; } = 12.0;
-    [JsonPropertyName("handrailHeightMm")] public double HandrailHeightMm { get; init; } = 1050.0;
-    [JsonPropertyName("railDiameterMm")] public double RailDiameterMm { get; init; } = 38.0;
-    [JsonPropertyName("kickHeightMm")] public double KickHeightMm { get; init; } = 100.0;
-    [JsonPropertyName("kickThicknessMm")] public double KickThicknessMm { get; init; } = 6.0;
-    [JsonPropertyName("ladderWidthMm")] public double LadderWidthMm { get; init; } = 400.0;
-    [JsonPropertyName("ladderOffsetXmm")] public double LadderOffsetXmm { get; init; } = 0.0;
-    [JsonPropertyName("ladderRunoutYmm")] public double LadderRunoutYmm { get; init; } = 45.0;
-    [JsonPropertyName("rungSpacingMm")] public double RungSpacingMm { get; init; } = 290.0;
-    [JsonPropertyName("rungDiameterMm")] public double RungDiameterMm { get; init; } = 20.0;
-    [JsonPropertyName("includeCage")] public bool IncludeCage { get; init; } = false;
-    [JsonPropertyName("cageStartHeightMm")] public double CageStartHeightMm { get; init; } = 2200.0;
-    [JsonPropertyName("cageRadiusMm")] public double CageRadiusMm { get; init; } = 380.0;
-    [JsonPropertyName("kneeCount")] public int KneeCount { get; init; } = 2;
-    [JsonPropertyName("kneeDepthMm")] public double KneeDepthMm { get; init; } = 320.0;
-    [JsonPropertyName("role")] public string Role { get; init; } = "platform";
-    [JsonPropertyName("sourceId")] public string? SourceId { get; init; }
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("deckWidthMm")]
+#endif
+    public double DeckWidthMm { get; init; } = 1200.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("deckDepthMm")]
+#endif
+    public double DeckDepthMm { get; init; } = 850.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("deckElevationMm")]
+#endif
+    public double DeckElevationMm { get; init; } = 3000.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("deckThicknessMm")]
+#endif
+    public double DeckThicknessMm { get; init; } = 12.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("handrailHeightMm")]
+#endif
+    public double HandrailHeightMm { get; init; } = 1050.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("railDiameterMm")]
+#endif
+    public double RailDiameterMm { get; init; } = 38.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("kickHeightMm")]
+#endif
+    public double KickHeightMm { get; init; } = 100.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("kickThicknessMm")]
+#endif
+    public double KickThicknessMm { get; init; } = 6.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("ladderWidthMm")]
+#endif
+    public double LadderWidthMm { get; init; } = 400.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("ladderOffsetXmm")]
+#endif
+    public double LadderOffsetXmm { get; init; } = 0.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("ladderRunoutYmm")]
+#endif
+    public double LadderRunoutYmm { get; init; } = 45.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("rungSpacingMm")]
+#endif
+    public double RungSpacingMm { get; init; } = 290.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("rungDiameterMm")]
+#endif
+    public double RungDiameterMm { get; init; } = 20.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("includeCage")]
+#endif
+    public bool IncludeCage { get; init; } = false;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("cageStartHeightMm")]
+#endif
+    public double CageStartHeightMm { get; init; } = 2200.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("cageRadiusMm")]
+#endif
+    public double CageRadiusMm { get; init; } = 380.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("kneeCount")]
+#endif
+    public int KneeCount { get; init; } = 2;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("kneeDepthMm")]
+#endif
+    public double KneeDepthMm { get; init; } = 320.0;
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("role")]
+#endif
+    public string Role { get; init; } = "platform";
+#if NET8_0_OR_GREATER
+    [JsonPropertyName("sourceId")]
+#endif
+    public string? SourceId { get; init; }
 }

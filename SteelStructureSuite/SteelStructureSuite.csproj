@@ -46,6 +46,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 0. 框架兼容垫片（net48 下 record / init 所需） -->
+    <Compile Include="Compatibility\IsExternalInit.cs" />
+
     <!-- 1. Core (插件入口与全局管理) -->
     <Compile Include="Core\PluginApplication.cs" />
 
