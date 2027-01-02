@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Services.Settings;
 
@@ -23,7 +24,8 @@ namespace SteelStructureSuite.Services.Drawing
             IReadOnlyList<PdfSheetFrame> frames,
             string pdfPath,
             bool splitPerSheet = false,
-            double marginMm = 4.0)
+            double marginMm = 4.0,
+            bool monochrome = false)
         {
             var outputs = new List<string>();
             if (db == null || frames == null || frames.Count == 0)
@@ -38,6 +40,7 @@ namespace SteelStructureSuite.Services.Drawing
             var cadCfg = UserSettings.GetCadDisplaySettings();
             string hiddenLayer = cadCfg?.LayerHidden ?? "SS_HIDDEN";
             string axisLayer = cadCfg?.LayerAxis ?? "SS_AXIS";
+            Dictionary<string, LayerPdfStyle> layerStyles = BuildLayerStyleMap(db);
 
             if (!splitPerSheet || frames.Count == 1)
             {
@@ -49,7 +52,7 @@ namespace SteelStructureSuite.Services.Drawing
                     var cachedEntities = CollectModelEntities(tr, ms);
                     for (int i = 0; i < frames.Count; i++)
                     {
-                        RenderFrameToPage(doc, cachedEntities, frames[i], hiddenLayer, axisLayer, marginMm);
+                        RenderFrameToPage(doc, cachedEntities, frames[i], hiddenLayer, axisLayer, marginMm, layerStyles, monochrome);
                     }
                     tr.Commit();
                 }
@@ -68,7 +71,7 @@ namespace SteelStructureSuite.Services.Drawing
                 for (int i = 0; i < frames.Count; i++)
                 {
                     var single = new VectorPdfDocument();
-                    RenderFrameToPage(single, cachedEntities, frames[i], hiddenLayer, axisLayer, marginMm);
+                    RenderFrameToPage(single, cachedEntities, frames[i], hiddenLayer, axisLayer, marginMm, layerStyles, monochrome);
                     string sheetFile = Path.Combine(dir, $"{baseName}_{i + 1:D2}.pdf");
                     single.SaveToFile(sheetFile);
                     outputs.Add(sheetFile);
@@ -182,7 +185,9 @@ namespace SteelStructureSuite.Services.Drawing
             PdfSheetFrame frame,
             string hiddenLayer,
             string axisLayer,
-            double marginMm)
+            double marginMm,
+            Dictionary<string, LayerPdfStyle> layerStyles,
+            bool monochrome)
         {
             doc.AddPage(frame.PaperWidthMm, frame.PaperHeightMm);
             VectorPdfDocument.ComputeFrameTransform(frame, marginMm, out double scale, out double offX, out double offY);
@@ -202,7 +207,7 @@ namespace SteelStructureSuite.Services.Drawing
                     ext.MaxPoint.Y < minY - tol || ext.MinPoint.Y > maxY + tol)
                     continue;
 
-                EmitEntity(doc, entities[i].Entity, scale, Map, hiddenLayer, axisLayer, 0);
+                EmitEntity(doc, entities[i].Entity, scale, Map, hiddenLayer, axisLayer, 0, layerStyles, monochrome);
             }
         }
 
@@ -213,11 +218,13 @@ namespace SteelStructureSuite.Services.Drawing
             Func<double, double, Tuple<double, double>> map,
             string hiddenLayer,
             string axisLayer,
-            int depth)
+            int depth,
+            Dictionary<string, LayerPdfStyle> layerStyles,
+            bool monochrome)
         {
             if (ent == null || depth > 2) return;
 
-            ResolveStyle(ent, hiddenLayer, axisLayer, out byte r, out byte g, out byte b, out PdfLineStyle style, out double lwPt);
+            ResolveStyle(ent, hiddenLayer, axisLayer, layerStyles, monochrome, out byte r, out byte g, out byte b, out PdfLineStyle style, out double lwPt);
 
             if (ent is Line line)
             {
@@ -297,7 +304,7 @@ namespace SteelStructureSuite.Services.Drawing
                     {
                         if (obj is Entity subEnt)
                         {
-                            EmitEntity(doc, subEnt, scale, map, hiddenLayer, axisLayer, depth + 1);
+                            EmitEntity(doc, subEnt, scale, map, hiddenLayer, axisLayer, depth + 1, layerStyles, monochrome);
                         }
                         obj.Dispose();
                     }
@@ -344,10 +351,73 @@ namespace SteelStructureSuite.Services.Drawing
             }
         }
 
+        private sealed class LayerPdfStyle
+        {
+            public byte R;
+            public byte G;
+            public byte B;
+            public double LineWeightPt;
+            public string Linetype = string.Empty;
+        }
+
+        private static Dictionary<string, LayerPdfStyle> BuildLayerStyleMap(Database db)
+        {
+            var map = new Dictionary<string, LayerPdfStyle>(StringComparer.OrdinalIgnoreCase);
+            if (db == null) return map;
+            try
+            {
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
+                    foreach (ObjectId id in lt)
+                    {
+                        LayerTableRecord rec = tr.GetObject(id, OpenMode.ForRead, false) as LayerTableRecord;
+                        if (rec == null || rec.IsErased) continue;
+                        byte r = 0, g = 0, b = 0;
+                        try
+                        {
+                            Color c = rec.Color;
+                            if (c.IsByAci && c.ColorIndex == 7) { r = 0; g = 0; b = 0; }
+                            else
+                            {
+                                var dc = c.ColorValue;
+                                r = dc.R; g = dc.G; b = dc.B;
+                            }
+                        }
+                        catch { }
+                        double lw = 0.55;
+                        try
+                        {
+                            int lwi = (int)rec.LineWeight;
+                            if (lwi > 0) lw = Math.Max(0.18, Math.Min(1.6, lwi / 100.0 * 72.0 / 25.4));
+                        }
+                        catch { }
+                        string ltName = string.Empty;
+                        try
+                        {
+                            LinetypeTable ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
+                            if (!rec.LinetypeObjectId.IsNull)
+                            {
+                                LinetypeTableRecord ltr = tr.GetObject(rec.LinetypeObjectId, OpenMode.ForRead, false) as LinetypeTableRecord;
+                                if (ltr != null) ltName = ltr.Name ?? string.Empty;
+                            }
+                        }
+                        catch { }
+                        map[rec.Name] = new LayerPdfStyle { R = r, G = g, B = b, LineWeightPt = lw, Linetype = ltName };
+                    }
+                    tr.Commit();
+                }
+            }
+            catch { }
+            return map;
+        }
+
         private static void ResolveStyle(
             Entity ent,
             string hiddenLayer,
             string axisLayer,
+            Dictionary<string, LayerPdfStyle> layerStyles,
+            bool monochrome,
             out byte r,
             out byte g,
             out byte b,
@@ -356,29 +426,57 @@ namespace SteelStructureSuite.Services.Drawing
         {
             string layer = ent.Layer ?? string.Empty;
             string lt = ent.Linetype ?? string.Empty;
+            LayerPdfStyle layerStyle = null;
+            if (layerStyles != null) layerStyles.TryGetValue(layer, out layerStyle);
+            if (string.IsNullOrEmpty(lt) && layerStyle != null) lt = layerStyle.Linetype ?? string.Empty;
+
             if (string.Equals(layer, hiddenLayer, StringComparison.OrdinalIgnoreCase) ||
                 lt.IndexOf("HID", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 lt.IndexOf("DASH", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 style = PdfLineStyle.Dashed;
-                lwPt = 0.35;
+                lwPt = 0.30;
             }
             else if (string.Equals(layer, axisLayer, StringComparison.OrdinalIgnoreCase) ||
+                     layer.IndexOf("AXIS", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     layer.IndexOf("轴", StringComparison.OrdinalIgnoreCase) >= 0 ||
                      lt.IndexOf("CENTER", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 style = PdfLineStyle.Center;
-                lwPt = 0.3;
+                lwPt = 0.25;
             }
             else
             {
                 style = PdfLineStyle.Solid;
-                lwPt = 0.55;
+                lwPt = 0.50;
+            }
+
+            // 线宽：优先实体自身显式线宽（1/100 mm），否则使用图层线宽
+            try
+            {
+                int entLw = (int)ent.LineWeight;
+                if (entLw > 0)
+                    lwPt = Math.Max(0.18, Math.Min(1.6, entLw / 100.0 * 72.0 / 25.4));
+                else if (layerStyle != null && layerStyle.LineWeightPt > 0.1)
+                    lwPt = layerStyle.LineWeightPt;
+            }
+            catch { }
+
+            if (monochrome)
+            {
+                r = 0; g = 0; b = 0;
+                return;
             }
 
             try
             {
                 var c = ent.Color;
-                if (c.IsByAci && c.ColorIndex == 7)
+                if (c.IsByLayer)
+                {
+                    if (layerStyle != null) { r = layerStyle.R; g = layerStyle.G; b = layerStyle.B; }
+                    else { r = 0; g = 0; b = 0; }
+                }
+                else if (c.IsByAci && c.ColorIndex == 7)
                 {
                     r = 0; g = 0; b = 0;
                 }
@@ -390,7 +488,8 @@ namespace SteelStructureSuite.Services.Drawing
             }
             catch
             {
-                r = 0; g = 0; b = 0;
+                if (layerStyle != null) { r = layerStyle.R; g = layerStyle.G; b = layerStyle.B; }
+                else { r = 0; g = 0; b = 0; }
             }
         }
 

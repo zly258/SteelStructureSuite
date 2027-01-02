@@ -38,6 +38,7 @@ namespace SteelStructureSuite.Services.Drawing
         public int StructureCount { get; set; }
         public int ReusedCount { get; set; }
         public string OutputPath { get; set; }
+        public List<string> OutputPaths { get; } = new List<string>();
         public List<PdfSheetFrame> SheetFrames { get; } = new List<PdfSheetFrame>();
         public List<string> PdfOutputPaths { get; } = new List<string>();
         public List<string> Warnings { get; } = new List<string>();
@@ -255,6 +256,7 @@ namespace SteelStructureSuite.Services.Drawing
             using (Database newDb = new Database(true, true))
             using (WorkingDatabaseScope.Use(newDb))
             {
+                SteelHlrDrawingService.EnsureMetricDatabase(newDb);
                 result = GenerateBatch(newDb, plan, Point3d.Origin, options, progress, shouldCancel);
 
                 // 即使中途取消，也把已生成的部分保存下来
@@ -263,6 +265,147 @@ namespace SteelStructureSuite.Services.Drawing
             }
 
             result.OutputPath = path;
+            result.OutputPaths.Add(path);
+            return result;
+        }
+
+        /// <summary>
+        /// 批量出图：每张详图拆分为独立 DWG 文件，输出到指定目录；可选额外输出图纸目录/汇总材料表 DWG。
+        /// </summary>
+        public static BatchDrawingResult GenerateBatchToSeparateDwgFiles(
+            BatchDrawingPlan plan,
+            string outputDirectory,
+            DrawingGenerationOptions options,
+            Action<BatchDrawingProgress> progress = null,
+            Func<bool> shouldCancel = null)
+        {
+            var result = new BatchDrawingResult();
+            if (plan == null || plan.Groups.Count == 0) return result;
+            if (options == null) options = new DrawingGenerationOptions();
+            string dir = string.IsNullOrWhiteSpace(outputDirectory)
+                ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+                : outputDirectory.Trim();
+            Directory.CreateDirectory(dir);
+
+            result.StructureCount = plan.TotalStructureCount;
+            result.ReusedCount = plan.SavedSheetCount;
+            var state = new BatchDrawingProgress { Total = plan.Groups.Count };
+            progress?.Invoke(state);
+            GetSheetSizeMm(options.SheetSizeName, out double paperW, out double paperH);
+
+            var placed = new List<string>();
+            var placedGroups = new List<BatchDrawingPlan.SheetGroup>();
+            var placedScales = new List<double>();
+            double maxScale = options.AutoScale ? 20.0 : Math.Max(1.0, options.DrawingScale);
+
+            for (int i = 0; i < plan.Groups.Count; i++)
+            {
+                if (shouldCancel != null && shouldCancel())
+                {
+                    result.Cancelled = true;
+                    break;
+                }
+                BatchDrawingPlan.SheetGroup group = plan.Groups[i];
+                string caption = group.IsAssemblyGroup
+                    ? $"图名: {group.GroupName} 组合详图 ({group.Count}件)"
+                    : (group.Count > 1
+                        ? $"图名: {group.Representative.StructureTypeDisplayName} 详图（{group.TagSummary}，共 {group.Count} 件）"
+                        : null);
+                state.Message = $"正在生成 {i + 1}/{plan.Groups.Count}：{group.TagSummary}";
+                progress?.Invoke(state);
+
+                var opts = options.Clone();
+                string fileBase = string.Format(CultureInfo.InvariantCulture, "详-{0:00}_{1}", i + 1,
+                    SteelHlrDrawingService.SanitizeFileName(group.IsAssemblyGroup ? group.GroupName : group.TagSummary, "详图"));
+                string sheetPath = Path.Combine(dir, fileBase + ".dwg");
+                SteelHlrDrawingService.SheetLayoutResult layout = null;
+                try
+                {
+                    using (Database newDb = new Database(true, true))
+                    using (WorkingDatabaseScope.Use(newDb))
+                    {
+                        SteelHlrDrawingService.EnsureMetricDatabase(newDb);
+                        IList<SteelStructureParams> sheetTargets = group.IsAssemblyGroup
+                            ? (IList<SteelStructureParams>)group.Members
+                            : new[] { group.Representative };
+                        layout = SteelHlrDrawingService.GenerateDetailDrawingSheetWithBounds(
+                            newDb, sheetTargets, Point3d.Origin, opts, caption);
+                        if (layout != null)
+                        {
+                            SteelHlrDrawingService.SaveDatabaseToDwg(newDb, sheetPath);
+                            result.OutputPaths.Add(sheetPath);
+                            if (options.ExportPdf)
+                            {
+                                var frame = new PdfSheetFrame
+                                {
+                                    Title = caption ?? group.TagSummary,
+                                    OriginX = 0, OriginY = 0,
+                                    FrameWidth = layout.FrameWidth,
+                                    FrameHeight = layout.FrameHeight,
+                                    PaperWidthMm = paperW,
+                                    PaperHeightMm = paperH
+                                };
+                                result.PdfOutputPaths.AddRange(ModelSpacePdfExporter.ExportFramesToPdf(
+                                    newDb, new List<PdfSheetFrame> { frame },
+                                    Path.ChangeExtension(sheetPath, ".pdf"), false));
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.Warnings.Add($"第 {i + 1} 张图（{group.TagSummary}）生成失败：{ex.Message}");
+                    state.Completed = i + 1;
+                    progress?.Invoke(state);
+                    continue;
+                }
+
+                if (layout == null) { state.Completed = i + 1; progress?.Invoke(state); continue; }
+                double usedScale = layout.UsedScale > 0.1 ? layout.UsedScale : maxScale;
+                maxScale = Math.Max(maxScale, usedScale);
+                placed.Add(caption ?? $"图名: {group.Representative.StructureTypeDisplayName} 详图（{group.TagSummary}）");
+                placedGroups.Add(group);
+                placedScales.Add(usedScale);
+                state.GeneratedSheets.Add(placed[placed.Count - 1]);
+                state.Completed = i + 1;
+                progress?.Invoke(state);
+            }
+
+            if (placed.Count > 0 && (options.IncludeDrawingIndex || options.IncludeSummaryBom))
+            {
+                try
+                {
+                    string infoPath = Path.Combine(dir, "图纸目录与汇总材料表.dwg");
+                    using (Database infoDb = new Database(true, true))
+                    using (WorkingDatabaseScope.Use(infoDb))
+                    {
+                        SteelHlrDrawingService.EnsureMetricDatabase(infoDb);
+                        var frames = new List<PdfSheetFrame>();
+                        AppendDrawingIndexAndSummary(
+                            infoDb, placedGroups, placed, placedScales, Point3d.Origin,
+                            options, maxScale, options.IncludeDrawingIndex, options.IncludeSummaryBom,
+                            frames, paperW, paperH);
+                        SteelHlrDrawingService.SaveDatabaseToDwg(infoDb, infoPath);
+                        result.OutputPaths.Add(infoPath);
+                        if (options.ExportPdf && frames.Count > 0)
+                        {
+                            result.PdfOutputPaths.AddRange(ModelSpacePdfExporter.ExportFramesToPdf(
+                                infoDb, frames, Path.ChangeExtension(infoPath, ".pdf"), false));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.Warnings.Add("图纸目录/汇总材料表生成失败：" + ex.Message);
+                }
+            }
+
+            result.SheetCount = placed.Count;
+            result.OutputPath = dir;
+            state.Message = result.Cancelled
+                ? $"已取消，已生成 {placed.Count} 张图。"
+                : $"完成，共 {placed.Count} 张图（每张图独立 DWG）。";
+            progress?.Invoke(state);
             return result;
         }
 
@@ -292,6 +435,8 @@ namespace SteelStructureSuite.Services.Drawing
 
             SteelHlrDrawingService.EnsureDrawingLayers(db);
             ObjectId textStyleId = SteelHlrDrawingService.EnsureSimSunTextStyle(db);
+            int maxRows = Math.Max(8, (int)(((paperH - 20.0) * scale - 3.0 * textH) / rowH));
+            int maxDataRows = Math.Max(4, maxRows - 2);
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -300,89 +445,91 @@ namespace SteelStructureSuite.Services.Drawing
 
                 Point3d curOrigin = origin;
 
-                // ---- 1. 图纸目录 ----
+                // ---- 1. 图纸目录（按图幅高度分页，避免条目多时超出图幅）----
                 if (wantIndex && sheetCaptions.Count > 0)
                 {
                     double tableW = 190.0 * scale;
-                    int rows = sheetCaptions.Count + 2;   // 表头 + 明细 + 合计
-                    double tableH = rows * rowH;
-
-                    SteelHlrDrawingService.DrawRectangle2D(tr, ms, curOrigin, 0, 0, tableW, tableH, SteelHlrDrawingService.LayerFrame);
-
-                    double[] ratios = { 0.12, 0.52, 0.12, 0.12, 0.12 };
-                    double[] colX = new double[ratios.Length + 1];
-                    for (int c = 0; c < ratios.Length; c++)
-                        colX[c + 1] = colX[c] + tableW * ratios[c];
-
-                    for (int c = 1; c < ratios.Length; c++)
-                        SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, colX[c], 0, colX[c], tableH, SteelHlrDrawingService.LayerFrame);
-                    for (int r = 1; r < rows; r++)
-                        SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, 0, r * rowH, tableW, r * rowH, SteelHlrDrawingService.LayerFrame);
-
-                    string[] headers = { "图号", "图名", "图幅", "比例", "数量" };
-                    double headerY = curOrigin.Y + tableH - rowH * 0.5;
-                    for (int c = 0; c < headers.Length; c++)
+                    int pages = Math.Max(1, (sheetCaptions.Count + maxDataRows - 1) / maxDataRows);
+                    for (int page = 0; page < pages; page++)
                     {
-                        double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(cx, headerY, 0), headers[c], textStyleId, textH, SteelHlrDrawingService.LayerFrame);
-                    }
+                        int start = page * maxDataRows;
+                        int count = Math.Min(maxDataRows, sheetCaptions.Count - start);
+                        int rows = count + 2;
+                        double tableH = rows * rowH;
 
-                    int totalQty = 0;
-                    for (int i = 0; i < sheetCaptions.Count; i++)
-                    {
-                        BatchDrawingPlan.SheetGroup g = groups[i];
-                        double sc = i < usedScales.Count ? usedScales[i] : scale;
-                        double y = curOrigin.Y + (rows - 2 - i) * rowH + rowH * 0.5;
-                        string[] vals =
-                        {
-                            $"详-{i + 1:00}",
-                            CleanCaption(sheetCaptions[i]),
-                            options.SheetSizeName,
-                            $"1:{sc:0.#}",
-                            g.Count.ToString(CultureInfo.InvariantCulture)
-                        };
-                        for (int c = 0; c < vals.Length; c++)
+                        SteelHlrDrawingService.DrawRectangle2D(tr, ms, curOrigin, 0, 0, tableW, tableH, SteelHlrDrawingService.LayerFrame);
+                        double[] ratios = { 0.12, 0.52, 0.12, 0.12, 0.12 };
+                        double[] colX = new double[ratios.Length + 1];
+                        for (int c = 0; c < ratios.Length; c++)
+                            colX[c + 1] = colX[c] + tableW * ratios[c];
+                        for (int c = 1; c < ratios.Length; c++)
+                            SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, colX[c], 0, colX[c], tableH, SteelHlrDrawingService.LayerFrame);
+                        for (int r = 1; r < rows; r++)
+                            SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, 0, r * rowH, tableW, r * rowH, SteelHlrDrawingService.LayerFrame);
+
+                        string[] headers = { "图号", "图名", "图幅", "比例", "数量" };
+                        double headerY = curOrigin.Y + tableH - rowH * 0.5;
+                        for (int c = 0; c < headers.Length; c++)
                         {
                             double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
                             SteelHlrDrawingService.AppendCenteredSimSunText(
-                                tr, ms, new Point3d(cx, y, 0), vals[c], textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
+                                tr, ms, new Point3d(cx, headerY, 0), headers[c], textStyleId, textH, SteelHlrDrawingService.LayerFrame);
                         }
-                        totalQty += g.Count;
+
+                        int totalQty = 0;
+                        for (int i = 0; i < count; i++)
+                        {
+                            int gi = start + i;
+                            BatchDrawingPlan.SheetGroup g = groups[gi];
+                            double sc = gi < usedScales.Count ? usedScales[gi] : scale;
+                            double y = curOrigin.Y + (rows - 2 - i) * rowH + rowH * 0.5;
+                            string[] vals =
+                            {
+                                $"详-{gi + 1:00}",
+                                CleanCaption(sheetCaptions[gi]),
+                                options.SheetSizeName,
+                                $"1:{sc:0.#}",
+                                g.Count.ToString(CultureInfo.InvariantCulture)
+                            };
+                            for (int c = 0; c < vals.Length; c++)
+                            {
+                                double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
+                                SteelHlrDrawingService.AppendCenteredSimSunText(
+                                    tr, ms, new Point3d(cx, y, 0), vals[c], textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
+                            }
+                            totalQty += g.Count;
+                        }
+                        double sumY = curOrigin.Y + rowH * 0.5;
+                        SteelHlrDrawingService.AppendCenteredSimSunText(
+                            tr, ms, new Point3d(curOrigin.X + (colX[0] + colX[1]) * 0.5, sumY, 0),
+                            "本页合计", textStyleId, textH * 0.9, SteelHlrDrawingService.LayerFrame);
+                        SteelHlrDrawingService.AppendCenteredSimSunText(
+                            tr, ms, new Point3d(curOrigin.X + (colX[1] + colX[2]) * 0.5, sumY, 0),
+                            $"本页 {count} 张 / 全册 {sheetCaptions.Count} 张", textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                        SteelHlrDrawingService.AppendCenteredSimSunText(
+                            tr, ms, new Point3d(curOrigin.X + (colX[4] + colX[5]) * 0.5, sumY, 0),
+                            totalQty.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
+                        SteelHlrDrawingService.AppendCenteredSimSunText(
+                            tr, ms, new Point3d(curOrigin.X + tableW * 0.5, curOrigin.Y + tableH + textH * 1.2, 0),
+                            pages > 1 ? $"图纸目录（第 {page + 1}/{pages} 页）" : "图纸目录",
+                            textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
+
+                        double idxPad = textH * 2.5;
+                        sheetFrames?.Add(new PdfSheetFrame
+                        {
+                            Title = pages > 1 ? $"图纸目录（第 {page + 1}/{pages} 页）" : "图纸目录",
+                            OriginX = curOrigin.X - idxPad,
+                            OriginY = curOrigin.Y - idxPad,
+                            FrameWidth = tableW + idxPad * 2.0,
+                            FrameHeight = tableH + idxPad * 2.0 + textH * 2.0,
+                            PaperWidthMm = paperW,
+                            PaperHeightMm = paperH
+                        });
+                        curOrigin = new Point3d(curOrigin.X + tableW + tableGap, origin.Y, origin.Z);
                     }
-
-                    double sumY = curOrigin.Y + rowH * 0.5;
-                    SteelHlrDrawingService.AppendCenteredSimSunText(
-                        tr, ms, new Point3d(curOrigin.X + (colX[0] + colX[1]) * 0.5, sumY, 0),
-                        "合计", textStyleId, textH, SteelHlrDrawingService.LayerFrame);
-                    SteelHlrDrawingService.AppendCenteredSimSunText(
-                        tr, ms, new Point3d(curOrigin.X + (colX[1] + colX[2]) * 0.5, sumY, 0),
-                        $"共 {sheetCaptions.Count} 张图", textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
-                    SteelHlrDrawingService.AppendCenteredSimSunText(
-                        tr, ms, new Point3d(curOrigin.X + (colX[4] + colX[5]) * 0.5, sumY, 0),
-                        totalQty.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
-
-                    SteelHlrDrawingService.AppendCenteredSimSunText(
-                        tr, ms,
-                        new Point3d(curOrigin.X + tableW * 0.5, curOrigin.Y + tableH + textH * 1.2, 0),
-                        "图纸目录", textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
-
-                    double idxPad = textH * 2.5;
-                    sheetFrames?.Add(new PdfSheetFrame
-                    {
-                        Title = "图纸目录",
-                        OriginX = curOrigin.X - idxPad,
-                        OriginY = curOrigin.Y - idxPad,
-                        FrameWidth = tableW + idxPad * 2.0,
-                        FrameHeight = tableH + idxPad * 2.0 + textH * 2.0,
-                        PaperWidthMm = paperW,
-                        PaperHeightMm = paperH
-                    });
-
-                    curOrigin = new Point3d(curOrigin.X + tableW + tableGap, origin.Y, origin.Z);
                 }
 
-                // ---- 2. 汇总材料表 ----
+                // ---- 2. 汇总材料表（按图幅高度分页）----
                 if (wantSummary && groups.Count > 0)
                 {
                     var allItems = new List<MemberPartBillItem>();
@@ -391,9 +538,7 @@ namespace SteelStructureSuite.Services.Drawing
                         if (g.IsAssemblyGroup)
                         {
                             foreach (SteelStructureParams member in g.Members)
-                            {
                                 allItems.AddRange(SteelStructureBuilder.CalculatePartBillItems(member));
-                            }
                         }
                         else
                         {
@@ -412,104 +557,104 @@ namespace SteelStructureSuite.Services.Drawing
                     if (summaryRows.Count > 0)
                     {
                         double sumTableW = 260.0 * scale;
-                        int sumRows = summaryRows.Count + 2; // 表头 + 明细 + 合计
-                        double sumTableH = sumRows * rowH;
-
-                        SteelHlrDrawingService.DrawRectangle2D(tr, ms, curOrigin, 0, 0, sumTableW, sumTableH, SteelHlrDrawingService.LayerFrame);
-
-                        // 列宽：序号 / 截面规格 / 类别 / 材质 / 数量 / 总长度(m) / 单重(kg/m) / 总重量(kg) / 表面积(m²)
-                        double[] ratios = { 0.06, 0.22, 0.11, 0.09, 0.08, 0.11, 0.11, 0.12, 0.10 };
-                        double[] colX = new double[ratios.Length + 1];
-                        for (int c = 0; c < ratios.Length; c++)
-                            colX[c + 1] = colX[c] + sumTableW * ratios[c];
-
-                        for (int c = 1; c < ratios.Length; c++)
-                            SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, colX[c], 0, colX[c], sumTableH, SteelHlrDrawingService.LayerFrame);
-                        for (int r = 1; r < sumRows; r++)
-                            SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, 0, r * rowH, sumTableW, r * rowH, SteelHlrDrawingService.LayerFrame);
-
-                        string[] headers = { "序号", "截面规格", "类别", "材质", "数量", "总长(m)", "单重", "总重(kg)", "面积(m2)" };
-                        double headerY = curOrigin.Y + sumTableH - rowH * 0.5;
-                        for (int c = 0; c < headers.Length; c++)
+                        int pages = Math.Max(1, (summaryRows.Count + maxDataRows - 1) / maxDataRows);
+                        for (int page = 0; page < pages; page++)
                         {
-                            double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
-                            SteelHlrDrawingService.AppendCenteredSimSunText(
-                                tr, ms, new Point3d(cx, headerY, 0), headers[c], textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
-                        }
+                            int start = page * maxDataRows;
+                            int count = Math.Min(maxDataRows, summaryRows.Count - start);
+                            int sumRows = count + 2;
+                            double sumTableH = sumRows * rowH;
 
-                        int totalCount = 0;
-                        double totalLenM = 0.0;
-                        double totalWeight = 0.0;
-                        double totalArea = 0.0;
+                            SteelHlrDrawingService.DrawRectangle2D(tr, ms, curOrigin, 0, 0, sumTableW, sumTableH, SteelHlrDrawingService.LayerFrame);
+                            double[] ratios = { 0.06, 0.22, 0.11, 0.09, 0.08, 0.11, 0.11, 0.12, 0.10 };
+                            double[] colX = new double[ratios.Length + 1];
+                            for (int c = 0; c < ratios.Length; c++)
+                                colX[c + 1] = colX[c] + sumTableW * ratios[c];
+                            for (int c = 1; c < ratios.Length; c++)
+                                SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, colX[c], 0, colX[c], sumTableH, SteelHlrDrawingService.LayerFrame);
+                            for (int r = 1; r < sumRows; r++)
+                                SteelHlrDrawingService.AppendLine2D(tr, ms, curOrigin, 0, r * rowH, sumTableW, r * rowH, SteelHlrDrawingService.LayerFrame);
 
-                        for (int i = 0; i < summaryRows.Count; i++)
-                        {
-                            SectionSummaryRow r = summaryRows[i];
-                            double y = curOrigin.Y + (sumRows - 2 - i) * rowH + rowH * 0.5;
-                            string[] vals =
-                            {
-                                r.Index.ToString(CultureInfo.InvariantCulture),
-                                r.SectionName ?? string.Empty,
-                                r.ShapeTypeName ?? string.Empty,
-                                r.Material ?? string.Empty,
-                                r.TotalCount.ToString(CultureInfo.InvariantCulture),
-                                r.TotalLengthM.ToString("0.00", CultureInfo.InvariantCulture),
-                                r.UnitWeightKgPerM > 0 ? r.UnitWeightKgPerM.ToString("0.00", CultureInfo.InvariantCulture) : "-",
-                                r.TotalWeightKg.ToString("0.00", CultureInfo.InvariantCulture),
-                                r.TotalSurfaceAreaM2.ToString("0.00", CultureInfo.InvariantCulture)
-                            };
-                            for (int c = 0; c < vals.Length; c++)
+                            string[] headers = { "序号", "截面规格", "类别", "材质", "数量", "总长(m)", "单重", "总重(kg)", "面积(m2)" };
+                            double headerY = curOrigin.Y + sumTableH - rowH * 0.5;
+                            for (int c = 0; c < headers.Length; c++)
                             {
                                 double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
                                 SteelHlrDrawingService.AppendCenteredSimSunText(
-                                    tr, ms, new Point3d(cx, y, 0), vals[c], textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                                    tr, ms, new Point3d(cx, headerY, 0), headers[c], textStyleId, textH * 0.90, SteelHlrDrawingService.LayerFrame);
                             }
-                            totalCount += r.TotalCount;
-                            totalLenM += r.TotalLengthM;
-                            totalWeight += r.TotalWeightKg;
-                            totalArea += r.TotalSurfaceAreaM2;
+
+                            int totalCount = 0;
+                            double totalLenM = 0.0, totalWeight = 0.0, totalArea = 0.0;
+                            for (int i = 0; i < count; i++)
+                            {
+                                SectionSummaryRow r = summaryRows[start + i];
+                                double y = curOrigin.Y + (sumRows - 2 - i) * rowH + rowH * 0.5;
+                                string[] vals =
+                                {
+                                    r.Index.ToString(CultureInfo.InvariantCulture),
+                                    r.SectionName ?? string.Empty,
+                                    r.ShapeTypeName ?? string.Empty,
+                                    r.Material ?? string.Empty,
+                                    r.TotalCount.ToString(CultureInfo.InvariantCulture),
+                                    r.TotalLengthM.ToString("0.00", CultureInfo.InvariantCulture),
+                                    r.UnitWeightKgPerM > 0 ? r.UnitWeightKgPerM.ToString("0.00", CultureInfo.InvariantCulture) : "-",
+                                    r.TotalWeightKg.ToString("0.00", CultureInfo.InvariantCulture),
+                                    r.TotalSurfaceAreaM2.ToString("0.00", CultureInfo.InvariantCulture)
+                                };
+                                for (int c = 0; c < vals.Length; c++)
+                                {
+                                    double cx = curOrigin.X + (colX[c] + colX[c + 1]) * 0.5;
+                                    SteelHlrDrawingService.AppendCenteredSimSunText(
+                                        tr, ms, new Point3d(cx, y, 0), vals[c], textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                                }
+                                totalCount += r.TotalCount;
+                                totalLenM += r.TotalLengthM;
+                                totalWeight += r.TotalWeightKg;
+                                totalArea += r.TotalSurfaceAreaM2;
+                            }
+
+                            double sumY = curOrigin.Y + rowH * 0.5;
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + (colX[0] + colX[2]) * 0.5, sumY, 0),
+                                "本页合计", textStyleId, textH * 0.9, SteelHlrDrawingService.LayerFrame);
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + (colX[4] + colX[5]) * 0.5, sumY, 0),
+                                totalCount.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + (colX[5] + colX[6]) * 0.5, sumY, 0),
+                                totalLenM.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + (colX[7] + colX[8]) * 0.5, sumY, 0),
+                                totalWeight.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + (colX[8] + colX[9]) * 0.5, sumY, 0),
+                                totalArea.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
+
+                            SteelHlrDrawingService.AppendCenteredSimSunText(
+                                tr, ms, new Point3d(curOrigin.X + sumTableW * 0.5, curOrigin.Y + sumTableH + textH * 1.2, 0),
+                                pages > 1 ? $"汇总材料表（第 {page + 1}/{pages} 页）" : "汇总材料表",
+                                textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
+
+                            double sumPad = textH * 2.5;
+                            sheetFrames?.Add(new PdfSheetFrame
+                            {
+                                Title = pages > 1 ? $"汇总材料表（第 {page + 1}/{pages} 页）" : "汇总材料表",
+                                OriginX = curOrigin.X - sumPad,
+                                OriginY = curOrigin.Y - sumPad,
+                                FrameWidth = sumTableW + sumPad * 2.0,
+                                FrameHeight = sumTableH + sumPad * 2.0 + textH * 2.0,
+                                PaperWidthMm = paperW,
+                                PaperHeightMm = paperH
+                            });
+                            curOrigin = new Point3d(curOrigin.X + sumTableW + tableGap, origin.Y, origin.Z);
                         }
-
-                        double sumY = curOrigin.Y + rowH * 0.5;
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(curOrigin.X + (colX[0] + colX[2]) * 0.5, sumY, 0),
-                            "合计", textStyleId, textH * 0.95, SteelHlrDrawingService.LayerFrame);
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(curOrigin.X + (colX[4] + colX[5]) * 0.5, sumY, 0),
-                            totalCount.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(curOrigin.X + (colX[5] + colX[6]) * 0.5, sumY, 0),
-                            totalLenM.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(curOrigin.X + (colX[7] + colX[8]) * 0.5, sumY, 0),
-                            totalWeight.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms, new Point3d(curOrigin.X + (colX[8] + colX[9]) * 0.5, sumY, 0),
-                            totalArea.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.85, SteelHlrDrawingService.LayerFrame);
-
-                        SteelHlrDrawingService.AppendCenteredSimSunText(
-                            tr, ms,
-                            new Point3d(curOrigin.X + sumTableW * 0.5, curOrigin.Y + sumTableH + textH * 1.2, 0),
-                            "汇总材料表", textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
-
-                        double sumPad = textH * 2.5;
-                        sheetFrames?.Add(new PdfSheetFrame
-                        {
-                            Title = "汇总材料表",
-                            OriginX = curOrigin.X - sumPad,
-                            OriginY = curOrigin.Y - sumPad,
-                            FrameWidth = sumTableW + sumPad * 2.0,
-                            FrameHeight = sumTableH + sumPad * 2.0 + textH * 2.0,
-                            PaperWidthMm = paperW,
-                            PaperHeightMm = paperH
-                        });
                     }
                 }
 
                 tr.Commit();
             }
         }
-
         private static string CleanCaption(string caption)
         {
             if (string.IsNullOrEmpty(caption)) return string.Empty;

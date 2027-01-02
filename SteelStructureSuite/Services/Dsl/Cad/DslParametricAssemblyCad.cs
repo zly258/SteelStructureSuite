@@ -299,10 +299,12 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         double dx=Math.Min(Max(ba,0),Max(bb,0))-Math.Max(Min(ba,0),Min(bb,0));
                         double dy=Math.Min(Max(ba,1),Max(bb,1))-Math.Max(Min(ba,1),Min(bb,1));
                         double dz=Math.Min(Max(ba,2),Max(bb,2))-Math.Max(Min(ba,2),Min(bb,2));
-                        // Native assembly keeps its stricter any-positive-volume
-                        // ACIS interference gate: no positive AABB width skipped.
+                        // 与 DslCadExecutor.cs / DslBatchTestCommands.cs / Python workbench 保持同一正体积容差 0.001 mm³，
+                        // 避免亚微米浮点相触（如斜梯弦杆与底板 0.00003 mm³ 舍入误差）误报干涉导致无法放置；
+                        // 若无法确认交集为空（如 NaN/非预期 ACIS 异常），仍保守拒绝放置。
                         if(!AssemblyGeometryComparison.PotentialOverlap(dx,dy,dz,0))continue;
-                        if(a.Solid.CheckInterference(b.Solid))throw new InvalidOperationException("构件实体干涉："+a.NodeId+" / "+b.NodeId);
+                        if(HasPositiveInterference(a.Solid,b.Solid,out double overlapMm3))
+                            throw new InvalidOperationException("构件实体干涉："+a.NodeId+" / "+b.NodeId+$"（重叠体积 {overlapMm3:0.###} mm³）");
                     }
                 }
                 // AABB clearance is only a necessary broad-phase rejection test.
@@ -324,6 +326,35 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             }
             catch{foreach(var item in prepared)item.Dispose();throw;}
             finally{meter.Stop();}
+        }
+
+        private const double InterferenceVolumeToleranceMm3 = 0.001;
+
+        private static bool HasPositiveInterference(Solid3d a, Solid3d b, out double volumeMm3)
+        {
+            volumeMm3 = 0.0;
+            if (a == null || b == null || !a.CheckInterference(b)) return false;
+            using (var copy = (Solid3d)a.Clone())
+            using (var tool = (Solid3d)b.Clone())
+            {
+                try
+                {
+                    copy.BooleanOperation(BooleanOperationType.BoolIntersect, tool);
+                    volumeMm3 = copy.MassProperties.Volume;
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception ex)
+                {
+                    if (ex.ErrorStatus.ToString().IndexOf("NoIntersect", StringComparison.OrdinalIgnoreCase) >= 0)
+                        return false;
+                    return true;
+                }
+                catch
+                {
+                    return true;
+                }
+                if (double.IsNaN(volumeMm3) || double.IsInfinity(volumeMm3)) return true;
+                return volumeMm3 > InterferenceVolumeToleranceMm3;
+            }
         }
 
         private static bool Equivalent(SteelStructureParams a,SteelStructureParams b)

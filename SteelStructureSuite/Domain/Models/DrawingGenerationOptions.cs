@@ -1,4 +1,4 @@
-using SteelStructureSuite.Services.Drawing;
+﻿using SteelStructureSuite.Services.Drawing;
 
 namespace SteelStructureSuite.Domain.Models
 {
@@ -50,6 +50,14 @@ namespace SteelStructureSuite.Domain.Models
         public string PdfOutputPath { get; set; } = string.Empty;
         /// <summary>批量出图导 PDF 时是否按单张图框拆分多个 PDF 文件（默认 false=合并为单文件多页 PDF）。</summary>
         public bool PdfSplitPerSheet { get; set; } = false;
+        /// <summary>PDF 导出使用黑白打印样式（默认开启，符合施工图打印习惯）。</summary>
+        public bool MonochromePdf { get; set; } = true;
+
+        /// <summary>批量/总图输出到独立 DWG 时是否每张图拆分为单独 DWG 文件（输出到 NewDwgFilePath 所在目录）。</summary>
+        public bool SplitDwgPerSheet { get; set; } = false;
+
+        /// <summary>拆分为单图 DWG 时的输出目录（空则使用 NewDwgFilePath 所在目录）。</summary>
+        public string SplitDwgDirectory { get; set; } = string.Empty;
 
         /// <summary>是否绘制接头局部放大示意图（斜接/切割处的尺寸图）。</summary>
         public bool IncludeJointDetailViews { get; set; } = false;
@@ -118,6 +126,9 @@ namespace SteelStructureSuite.Domain.Models
                 ExportPdf = ExportPdf,
                 PdfOutputPath = PdfOutputPath,
                 PdfSplitPerSheet = PdfSplitPerSheet,
+                MonochromePdf = MonochromePdf,
+                SplitDwgPerSheet = SplitDwgPerSheet,
+                SplitDwgDirectory = SplitDwgDirectory,
                 IncludeJointDetailViews = IncludeJointDetailViews,
                 ReuseIdenticalStructures = ReuseIdenticalStructures,
                 IncludeDrawingIndex = IncludeDrawingIndex,

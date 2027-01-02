@@ -1,4 +1,4 @@
-# SteelStructureSuite 命令速查
+﻿# SteelStructureSuite 命令速查
 
 [English](./COMMANDS.en.md) | [返回 README](../README.md)
 
@@ -56,7 +56,7 @@
 | `SS_CORNER_JOINT` | 将两根转角处直线型钢用真实圆弧扫掠实体无缝连接（连续绘制 `SS_LINEAR_CHAIN` 确认时自动调用） |
 | `SS_LINE_TO_PLATE` | 选平面直线/多段线/圆弧，按材质、板厚、高度、底标高与基线对齐生成参数化三维钢板（支持瓦楞/折板） |
 | `SS_PLATE_WEIR` / `SS_PLATE_TROUGH` / `SS_PLATE_HOPPER` / `SS_PLATE_WAVE` | 分别直达三角堰板、矩形水槽、锥形泥斗、折板/瓦楞钢板参数化建模 |
-| `SS_SECTION_DRAW` | 指定两点剖切线，对选中三维钢板/构件生成带闭合切口轮廓、`ANSI31` 金属填充与自适应标题栏的剖面图 |
+| `SS_SECTION_DRAW` | 对选中三维钢板/构件生成标准正交剖面图：支持 XOY/YOZ/XOZ、轴号吸附与批量剖面、真实图幅自动比例/居中排版、轴网轴号与轴距链、规范尺寸/标高、位号引线避让、`ANSI31` 填充、自动构件材料表、独立 DWG/PDF/每图拆分输出（原生 HLR 背景可用时优先精确消隐） |
 | `SS_SUPPORT_TO_2D` | 将已布置三维管道支吊架原位转为二维俯视图（可选保留/删除三维，删除时无损迁移 XData） |
 
 ### 图纸批处理工具

@@ -118,6 +118,10 @@ namespace SteelStructureSuite.Views
             else if (leaderModeIdx == 3) RbLeaderFront.IsChecked = true;
             else RbLeaderAuto.IsChecked = true;
             ChkBom.IsChecked = UserSettings.GetBool("Drawing.Bom", true);
+            if (ChkJoint != null) ChkJoint.IsChecked = UserSettings.GetBool("Drawing.JointDetail", false);
+            if (ChkExportPdf != null) ChkExportPdf.IsChecked = UserSettings.GetBool("Drawing.ExportPdf", false);
+            if (ChkPdfSplit != null) ChkPdfSplit.IsChecked = UserSettings.GetBool("Drawing.PdfSplit", false);
+            if (ChkMonochromePdf != null) ChkMonochromePdf.IsChecked = UserSettings.GetBool("Drawing.MonochromePdf", true);
             UpdateLeaderTargetState();
 
             if (TxtProjectName != null) TxtProjectName.Text = UserSettings.GetString("Drawing.ProjectName", string.Empty);
@@ -191,6 +195,10 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.Leaders", ChkLeader.IsChecked == true);
             UserSettings.SetInt("Drawing.LeaderPlacement", GetLeaderTargetIndex());
             UserSettings.SetBool("Drawing.Bom", ChkBom.IsChecked == true);
+            UserSettings.SetBool("Drawing.JointDetail", ChkJoint?.IsChecked == true);
+            UserSettings.SetBool("Drawing.ExportPdf", ChkExportPdf?.IsChecked == true);
+            UserSettings.SetBool("Drawing.MonochromePdf", ChkMonochromePdf?.IsChecked != false);
+            UserSettings.SetBool("Drawing.PdfSplit", ChkPdfSplit?.IsChecked == true);
             UserSettings.SetBool("Drawing.OutputToNewDwg", RadNewDwg.IsChecked == true);
             UserSettings.SetBool("Drawing.OpenAfterSave", ChkOpenAfterSave.IsChecked == true);
             UserSettings.SetString("Drawing.ProjectName", TxtProjectName?.Text?.Trim() ?? string.Empty);
@@ -294,7 +302,10 @@ namespace SteelStructureSuite.Views
             Options.IncludeLeaderAnnotations = ChkLeader.IsChecked == true;
             Options.LeaderPlacement = (LeaderPlacementMode)GetLeaderTargetIndex();
             Options.IncludeEmbeddedBomTable = ChkBom.IsChecked == true;
-            Options.IncludeJointDetailViews = false;
+            Options.IncludeJointDetailViews = ChkJoint?.IsChecked == true;
+            Options.ExportPdf = ChkExportPdf?.IsChecked == true;
+            Options.PdfSplitPerSheet = ChkPdfSplit?.IsChecked == true;
+            Options.MonochromePdf = ChkMonochromePdf?.IsChecked != false;
 
             int scaleIdx = GetScaleIndex();
             Options.AutoScale = scaleIdx <= 0;

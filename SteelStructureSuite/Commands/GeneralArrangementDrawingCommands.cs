@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -75,6 +76,14 @@ namespace SteelStructureSuite.Commands
                 {
                     ed.WriteMessage($"  警告：{w}\n");
                 }
+                foreach (string p in res.OutputPaths.Where(p => p != res.OutputPath))
+                {
+                    ed.WriteMessage($"  已写入：{p}\n");
+                }
+                foreach (string pdf in res.PdfOutputPaths)
+                {
+                    ed.WriteMessage($"  已导出 PDF：{pdf}\n");
+                }
                 if (!string.IsNullOrEmpty(res.OutputPath))
                 {
                     ed.WriteMessage($"  已写入：{res.OutputPath}\n");
@@ -83,6 +92,11 @@ namespace SteelStructureSuite.Commands
                         try { Application.DocumentManager.Open(res.OutputPath, false); }
                         catch (System.Exception ex) { ed.WriteMessage($"  打开新 DWG 失败：{ex.Message}\n"); }
                     }
+                }
+                else if (res.OutputPaths.Count > 0 && options.OpenNewDwgAfterSave && File.Exists(res.OutputPaths[0]))
+                {
+                    try { Application.DocumentManager.Open(res.OutputPaths[0], false); }
+                    catch (System.Exception ex) { ed.WriteMessage($"  打开新 DWG 失败：{ex.Message}\n"); }
                 }
             }
             catch (System.Exception ex)

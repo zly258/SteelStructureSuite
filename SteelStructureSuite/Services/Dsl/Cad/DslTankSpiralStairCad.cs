@@ -46,7 +46,12 @@ namespace SteelStructureSuite.Services.Dsl.Cad
 
         private static Solid3d MakeHelixBeam(double radius, double startRad, double sweepRad, int sign, double totalH, double zOffset, double radialWidth, double height)
         {
-            int segs = Math.Max(16, (int)Math.Ceiling(sweepRad / (Math.PI / 18.0)));
+            // 按弦高误差 <= 0.5 mm 自适应分段（避免大直径储罐 10° 粗弦向罐壁内凹撞上加强角钢），上限 120 段兼顾 ACIS 性能
+            double maxChordAngle = radius > 100.0
+                ? 2.0 * Math.Acos(Math.Max(0.99, 1.0 - 0.5 / radius))
+                : Math.PI / 18.0;
+            double stepRad = Math.Min(Math.PI / 18.0, Math.Max(Math.PI / 180.0, maxChordAngle));
+            int segs = Math.Min(120, Math.Max(16, (int)Math.Ceiling(sweepRad / stepRad)));
             Solid3d beam = null;
             try
             {

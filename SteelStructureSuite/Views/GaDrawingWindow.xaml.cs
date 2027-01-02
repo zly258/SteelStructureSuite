@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -70,7 +70,8 @@ namespace SteelStructureSuite.Views
             TxtDesigner.Text = UserSettings.GetString("Drawing.Designer", string.Empty);
             TxtReviewer.Text = UserSettings.GetString("Drawing.Reviewer", string.Empty);
             TxtApprover.Text = UserSettings.GetString("Drawing.Approver", string.Empty);
-            TxtPrefix.Text = UserSettings.GetString("GaDrawing.NoPrefix", "GA-");
+            string sharedPrefix = UserSettings.GetString("Drawing.DrawingNoPrefix", string.Empty);
+            TxtPrefix.Text = UserSettings.GetString("GaDrawing.NoPrefix", string.IsNullOrWhiteSpace(sharedPrefix) ? "GA-" : sharedPrefix);
         }
 
         private void OnOutputModeChanged(object sender, RoutedEventArgs e)
@@ -79,6 +80,7 @@ namespace SteelStructureSuite.Views
             bool isNew = RbNewDwg.IsChecked == true;
             PanelNewDwg.IsEnabled = isNew;
             ChkOpenAfterSave.IsEnabled = isNew;
+            if (ChkSplitDwg != null) ChkSplitDwg.IsEnabled = isNew;
         }
 
         private void OnBrowseClick(object sender, RoutedEventArgs e)
@@ -154,7 +156,18 @@ namespace SteelStructureSuite.Views
                 IncludeSectionMarksOnPlan = ChkSectionMarks.IsChecked == true,
                 IncludeCutHatch = ChkCutHatch.IsChecked == true,
                 IncludeHiddenLines = ChkHidden.IsChecked == true,
+                IncludeHiddenLinesFront = ChkHidden.IsChecked == true,
+                IncludeHiddenLinesSide = ChkHidden.IsChecked == true,
+                IncludeHiddenLinesPlan = ChkHidden.IsChecked == true,
+                IncludeHiddenLinesIso = ChkHidden.IsChecked == true,
+                IncludeAxisLines = ChkAxisLines?.IsChecked ?? true,
                 IncludeIndexAndBomSheet = ChkIndexBom.IsChecked == true,
+                IncludeMemberDetailTable = ChkMemberDetail?.IsChecked ?? true,
+                IncludeBoltSummary = ChkBoltSummary?.IsChecked ?? true,
+                MonochromePdf = ChkMonochromePdf?.IsChecked ?? true,
+                ExportPdf = ChkExportPdf?.IsChecked == true,
+                PdfSplitPerSheet = ChkPdfSplit?.IsChecked == true,
+                SplitDwgPerSheet = ChkSplitDwg?.IsChecked == true,
                 ProjectName = TxtProject.Text ?? string.Empty,
                 DrawingNoPrefix = prefix,
                 Designer = TxtDesigner.Text ?? string.Empty,
@@ -170,6 +183,7 @@ namespace SteelStructureSuite.Views
             UserSettings.SetString("Drawing.Reviewer", Options.Reviewer);
             UserSettings.SetString("Drawing.Approver", Options.Approver);
             UserSettings.SetString("GaDrawing.NoPrefix", Options.DrawingNoPrefix);
+            UserSettings.SetString("Drawing.DrawingNoPrefix", Options.DrawingNoPrefix);
 
             DialogResult = true;
         }

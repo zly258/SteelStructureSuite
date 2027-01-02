@@ -763,8 +763,42 @@ namespace SteelStructureSuite.Services.Drawing
             using (Database newDb = new Database(true, true))
             using (WorkingDatabaseScope.Use(newDb))
             {
-                GenerateDetailDrawingSheet(newDb, p, Point3d.Origin, options);
+                EnsureMetricDatabase(newDb);
+                SheetLayoutResult layout = GenerateDetailDrawingSheetWithBounds(
+                    newDb, new[] { p }, Point3d.Origin, options, null);
                 SaveDatabaseToDwg(newDb, normalizedPath);
+                TryExportDetailPdf(newDb, layout, options, normalizedPath);
+            }
+        }
+
+        /// <summary>单件详图生成后按选项导出矢量 PDF（模型空间图框直出，不依赖 Layout）。</summary>
+        internal static void TryExportDetailPdf(
+            Database db, SheetLayoutResult layout, DrawingGenerationOptions options, string dwgPath)
+        {
+            if (db == null || layout == null || options == null || !options.ExportPdf) return;
+            try
+            {
+                GetStandardSheetPaperMm(options.SheetSizeName, out double pw, out double ph);
+                var frame = new PdfSheetFrame
+                {
+                    Title = options.CustomSheetTitle,
+                    OriginX = 0,
+                    OriginY = 0,
+                    FrameWidth = layout.FrameWidth,
+                    FrameHeight = layout.FrameHeight,
+                    PaperWidthMm = pw,
+                    PaperHeightMm = ph
+                };
+                string pdfPath = !string.IsNullOrWhiteSpace(options.PdfOutputPath)
+                    ? options.PdfOutputPath
+                    : (!string.IsNullOrWhiteSpace(dwgPath)
+                        ? Path.ChangeExtension(dwgPath, ".pdf")
+                        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SteelStructureSuite_Detail.pdf"));
+                ModelSpacePdfExporter.ExportFramesToPdf(db, new List<PdfSheetFrame> { frame }, pdfPath, false, 4.0, options.MonochromePdf);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] 导出 PDF 失败: " + ex.Message);
             }
         }
 
@@ -836,8 +870,11 @@ namespace SteelStructureSuite.Services.Drawing
             using (Database newDb = new Database(true, true))
             using (WorkingDatabaseScope.Use(newDb))
             {
-                GenerateDetailDrawingSheet(newDb, structures, Point3d.Origin, options);
+                EnsureMetricDatabase(newDb);
+                SheetLayoutResult layout = GenerateDetailDrawingSheetWithBounds(
+                    newDb, structures, Point3d.Origin, options, null);
                 SaveDatabaseToDwg(newDb, normalizedPath);
+                TryExportDetailPdf(newDb, layout, options, normalizedPath);
             }
         }
 
@@ -897,6 +934,32 @@ namespace SteelStructureSuite.Services.Drawing
         ///   · 当前 CAD 的 DwgVersion.Current 与目标写入版本不匹配。
         /// 这里统一做净化 + 覆盖前删除 + 版本回退，并给出可读的错误信息。
         /// </summary>
+        /// <summary>
+        /// 统一新建 DWG 的公制环境：毫米单位、公制线型/标注环境，避免沿用英制模板导致标注/线型比例异常。
+        /// </summary>
+        internal static void EnsureMetricDatabase(Database db)
+        {
+            if (db == null) return;
+            try { db.Measurement = MeasurementValue.Metric; } catch { }
+            try { db.Insunits = UnitsValue.Millimeters; } catch { }
+            try { db.Ltscale = 1.0; } catch { }
+        }
+
+        /// <summary>把图号/图名转换为安全的 DWG/PDF 文件名片段。</summary>
+        internal static string SanitizeFileName(string text, string fallback = "图纸")
+        {
+            if (string.IsNullOrWhiteSpace(text)) return fallback;
+            var sb = new System.Text.StringBuilder(text.Length);
+            foreach (char ch in text.Trim())
+            {
+                if (char.IsControl(ch)) continue;
+                if ("< > : \"/ \\ | ? *".IndexOf(ch) >= 0) continue;
+                sb.Append(ch);
+            }
+            string result = sb.ToString().Trim().TrimEnd('.');
+            return result.Length == 0 ? fallback : result;
+        }
+
         internal static void SaveDatabaseToDwg(Database db, string saveDwgPath)
         {
             string dir = Path.GetDirectoryName(saveDwgPath);
@@ -1008,6 +1071,12 @@ namespace SteelStructureSuite.Services.Drawing
 
             Dictionary<string, int> roleToPartNo = MapRoleToPartNo(parts3d, billItems);
 
+            // 可选：收集斜接/切割接头节点，在图框左下预留条带绘制接头局部放大示意图
+            List<JointDetailDrawingService.JointNode> jointNodes = options.IncludeJointDetailViews
+                ? JointDetailDrawingService.CollectJointNodes(parts3d)
+                : new List<JointDetailDrawingService.JointNode>();
+            bool hasJointBand = jointNodes.Count > 0;
+
 
             bool hasFront = options.IncludeFrontView;
             bool hasSide = options.IncludeSideView;
@@ -1067,6 +1136,7 @@ namespace SteelStructureSuite.Services.Drawing
             SheetLayoutMetrics m = SheetLayoutMetrics.Create(scale, hasIso, hasBom, bomRows.Count);
             double textH = m.TextH;
             double dimGapStep = m.DimGapStep;
+            double jointBandH = hasJointBand ? 12.0 * textH : 0.0;
 
             double frameW = paperWMm * scale;
             double frameH = paperHMm * scale;
@@ -1149,7 +1219,7 @@ namespace SteelStructureSuite.Services.Drawing
                         titleW);
 
                     double availW = innerW - margin * 2.0;
-                    double availH = innerH - margin * 2.0;
+                    double availH = innerH - margin * 2.0 - jointBandH;
                     double rightTableH = titleH + bomH;
                     double lowerPlanH = hasPlan ? planH + belowOrtho + planTopReserve : 0.0;
 
@@ -1227,7 +1297,7 @@ namespace SteelStructureSuite.Services.Drawing
                             ? innerX0 + margin + Math.Max(0.0, (planZoneW - planRowW) * 0.35) + dimPad
                             : leftStartX + dimPad;
                         double planBottom = (orthoH > 0 ? orthoBottom - belowOrtho - planTopReserve - leftFreeH * 0.25 : innerY1 - margin - planTopReserve) - planH;
-                        double minPlanBottom = innerY0 + margin + belowOrtho;
+                        double minPlanBottom = innerY0 + margin + belowOrtho + jointBandH;
                         if (planBottom < minPlanBottom) planBottom = minPlanBottom;
                         Point3d planBase = new Point3d(planLeft - planBounds.MinX, planBottom - planBounds.MinY, 0);
                         DrawOrthographicHlrView(
@@ -1284,6 +1354,21 @@ namespace SteelStructureSuite.Services.Drawing
                             tr, ms, p, bomRows,
                             bomBottomLeft, titleW, bomRowH, bomHeaderH,
                             simSunTextStyleId, textH, bomCaptionTag);
+                    }
+
+                    // 接头局部放大示意图（左下预留条带，避免压盖平面图/标题栏/明细表）
+                    if (hasJointBand)
+                    {
+                        double bandX = innerX0 + margin;
+                        double bandW = Math.Max(120.0, innerX1 - titleW - bandX - margin);
+                        double smallTextH = textH * 0.55;
+                        double cellW = Math.Max(smallTextH * 14.0, 26.0) + smallTextH * 3.0;
+                        int fitCount = Math.Max(1, (int)(bandW / Math.Max(1.0, cellW)));
+                        var shownNodes = jointNodes.Take(fitCount).ToList();
+                        JointDetailDrawingService.DrawJointDetails(
+                            tr, ms, shownNodes,
+                            new Point3d(bandX, innerY0 + margin * 0.5, 0),
+                            bandW, simSunTextStyleId, smallTextH, LayerFrame);
                     }
 
                     tr.Commit();
@@ -2186,7 +2271,7 @@ namespace SteelStructureSuite.Services.Drawing
                 DrawStructuralAxisLines(
                     tr, ms, viewBase,
                     minViewX, maxViewX, minViewY, maxViewY,
-                    xTicks, yTicks, isPlanView, textH);
+                    xTicks, yTicks, isPlanView, textH, textStyleId);
             }
 
             // 标准工程尺寸标注（详细分跨/分层轴线尺寸 + 总轴距 + 总外包尺寸，排列整齐）
@@ -2950,35 +3035,46 @@ namespace SteelStructureSuite.Services.Drawing
 
                 if (string.IsNullOrWhiteSpace(line.Text)) continue;
 
-                double cx, cy;
+                var centers = new List<Tuple<double, double>>();
                 if (line.IsVertical)
                 {
-                    cx = line.X1;
-                    cy = Math.Max(line.Y1, line.Y2) - radius;
+                    double topY = Math.Max(line.Y1, line.Y2) - radius;
+                    double bottomY = Math.Min(line.Y1, line.Y2) + radius;
+                    centers.Add(Tuple.Create(line.X1, topY));
+                    if (Math.Abs(topY - bottomY) > radius * 1.2)
+                        centers.Add(Tuple.Create(line.X1, bottomY));
                 }
                 else
                 {
-                    cx = Math.Max(line.X1, line.X2) - radius;
-                    cy = line.Y1;
+                    double rightX = Math.Max(line.X1, line.X2) - radius;
+                    double leftX = Math.Min(line.X1, line.X2) + radius;
+                    centers.Add(Tuple.Create(rightX, line.Y1));
+                    if (Math.Abs(rightX - leftX) > radius * 1.2)
+                        centers.Add(Tuple.Create(leftX, line.Y1));
                 }
 
-                var circle = new Circle(
-                    new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
-                    Vector3d.ZAxis,
-                    radius);
-                circle.SetDatabaseDefaults(ms.Database);
-                circle.Layer = AxisGridBuilder.LayerName;
-                circle.ColorIndex = 256;
-                // 轴号圆圈按国标应为细实线，不随轴网点划线断开
-                circle.Linetype = "Continuous";
-                ms.AppendEntity(circle);
-                tr.AddNewlyCreatedDBObject(circle, true);
+                foreach (var center in centers)
+                {
+                    double cx = center.Item1;
+                    double cy = center.Item2;
+                    var circle = new Circle(
+                        new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
+                        Vector3d.ZAxis,
+                        radius);
+                    circle.SetDatabaseDefaults(ms.Database);
+                    circle.Layer = AxisGridBuilder.LayerName;
+                    circle.ColorIndex = 256;
+                    // 轴号圆圈按国标应为细实线，不随轴网点划线断开
+                    circle.Linetype = "Continuous";
+                    ms.AppendEntity(circle);
+                    tr.AddNewlyCreatedDBObject(circle, true);
 
-                AppendCenteredSimSunText(
-                    tr, ms,
-                    new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
-                    line.Text,
-                    textStyleId, labelHeight, AxisGridBuilder.LayerName);
+                    AppendCenteredSimSunText(
+                        tr, ms,
+                        new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
+                        line.Text,
+                        textStyleId, labelHeight, AxisGridBuilder.LayerName);
+                }
             }
         }
 
@@ -3027,9 +3123,12 @@ namespace SteelStructureSuite.Services.Drawing
             List<double> xTicks,
             List<double> yTicks,
             bool isPlanView,
-            double textH)
+            double textH,
+            ObjectId textStyleId)
         {
             double ext = 1.6 * textH;
+            double bubbleR = 1.5 * textH;
+            double bubbleLabelH = textH * 0.72;
 
             // 竖向结构柱中心轴线（若仅有一根单柱外包线，仅画中心单条红轴线避免左右外边线重影）
             if (xTicks != null && xTicks.Count >= 2)
@@ -3041,12 +3140,18 @@ namespace SteelStructureSuite.Services.Drawing
                 {
                     double midX = (xTicks[0] + xTicks[1]) * 0.5;
                     AppendLine2D(tr, ms, viewBase, midX, minViewY - ext, midX, maxViewY + ext, LayerAxis);
+                    DrawDetailAxisBubble(tr, ms, viewBase, midX, maxViewY + ext + bubbleR, bubbleR,
+                        "1", textStyleId, bubbleLabelH);
                 }
                 else
                 {
-                    foreach (double x in xTicks)
+                    for (int i = 0; i < xTicks.Count; i++)
                     {
+                        double x = xTicks[i];
                         AppendLine2D(tr, ms, viewBase, x, minViewY - ext, x, maxViewY + ext, LayerAxis);
+                        // 轴号气泡置于顶部，避开底部三道尺寸链
+                        DrawDetailAxisBubble(tr, ms, viewBase, x, maxViewY + ext + bubbleR, bubbleR,
+                            (i + 1).ToString(CultureInfo.InvariantCulture), textStyleId, bubbleLabelH);
                     }
                 }
             }
@@ -3056,9 +3161,14 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 if (isPlanView)
                 {
-                    foreach (double y in yTicks)
+                    for (int i = 0; i < yTicks.Count; i++)
                     {
+                        double y = yTicks[i];
                         AppendLine2D(tr, ms, viewBase, minViewX - ext, y, maxViewX + ext, y, LayerAxis);
+                        // 平面横向轴号气泡置于右侧，避开左侧竖向尺寸链
+                        string lbl = i < 26 ? ((char)('A' + i)).ToString() : ("A" + (i + 1).ToString(CultureInfo.InvariantCulture));
+                        DrawDetailAxisBubble(tr, ms, viewBase, maxViewX + ext + bubbleR, y, bubbleR,
+                            lbl, textStyleId, bubbleLabelH);
                     }
                 }
                 else
@@ -3071,6 +3181,27 @@ namespace SteelStructureSuite.Services.Drawing
                     }
                 }
             }
+        }
+
+        private static void DrawDetailAxisBubble(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d viewBase,
+            double cx, double cy, double radius,
+            string label,
+            ObjectId textStyleId,
+            double labelH)
+        {
+            var circle = new Circle(new Point3d(viewBase.X + cx, viewBase.Y + cy, 0), Vector3d.ZAxis, radius);
+            circle.SetDatabaseDefaults(ms.Database);
+            circle.Layer = LayerAxis;
+            circle.Linetype = "Continuous";
+            ms.AppendEntity(circle);
+            tr.AddNewlyCreatedDBObject(circle, true);
+            AppendCenteredSimSunText(
+                tr, ms,
+                new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
+                label ?? string.Empty, textStyleId, labelH, LayerAxis);
         }
 
         private static void AddAccurateDimensions(
@@ -3745,6 +3876,40 @@ namespace SteelStructureSuite.Services.Drawing
                 if (!swapped) break;
             }
 
+            // 3.5 2-opt 交换后再次松弛，确保交换后的圆圈不重新压盖，并保持在视图凸包外侧与安全边界内
+            for (int iter = 0; iter < 12; iter++)
+            {
+                bool moved = false;
+                for (int i = 0; i < n; i++)
+                {
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        double minDist = radii[i] + radii[j] + 0.95 * textH;
+                        Vector2d delta = centers[j] - centers[i];
+                        double d = delta.Length;
+                        if (d < minDist)
+                        {
+                            Vector2d pushDir = d > 1e-6 ? delta / d : new Vector2d(0, 1);
+                            double shift = (minDist - d) * 0.52;
+                            centers[i] -= pushDir * shift;
+                            centers[j] += pushDir * shift;
+                            moved = true;
+                        }
+                    }
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    Point2d pushed = EnsureOutsideHull(centers[i], viewHull, viewCx, minHullGap + radii[i]);
+                    pushed = ClampBalloonCenter(pushed, minXBound, maxXBound, titleSafeY, maxYBound);
+                    if (pushed.GetDistanceTo(centers[i]) > 1e-3)
+                    {
+                        centers[i] = pushed;
+                        moved = true;
+                    }
+                }
+                if (!moved) break;
+            }
+
             // 4. 落笔绘制：单段直线 + 标准扁平箭头 + 圆圈 + 居中件号文字（无两段折线、无缺口）
             for (int i = 0; i < n; i++)
             {
@@ -4002,8 +4167,8 @@ namespace SteelStructureSuite.Services.Drawing
                 $"材料明细表 ({displayTag})",
                 textStyleId, textH * 1.05, LayerFrame);
 
-            // 各列宽度比例（总和严格等于 1.00）：件号 / 截面规格 / 材质 / 数量 / 单长 / 重(kg)
-            double[] ratios = { 0.09, 0.33, 0.13, 0.10, 0.15, 0.20 };
+            // 各列宽度比例（总和严格等于 1.00）：件号 / 截面规格 / 材质 / 数量 / 单长 / 单重(kg) / 总重(kg)
+            double[] ratios = { 0.08, 0.27, 0.11, 0.08, 0.12, 0.15, 0.19 };
             double[] colX = new double[ratios.Length + 1];
             colX[0] = 0.0;
             for (int c = 0; c < ratios.Length; c++)
@@ -4026,7 +4191,7 @@ namespace SteelStructureSuite.Services.Drawing
             }
 
             // 表头行（位于 gridH - rowH .. gridH）
-            string[] headers = { "件号", "截面规格", "材质", "数量", "单长", "重(kg)" };
+            string[] headers = { "件号", "截面规格", "材质", "数量", "单长", "单重(kg)", "重(kg)" };
             double headerCenterY = bottomLeft.Y + gridH - rowH * 0.5;
             for (int c = 0; c < headers.Length; c++)
             {
@@ -4040,6 +4205,7 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 var item = billItems[i];
                 double rowCenterY = bottomLeft.Y + (gridRows - 1 - i) * rowH - rowH * 0.5;
+                double singleWeight = item.Count > 0 ? item.TotalWeightKg / item.Count : item.TotalWeightKg;
                 string[] vals =
                 {
                     item.PartNo.ToString(CultureInfo.InvariantCulture),
@@ -4047,6 +4213,7 @@ namespace SteelStructureSuite.Services.Drawing
                     item.Material ?? string.Empty,
                     item.Count.ToString(CultureInfo.InvariantCulture),
                     item.SingleLengthMm.ToString("0", CultureInfo.InvariantCulture),
+                    singleWeight.ToString("0.00", CultureInfo.InvariantCulture),
                     item.TotalWeightKg.ToString("0.00", CultureInfo.InvariantCulture)
                 };
 
@@ -4066,11 +4233,11 @@ namespace SteelStructureSuite.Services.Drawing
                 "合计", textStyleId, textH, LayerFrame);
             AppendCenteredSimSunText(
                 tr, ms,
-                new Point3d(bottomLeft.X + (colX[1] + colX[2]) * 0.5, totalRowCenterY, 0),
+                new Point3d(bottomLeft.X + (colX[1] + colX[3]) * 0.5, totalRowCenterY, 0),
                 $"总重: {sumKg:0.00} kg", textStyleId, textH * 0.96, LayerFrame);
             AppendCenteredSimSunText(
                 tr, ms,
-                new Point3d(bottomLeft.X + (colX[5] + colX[6]) * 0.5, totalRowCenterY, 0),
+                new Point3d(bottomLeft.X + (colX[6] + colX[7]) * 0.5, totalRowCenterY, 0),
                 sumKg.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.96, LayerFrame);
         }
 
@@ -4647,6 +4814,8 @@ namespace SteelStructureSuite.Services.Drawing
             dim.Dimexe = textH * 0.42;
             dim.Dimexo = textH * 0.35;
             dim.Dimdec = 0;
+            dim.Dimlfac = 1.0;
+            dim.Dimscale = 1.0;
             dim.Dimtad = 1;
             dim.Dimtih = false;
             dim.Dimtoh = false;
@@ -4677,6 +4846,8 @@ namespace SteelStructureSuite.Services.Drawing
             dim.Dimexe = textH * 0.42;
             dim.Dimexo = textH * 0.35;
             dim.Dimdec = 0;
+            dim.Dimlfac = 1.0;
+            dim.Dimscale = 1.0;
             dim.Dimtad = 1;
             dim.Dimtih = false;
             dim.Dimtoh = false;
@@ -4831,6 +5002,8 @@ namespace SteelStructureSuite.Services.Drawing
                     rec.Dimclre = dimLineCol;
                     rec.Dimclrt = dimTextCol;
                     rec.Dimdec = 0;
+                    rec.Dimlfac = 1.0;
+                    rec.Dimscale = 1.0;
                     rec.Dimtad = 1;
                     rec.Dimtih = false;
                     rec.Dimtoh = false;
@@ -4849,6 +5022,8 @@ namespace SteelStructureSuite.Services.Drawing
                         Dimclre = dimLineCol,
                         Dimclrt = dimTextCol,
                         Dimdec = 0,
+                        Dimlfac = 1.0,
+                        Dimscale = 1.0,
                         Dimtad = 1,
                         Dimtih = false,
                         Dimtoh = false
@@ -5001,9 +5176,293 @@ namespace SteelStructureSuite.Services.Drawing
             Point3d insertPt,
             string sectionLabel = "A")
         {
-            if (db == null || entityIds == null || entityIds.Count == 0) return 0;
-            if (!ComputeSelectionBounds(db, entityIds, out Point3d bboxMin, out Point3d bboxMax, out Point3d bboxCenter))
-                return 0;
+            var options = new SectionCutDrawingOptions
+            {
+                OutputToNewDwgFile = false,
+                ExportPdf = false
+            };
+            var req = new SectionCutDrawingRequest
+            {
+                PlaneKind = planeKind,
+                PositiveDirection = positiveDirection,
+                OffsetMm = offsetMm,
+                SectionLabel = sectionLabel
+            };
+            SectionCutBatchResult batch = GenerateStandardSectionCutDrawings(db, entityIds, new List<SectionCutDrawingRequest> { req }, insertPt, options);
+            return batch == null ? 0 : batch.CutLoopCount;
+        }
+
+        /// <summary>
+        /// 标准正交剖面批量出图：支持多剖面、真实图幅自动选比例/居中排版、轴网轴号轴距、
+        /// 规范尺寸与标高、标注避让、自动构件材料表、独立 DWG / PDF 输出。
+        /// </summary>
+        public static SectionCutBatchResult GenerateStandardSectionCutDrawings(
+            Database sourceDb,
+            IList<ObjectId> entityIds,
+            IList<SectionCutDrawingRequest> requests,
+            Point3d insertOrigin,
+            SectionCutDrawingOptions options)
+        {
+            var batch = new SectionCutBatchResult();
+            if (sourceDb == null || entityIds == null || entityIds.Count == 0 || requests == null || requests.Count == 0)
+                return batch;
+            if (options == null) options = new SectionCutDrawingOptions();
+
+            GaGridInfo grid = GeneralArrangementDrawingService.ReadAxisGrid(sourceDb);
+            bool toNew = options.OutputToNewDwgFile && !string.IsNullOrWhiteSpace(options.NewDwgFilePath);
+            string targetPath = toNew ? NormalizeDwgPath(options.NewDwgFilePath) : string.Empty;
+
+            if (toNew && options.SplitDwgPerSheet)
+            {
+                string dir = !string.IsNullOrWhiteSpace(options.SplitDwgDirectory)
+                    ? options.SplitDwgDirectory.Trim()
+                    : (Path.GetDirectoryName(targetPath) ?? string.Empty);
+                if (string.IsNullOrWhiteSpace(dir))
+                    dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                Directory.CreateDirectory(dir);
+                string baseName = Path.GetFileNameWithoutExtension(targetPath);
+                foreach (SectionCutDrawingRequest req in requests)
+                {
+                    using (Database outDb = new Database(true, true))
+                    using (WorkingDatabaseScope.Use(outDb))
+                    {
+                        EnsureMetricDatabase(outDb);
+                        SectionCutDrawingResult one = RenderSectionSheetCore(sourceDb, outDb, entityIds, req, options, grid, Point3d.Origin, false, batch.Warnings);
+                        if (one == null || one.CutLoopCount == 0)
+                            continue;
+                        string fileBase = baseName + "_" + SanitizeFileName(one.DrawingNo, one.SectionLabel + "-" + one.SectionLabel);
+                        string sheetPath = Path.Combine(dir, fileBase + ".dwg");
+                        SaveDatabaseToDwg(outDb, sheetPath);
+                        one.OutputPath = sheetPath;
+                        batch.Sheets.Add(one);
+                        batch.OutputPaths.Add(sheetPath);
+                        batch.CutEntityCount += one.CutEntityCount;
+                        batch.CutLoopCount += one.CutLoopCount;
+                        batch.UsedNativeHlr |= one.UsedNativeHlr;
+                        if (options.ExportPdf)
+                        {
+                            string pdf = Path.ChangeExtension(sheetPath, ".pdf");
+                            TryExportSectionPdf(outDb, new List<SectionCutDrawingResult> { one }, options, pdf, batch.PdfOutputPaths, batch.Warnings);
+                        }
+                    }
+                }
+                batch.OutputPath = dir;
+                return batch;
+            }
+
+            if (toNew)
+            {
+                using (Database outDb = new Database(true, true))
+                using (WorkingDatabaseScope.Use(outDb))
+                {
+                    EnsureMetricDatabase(outDb);
+                    Point3d pos = insertOrigin;
+                    foreach (SectionCutDrawingRequest req in requests)
+                    {
+                        SectionCutDrawingResult one = RenderSectionSheetCore(sourceDb, outDb, entityIds, req, options, grid, pos, false, batch.Warnings);
+                        if (one == null || one.CutLoopCount == 0)
+                            continue;
+                        batch.Sheets.Add(one);
+                        batch.CutEntityCount += one.CutEntityCount;
+                        batch.CutLoopCount += one.CutLoopCount;
+                        batch.UsedNativeHlr |= one.UsedNativeHlr;
+                        pos = new Point3d(pos.X + one.FrameWidth + Math.Max(3000.0, one.FrameWidth * 0.08), pos.Y, 0);
+                    }
+                    if (batch.Sheets.Count > 0)
+                    {
+                        string dir = Path.GetDirectoryName(targetPath);
+                        if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+                        SaveDatabaseToDwg(outDb, targetPath);
+                        batch.OutputPath = targetPath;
+                        batch.OutputPaths.Add(targetPath);
+                        if (options.ExportPdf)
+                        {
+                            string pdfPath = !string.IsNullOrWhiteSpace(options.PdfOutputPath)
+                                ? options.PdfOutputPath
+                                : Path.ChangeExtension(targetPath, ".pdf");
+                            TryExportSectionPdf(outDb, batch.Sheets, options, pdfPath, batch.PdfOutputPaths, batch.Warnings);
+                        }
+                    }
+                }
+                return batch;
+            }
+
+            // 写入当前 DWG：按顺序横向排布，单张时精确落在拾取点
+            Point3d currentPos = insertOrigin;
+            foreach (SectionCutDrawingRequest req in requests)
+            {
+                SectionCutDrawingResult one = RenderSectionSheetCore(sourceDb, sourceDb, entityIds, req, options, grid, currentPos, true, batch.Warnings);
+                if (one == null || one.CutLoopCount == 0)
+                    continue;
+                batch.Sheets.Add(one);
+                batch.CutEntityCount += one.CutEntityCount;
+                batch.CutLoopCount += one.CutLoopCount;
+                batch.UsedNativeHlr |= one.UsedNativeHlr;
+                currentPos = new Point3d(currentPos.X + one.FrameWidth + Math.Max(3000.0, one.FrameWidth * 0.08), currentPos.Y, 0);
+            }
+            if (options.ExportPdf && batch.Sheets.Count > 0)
+            {
+                string pdfPath = !string.IsNullOrWhiteSpace(options.PdfOutputPath)
+                    ? options.PdfOutputPath
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SteelStructureSuite_Section.pdf");
+                TryExportSectionPdf(sourceDb, batch.Sheets, options, pdfPath, batch.PdfOutputPaths, batch.Warnings);
+            }
+            return batch;
+        }
+
+        internal static void TryExportSectionPdf(
+            Database db,
+            IList<SectionCutDrawingResult> sheets,
+            SectionCutDrawingOptions options,
+            string pdfPath,
+            List<string> pdfOutputs,
+            List<string> warnings)
+        {
+            if (db == null || sheets == null || sheets.Count == 0 || options == null || !options.ExportPdf) return;
+            try
+            {
+                var frames = new List<PdfSheetFrame>();
+                foreach (SectionCutDrawingResult s in sheets)
+                {
+                    GetStandardSheetPaperMm(NormalizeSheetSizeName(s.SheetSizeName, options.SheetSizeName), out double pw, out double ph);
+                    frames.Add(new PdfSheetFrame
+                    {
+                        Title = s.DrawingNo + " " + s.Title,
+                        OriginX = s.SheetOriginX,
+                        OriginY = s.SheetOriginY,
+                        FrameWidth = s.FrameWidth,
+                        FrameHeight = s.FrameHeight,
+                        PaperWidthMm = pw,
+                        PaperHeightMm = ph
+                    });
+                }
+                List<string> outputs = ModelSpacePdfExporter.ExportFramesToPdf(
+                    db, frames, pdfPath, options.PdfSplitPerSheet, 4.0, options.MonochromePdf);
+                if (pdfOutputs != null) pdfOutputs.AddRange(outputs);
+            }
+            catch (Exception ex)
+            {
+                if (warnings != null) warnings.Add("导出 PDF 失败：" + ex.Message);
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] 剖面导出 PDF 失败: " + ex.Message);
+            }
+        }
+
+        private sealed class SectionBomRow
+        {
+            public string Tag = string.Empty;
+            public string Section = string.Empty;
+            public string Material = string.Empty;
+            public int Count;
+            public double SingleLengthMm;
+            public double TotalWeightKg;
+        }
+
+        private static void AccumulateSectionBom(
+            Dictionary<string, SectionBomRow> map,
+            SteelStructureParams prm)
+        {
+            if (map == null || prm == null) return;
+            try
+            {
+                foreach (MemberPartBillItem item in SteelStructureBuilder.CalculatePartBillItems(prm))
+                {
+                    if (item == null) continue;
+                    string tag = string.IsNullOrWhiteSpace(prm.Tag) ? "—" : prm.Tag.Trim();
+                    string secName = item.SectionName ?? string.Empty;
+                    string mat = item.Material ?? prm.Material ?? string.Empty;
+                    long len = (long)Math.Round(item.SingleLengthMm, 0);
+                    string key = tag + "|" + secName + "|" + mat + "|" + len.ToString(CultureInfo.InvariantCulture);
+                    SectionBomRow row;
+                    if (!map.TryGetValue(key, out row))
+                    {
+                        row = new SectionBomRow
+                        {
+                            Tag = tag,
+                            Section = secName,
+                            Material = mat,
+                            SingleLengthMm = item.SingleLengthMm
+                        };
+                        map[key] = row;
+                    }
+                    row.Count += Math.Max(1, item.Count);
+                    row.TotalWeightKg += item.TotalWeightKg;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[SteelHlrDrawingService] 剖面构件表汇总失败: " + ex.Message);
+            }
+        }
+
+        private static List<SectionBomRow> BuildSectionBomRows(
+            Dictionary<string, SectionBomRow> detailMap,
+            int maxRows)
+        {
+            var rows = detailMap == null
+                ? new List<SectionBomRow>()
+                : detailMap.Values
+                    .OrderBy(r => r.Tag, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(r => r.Section, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(r => r.SingleLengthMm)
+                    .ToList();
+            if (rows.Count <= maxRows) return rows;
+
+            // 明细行过多时按「截面+材质」汇总压缩，保证表格不溢出图框
+            var merged = new Dictionary<string, SectionBomRow>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in rows)
+            {
+                string key = r.Section + "|" + r.Material;
+                SectionBomRow m;
+                if (!merged.TryGetValue(key, out m))
+                {
+                    m = new SectionBomRow { Tag = "—", Section = r.Section, Material = r.Material };
+                    merged[key] = m;
+                }
+                m.Count += r.Count;
+                m.TotalWeightKg += r.TotalWeightKg;
+                m.SingleLengthMm = Math.Max(m.SingleLengthMm, r.SingleLengthMm);
+            }
+            var result = merged.Values
+                .OrderByDescending(r => r.TotalWeightKg)
+                .Take(Math.Max(1, maxRows - 1))
+                .ToList();
+            int shownWeightCount = result.Sum(r => r.Count);
+            int totalCount = rows.Sum(r => r.Count);
+            if (rows.Count > maxRows)
+            {
+                result.Add(new SectionBomRow
+                {
+                    Tag = "其余",
+                    Section = "余 " + Math.Max(0, totalCount - shownWeightCount) + " 件",
+                    Material = "详见汇总表",
+                    Count = Math.Max(0, totalCount - shownWeightCount),
+                    TotalWeightKg = Math.Max(0.0, rows.Sum(r => r.TotalWeightKg) - result.Sum(r => r.TotalWeightKg))
+                });
+            }
+            return result;
+        }
+
+        private static SectionCutDrawingResult RenderSectionSheetCore(
+            Database sourceDb,
+            Database targetDb,
+            IList<ObjectId> entityIds,
+            SectionCutDrawingRequest request,
+            SectionCutDrawingOptions options,
+            GaGridInfo grid,
+            Point3d insertPt,
+            bool insertSectionMark,
+            List<string> warnings)
+        {
+            var result = new SectionCutDrawingResult();
+            if (sourceDb == null || targetDb == null || entityIds == null || entityIds.Count == 0 || request == null)
+                return result;
+            if (options == null) options = new SectionCutDrawingOptions();
+            if (!ComputeSelectionBounds(sourceDb, entityIds, out Point3d bboxMin, out Point3d bboxMax, out Point3d bboxCenter))
+                return result;
+
+            SectionCutPlaneKind planeKind = request.PlaneKind;
+            bool positiveDirection = request.PositiveDirection;
+            double offsetMm = request.OffsetMm;
 
             SectionCutPlaneHelper.GetOrthonormalBasis(
                 planeKind, positiveDirection,
@@ -5046,18 +5505,18 @@ namespace SteelStructureSuite.Services.Drawing
             var memberTags = new List<string>();
             var thicknessNotes = new List<string>();
             var memberCallouts = new List<Tuple<Point2d, string>>();
+            var bomMap = new Dictionary<string, SectionBomRow>(StringComparer.OrdinalIgnoreCase);
+            var hlrInputs = new List<Entity>();
+            var tempSolids = new List<Solid3d>();
             SteelStructureParams firstParams = null;
             int cutEntityCount = 0;
 
-            EnsureDrawingLayers(db);
-            ObjectId textStyleId = EnsureSimSunTextStyle(db);
-
-            using (Transaction tr = db.TransactionManager.StartTransaction())
+            using (Transaction srcTr = sourceDb.TransactionManager.StartTransaction())
             {
                 foreach (ObjectId id in entityIds)
                 {
                     if (id.IsNull || id.IsErased) continue;
-                    Entity ent = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                    Entity ent = srcTr.GetObject(id, OpenMode.ForRead, false) as Entity;
                     if (ent == null) continue;
 
                     bool hasParam = SteelDataStorage.TryReadParams(ent, out SteelStructureParams prm) && prm != null;
@@ -5070,6 +5529,7 @@ namespace SteelStructureSuite.Services.Drawing
                         if (!specList.Contains(spec)) specList.Add(spec);
                         if (!string.IsNullOrWhiteSpace(prm.Tag) && !memberTags.Contains(prm.Tag))
                             memberTags.Add(prm.Tag);
+                        AccumulateSectionBom(bomMap, prm);
                     }
 
                     int beforeLoops = cutLoops.Count;
@@ -5095,15 +5555,55 @@ namespace SteelStructureSuite.Services.Drawing
                         if (!string.IsNullOrWhiteSpace(thickText) && !thicknessNotes.Contains(thickText))
                             thicknessNotes.Add(thickText);
 
-                        // 记录该被剖构件的 2D 包围盒顶部中点用于构件位号与板厚引出标注
                         if (TryComputeLoopsAnchor(cutLoops, beforeLoops, cutLoops.Count, out Point2d anchorPt))
                         {
                             string tagPart = hasParam && !string.IsNullOrWhiteSpace(prm.Tag) ? prm.Tag : string.Empty;
                             string callout = !string.IsNullOrWhiteSpace(tagPart) && !string.IsNullOrWhiteSpace(thickText)
-                                ? $"{tagPart} ({thickText})"
+                                ? tagPart + " (" + thickText + ")"
                                 : (!string.IsNullOrWhiteSpace(tagPart) ? tagPart : thickText);
                             if (!string.IsNullOrWhiteSpace(callout))
                                 memberCallouts.Add(Tuple.Create(anchorPt, callout));
+                        }
+                    }
+
+                    // 计算实体整体深度范围，决定是否加入背景投影
+                    bool entityInDepth = false;
+                    bool entityStraddles = false;
+                    try
+                    {
+                        Extents3d ext = ent.GeometricExtents;
+                        double eMin = double.MaxValue, eMax = double.MinValue;
+                        Point3d[] cs = GetBoxCorners(ext);
+                        foreach (Point3d c in cs)
+                        {
+                            double d = toDepth(c);
+                            if (d < eMin) eMin = d;
+                            if (d > eMax) eMax = d;
+                        }
+                        entityStraddles = eMin <= 5.0 && eMax >= -5.0;
+                        entityInDepth = eMax >= -5.0 && eMin <= maxBgDepth;
+                    }
+                    catch { }
+
+                    bool includeBackground = entityInDepth && !(entityStraddles && entityWasSliced);
+                    if (includeBackground && options.UseRealHlrBackground)
+                    {
+                        if (ent is Solid3d sEnt && !entityWasSliced)
+                        {
+                            hlrInputs.Add(sEnt);
+                        }
+                        else if (hasParam)
+                        {
+                            try
+                            {
+                                Solid3d built = SteelStructureBuilder.BuildCombinedSolid(prm);
+                                if (built != null)
+                                {
+                                    tempSolids.Add(built);
+                                    hlrInputs.Add(built);
+                                }
+                            }
+                            catch { }
                         }
                     }
 
@@ -5117,17 +5617,7 @@ namespace SteelStructureSuite.Services.Drawing
                             {
                                 Extents3d ext = part.Solid.GeometricExtents;
                                 double dMin = double.MaxValue, dMax = double.MinValue;
-                                Point3d[] corners =
-                                {
-                                    new Point3d(ext.MinPoint.X, ext.MinPoint.Y, ext.MinPoint.Z),
-                                    new Point3d(ext.MaxPoint.X, ext.MinPoint.Y, ext.MinPoint.Z),
-                                    new Point3d(ext.MinPoint.X, ext.MaxPoint.Y, ext.MinPoint.Z),
-                                    new Point3d(ext.MaxPoint.X, ext.MaxPoint.Y, ext.MinPoint.Z),
-                                    new Point3d(ext.MinPoint.X, ext.MinPoint.Y, ext.MaxPoint.Z),
-                                    new Point3d(ext.MaxPoint.X, ext.MinPoint.Y, ext.MaxPoint.Z),
-                                    new Point3d(ext.MinPoint.X, ext.MaxPoint.Y, ext.MaxPoint.Z),
-                                    new Point3d(ext.MaxPoint.X, ext.MaxPoint.Y, ext.MaxPoint.Z)
-                                };
+                                Point3d[] corners = GetBoxCorners(ext);
                                 foreach (Point3d c in corners)
                                 {
                                     double d = toDepth(c);
@@ -5154,212 +5644,781 @@ namespace SteelStructureSuite.Services.Drawing
                         }
                     }
                 }
-                tr.Commit();
-            }
 
-            if (cutLoops.Count == 0 && cutOpenSegments.Count == 0 && bgPolys.Count == 0)
-                return 0;
-
-            double minU = double.MaxValue, maxU = double.MinValue;
-            double minV = double.MaxValue, maxV = double.MinValue;
-            foreach (var loop in cutLoops)
-            {
-                foreach (Point2d pt in loop)
+                if (cutLoops.Count == 0 && cutOpenSegments.Count == 0 && bgPolys.Count == 0 && hlrInputs.Count == 0)
                 {
-                    if (pt.X < minU) minU = pt.X;
-                    if (pt.X > maxU) maxU = pt.X;
-                    if (pt.Y < minV) minV = pt.Y;
-                    if (pt.Y > maxV) maxV = pt.Y;
+                    srcTr.Commit();
+                    return result;
                 }
-            }
-            foreach (var seg in cutOpenSegments)
-            {
-                minU = Math.Min(minU, Math.Min(seg.Item1.X, seg.Item2.X));
-                maxU = Math.Max(maxU, Math.Max(seg.Item1.X, seg.Item2.X));
-                minV = Math.Min(minV, Math.Min(seg.Item1.Y, seg.Item2.Y));
-                maxV = Math.Max(maxV, Math.Max(seg.Item1.Y, seg.Item2.Y));
-            }
-            foreach (var poly in bgPolys)
-            {
-                foreach (Point2d pt in poly)
-                {
-                    if (pt.X < minU) minU = pt.X;
-                    if (pt.X > maxU) maxU = pt.X;
-                    if (pt.Y < minV) minV = pt.Y;
-                    if (pt.Y > maxV) maxV = pt.Y;
-                }
-            }
 
-            double viewW = Math.Max(100.0, maxU - minU);
-            double viewH = Math.Max(100.0, maxV - minV);
-            double rawScale = Math.Max(1.0, Math.Max(viewW / 290.0, viewH / 165.0));
-            double scale = SectionCutPlaneHelper.NormalizeEngineeringScale(rawScale);
-            double textH = Math.Max(3.5 * scale, 18.0);
-            ObjectId dimStyleId = EnsureSimSunDimStyle(db, textStyleId, textH);
-
-            // 图幅名只影响标题栏文字，框体尺寸仍按内容自适应；读取用户在 SS_DRAWCFG 中选择的图幅。
-            string sheetSizeName = ResolvePreferredSheetSizeName();
-            double borderLeft = 25.0 * scale;
-            double borderOther = 10.0 * scale;
-            double pad = Math.Max(textH * 6.5, Math.Max(viewW, viewH) * 0.22);
-            GetStandardSheetPaperMm(sheetSizeName, out double paperW, out double paperH);
-            double frameW = Math.Max(paperW * scale, viewW + pad * 2.4 + borderLeft + borderOther);
-            double frameH = Math.Max(paperH * scale, viewH + pad * 2.8 + borderOther * 2.0 + 42.0 * scale);
-
-            Point3d viewBase = new Point3d(
-                insertPt.X + borderLeft + pad - minU,
-                insertPt.Y + borderOther + 42.0 * scale + pad - minV,
-                0.0);
-
-            string tag = string.IsNullOrWhiteSpace(sectionLabel) ? "A" : sectionLabel.Trim().ToUpperInvariant();
-            SteelStructureParams sheetParams = firstParams ?? new SteelStructureParams
-            {
-                StructureType = ParametricStructureType.SteelPlate,
-                Tag = $"{tag}-{tag}"
-            };
-            string matSummary = specList.Count > 0
-                ? string.Join(" / ", specList.Take(2))
-                : $"{sheetParams.PrimarySectionDisplayName} ({sheetParams.Material})";
-            string matOnly = matList.Count > 0 ? string.Join("/", matList.Take(3)) : (sheetParams.Material ?? "Q355B");
-            string tagsSummary = memberTags.Count > 0
-                ? (memberTags.Count <= 4 ? string.Join(", ", memberTags) : string.Join(", ", memberTags.Take(4)) + " 等")
-                : (sheetParams.Tag ?? $"{tag}-{tag}");
-            string planeShort = planeKind.ToString();
-            string dirDisplay = SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDirection);
-            string axisName = SectionCutPlaneHelper.GetNormalAxisName(planeKind);
-            double actualCoord = planeKind == SectionCutPlaneKind.XOY
-                ? cutOrigin.Z
-                : (planeKind == SectionCutPlaneKind.YOZ ? cutOrigin.X : cutOrigin.Y);
-
-            using (Transaction tr = db.TransactionManager.StartTransaction())
-            {
-                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
-
-                // 1. 在模型空间插入单个命名块 SS_SECTION_MARK（含剖切线、两端箭头、剖切字母）
-                string markBlockName = AppendSectionMarkBlockReference(
-                    tr, db, bt, ms, cutOrigin, cutX, viewNormal,
-                    cutLineHalfSpan, tag, textStyleId, Math.Max(textH, 40.0));
-
-                // 2. 标准图框与标题栏（图幅跟随出图配置）
-                DrawStandardSheetFrameAndTitleBlock(
-                    tr, ms, sheetParams, insertPt, sheetSizeName, frameW, frameH, borderLeft, borderOther,
-                    textStyleId, textH, scale, $"{tag}-{tag} 剖面图（{planeShort} {dirDisplay}）", matSummary);
-
-                // 3. 邻近背景轮廓
-                foreach (var poly in bgPolys)
-                    DrawClosedPolyline2D(tr, ms, viewBase, poly, LayerHidden);
-
-                // 4. 真实剖切闭合轮廓 + ANSI31 填充
-                double hatchScale = Math.Max(1.0, Math.Min(50.0, Math.Max(viewW, viewH) / 260.0));
+                double minU = double.MaxValue, maxU = double.MinValue;
+                double minV = double.MaxValue, maxV = double.MinValue;
                 foreach (var loop in cutLoops)
                 {
-                    ObjectId loopId = AppendClosedSectionPolyline(tr, ms, viewBase, loop, LayerVisible);
-                    if (!loopId.IsNull)
-                        TryAppendSectionHatch(tr, ms, loopId, LayerFrame, hatchScale);
+                    foreach (Point2d pt in loop)
+                    {
+                        if (pt.X < minU) minU = pt.X;
+                        if (pt.X > maxU) maxU = pt.X;
+                        if (pt.Y < minV) minV = pt.Y;
+                        if (pt.Y > maxV) maxV = pt.Y;
+                    }
                 }
-
-                // 5. 非闭合切线兜底
                 foreach (var seg in cutOpenSegments)
-                    AppendLine2D(tr, ms, viewBase, seg.Item1.X, seg.Item1.Y, seg.Item2.X, seg.Item2.Y, LayerVisible);
-
-                // 6. 关键分段尺寸 + 总长/总高尺寸标注
-                double dimStep = textH * 2.4;
-                List<double> uBreaks = CollectKeyBreakpoints(cutLoops, minU, maxU, isHorizontal: true, viewW);
-                List<double> vBreaks = CollectKeyBreakpoints(cutLoops, minV, maxV, isHorizontal: false, viewH);
-
-                bool hasUSegs = uBreaks.Count >= 3;
-                if (hasUSegs)
                 {
-                    for (int i = 0; i < uBreaks.Count - 1; i++)
+                    minU = Math.Min(minU, Math.Min(seg.Item1.X, seg.Item2.X));
+                    maxU = Math.Max(maxU, Math.Max(seg.Item1.X, seg.Item2.X));
+                    minV = Math.Min(minV, Math.Min(seg.Item1.Y, seg.Item2.Y));
+                    maxV = Math.Max(maxV, Math.Max(seg.Item1.Y, seg.Item2.Y));
+                }
+                foreach (var poly in bgPolys)
+                {
+                    foreach (Point2d pt in poly)
                     {
-                        AppendLinearDim(tr, ms,
-                            new Point3d(viewBase.X + uBreaks[i], viewBase.Y + minV, 0),
-                            new Point3d(viewBase.X + uBreaks[i + 1], viewBase.Y + minV, 0),
-                            new Point3d(viewBase.X + (uBreaks[i] + uBreaks[i + 1]) * 0.5, viewBase.Y + minV - dimStep, 0),
-                            0.0, dimStyleId, textH);
+                        if (pt.X < minU) minU = pt.X;
+                        if (pt.X > maxU) maxU = pt.X;
+                        if (pt.Y < minV) minV = pt.Y;
+                        if (pt.Y > maxV) maxV = pt.Y;
                     }
                 }
-                double totalUOff = hasUSegs ? dimStep * 2.0 : dimStep;
-                AppendLinearDim(tr, ms,
-                    new Point3d(viewBase.X + minU, viewBase.Y + minV, 0),
-                    new Point3d(viewBase.X + maxU, viewBase.Y + minV, 0),
-                    new Point3d(viewBase.X + (minU + maxU) * 0.5, viewBase.Y + minV - totalUOff, 0),
-                    0.0, dimStyleId, textH);
+                if (minU > maxU || minV > maxV) { minU = -500; maxU = 500; minV = -500; maxV = 500; }
 
-                bool hasVSegs = vBreaks.Count >= 3;
-                if (hasVSegs)
+                double viewW = Math.Max(100.0, maxU - minU);
+                double viewH = Math.Max(100.0, maxV - minV);
+
+                string tag = string.IsNullOrWhiteSpace(request.SectionLabel) ? "A" : request.SectionLabel.Trim().ToUpperInvariant();
+                string sheetSizeName = NormalizeSheetSizeName(options.SheetSizeName, ResolvePreferredSheetSizeName());
+                GetStandardSheetPaperMm(sheetSizeName, out double paperW, out double paperH);
+                var disp = UserSettings.GetCadDisplaySettings();
+                double baseTextH = Math.Max(2.5, disp.BaseTextHeightMm);
+                double borderLeftMm = 25.0;
+                double borderOtherMm = 10.0;
+                double tbWmm = 180.0;
+                double tbHmm = 32.0;
+                const double leftDimReserveMm = 30.0;
+                const double rightReserveMm = 16.0;
+                const double bottomDimTitleReserveMm = 60.0;
+                const double tableTitleRowFactor = 1.5;
+
+                int maxTableRows = Math.Max(4, Math.Min(14, (int)Math.Floor((paperH - tbHmm - 110.0) / (2.3 * baseTextH))));
+                List<SectionBomRow> bomRows = options.IncludeMemberTable ? BuildSectionBomRows(bomMap, maxTableRows) : new List<SectionBomRow>();
+                bool hasTable = bomRows.Count > 0;
+                double tableBandMm = hasTable ? (bomRows.Count + 3) * 2.3 * baseTextH + 2.0 : 0.0;
+
+                // 顶部标签预留行数（位号引线分布）+ 真实可用区选比例
+                int labelCount = memberCallouts.Count;
+                int estimatedLabelRows = labelCount <= 0 ? 0 : Math.Max(1, Math.Min(4, (int)Math.Ceiling(labelCount / 7.0)));
+                double topLabelReserveMm = (estimatedLabelRows + 1) * (baseTextH * 2.0) + 12.0;
+                double availPaperW = Math.Max(60.0, paperW - borderLeftMm - borderOtherMm - leftDimReserveMm - rightReserveMm);
+                double availPaperH = Math.Max(50.0, paperH - borderOtherMm * 2.0 - tbHmm - tableBandMm - bottomDimTitleReserveMm - topLabelReserveMm);
+                double scale;
+                if (options.AutoScale)
                 {
-                    for (int i = 0; i < vBreaks.Count - 1; i++)
+                    double rawScale = Math.Max(1.0, Math.Max(viewW / availPaperW, viewH / availPaperH));
+                    scale = SectionCutPlaneHelper.NormalizeEngineeringScale(rawScale);
+                }
+                else
+                {
+                    scale = Math.Max(1.0, options.DrawingScale);
+                }
+                double textH = Math.Max(3.5 * scale, 18.0);
+                double dimStep = textH * 2.45;
+                double borderLeft = borderLeftMm * scale;
+                double borderOther = borderOtherMm * scale;
+                double frameW = paperW * scale;
+                double frameH = paperH * scale;
+                double tbW = tbWmm * scale;
+                double tbH = tbHmm * scale;
+                double tableW = tbW;
+                double tableRowH = textH * 2.3;
+                double tableTitleH = textH * tableTitleRowFactor;
+                double tableGridH = hasTable ? (bomRows.Count + 2) * tableRowH : 0.0;
+                double tableH = hasTable ? tableGridH + tableTitleH : 0.0;
+                double tableBottomY = insertPt.Y + borderOther + tbH;
+
+                // 让图形居中落在真实图幅可用区：扣除左侧尺寸/轴号、下方尺寸+图名、右下表格与顶部位号带
+                double areaX0 = insertPt.X + borderLeft + leftDimReserveMm * scale;
+                double areaX1 = insertPt.X + frameW - borderOther - rightReserveMm * scale;
+                double areaY0 = insertPt.Y + borderOther + tbH + tableH + (hasTable ? 6.0 * scale : 4.0 * scale) + bottomDimTitleReserveMm * scale;
+                double areaY1 = insertPt.Y + frameH - borderOther - (topLabelReserveMm + 4.0) * scale;
+                if (areaY1 <= areaY0 + viewH + dimStep * 4.0)
+                {
+                    // 极端情况下保证基本绘图区可容纳视图
+                    areaY0 = insertPt.Y + borderOther + tbH + tableH + 4.0 * scale;
+                    areaY1 = insertPt.Y + frameH - borderOther - 18.0 * scale;
+                }
+                double plotCx = 0.5 * (areaX0 + areaX1);
+                double plotCy = 0.5 * (areaY0 + areaY1);
+                double viewCx = 0.5 * (minU + maxU);
+                double viewCy = 0.5 * (minV + maxV);
+                Point3d viewBase = new Point3d(plotCx - viewCx, plotCy - viewCy, 0.0);
+                double drawMinX = viewBase.X + minU;
+                double drawMaxX = viewBase.X + maxU;
+                double drawMinY = viewBase.Y + minV;
+                double drawMaxY = viewBase.Y + maxV;
+
+                string planeShort = planeKind.ToString();
+                string dirDisplay = SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDirection);
+                string axisName = SectionCutPlaneHelper.GetNormalAxisName(planeKind);
+                double actualCoord = planeKind == SectionCutPlaneKind.XOY
+                    ? cutOrigin.Z
+                    : (planeKind == SectionCutPlaneKind.YOZ ? cutOrigin.X : cutOrigin.Y);
+
+                string drawingNo = string.IsNullOrWhiteSpace(options.DrawingNoPrefix)
+                    ? tag + "-" + tag
+                    : options.DrawingNoPrefix.Trim() + tag + "-" + tag;
+                if (!string.IsNullOrWhiteSpace(request.AxisLabel))
+                    drawingNo = (string.IsNullOrWhiteSpace(options.DrawingNoPrefix) ? string.Empty : options.DrawingNoPrefix.Trim())
+                        + SanitizeFileName(request.AxisLabel.Trim(), tag) + "-" + tag;
+
+                string titleCore = !string.IsNullOrWhiteSpace(options.CustomSheetTitle)
+                    ? options.CustomSheetTitle.Trim()
+                    : tag + "-" + tag + " 剖面图" + (string.IsNullOrWhiteSpace(request.AxisLabel) ? string.Empty : "（" + request.AxisLabel.Trim() + " 轴）");
+                string caption = titleCore;
+
+                SteelStructureParams sheetParams = firstParams ?? new SteelStructureParams
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    Tag = drawingNo
+                };
+                string sectionSummary = specList.Count > 0
+                    ? (specList.Count <= 2 ? string.Join(" / ", specList) : specList[0] + " 等 " + specList.Count + " 种")
+                    : (firstParams != null ? sheetParams.PrimarySectionDisplayName + " (" + sheetParams.Material + ")" : "见设计文件");
+                string materialSummary = hasTable ? "详见构件材料表" : sectionSummary;
+
+                EnsureDrawingLayers(targetDb);
+                ObjectId textStyleId = EnsureSimSunTextStyle(targetDb);
+                ObjectId dimStyleId = EnsureSimSunDimStyle(targetDb, textStyleId, textH);
+
+                bool hlrUsed = false;
+                using (Transaction tr = targetDb.TransactionManager.StartTransaction())
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(targetDb.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                    // 1. 剖切符号块只写入源模型（独立 DWG 中不保留三维剖切块，避免孤立）
+                    if (insertSectionMark && ReferenceEquals(sourceDb, targetDb))
                     {
-                        AppendLinearDim(tr, ms,
-                            new Point3d(viewBase.X + minU, viewBase.Y + vBreaks[i], 0),
-                            new Point3d(viewBase.X + minU, viewBase.Y + vBreaks[i + 1], 0),
-                            new Point3d(viewBase.X + minU - dimStep, viewBase.Y + (vBreaks[i] + vBreaks[i + 1]) * 0.5, 0),
-                            Math.PI * 0.5, dimStyleId, textH);
+                        AppendSectionMarkBlockReference(
+                            tr, targetDb, bt, ms, cutOrigin, cutX, viewNormal,
+                            cutLineHalfSpan, tag, textStyleId, Math.Max(textH, 40.0));
                     }
+
+                    // 2. 标准图框与标题栏（图名/图号/比例/工程名称等规范填写）
+                    var frameOpts = new DrawingGenerationOptions
+                    {
+                        SheetSizeName = sheetSizeName,
+                        ProjectName = options.ProjectName ?? string.Empty,
+                        DrawingNoPrefix = string.Empty,
+                        Designer = options.Designer ?? string.Empty,
+                        Reviewer = options.Reviewer ?? string.Empty,
+                        Approver = options.Approver ?? string.Empty,
+                        CustomSheetTitle = caption
+                    };
+                    var frameMeta = new SteelStructureParams
+                    {
+                        StructureType = ParametricStructureType.SteelPlate,
+                        Tag = drawingNo,
+                        Material = firstParams != null ? firstParams.Material : "Q355B",
+                        ColumnSection = firstParams != null ? firstParams.ColumnSection : null
+                    };
+                    DrawStandardSheetFrameAndTitleBlock(
+                        tr, ms, frameMeta, insertPt, sheetSizeName, frameW, frameH,
+                        borderLeft, borderOther, textStyleId, textH, scale,
+                        caption, materialSummary, frameOpts);
+
+                    // 3. 背景投影：优先真实 HLR 消隐，不可用时回退轮廓投影
+                    if (options.UseRealHlrBackground && hlrInputs.Count > 0)
+                    {
+                        if (AsdkHlrNativeClient.TryCreate(out AsdkHlrNativeClient hlr, out _))
+                        {
+                            try
+                            {
+                                Vector3d hlrViewDir = cutX.CrossProduct(cutY);
+                                if (hlrViewDir.Length < 1e-6) hlrViewDir = -viewNormal;
+                                else hlrViewDir = hlrViewDir.GetNormal();
+                                // HLR 约定：right = up × viewDir，此处由 cutX/cutY 显式构造，保证与 toCut2d 完全同向
+                                int beforeHlr = 0;
+                                foreach (ObjectId _ in ms) beforeHlr++;
+                                AsdkHlrNativeClient.HlrRunResult hr = hlr.ProjectSolidsToBlock(
+                                    ms, hlrInputs, cutOrigin, hlrViewDir, cutY,
+                                    new Point2d(viewBase.X, viewBase.Y),
+                                    options.IncludeHiddenLines, LayerVisible, LayerHidden,
+                                    hideTangents: true, uniteSolids: false);
+                                hlrUsed = (hr.VisibleCount + hr.HiddenCount) > 0;
+                                if (hlrUsed)
+                                {
+                                    int seen = 0;
+                                    foreach (ObjectId oid in ms)
+                                    {
+                                        if (seen++ < beforeHlr) continue;
+                                        Entity he = tr.GetObject(oid, OpenMode.ForWrite, false) as Entity;
+                                        if (he == null || he.IsErased) continue;
+                                        he.LinetypeScale = ResolveUniformLinetypeScale(scale);
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                if (warnings != null) warnings.Add($"原生 HLR 背景投影失败，已回退轮廓投影：{ex.Message}");
+                            }
+                            finally
+                            {
+                                try { hlr.CleanCache(); } catch { }
+                            }
+                        }
+                    }
+                    if (!hlrUsed)
+                    {
+                        foreach (var poly in bgPolys)
+                            DrawClosedPolyline2D(tr, ms, viewBase, poly, LayerVisible);
+                    }
+
+                    // 4. 真实剖切闭合轮廓（粗实线 0.50mm）+ ANSI31 填充
+                    double hatchScale = Math.Max(1.0, Math.Min(50.0, Math.Max(viewW, viewH) / 260.0));
+                    foreach (var loop in cutLoops)
+                    {
+                        ObjectId loopId = AppendClosedSectionPolyline(tr, ms, viewBase, loop, LayerVisible);
+                        if (!loopId.IsNull)
+                        {
+                            try
+                            {
+                                Entity loopEnt = tr.GetObject(loopId, OpenMode.ForWrite, false) as Entity;
+                                if (loopEnt != null) loopEnt.LineWeight = LineWeight.LineWeight050;
+                            }
+                            catch { }
+                            if (options.IncludeCutHatch)
+                                TryAppendSectionHatch(tr, ms, loopId, LayerFrame, hatchScale);
+                        }
+                    }
+                    foreach (var seg in cutOpenSegments)
+                    {
+                        AppendLine2D(tr, ms, viewBase, seg.Item1.X, seg.Item1.Y, seg.Item2.X, seg.Item2.Y, LayerVisible);
+                    }
+
+                    // 5. 轴网：轴号气泡 + 轴线（XOZ 用 X 轴，YOZ 用 Y 轴，XOY 双向）
+                    var verticalAxisEntries = new List<Tuple<double, string>>();
+                    var horizontalAxisEntries = new List<Tuple<double, string>>();
+                    bool hasAxes = options.IncludeAxisLines && grid != null && grid.HasAxes;
+                    if (hasAxes)
+                    {
+                        double axisTol = Math.Max(textH * 2.5, (maxU - minU) * 0.02);
+                        if (planeKind != SectionCutPlaneKind.XOY)
+                        {
+                            bool useX = planeKind == SectionCutPlaneKind.XOZ;
+                            var axes = useX ? grid.XAxes : grid.YAxes;
+                            foreach (GaAxisLine ax in axes)
+                            {
+                                Point3d refPt = useX ? new Point3d(ax.CoordMm, 0, 0) : new Point3d(0, ax.CoordMm, 0);
+                                double u = toCut2d(refPt).X;
+                                if (u < minU - axisTol || u > maxU + axisTol) continue;
+                                if (!verticalAxisEntries.Any(e => Math.Abs(e.Item1 - u) < 1.0))
+                                    verticalAxisEntries.Add(Tuple.Create(u, ax.Label));
+                            }
+                            verticalAxisEntries.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+                        }
+                        else
+                        {
+                            double axisTolX = Math.Max(textH * 2.5, (maxU - minU) * 0.02);
+                            double axisTolY = Math.Max(textH * 2.5, (maxV - minV) * 0.02);
+                            foreach (GaAxisLine ax in grid.XAxes)
+                            {
+                                double u = toCut2d(new Point3d(ax.CoordMm, cutOrigin.Y, cutOrigin.Z)).X;
+                                if (u < minU - axisTolX || u > maxU + axisTolX) continue;
+                                if (!verticalAxisEntries.Any(e => Math.Abs(e.Item1 - u) < 1.0))
+                                    verticalAxisEntries.Add(Tuple.Create(u, ax.Label));
+                            }
+                            foreach (GaAxisLine ay in grid.YAxes)
+                            {
+                                double v = toCut2d(new Point3d(cutOrigin.X, ay.CoordMm, cutOrigin.Z)).Y;
+                                if (v < minV - axisTolY || v > maxV + axisTolY) continue;
+                                if (!horizontalAxisEntries.Any(e => Math.Abs(e.Item1 - v) < 1.0))
+                                    horizontalAxisEntries.Add(Tuple.Create(v, ay.Label));
+                            }
+                            verticalAxisEntries.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+                            horizontalAxisEntries.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+                        }
+                    }
+
+                    // 6. 尺寸标注：轴距链 + 总尺寸 + 外包尺寸（无轴网时回退关键断点）
+                    int uDimRows = 0;
+                    int vDimRows = 0;
+                    double bottomMostDimY = drawMinY;
+                    if (options.IncludeDimensions)
+                    {
+                        List<double> uCoords = new List<double>();
+                        if (verticalAxisEntries.Count >= 2)
+                        {
+                            foreach (var e in verticalAxisEntries) uCoords.Add(viewBase.X + e.Item1);
+                        }
+                        else
+                        {
+                            List<double> breaks = CollectKeyBreakpoints(cutLoops, minU, maxU, isHorizontal: true, viewW);
+                            foreach (double u in breaks) uCoords.Add(viewBase.X + u);
+                        }
+                        uCoords.Sort();
+                        uCoords = uCoords.Where((v, i) => i == 0 || Math.Abs(v - uCoords[i - 1]) > 1.0).ToList();
+                        double uLeft = drawMinX;
+                        double uRight = drawMaxX;
+                        if (uCoords.Count >= 2)
+                        {
+                            uDimRows = 1;
+                            for (int i = 0; i < uCoords.Count - 1; i++)
+                            {
+                                if (uCoords[i + 1] - uCoords[i] < 1.0) continue;
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(uCoords[i], drawMinY, 0),
+                                    new Point3d(uCoords[i + 1], drawMinY, 0),
+                                    new Point3d(0.5 * (uCoords[i] + uCoords[i + 1]), drawMinY - dimStep, 0),
+                                    0.0, dimStyleId, textH);
+                            }
+                            double spanAxis = uCoords[uCoords.Count - 1] - uCoords[0];
+                            if (uCoords.Count > 2)
+                            {
+                                uDimRows = 2;
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(uCoords[0], drawMinY, 0),
+                                    new Point3d(uCoords[uCoords.Count - 1], drawMinY, 0),
+                                    new Point3d(0.5 * (uCoords[0] + uCoords[uCoords.Count - 1]), drawMinY - dimStep * 2.0, 0),
+                                    0.0, dimStyleId, textH);
+                            }
+                            if (Math.Abs((uRight - uLeft) - spanAxis) >= Math.Max(textH * 0.8, 20.0))
+                            {
+                                uDimRows = Math.Max(uDimRows, 2) + 1;
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(uLeft, drawMinY, 0),
+                                    new Point3d(uRight, drawMinY, 0),
+                                    new Point3d(0.5 * (uLeft + uRight), drawMinY - dimStep * uDimRows, 0),
+                                    0.0, dimStyleId, textH);
+                            }
+                        }
+                        else
+                        {
+                            uDimRows = 1;
+                            AppendLinearDim(tr, ms,
+                                new Point3d(uLeft, drawMinY, 0), new Point3d(uRight, drawMinY, 0),
+                                new Point3d(0.5 * (uLeft + uRight), drawMinY - dimStep, 0),
+                                0.0, dimStyleId, textH);
+                        }
+                        bottomMostDimY = drawMinY - dimStep * Math.Max(1, uDimRows);
+
+                        // 竖向尺寸：有三维轴网标高用层高链，否则用剖切关键断点
+                        List<double> vCoords = new List<double>();
+                        if (planeKind != SectionCutPlaneKind.XOY && grid != null && grid.Levels.Count >= 2)
+                        {
+                            foreach (GaLevelMark lv in grid.Levels)
+                            {
+                                double v = toCut2d(new Point3d(cutOrigin.X, cutOrigin.Y, lv.ElevationMm)).Y;
+                                if (v < minV - Math.Max(textH * 2.0, viewH * 0.05) || v > maxV + Math.Max(textH * 2.0, viewH * 0.05)) continue;
+                                vCoords.Add(viewBase.Y + v);
+                            }
+                        }
+                        if (vCoords.Count < 2)
+                        {
+                            List<double> vBreaks = CollectKeyBreakpoints(cutLoops, minV, maxV, isHorizontal: false, viewH);
+                            foreach (double v in vBreaks) vCoords.Add(viewBase.Y + v);
+                        }
+                        vCoords.Sort();
+                        vCoords = vCoords.Where((v, i) => i == 0 || Math.Abs(v - vCoords[i - 1]) > 1.0).ToList();
+                        if (vCoords.Count >= 2)
+                        {
+                            vDimRows = 1;
+                            for (int i = 0; i < vCoords.Count - 1; i++)
+                            {
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(drawMinX, vCoords[i], 0),
+                                    new Point3d(drawMinX, vCoords[i + 1], 0),
+                                    new Point3d(drawMinX - dimStep, 0.5 * (vCoords[i] + vCoords[i + 1]), 0),
+                                    Math.PI * 0.5, dimStyleId, textH);
+                            }
+                            double spanV = vCoords[vCoords.Count - 1] - vCoords[0];
+                            if (vCoords.Count > 2)
+                            {
+                                vDimRows = 2;
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(drawMinX, vCoords[0], 0),
+                                    new Point3d(drawMinX, vCoords[vCoords.Count - 1], 0),
+                                    new Point3d(drawMinX - dimStep * 2.0, 0.5 * (vCoords[0] + vCoords[vCoords.Count - 1]), 0),
+                                    Math.PI * 0.5, dimStyleId, textH);
+                            }
+                            if (Math.Abs((drawMaxY - drawMinY) - spanV) >= Math.Max(textH * 0.8, 20.0))
+                            {
+                                vDimRows = Math.Max(vDimRows, 2) + 1;
+                                AppendLinearDim(tr, ms,
+                                    new Point3d(drawMinX, drawMinY, 0),
+                                    new Point3d(drawMinX, drawMaxY, 0),
+                                    new Point3d(drawMinX - dimStep * vDimRows, 0.5 * (drawMinY + drawMaxY), 0),
+                                    Math.PI * 0.5, dimStyleId, textH);
+                            }
+                        }
+                        else
+                        {
+                            vDimRows = 1;
+                            AppendLinearDim(tr, ms,
+                                new Point3d(drawMinX, drawMinY, 0), new Point3d(drawMinX, drawMaxY, 0),
+                                new Point3d(drawMinX - dimStep, 0.5 * (drawMinY + drawMaxY), 0),
+                                Math.PI * 0.5, dimStyleId, textH);
+                        }
+                    }
+
+                    // 7. 轴线圈与轴号气泡（竖向轴线在底部最外侧，水平轴线在右侧）
+                    double axisLineTop = drawMaxY + textH * 1.2;
+                    double axisBubbleRadius = 1.5 * textH;
+                    double axisBubbleLabelH = textH * 0.9;
+                    double bottomMostY = bottomMostDimY;
+                    if (verticalAxisEntries.Count > 0)
+                    {
+                        double bubbleY = bottomMostDimY - dimStep * 0.95 - axisBubbleRadius;
+                        foreach (var e in verticalAxisEntries)
+                        {
+                            double sx = viewBase.X + e.Item1;
+                            AppendSectionAxisLine(tr, ms, sx, bubbleY + axisBubbleRadius, sx, axisLineTop, LayerAxis, scale);
+                            DrawSectionAxisBubble(tr, ms, sx, bubbleY, axisBubbleRadius, e.Item2, textStyleId, axisBubbleLabelH, LayerAxis);
+                        }
+                        bottomMostY = bubbleY - axisBubbleRadius;
+                    }
+                    if (horizontalAxisEntries.Count > 0)
+                    {
+                        double bubbleX = drawMaxX + dimStep * 1.1 + axisBubbleRadius;
+                        foreach (var e in horizontalAxisEntries)
+                        {
+                            double sy = viewBase.Y + e.Item1;
+                            AppendSectionAxisLine(tr, ms, drawMinX - dimStep * 0.6, sy, bubbleX - axisBubbleRadius, sy, LayerAxis, scale);
+                            DrawSectionAxisBubble(tr, ms, bubbleX, sy, axisBubbleRadius, e.Item2, textStyleId, axisBubbleLabelH, LayerAxis);
+                        }
+                    }
+
+                    // 8. 标高符号（立面剖面；优先三维轴网楼层标高，无轴网取视图底/顶）
+                    bool hasLevelMarkers = false;
+                    if (options.IncludeLevelMarks && planeKind != SectionCutPlaneKind.XOY)
+                    {
+                        var levelYs = new List<Tuple<double, double>>();
+                        if (grid != null && grid.HasLevels)
+                        {
+                            foreach (GaLevelMark lv in grid.Levels)
+                            {
+                                double v = toCut2d(new Point3d(cutOrigin.X, cutOrigin.Y, lv.ElevationMm)).Y;
+                                if (v < minV - textH * 0.6 || v > maxV + textH * 0.6) continue;
+                                levelYs.Add(Tuple.Create(v, lv.ElevationMm));
+                            }
+                        }
+                        if (levelYs.Count == 0)
+                        {
+                            double elevBottom = cutOrigin.Z + minV;
+                            double elevTop = cutOrigin.Z + maxV;
+                            levelYs.Add(Tuple.Create(minV, elevBottom));
+                            if (maxV - minV > textH * 2.5)
+                                levelYs.Add(Tuple.Create(maxV, elevTop));
+                        }
+                        levelYs = levelYs
+                            .GroupBy(t => Math.Round(t.Item1, 1))
+                            .Select(g => g.First())
+                            .OrderBy(t => t.Item1)
+                            .ToList();
+                        double markerX = drawMaxX + textH * 2.2;
+                        foreach (var lv in levelYs)
+                        {
+                            AppendElevationMarker(tr, ms, markerX, viewBase.Y + lv.Item1, lv.Item2, textStyleId, textH);
+                        }
+                        hasLevelMarkers = levelYs.Count > 0;
+                    }
+
+                    // 9. 构件位号引线与标注（避让：顶部成行排布 + 碰撞求解 + 避开右侧标高符号）
+                    if (options.IncludeMemberTags && memberCallouts.Count > 0)
+                    {
+                        double labelH = textH * 0.86;
+                        double labelGap = textH * 0.55;
+                        double rowStep = labelH * 2.0;
+                        var dedupCallouts = new Dictionary<string, Tuple<Point2d, string>>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var c in memberCallouts)
+                        {
+                            if (!dedupCallouts.ContainsKey(c.Item2)) dedupCallouts[c.Item2] = c;
+                        }
+                        var calloutList = dedupCallouts.Values
+                            .OrderBy(c => viewBase.X + c.Item1.X)
+                            .ToList();
+
+                        double labelMaxX = hasLevelMarkers ? drawMaxX - textH : drawMaxX;
+                        double labelMinX = drawMinX;
+                        double startY = drawMaxY + labelH * 2.2;
+                        double maxLabelY = insertPt.Y + frameH - borderOther - textH * 1.2;
+                        var boxes = new List<LabelBox2D>();
+                        for (int i = 0; i < calloutList.Count; i++)
+                        {
+                            string txt = calloutList[i].Item2;
+                            double w = EstimateLabelTextWidth(txt, labelH) + labelH * 0.9;
+                            double h = labelH * 1.25;
+                            double desiredX = viewBase.X + calloutList[i].Item1.X - w * 0.5;
+                            double x = desiredX;
+                            double y = startY;
+                            if (i > 0)
+                            {
+                                // 依次向右排布；超出右边界则换上一行
+                                LabelBox2D prev = boxes[i - 1];
+                                if (Math.Abs(y - prev.Y) < 1.0)
+                                {
+                                    if (x < prev.X + prev.Width + labelGap)
+                                        x = prev.X + prev.Width + labelGap;
+                                    if (x + w > labelMaxX)
+                                    {
+                                        y = prev.Y + rowStep;
+                                        x = Math.Max(labelMinX, desiredX);
+                                    }
+                                }
+                            }
+                            if (x + w > labelMaxX) x = Math.Max(labelMinX, labelMaxX - w);
+                            if (x < labelMinX) x = labelMinX;
+                            if (y + h > maxLabelY) y = Math.Max(startY, maxLabelY - h);
+                            boxes.Add(new LabelBox2D
+                            {
+                                Id = "L" + i,
+                                X = x,
+                                Y = y,
+                                Width = w,
+                                Height = h
+                            });
+                        }
+                        DrawingLabelLayoutSolver.Resolve2DLabelOverlaps(boxes, labelGap * 0.5, startY, maxLabelY + rowStep * 4.0);
+                        for (int i = 0; i < calloutList.Count && i < boxes.Count; i++)
+                        {
+                            LabelBox2D box = boxes[i];
+                            string txt = calloutList[i].Item2;
+                            Point2d anchor2d = calloutList[i].Item1;
+                            Point3d anchor = new Point3d(viewBase.X + anchor2d.X, viewBase.Y + anchor2d.Y, 0);
+                            double attachX = Math.Max(box.X + labelH * 0.3, Math.Min(box.X + box.Width - labelH * 0.3, anchor.X));
+                            double shelfY = box.Y - labelH * 0.28;
+                            Point3d knee = new Point3d(attachX, shelfY, 0);
+                            Point3d shelfL = new Point3d(box.X, shelfY, 0);
+                            Point3d shelfR = new Point3d(box.X + box.Width, shelfY, 0);
+                            AppendLineEntity(tr, ms, anchor, knee, LayerDim);
+                            AppendLineEntity(tr, ms, shelfL, shelfR, LayerDim);
+                            AppendSimSunText(tr, ms, new Point3d(box.X + labelH * 0.45, shelfY + labelH * 0.32, 0),
+                                txt, textStyleId, labelH, LayerDim);
+                        }
+                    }
+
+                    // 10. 图名（双下划线）与说明
+                    double titleY = bottomMostY - textH * 2.2;
+                    double minTitleY = insertPt.Y + borderOther + tbH + tableH + textH * 1.4;
+                    if (titleY < minTitleY) titleY = minTitleY;
+                    double titleCenterX = 0.5 * (drawMinX + drawMaxX);
+                    string titleText = titleCore + "  比例 1:" + scale.ToString("0.#", CultureInfo.InvariantCulture);
+                    AppendCenteredSimSunText(tr, ms, new Point3d(titleCenterX, titleY, 0), titleText, textStyleId, textH * 1.1, LayerFrame);
+                    double ulHalf = Math.Max(textH * 5.0, EstimateLabelTextWidth(titleText, textH * 1.05) * 0.5);
+                    AppendLineEntity(tr, ms,
+                        new Point3d(titleCenterX - ulHalf, titleY - textH * 0.72, 0),
+                        new Point3d(titleCenterX + ulHalf, titleY - textH * 0.72, 0), LayerFrame);
+                    AppendLineEntity(tr, ms,
+                        new Point3d(titleCenterX - ulHalf, titleY - textH * 0.96, 0),
+                        new Point3d(titleCenterX + ulHalf, titleY - textH * 0.96, 0), LayerFrame);
+
+                    // 说明（左下方，不占用右下标题栏/构件表区域）
+                    double noteX = insertPt.X + borderLeft + textH * 1.2;
+                    double noteY = insertPt.Y + borderOther + textH * 1.2;
+                    double noteH = textH * 0.82;
+                    double noteStep = noteH * 1.85;
+                    var notes = new List<string>
+                    {
+                        "说明：",
+                        "1. 本图尺寸以毫米(mm)计，标高以米(m)计。",
+                        "2. 剖切平面：" + planeShort + " 平面，" + axisName + "=" + actualCoord.ToString("0.#", CultureInfo.InvariantCulture) + "mm；视向：" + dirDisplay + "。",
+                        hasTable
+                            ? "3. 构件规格、材质及数量详见构件材料表。"
+                            : ("3. 主要构件：" + (memberTags.Count > 0 ? string.Join("、", memberTags.Take(6)) : "见模型实体")
+                                + "；材质：" + (matList.Count > 0 ? string.Join("/", matList.Take(3)) : "见设计文件") + "。"),
+                        "4. 图中未注明者按现行国家标准《钢结构工程施工质量验收标准》GB 50205 及《钢结构焊接规范》GB 50661 执行。"
+                    };
+                    double noteMaxX = insertPt.X + frameW - borderOther - tbW - textH * 2.0;
+                    for (int i = 0; i < notes.Count; i++)
+                    {
+                        string nt = notes[i];
+                        double availNoteW = Math.Max(40.0 * scale, noteMaxX - noteX);
+                        while (EstimateLabelTextWidth(nt, noteH) > availNoteW && nt.Length > 6)
+                            nt = nt.Substring(0, nt.Length - 2);
+                        AppendSimSunText(tr, ms, new Point3d(noteX, noteY + i * noteStep, 0), nt, textStyleId, i == 0 ? noteH * 1.05 : noteH, LayerFrame);
+                    }
+
+                    // 11. 构件材料表（标题栏正上方，同宽 180mm 共线）
+                    if (hasTable)
+                    {
+                        DrawSectionBomTable(
+                            tr, ms, bomRows,
+                            new Point3d(insertPt.X + frameW - borderOther - tableW, tableBottomY, 0),
+                            tableW, tableRowH, tableTitleH, textStyleId, textH);
+                    }
+
+                    tr.Commit();
                 }
-                double totalVOff = hasVSegs ? dimStep * 2.0 : dimStep;
-                AppendLinearDim(tr, ms,
-                    new Point3d(viewBase.X + minU, viewBase.Y + minV, 0),
-                    new Point3d(viewBase.X + minU, viewBase.Y + maxV, 0),
-                    new Point3d(viewBase.X + minU - totalVOff, viewBase.Y + (minV + maxV) * 0.5, 0),
-                    Math.PI * 0.5, dimStyleId, textH);
 
-                // 7. 标高标注（立面剖面 YOZ/XOZ 在视图右侧绘制底/顶标高符号）
-                if (planeKind != SectionCutPlaneKind.XOY)
-                {
-                    double elevBaseZ = cutOrigin.Z;
-                    double rightX = viewBase.X + maxU + textH * 1.4;
-                    AppendElevationMarker(tr, ms, rightX, viewBase.Y + minV, elevBaseZ + minV, textStyleId, textH);
-                    if (Math.Abs(maxV - minV) > textH * 2.5)
-                        AppendElevationMarker(tr, ms, rightX, viewBase.Y + maxV, elevBaseZ + maxV, textStyleId, textH);
-                }
-
-                // 8. 构件位号与板厚 (t=xx) 引出标注（限前 6 项并做防重叠错开）
-                int calloutIdx = 0;
-                foreach (var item in memberCallouts.Take(6))
-                {
-                    Point3d pStart = new Point3d(viewBase.X + item.Item1.X, viewBase.Y + item.Item1.Y, 0);
-                    double liftY = viewBase.Y + maxV + textH * (1.6 + (calloutIdx % 2) * 1.8);
-                    Point3d pKnee = new Point3d(pStart.X + textH * 0.6, liftY, 0);
-                    Point3d pEnd = new Point3d(pKnee.X + textH * 4.5, liftY, 0);
-                    AppendLineEntity(tr, ms, pStart, pKnee, LayerDim);
-                    AppendLineEntity(tr, ms, pKnee, pEnd, LayerDim);
-                    AppendSimSunText(tr, ms, new Point3d(pKnee.X + textH * 0.2, liftY + textH * 0.25, 0),
-                        item.Item2, textStyleId, textH * 0.88, LayerDim);
-                    calloutIdx++;
-                }
-
-                // 9. 图名（A-A 剖面图）+ 比例 + 剖切符号对应关系与材质/板厚说明
-                double titleCenterX = viewBase.X + (minU + maxU) * 0.5;
-                double titleY = viewBase.Y + minV - totalUOff - textH * 2.4;
-                string titleText = $"{tag}-{tag} 剖面图  比例 1:{scale:0}";
-                AppendCenteredSimSunText(tr, ms, new Point3d(titleCenterX, titleY, 0), titleText, textStyleId, textH * 1.15, LayerFrame);
-
-                // 图名双下划线（GB/T 50001）
-                double ulHalf = textH * (titleText.Length * 0.36);
-                AppendLineEntity(tr, ms,
-                    new Point3d(titleCenterX - ulHalf, titleY - textH * 0.72, 0),
-                    new Point3d(titleCenterX + ulHalf, titleY - textH * 0.72, 0), LayerFrame);
-                AppendLineEntity(tr, ms,
-                    new Point3d(titleCenterX - ulHalf, titleY - textH * 0.96, 0),
-                    new Point3d(titleCenterX + ulHalf, titleY - textH * 0.96, 0), LayerFrame);
-
-                string elevNote = planeKind == SectionCutPlaneKind.XOY
-                    ? $"｜剖切标高 {(actualCoord / 1000.0):+0.000;-0.000;0.000}m"
-                    : string.Empty;
-                string thickSummary = thicknessNotes.Count > 0 ? $"｜板厚 {string.Join("/", thicknessNotes.Take(3))}" : string.Empty;
-                string noteLine1 = $"对应剖切符号: {markBlockName} ({tag}-{tag})｜剖切面: {planeShort} ({axisName}={actualCoord:0.#}mm)｜方向: {dirDisplay}{elevNote}";
-                string noteLine2 = $"构件位号: {tagsSummary}｜材质: {matOnly}{thickSummary}";
-
-                AppendCenteredSimSunText(tr, ms, new Point3d(titleCenterX, titleY - textH * 2.0, 0), noteLine1, textStyleId, textH * 0.82, LayerFrame);
-                AppendCenteredSimSunText(tr, ms, new Point3d(titleCenterX, titleY - textH * 3.3, 0), noteLine2, textStyleId, textH * 0.82, LayerFrame);
-
-                tr.Commit();
+                result.DrawingNo = drawingNo;
+                result.Title = titleCore;
+                result.SectionLabel = tag;
+                result.SheetSizeName = sheetSizeName;
+                result.Scale = scale;
+                result.FrameWidth = frameW;
+                result.FrameHeight = frameH;
+                result.SheetOriginX = insertPt.X;
+                result.SheetOriginY = insertPt.Y;
+                result.CutEntityCount = cutEntityCount;
+                result.CutLoopCount = cutLoops.Count + cutOpenSegments.Count;
+                result.UsedNativeHlr = hlrUsed;
+                result.BomRowCount = bomRows.Count;
+                srcTr.Commit();
             }
 
-            return cutLoops.Count + cutOpenSegments.Count;
+            foreach (var ts in tempSolids)
+            {
+                try { ts.Dispose(); } catch { }
+            }
+            return result;
+        }
+
+        private static void AppendSectionAxisLine(
+            Transaction tr,
+            BlockTableRecord ms,
+            double x1, double y1, double x2, double y2,
+            string layer,
+            double scale)
+        {
+            var ln = new Line(new Point3d(x1, y1, 0), new Point3d(x2, y2, 0));
+            ln.SetDatabaseDefaults(ms.Database);
+            ln.Layer = layer;
+            ln.LinetypeScale = ResolveUniformLinetypeScale(scale);
+            ms.AppendEntity(ln);
+            tr.AddNewlyCreatedDBObject(ln, true);
+        }
+
+        private static void DrawSectionAxisBubble(
+            Transaction tr,
+            BlockTableRecord ms,
+            double cx, double cy, double radius,
+            string label,
+            ObjectId textStyleId,
+            double labelH,
+            string layer)
+        {
+            var circle = new Circle(new Point3d(cx, cy, 0), Vector3d.ZAxis, radius);
+            circle.SetDatabaseDefaults(ms.Database);
+            circle.Layer = layer;
+            circle.Linetype = "Continuous";
+            ms.AppendEntity(circle);
+            tr.AddNewlyCreatedDBObject(circle, true);
+            AppendCenteredSimSunText(tr, ms, new Point3d(cx, cy, 0), label ?? string.Empty, textStyleId, labelH, layer);
+        }
+
+        private static double EstimateLabelTextWidth(string text, double height)
+        {
+            if (string.IsNullOrEmpty(text)) return 0.0;
+            double w = 0.0;
+            foreach (char ch in text)
+            {
+                if (ch > 0x2E80) w += height * 0.95;
+                else if (ch == ' ') w += height * 0.35;
+                else w += height * 0.56;
+            }
+            return w;
+        }
+
+        private static void DrawSectionBomTable(
+            Transaction tr,
+            BlockTableRecord ms,
+            List<SectionBomRow> rows,
+            Point3d bottomLeft,
+            double totalWidth,
+            double rowH,
+            double titleRowH,
+            ObjectId textStyleId,
+            double textH)
+        {
+            if (rows == null || rows.Count == 0) return;
+            int gridRows = rows.Count + 2; // 表头 + 数据 + 合计
+            double gridH = gridRows * rowH;
+            double totalH = gridH + titleRowH;
+            DrawRectangle2D(tr, ms, bottomLeft, 0, 0, totalWidth, totalH, LayerFrame);
+            AppendLine2D(tr, ms, bottomLeft, 0, gridH, totalWidth, gridH, LayerFrame);
+            AppendCenteredSimSunText(tr, ms,
+                new Point3d(bottomLeft.X + totalWidth * 0.5, bottomLeft.Y + gridH + titleRowH * 0.5, 0),
+                "构件材料表", textStyleId, textH * 1.05, LayerFrame);
+
+            double[] ratios = { 0.07, 0.14, 0.26, 0.11, 0.08, 0.14, 0.20 };
+            double[] colX = new double[ratios.Length + 1];
+            for (int c = 0; c < ratios.Length; c++)
+                colX[c + 1] = colX[c] + totalWidth * ratios[c];
+            colX[ratios.Length] = totalWidth;
+            for (int c = 1; c < ratios.Length; c++)
+                AppendLine2D(tr, ms, bottomLeft, colX[c], 0, colX[c], gridH, LayerFrame);
+            for (int r = 1; r < gridRows; r++)
+                AppendLine2D(tr, ms, bottomLeft, 0, r * rowH, totalWidth, r * rowH, LayerFrame);
+
+            string[] headers = { "序号", "位号", "截面规格", "材质", "数量", "单长(mm)", "总重(kg)" };
+            double headerY = bottomLeft.Y + gridH - rowH * 0.5;
+            for (int c = 0; c < headers.Length; c++)
+            {
+                double cx = bottomLeft.X + 0.5 * (colX[c] + colX[c + 1]);
+                AppendCenteredSimSunText(tr, ms, new Point3d(cx, headerY, 0), headers[c], textStyleId, textH * 0.92, LayerFrame);
+            }
+
+            double sumKg = 0.0;
+            int sumCount = 0;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                SectionBomRow row = rows[i];
+                double cy = bottomLeft.Y + (gridRows - 1 - i) * rowH - rowH * 0.5;
+                string[] vals =
+                {
+                    (i + 1).ToString(CultureInfo.InvariantCulture),
+                    FitCellText(row.Tag, colX[2] - colX[1], textH * 0.86),
+                    FitCellText(row.Section, colX[3] - colX[2], textH * 0.86),
+                    FitCellText(row.Material, colX[4] - colX[3], textH * 0.86),
+                    row.Count.ToString(CultureInfo.InvariantCulture),
+                    row.SingleLengthMm.ToString("0", CultureInfo.InvariantCulture),
+                    row.TotalWeightKg.ToString("0.00", CultureInfo.InvariantCulture)
+                };
+                for (int c = 0; c < vals.Length; c++)
+                {
+                    double cx = bottomLeft.X + 0.5 * (colX[c] + colX[c + 1]);
+                    AppendCenteredSimSunText(tr, ms, new Point3d(cx, cy, 0), vals[c], textStyleId, textH * 0.86, LayerFrame);
+                }
+                sumKg += row.TotalWeightKg;
+                sumCount += row.Count;
+            }
+
+            double totalY = bottomLeft.Y + rowH * 0.5;
+            AppendCenteredSimSunText(tr, ms,
+                new Point3d(bottomLeft.X + 0.5 * (colX[0] + colX[3]), totalY, 0),
+                "合计", textStyleId, textH * 0.9, LayerFrame);
+            AppendCenteredSimSunText(tr, ms,
+                new Point3d(bottomLeft.X + 0.5 * (colX[4] + colX[5]), totalY, 0),
+                sumCount.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.86, LayerFrame);
+            AppendCenteredSimSunText(tr, ms,
+                new Point3d(bottomLeft.X + 0.5 * (colX[6] + colX[7]), totalY, 0),
+                sumKg.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.86, LayerFrame);
+        }
+
+        private static string FitCellText(string text, double cellWidth, double textH)
+        {
+            string s = text ?? string.Empty;
+            if (cellWidth <= 1.0 || string.IsNullOrEmpty(s)) return s;
+            int maxChars = Math.Max(1, (int)Math.Floor(cellWidth / Math.Max(1.0, textH * 0.62)));
+            if (s.Length <= maxChars) return s;
+            if (maxChars <= 1) return s.Substring(0, 1);
+            return s.Substring(0, maxChars - 1) + "…";
+        }
+
+        private static Point3d[] GetBoxCorners(Extents3d ext)
+        {
+            Point3d min = ext.MinPoint;
+            Point3d max = ext.MaxPoint;
+            return new[]
+            {
+                new Point3d(min.X, min.Y, min.Z),
+                new Point3d(max.X, min.Y, min.Z),
+                new Point3d(min.X, max.Y, min.Z),
+                new Point3d(max.X, max.Y, min.Z),
+                new Point3d(min.X, min.Y, max.Z),
+                new Point3d(max.X, min.Y, max.Z),
+                new Point3d(min.X, max.Y, max.Z),
+                new Point3d(max.X, max.Y, max.Z)
+            };
         }
 
         private static string ResolveThicknessLabel(SteelStructureParams prm)

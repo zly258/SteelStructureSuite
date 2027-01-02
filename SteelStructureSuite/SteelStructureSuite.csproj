@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!--
@@ -95,6 +95,7 @@
     <Compile Include="Domain\Models\StructureRecordItem.cs" />
     <Compile Include="Domain\Models\DrawingGenerationOptions.cs" />
     <Compile Include="Domain\Models\GaDrawingModels.cs" />
+    <Compile Include="Domain\Models\SectionCutDrawingOptions.cs" />
     <Compile Include="Domain\Models\AxisGridParams.cs" />
     <Compile Include="Domain\Models\AxisGridDetailPlan.cs" />
     <Compile Include="Domain\Models\AxisGridLinkageModels.cs" />

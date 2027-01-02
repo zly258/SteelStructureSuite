@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -8,6 +8,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Modeling;
+using SteelStructureSuite.Services.Takeoff;
 using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Services.Drawing
@@ -36,6 +37,64 @@ namespace SteelStructureSuite.Services.Drawing
     /// </summary>
     public static class GeneralArrangementDrawingService
     {
+        /// <summary>只读扫描模型空间中的 SS_AXIS_GRID 参数/线文字，返回结构轴网（供剖面、详图复用）。</summary>
+        public static GaGridInfo ReadAxisGrid(Database db)
+        {
+            var grid = new GaGridInfo();
+            if (db == null) return grid;
+            AxisGridParams foundGridParams = null;
+            var fallbackLines = new List<AxisGridSourceLine>();
+            var fallbackTexts = new List<AxisGridSourceText>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                if (bt.Has(BlockTableRecord.ModelSpace))
+                {
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                    foreach (ObjectId id in ms)
+                    {
+                        if (!id.IsValid || id.IsErased) continue;
+                        Entity ent = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                        if (ent == null) continue;
+                        if (!string.Equals(ent.Layer, AxisGridBuilder.LayerName, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (foundGridParams == null &&
+                            AxisGridStorage.TryReadPlacedParams(tr, ent, out AxisGridParams gp, out _) &&
+                            gp != null)
+                        {
+                            foundGridParams = gp;
+                        }
+                        if (ent is Line ln)
+                        {
+                            fallbackLines.Add(new AxisGridSourceLine
+                            {
+                                X1 = ln.StartPoint.X,
+                                Y1 = ln.StartPoint.Y,
+                                X2 = ln.EndPoint.X,
+                                Y2 = ln.EndPoint.Y
+                            });
+                        }
+                        else if (ent is DBText txt && !string.IsNullOrWhiteSpace(txt.TextString))
+                        {
+                            fallbackTexts.Add(new AxisGridSourceText
+                            {
+                                X = txt.Position.X,
+                                Y = txt.Position.Y,
+                                Text = txt.TextString
+                            });
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+            if (foundGridParams != null)
+                grid = GaDrawingPlanner.ExtractGridInfo(foundGridParams);
+            else if (fallbackLines.Count > 0)
+                grid = GaDrawingPlanner.BuildFallbackGridFromLines(fallbackLines, fallbackTexts, 0.0, 0.0);
+            return grid;
+        }
+
+
         private struct ViewFrame
         {
             public Point3d Origin;
@@ -233,24 +292,134 @@ namespace SteelStructureSuite.Services.Drawing
             bool toNewDwg = options.OutputToNewDwgFile && !string.IsNullOrWhiteSpace(options.NewDwgFilePath);
             string targetPath = toNewDwg ? SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath) : string.Empty;
 
+            if (toNewDwg && options.SplitDwgPerSheet)
+            {
+                GenerateSplitPerSheetDwgFiles(sourceDb, snapshot, options, requests, targetPath, result);
+                return result;
+            }
+
             if (toNewDwg)
             {
                 using (Database outDb = new Database(true, true))
                 using (WorkingDatabaseScope.Use(outDb))
                 {
+                    SteelHlrDrawingService.EnsureMetricDatabase(outDb);
                     GenerateIntoDatabase(sourceDb, outDb, snapshot, options, requests, Point3d.Origin, result);
                     string dir = Path.GetDirectoryName(targetPath);
                     if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-                    outDb.SaveAs(targetPath, DwgVersion.Current);
+                    SteelHlrDrawingService.SaveDatabaseToDwg(outDb, targetPath);
+                    if (options.ExportPdf && result.Sheets.Count > 0)
+                    {
+                        TryExportGaPdf(outDb, result.Sheets, options, targetPath, result);
+                    }
                 }
                 result.OutputPath = targetPath;
+                result.OutputPaths.Add(targetPath);
             }
             else
             {
                 GenerateIntoDatabase(sourceDb, sourceDb, snapshot, options, requests, insertOrigin, result);
+                if (options.ExportPdf && result.Sheets.Count > 0)
+                {
+                    string pdfPath = !string.IsNullOrWhiteSpace(options.PdfOutputPath)
+                        ? options.PdfOutputPath
+                        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SteelStructureSuite_GA.pdf");
+                    TryExportGaPdf(sourceDb, result.Sheets, options, pdfPath, result);
+                }
             }
 
             return result;
+        }
+
+        private static void TryExportGaPdf(
+            Database db,
+            List<GaSheetSummary> sheets,
+            GaDrawingOptions options,
+            string pdfPath,
+            GaDrawingResult result)
+        {
+            try
+            {
+                var frames = new List<PdfSheetFrame>();
+                foreach (GaSheetSummary s in sheets)
+                {
+                    SteelHlrDrawingService.GetStandardSheetPaperMm(
+                        SteelHlrDrawingService.NormalizeSheetSizeName(s.SheetSizeName, options.SheetSizeName),
+                        out double pw, out double ph);
+                    frames.Add(new PdfSheetFrame
+                    {
+                        Title = s.DrawingNo + " " + s.Title,
+                        OriginX = s.OriginX,
+                        OriginY = s.OriginY,
+                        FrameWidth = s.FrameWidth,
+                        FrameHeight = s.FrameHeight,
+                        PaperWidthMm = pw,
+                        PaperHeightMm = ph
+                    });
+                }
+                if (frames.Count == 0) return;
+                result.PdfOutputPaths.AddRange(ModelSpacePdfExporter.ExportFramesToPdf(
+                    db, frames, pdfPath, options.PdfSplitPerSheet, 4.0, options.MonochromePdf));
+            }
+            catch (Exception ex)
+            {
+                result.Warnings.Add("导出 PDF 失败：" + ex.Message);
+            }
+        }
+
+        private static void GenerateSplitPerSheetDwgFiles(
+            Database sourceDb,
+            GaModelSnapshot snapshot,
+            GaDrawingOptions options,
+            List<GaSheetRequest> requests,
+            string targetPath,
+            GaDrawingResult result)
+        {
+            string dir = !string.IsNullOrWhiteSpace(options.SplitDwgDirectory)
+                ? options.SplitDwgDirectory.Trim()
+                : (Path.GetDirectoryName(targetPath) ?? string.Empty);
+            if (string.IsNullOrWhiteSpace(dir))
+                dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            Directory.CreateDirectory(dir);
+
+            foreach (GaSheetRequest req in requests)
+            {
+                string fileName = SteelHlrDrawingService.SanitizeFileName(req.DrawingNo + "_" + req.Title, "总图") + ".dwg";
+                string sheetPath = Path.Combine(dir, fileName);
+                using (Database outDb = new Database(true, true))
+                using (WorkingDatabaseScope.Use(outDb))
+                {
+                    SteelHlrDrawingService.EnsureMetricDatabase(outDb);
+                    GenerateIntoDatabase(sourceDb, outDb, snapshot, options,
+                        new List<GaSheetRequest> { req }, Point3d.Origin, result,
+                        allRequestsForMarks: requests, renderIndexAndBom: false);
+                    SteelHlrDrawingService.SaveDatabaseToDwg(outDb, sheetPath);
+                    if (options.ExportPdf)
+                    {
+                        var last = result.Sheets.Count > 0 ? result.Sheets[result.Sheets.Count - 1] : null;
+                        if (last != null)
+                            TryExportGaPdf(outDb, new List<GaSheetSummary> { last }, options,
+                                Path.ChangeExtension(sheetPath, ".pdf"), result);
+                    }
+                }
+                result.OutputPaths.Add(sheetPath);
+            }
+
+            if (options.IncludeIndexAndBomSheet && result.Sheets.Count > 0)
+            {
+                string indexPath = Path.Combine(dir, "GA-INDEX.dwg");
+                using (Database outDb = new Database(true, true))
+                using (WorkingDatabaseScope.Use(outDb))
+                {
+                    SteelHlrDrawingService.EnsureMetricDatabase(outDb);
+                    GenerateIntoDatabase(sourceDb, outDb, snapshot, options,
+                        new List<GaSheetRequest>(), Point3d.Origin, result,
+                        allRequestsForMarks: requests, renderIndexAndBom: true);
+                    SteelHlrDrawingService.SaveDatabaseToDwg(outDb, indexPath);
+                }
+                result.OutputPaths.Add(indexPath);
+            }
+            result.OutputPath = dir;
         }
 
         private static void GenerateIntoDatabase(
@@ -260,7 +429,9 @@ namespace SteelStructureSuite.Services.Drawing
             GaDrawingOptions options,
             List<GaSheetRequest> requests,
             Point3d origin,
-            GaDrawingResult result)
+            GaDrawingResult result,
+            IList<GaSheetRequest> allRequestsForMarks = null,
+            bool renderIndexAndBom = true)
         {
             SteelHlrDrawingService.EnsureDrawingLayers(targetDb);
             ObjectId textStyleId = SteelHlrDrawingService.EnsureSimSunTextStyle(targetDb);
@@ -285,7 +456,7 @@ namespace SteelStructureSuite.Services.Drawing
                 out double paperW, out double paperH);
 
             double curX = origin.X;
-            double maxScale = 50.0;
+            double maxScale = 20.0;
 
             using (Transaction srcTr = sourceDb.TransactionManager.StartTransaction())
             {
@@ -299,7 +470,7 @@ namespace SteelStructureSuite.Services.Drawing
                 }
 
                 // 收集本次生成的竖向剖面索引（供总平面/标高平面图画剖切线与编号气泡）
-                List<GaSheetRequest> verticalSections = requests
+                List<GaSheetRequest> verticalSections = (allRequestsForMarks ?? requests)
                     .Where(r => r.ViewKind == GaViewKind.SectionAxisX || r.ViewKind == GaViewKind.SectionAxisY)
                     .ToList();
 
@@ -332,10 +503,12 @@ namespace SteelStructureSuite.Services.Drawing
                 }
 
                 // 可选：在最右侧追加图纸目录与钢材构件汇总表
-                if (options.IncludeIndexAndBomSheet && result.Sheets.Count > 0)
+                if (renderIndexAndBom && options.IncludeIndexAndBomSheet && result.Sheets.Count > 0)
                 {
                     RenderIndexAndBomSheet(
                         targetDb,
+                        sourceDb,
+                        snapshot,
                         members,
                         result.Sheets,
                         options,
@@ -544,7 +717,7 @@ namespace SteelStructureSuite.Services.Drawing
                                 vf.ViewDir,
                                 vf.Up,
                                 offset2d,
-                                options.IncludeHiddenLines,
+                                options.IncludeHiddenLines || IsHiddenEnabledForView(options, req.ViewKind),
                                 disp.LayerVisible,
                                 disp.LayerHidden,
                                 hideTangents: true,
@@ -583,10 +756,13 @@ namespace SteelStructureSuite.Services.Drawing
                 double drawMaxX = maxU + offset2d.X;
                 double drawMinY = minV + offset2d.Y;
                 double drawMaxY = maxV + offset2d.Y;
-                DrawSheetAxesAndBubbles(
-                    tr, ms, snapshot.Grid, req, vf, offset2d,
-                    drawMinX, drawMaxX, drawMinY, drawMaxY,
-                    textStyleId, textH, dimStep, scale);
+                if (options.IncludeAxisLines)
+                {
+                    DrawSheetAxesAndBubbles(
+                        tr, ms, snapshot.Grid, req, vf, offset2d,
+                        drawMinX, drawMaxX, drawMinY, drawMaxY,
+                        textStyleId, textH, dimStep, scale);
+                }
 
                 // 5. 绘制剖切索引符号（仅在平面布置图上标注本次生成的轴向剖面线）
                 if (options.IncludeSectionMarksOnPlan &&
@@ -599,7 +775,7 @@ namespace SteelStructureSuite.Services.Drawing
                         textStyleId, textH, disp.LayerAxis, dimStep, scale);
                 }
 
-                // 6. 绘制双道国标尺寸（开间/进深 + 总尺寸；立面/剖面补层高 + 总高）
+                // 6. 绘制国标尺寸（开间/进深链式 + 轴线总尺寸 + 外包总尺寸；立面/剖面补层高 + 总高）
                 if (options.IncludeDimensions)
                 {
                     DrawSheetDimensions(
@@ -960,12 +1136,14 @@ namespace SteelStructureSuite.Services.Drawing
             bool isPlan = IsPlanLike(req.ViewKind);
             string layer = AxisGridBuilder.LayerName;
 
+            double axisTol = Math.Max(textH * 2.5, (drawMaxX - drawMinX) * 0.02);
             if (isPlan)
             {
-                // X 向竖轴线（上下双端气泡）
+                // X 向竖轴线（上下双端气泡），仅绘制落在当前视图范围内的轴网
                 foreach (var ax in grid.XAxes)
                 {
                     double sx = vf.Project2d(new Point3d(ax.CoordMm, 0, 0)).X + offset.X;
+                    if (sx < drawMinX - axisTol || sx > drawMaxX + axisTol) continue;
                     double y0 = drawMinY - extPad;
                     double y1 = drawMaxY + dimStep * 1.1;
                     AppendAxisLine(tr, ms, sx, y0, sx, y1, layer, scale);
@@ -976,6 +1154,7 @@ namespace SteelStructureSuite.Services.Drawing
                 foreach (var ay in grid.YAxes)
                 {
                     double sy = vf.Project2d(new Point3d(0, ay.CoordMm, 0)).Y + offset.Y;
+                    if (sy < drawMinY - axisTol || sy > drawMaxY + axisTol) continue;
                     double x0 = drawMinX - extPad;
                     double x1 = drawMaxX + dimStep * 1.1;
                     AppendAxisLine(tr, ms, x0, sy, x1, sy, layer, scale);
@@ -995,10 +1174,12 @@ namespace SteelStructureSuite.Services.Drawing
                         ? new Point3d(ax.CoordMm, 0, 0)
                         : new Point3d(0, ax.CoordMm, 0);
                     double sx = vf.Project2d(refPt).X + offset.X;
+                    if (sx < drawMinX - axisTol || sx > drawMaxX + axisTol) continue;
                     double y0 = drawMinY - extPad;
                     double y1 = drawMaxY + dimStep * 1.0;
                     AppendAxisLine(tr, ms, sx, y0, sx, y1, layer, scale);
                     DrawAxisBubble(tr, ms, sx, y0 - radius, radius, ax.Label, textStyleId, labelH, layer);
+                    DrawAxisBubble(tr, ms, sx, y1 + radius, radius, ax.Label, textStyleId, labelH, layer);
                 }
             }
         }
@@ -1066,7 +1247,7 @@ namespace SteelStructureSuite.Services.Drawing
             string dimLayer,
             string dimStyleName)
         {
-            ObjectId dimStyleId = EnsureDimStyle(tr, ms.Database, dimStyleName);
+            ObjectId dimStyleId = EnsureDimStyle(tr, ms.Database, dimStyleName, textH);
             bool isPlan = IsPlanLike(req.ViewKind);
 
             // 1. 横向尺寸（轴距链 + 总宽）
@@ -1100,6 +1281,14 @@ namespace SteelStructureSuite.Services.Drawing
                     AddRotatedDim(tr, ms, new Point3d(xCoords[0], drawMinY, 0), new Point3d(xCoords[xCoords.Count - 1], drawMinY, 0),
                         new Point3d(0.5 * (xCoords[0] + xCoords[xCoords.Count - 1]), dimY2, 0), 0.0, dimLayer, dimStyleId, textH * 0.85);
                 }
+                // 第三道：外包总尺寸（构件/基础超出轴线范围时补标）
+                double axisSpan = xCoords[xCoords.Count - 1] - xCoords[0];
+                if (Math.Abs((drawMaxX - drawMinX) - axisSpan) >= Math.Max(35.0, textH * 0.5))
+                {
+                    double dimY3 = drawMinY - dimStep * 2.8;
+                    AddRotatedDim(tr, ms, new Point3d(drawMinX, drawMinY, 0), new Point3d(drawMaxX, drawMinY, 0),
+                        new Point3d(0.5 * (drawMinX + drawMaxX), dimY3, 0), 0.0, dimLayer, dimStyleId, textH * 0.85);
+                }
             }
 
             // 2. 竖向尺寸（平面为 Y 轴距 + 总深；立面/剖面为层高 + 总高）
@@ -1132,6 +1321,13 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 AddRotatedDim(tr, ms, new Point3d(drawMinX, yCoords[0], 0), new Point3d(drawMinX, yCoords[yCoords.Count - 1], 0),
                     new Point3d(dimX2, 0.5 * (yCoords[0] + yCoords[yCoords.Count - 1]), 0), Math.PI * 0.5, dimLayer, dimStyleId, textH * 0.85);
+            }
+            double yAxisSpan = yCoords[yCoords.Count - 1] - yCoords[0];
+            if (Math.Abs((drawMaxY - drawMinY) - yAxisSpan) >= Math.Max(35.0, textH * 0.5))
+            {
+                double dimX3 = drawMinX - dimStep * 2.8;
+                AddRotatedDim(tr, ms, new Point3d(drawMinX, drawMinY, 0), new Point3d(drawMinX, drawMaxY, 0),
+                    new Point3d(dimX3, 0.5 * (drawMinY + drawMaxY), 0), Math.PI * 0.5, dimLayer, dimStyleId, textH * 0.85);
             }
         }
 
@@ -1228,6 +1424,17 @@ namespace SteelStructureSuite.Services.Drawing
                     }
         }
 
+        private sealed class PlacedTag
+        {
+            public string Text;
+            public double TextW;
+            public double MemberMinX;
+            public double MemberMaxX;
+            public double MemberMinY;
+            public double MemberMaxY;
+            public LabelBox2D Box;
+        }
+
         private static void DrawMemberTags(
             Transaction tr,
             BlockTableRecord ms,
@@ -1240,7 +1447,8 @@ namespace SteelStructureSuite.Services.Drawing
             double tagTextH,
             string layer)
         {
-            // 按优先级从高到低布置真实包围盒标签，避开钢构件主体、其他文字与左侧尺寸链
+            // 按优先级从高到低布置真实包围盒标签；先候选布局，再统一用 DrawingLabelLayoutSolver 防重叠，
+            // 最后带引线绘制，避免标签悬空或压盖轴线/尺寸/其他标签。
             var ordered = members
                 .Where(m => !string.IsNullOrWhiteSpace(m.DisplayTag) || !string.IsNullOrWhiteSpace(m.SectionText))
                 .OrderByDescending(m => m.LabelPriority)
@@ -1250,20 +1458,21 @@ namespace SteelStructureSuite.Services.Drawing
             var placedBoxes = new List<Tuple<double, double, double, double>>();
             double padX = tagTextH * 0.45;
             double padY = tagTextH * 0.35;
-            double clampLeft = drawMinX - tagTextH * 0.2;
-            double clampRight = drawMaxX + tagTextH * 8.0;
+            double clampLeft = drawMinX - tagTextH * 1.5;
+            double clampRight = drawMaxX + tagTextH * 3.5;
+            double clampBottom = drawMinY - tagTextH * 0.2;
+            double clampTop = drawMaxY + tagTextH * 2.0;
             int placedCount = 0;
+            var tags = new List<PlacedTag>();
 
             bool TryPlaceLabel(string text, double leftX, double bottomY, out Tuple<double, double, double, double> box)
             {
                 double w = EstimateGaTextWidth(text, tagTextH);
                 if (leftX < clampLeft) leftX = clampLeft;
                 if (leftX + w > clampRight) leftX = clampRight - w;
-                if (leftX < clampLeft)
-                {
-                    box = null;
-                    return false;
-                }
+                if (leftX < clampLeft) { box = null; return false; }
+                if (bottomY < clampBottom) bottomY = clampBottom;
+                if (bottomY + tagTextH > clampTop) bottomY = clampTop - tagTextH;
                 box = Tuple.Create(leftX - padX, bottomY - padY, leftX + w + padX, bottomY + tagTextH + padY);
                 foreach (var b in placedBoxes)
                 {
@@ -1280,7 +1489,7 @@ namespace SteelStructureSuite.Services.Drawing
                 ProjectMemberExtents2d(mem.Extents, vf, out double minU, out double maxU, out double minV, out double maxV);
                 double u0 = minU + offset.X, u1 = maxU + offset.X;
                 double v0 = minV + offset.Y, v1 = maxV + offset.Y;
-                double cx = 0.5 * (u0 + u1), cy = 0.5 * (v0 + v1);
+                double cx = 0.5 * (u0 + u1);
                 double spanU = Math.Max(0.0, u1 - u0);
                 double spanV = Math.Max(0.0, v1 - v0);
 
@@ -1303,21 +1512,24 @@ namespace SteelStructureSuite.Services.Drawing
                     var anchors = new List<Point2d>();
                     if (isHorizontal)
                     {
-                        // 水平梁：优先置于翼缘上方，其次下方
                         anchors.Add(new Point2d(cx - w * 0.5, v1 + tagTextH * 0.55));
                         anchors.Add(new Point2d(cx - w * 0.5, v0 - tagTextH * 1.55));
+                        anchors.Add(new Point2d(u1 + tagTextH * 0.45, 0.5 * (v0 + v1) - tagTextH * 0.5));
+                        anchors.Add(new Point2d(u0 - w - tagTextH * 0.45, 0.5 * (v0 + v1) - tagTextH * 0.5));
                     }
                     else if (isVertical)
                     {
-                        // 竖向柱：置于翼缘右侧 1/4~3/4 开敞位置（避开中层主梁与标高符号，且绝不压盖左侧尺寸链）
                         anchors.Add(new Point2d(u1 + tagTextH * 0.45, v0 + spanV * 0.28));
                         anchors.Add(new Point2d(u1 + tagTextH * 0.45, v0 + spanV * 0.72));
+                        anchors.Add(new Point2d(u1 + tagTextH * 0.45, v0 + spanV * 0.5));
+                        anchors.Add(new Point2d(u0 - w - tagTextH * 0.45, v0 + spanV * 0.5));
                     }
                     else
                     {
-                        // 截面/斜撑：置于右上角偏移
                         anchors.Add(new Point2d(u1 + tagTextH * 0.40, v1 + tagTextH * 0.35));
                         anchors.Add(new Point2d(u1 + tagTextH * 0.40, v0 - tagTextH * 1.25));
+                        anchors.Add(new Point2d(u0 - w - tagTextH * 0.4, v1 + tagTextH * 0.35));
+                        anchors.Add(new Point2d(cx - w * 0.5, v1 + tagTextH * 0.55));
                     }
 
                     foreach (var pt in anchors)
@@ -1325,9 +1537,23 @@ namespace SteelStructureSuite.Services.Drawing
                         if (TryPlaceLabel(txt, pt.X, pt.Y, out var box))
                         {
                             placedBoxes.Add(box);
-                            SteelHlrDrawingService.AppendSimSunText(
-                                tr, ms, new Point3d(box.Item1 + padX, box.Item2 + padY, 0),
-                                txt, textStyleId, tagTextH, layer);
+                            tags.Add(new PlacedTag
+                            {
+                                Text = txt,
+                                TextW = w,
+                                MemberMinX = u0,
+                                MemberMaxX = u1,
+                                MemberMinY = v0,
+                                MemberMaxY = v1,
+                                Box = new LabelBox2D
+                                {
+                                    Id = mem.DisplayTag ?? string.Empty,
+                                    X = box.Item1 + padX,
+                                    Y = box.Item2 + padY,
+                                    Width = w,
+                                    Height = tagTextH
+                                }
+                            });
                             placedCount++;
                             didPlace = true;
                             break;
@@ -1336,12 +1562,74 @@ namespace SteelStructureSuite.Services.Drawing
                     if (didPlace) break;
                 }
             }
+
+            // 统一接入项目防重叠求解器，消除候选锚点造成的残余压盖
+            var solverBoxes = tags.Select(t => t.Box).ToList();
+            if (solverBoxes.Count > 1)
+            {
+                DrawingLabelLayoutSolver.Resolve2DLabelOverlaps(
+                    solverBoxes, tagTextH * 0.25, clampBottom, clampTop, 30);
+            }
+
+            foreach (var tag in tags)
+            {
+                LabelBox2D b = tag.Box;
+                // 二次横向钳制，保证不越过图框/标题栏方向
+                if (b.X < clampLeft) b.X = clampLeft;
+                if (b.Right > clampRight) b.X = Math.Max(clampLeft, clampRight - b.Width);
+                SteelHlrDrawingService.AppendSimSunText(
+                    tr, ms, new Point3d(b.X, b.Y, 0),
+                    tag.Text, textStyleId, tagTextH, layer);
+
+                // 标签离开构件轮廓时补引线，明确归属
+                double lbCx = b.X + b.Width * 0.5;
+                double lbCy = b.Y + tagTextH * 0.5;
+                double anchorX = Math.Max(tag.MemberMinX, Math.Min(tag.MemberMaxX, lbCx));
+                double anchorY = Math.Max(tag.MemberMinY, Math.Min(tag.MemberMaxY, lbCy));
+                double endX = Math.Max(b.X, Math.Min(b.Right, anchorX));
+                double endY = Math.Max(b.Y, Math.Min(b.Top, anchorY));
+                if (Math.Abs(endX - anchorX) > tagTextH * 0.15 || Math.Abs(endY - anchorY) > tagTextH * 0.15)
+                {
+                    SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, anchorX, anchorY, endX, endY, layer);
+                }
+            }
             _ = drawMinY;
             _ = drawMaxY;
         }
 
+        private sealed class GaBomGroup
+        {
+            public string Section;
+            public string Material;
+            public int Count;
+            public double TotalLengthM;
+            public double TotalWeightKg;
+        }
+
+        private sealed class GaMemberRow
+        {
+            public string Tag = string.Empty;
+            public string TypeName = string.Empty;
+            public string Section = string.Empty;
+            public string Material = string.Empty;
+            public int PartCount;
+            public double WeightKg;
+        }
+
+        private sealed class GaBoltRow
+        {
+            public string Spec = string.Empty;
+            public string Grade = string.Empty;
+            public string Kind = string.Empty;
+            public int Count;
+            public double SingleLengthMm;
+            public double WeightKg;
+        }
+
         private static void RenderIndexAndBomSheet(
             Database targetDb,
+            Database sourceDb,
+            GaModelSnapshot snapshot,
             List<CollectedMember> members,
             List<GaSheetSummary> sheets,
             GaDrawingOptions options,
@@ -1358,112 +1646,464 @@ namespace SteelStructureSuite.Services.Drawing
             double borderLeft = 25.0 * scale;
             double borderOther = 10.0 * scale;
             double rowH = textH * 2.3;
+            int maxTableRows = Math.Max(8, (int)((frameH - borderOther * 2.0 - 48.0 * scale) / rowH) - 1);
+            int maxDataRows = Math.Max(4, maxTableRows - 2);
+
+            // 汇总截面规格 + 材质 + 件数 + 总长 + 总重（按全模型零件明细汇总）
+            var groupMap = new Dictionary<string, GaBomGroup>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in members)
+            {
+                if (string.IsNullOrWhiteSpace(m.SectionText)) continue;
+                string material = m.Params?.Material ?? "Q355B";
+                string key = m.SectionText + "|" + material;
+                if (!groupMap.TryGetValue(key, out GaBomGroup g))
+                {
+                    g = new GaBomGroup { Section = m.SectionText, Material = material };
+                    groupMap[key] = g;
+                }
+                g.Count++;
+                if (m.Params != null)
+                {
+                    try
+                    {
+                        foreach (var item in SteelStructureBuilder.CalculatePartBillItems(m.Params))
+                        {
+                            g.TotalLengthM += item.SingleLengthMm * Math.Max(1, item.Count) / 1000.0;
+                            g.TotalWeightKg += item.TotalWeightKg;
+                        }
+                    }
+                    catch { }
+                }
+            }
+            List<GaBomGroup> bomGroups = groupMap.Values
+                .OrderByDescending(g => g.TotalWeightKg)
+                .ThenByDescending(g => g.Count)
+                .ToList();
+
+            // 位号级构件明细表
+            var memberRows = new List<GaMemberRow>();
+            foreach (var m in members)
+            {
+                if (m.Params == null && string.IsNullOrWhiteSpace(m.DisplayTag)) continue;
+                double w = 0.0;
+                int partCount = 0;
+                if (m.Params != null)
+                {
+                    try
+                    {
+                        foreach (var item in SteelStructureBuilder.CalculatePartBillItems(m.Params))
+                        {
+                            w += item.TotalWeightKg;
+                            partCount += Math.Max(1, item.Count);
+                        }
+                    }
+                    catch { }
+                }
+                memberRows.Add(new GaMemberRow
+                {
+                    Tag = string.IsNullOrWhiteSpace(m.DisplayTag) ? "—" : m.DisplayTag.Trim(),
+                    TypeName = m.Params != null ? m.Params.StructureTypeDisplayName : "实体",
+                    Section = CompactSectionLabel(m.SectionText),
+                    Material = m.Params != null ? (m.Params.Material ?? string.Empty) : string.Empty,
+                    PartCount = partCount,
+                    WeightKg = w
+                });
+            }
+            memberRows = memberRows
+                .OrderBy(r => r.Tag, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(r => r.TypeName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // 深化节点螺栓/锚栓汇总（无节点数据时自动不生成该页）
+            var boltRows = new List<GaBoltRow>();
+            if (options.IncludeBoltSummary && sourceDb != null)
+            {
+                try
+                {
+                    List<MemberPartBillItem> hardware = MaterialTakeoffService.CollectConnectionHardwareItems(sourceDb, snapshot != null ? snapshot.EntityIds : null);
+                    foreach (var item in hardware)
+                    {
+                        string role = item.PartRole ?? string.Empty;
+                        string shape = item.ShapeTypeName ?? string.Empty;
+                        bool isBolt = role.Contains("螺栓") || role.Contains("锚栓") || shape.Contains("螺栓") || shape.Contains("锚栓");
+                        if (!isBolt) continue;
+                        boltRows.Add(new GaBoltRow
+                        {
+                            Spec = item.SectionName ?? string.Empty,
+                            Grade = item.Material ?? string.Empty,
+                            Kind = shape,
+                            Count = item.Count,
+                            SingleLengthMm = item.SingleLengthMm,
+                            WeightKg = item.TotalWeightKg
+                        });
+                    }
+                    boltRows = boltRows
+                        .GroupBy(r => (r.Spec ?? string.Empty) + "|" + (r.Grade ?? string.Empty) + "|" + (r.Kind ?? string.Empty), StringComparer.OrdinalIgnoreCase)
+                        .Select(g => new GaBoltRow
+                        {
+                            Spec = g.First().Spec,
+                            Grade = g.First().Grade,
+                            Kind = g.First().Kind,
+                            Count = g.Sum(x => x.Count),
+                            SingleLengthMm = g.Max(x => x.SingleLengthMm),
+                            WeightKg = g.Sum(x => x.WeightKg)
+                        })
+                        .OrderBy(r => r.Kind, StringComparer.OrdinalIgnoreCase)
+                        .ThenBy(r => r.Spec, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                catch { }
+            }
+
+            int idxPages = Math.Max(1, (sheets.Count + maxDataRows - 1) / maxDataRows);
+            int bomPages = bomGroups.Count == 0 ? 0 : Math.Max(1, (bomGroups.Count + maxDataRows - 1) / maxDataRows);
+            int memberPages = options.IncludeMemberDetailTable && memberRows.Count > 0
+                ? Math.Max(1, (memberRows.Count + maxDataRows - 1) / maxDataRows) : 0;
+            int boltPages = boltRows.Count > 0
+                ? Math.Max(1, (boltRows.Count + maxDataRows - 1) / maxDataRows) : 0;
+            int totalPages = idxPages + bomPages + memberPages + boltPages;
+            string prefix = string.IsNullOrWhiteSpace(options.DrawingNoPrefix) ? "GA-" : options.DrawingNoPrefix.Trim();
+            Point3d pageOrigin = sheetOrigin;
+            double pageGap = Math.Max(3000.0, frameW * 0.08);
 
             using (Transaction tr = targetDb.TransactionManager.StartTransaction())
             {
                 BlockTable bt = (BlockTable)tr.GetObject(targetDb.BlockTableId, OpenMode.ForRead);
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                int pageNo = 0;
 
-                // 图纸目录表（左侧）
-                double tblX = sheetOrigin.X + borderLeft + 12.0 * scale;
-                double tblTopY = sheetOrigin.Y + frameH - borderOther - 18.0 * scale;
-                double col0 = 28.0 * scale;
-                double col1 = 76.0 * scale;
-                double col2 = 24.0 * scale;
-                double col3 = 26.0 * scale;
-                double idxW = col0 + col1 + col2 + col3;
-
-                SteelHlrDrawingService.AppendFittedSimSunText(
-                    tr, ms, new Point3d(tblX, tblTopY + textH * 0.8, 0),
-                    "总图图纸目录", textStyleId, textH * 1.2, disp.LayerFrame, idxW);
-
-                int idxRows = sheets.Count + 1;
-                SteelHlrDrawingService.DrawRectangle2D(tr, ms, Point3d.Origin, tblX, tblTopY - idxRows * rowH, tblX + idxW, tblTopY, disp.LayerFrame);
-                for (int r = 1; r < idxRows; r++)
-                    SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tblX, tblTopY - r * rowH, tblX + idxW, tblTopY - r * rowH, disp.LayerFrame);
-                foreach (double cxOff in new[] { col0, col0 + col1, col0 + col1 + col2 })
-                    SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tblX + cxOff, tblTopY - idxRows * rowH, tblX + cxOff, tblTopY, disp.LayerFrame);
-
-                WriteTableCell(tr, ms, tblX, tblTopY - rowH * 0.5, col0, "图号", textStyleId, textH * 0.85, disp.LayerFrame);
-                WriteTableCell(tr, ms, tblX + col0, tblTopY - rowH * 0.5, col1, "图名", textStyleId, textH * 0.85, disp.LayerFrame);
-                WriteTableCell(tr, ms, tblX + col0 + col1, tblTopY - rowH * 0.5, col2, "图幅", textStyleId, textH * 0.85, disp.LayerFrame);
-                WriteTableCell(tr, ms, tblX + col0 + col1 + col2, tblTopY - rowH * 0.5, col3, "比例", textStyleId, textH * 0.85, disp.LayerFrame);
-
-                for (int i = 0; i < sheets.Count; i++)
+                for (int p = 0; p < idxPages; p++)
                 {
-                    double cy = tblTopY - (i + 1.5) * rowH;
-                    var s = sheets[i];
-                    WriteTableCell(tr, ms, tblX, cy, col0, s.DrawingNo, textStyleId, textH * 0.8, disp.LayerFrame);
-                    WriteTableCell(tr, ms, tblX + col0, cy, col1, s.Title, textStyleId, textH * 0.8, disp.LayerFrame);
-                    WriteTableCell(tr, ms, tblX + col0 + col1, cy, col2, s.SheetSizeName, textStyleId, textH * 0.8, disp.LayerFrame);
-                    WriteTableCell(tr, ms, tblX + col0 + col1 + col2, cy, col3, $"1:{s.Scale:0.#}", textStyleId, textH * 0.8, disp.LayerFrame);
-                }
+                    pageNo++;
+                    int start = p * maxDataRows;
+                    int count = Math.Min(maxDataRows, sheets.Count - start);
+                    double tblX = pageOrigin.X + borderLeft + 12.0 * scale;
+                    double tblTopY = pageOrigin.Y + frameH - borderOther - 18.0 * scale;
+                    double col0 = 28.0 * scale;
+                    double col1 = 76.0 * scale;
+                    double col2 = 24.0 * scale;
+                    double col3 = 26.0 * scale;
+                    double idxW = col0 + col1 + col2 + col3;
 
-                // 全模型截面汇总表（右侧）
-                var secGroups = members
-                    .Where(m => !string.IsNullOrWhiteSpace(m.SectionText))
-                    .GroupBy(m => $"{m.SectionText}|{(m.Params?.Material ?? "Q355B")}", StringComparer.OrdinalIgnoreCase)
-                    .Select(g => new
-                    {
-                        Section = g.First().SectionText,
-                        Material = g.First().Params?.Material ?? "Q355B",
-                        Count = g.Count()
-                    })
-                    .OrderByDescending(x => x.Count)
-                    .Take(Math.Max(1, (int)((frameH - borderOther * 2.0 - 60.0 * scale) / rowH) - 1))
-                    .ToList();
-
-                if (secGroups.Count > 0)
-                {
-                    double bomX = tblX + idxW + 18.0 * scale;
-                    double b0 = 60.0 * scale;
-                    double b1 = 30.0 * scale;
-                    double b2 = 24.0 * scale;
-                    double bomW = b0 + b1 + b2;
                     SteelHlrDrawingService.AppendFittedSimSunText(
-                        tr, ms, new Point3d(bomX, tblTopY + textH * 0.8, 0),
-                        "全模型主构件汇总表", textStyleId, textH * 1.2, disp.LayerFrame, bomW);
-                    int bRows = secGroups.Count + 1;
-                    SteelHlrDrawingService.DrawRectangle2D(tr, ms, Point3d.Origin, bomX, tblTopY - bRows * rowH, bomX + bomW, tblTopY, disp.LayerFrame);
-                    for (int r = 1; r < bRows; r++)
-                        SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, bomX, tblTopY - r * rowH, bomX + bomW, tblTopY - r * rowH, disp.LayerFrame);
-                    SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, bomX + b0, tblTopY - bRows * rowH, bomX + b0, tblTopY, disp.LayerFrame);
-                    SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, bomX + b0 + b1, tblTopY - bRows * rowH, bomX + b0 + b1, tblTopY, disp.LayerFrame);
+                        tr, ms, new Point3d(tblX, tblTopY + textH * 0.8, 0),
+                        totalPages > 1 ? $"总图图纸目录（第 {pageNo}/{totalPages} 页）" : "总图图纸目录",
+                        textStyleId, textH * 1.2, disp.LayerFrame, idxW);
 
-                    WriteTableCell(tr, ms, bomX, tblTopY - rowH * 0.5, b0, "截面规格", textStyleId, textH * 0.85, disp.LayerFrame);
-                    WriteTableCell(tr, ms, bomX + b0, tblTopY - rowH * 0.5, b1, "材质", textStyleId, textH * 0.85, disp.LayerFrame);
-                    WriteTableCell(tr, ms, bomX + b0 + b1, tblTopY - rowH * 0.5, b2, "件数", textStyleId, textH * 0.85, disp.LayerFrame);
-                    for (int i = 0; i < secGroups.Count; i++)
+                    int idxRows = count + 2;
+                    SteelHlrDrawingService.DrawRectangle2D(tr, ms, Point3d.Origin, tblX, tblTopY - idxRows * rowH, tblX + idxW, tblTopY, disp.LayerFrame);
+                    for (int r = 1; r < idxRows; r++)
+                        SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tblX, tblTopY - r * rowH, tblX + idxW, tblTopY - r * rowH, disp.LayerFrame);
+                    foreach (double cxOff in new[] { col0, col0 + col1, col0 + col1 + col2 })
+                        SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tblX + cxOff, tblTopY - idxRows * rowH, tblX + cxOff, tblTopY, disp.LayerFrame);
+
+                    WriteTableCell(tr, ms, tblX, tblTopY - rowH * 0.5, col0, "图号", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, tblX + col0, tblTopY - rowH * 0.5, col1, "图名", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, tblX + col0 + col1, tblTopY - rowH * 0.5, col2, "图幅", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, tblX + col0 + col1 + col2, tblTopY - rowH * 0.5, col3, "比例", textStyleId, textH * 0.85, disp.LayerFrame);
+
+                    for (int i = 0; i < count; i++)
                     {
                         double cy = tblTopY - (i + 1.5) * rowH;
-                        WriteTableCell(tr, ms, bomX, cy, b0, secGroups[i].Section, textStyleId, textH * 0.8, disp.LayerFrame);
-                        WriteTableCell(tr, ms, bomX + b0, cy, b1, secGroups[i].Material, textStyleId, textH * 0.8, disp.LayerFrame);
-                        WriteTableCell(tr, ms, bomX + b0 + b1, cy, b2, secGroups[i].Count.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                        var s = sheets[start + i];
+                        WriteTableCell(tr, ms, tblX, cy, col0, s.DrawingNo, textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, tblX + col0, cy, col1, s.Title, textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, tblX + col0 + col1, cy, col2, s.SheetSizeName, textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, tblX + col0 + col1 + col2, cy, col3, $"1:{s.Scale:0.#}", textStyleId, textH * 0.8, disp.LayerFrame);
+                    }
+                    double totalY = tblTopY - (count + 1.5) * rowH;
+                    WriteTableCell(tr, ms, tblX, totalY, col0, "合计", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, tblX + col0, totalY, col1, $"本页 {count} 张 / 全册 {sheets.Count} 张", textStyleId, textH * 0.8, disp.LayerFrame);
+
+                    DrawGaInfoSheetFrame(tr, ms, targetDb, options, pageOrigin, frameW, frameH,
+                        borderLeft, borderOther, textH, scale, textStyleId,
+                        $"总图图纸目录与汇总表（第 {pageNo}/{totalPages} 页）",
+                        $"共 {sheets.Count} 张图 / {members.Count} 件", prefix);
+                    pageOrigin = new Point3d(pageOrigin.X + frameW + pageGap, pageOrigin.Y, 0);
+                }
+
+                for (int p = 0; p < bomPages; p++)
+                {
+                    pageNo++;
+                    int start = p * maxDataRows;
+                    int count = Math.Min(maxDataRows, bomGroups.Count - start);
+                    double bomX = pageOrigin.X + borderLeft + 12.0 * scale;
+                    double bomTopY = pageOrigin.Y + frameH - borderOther - 18.0 * scale;
+                    double b0 = 52.0 * scale;
+                    double b1 = 24.0 * scale;
+                    double b2 = 18.0 * scale;
+                    double b3 = 26.0 * scale;
+                    double b4 = 28.0 * scale;
+                    double bomW = b0 + b1 + b2 + b3 + b4;
+
+                    SteelHlrDrawingService.AppendFittedSimSunText(
+                        tr, ms, new Point3d(bomX, bomTopY + textH * 0.8, 0),
+                        totalPages > 1 ? $"全模型构件汇总表（第 {pageNo}/{totalPages} 页）" : "全模型构件汇总表",
+                        textStyleId, textH * 1.2, disp.LayerFrame, bomW);
+                    int bRows = count + 2;
+                    SteelHlrDrawingService.DrawRectangle2D(tr, ms, Point3d.Origin, bomX, bomTopY - bRows * rowH, bomX + bomW, bomTopY, disp.LayerFrame);
+                    for (int r = 1; r < bRows; r++)
+                        SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, bomX, bomTopY - r * rowH, bomX + bomW, bomTopY - r * rowH, disp.LayerFrame);
+                    double[] cols = { b0, b1, b2, b3, b4 };
+                    double cxAcc = bomX;
+                    for (int c = 0; c < cols.Length - 1; c++)
+                    {
+                        cxAcc += cols[c];
+                        SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, cxAcc, bomTopY - bRows * rowH, cxAcc, bomTopY, disp.LayerFrame);
+                    }
+                    WriteTableCell(tr, ms, bomX, bomTopY - rowH * 0.5, b0, "截面规格", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0, bomTopY - rowH * 0.5, b1, "材质", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1, bomTopY - rowH * 0.5, b2, "件数", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1 + b2, bomTopY - rowH * 0.5, b3, "总长(m)", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1 + b2 + b3, bomTopY - rowH * 0.5, b4, "总重(kg)", textStyleId, textH * 0.85, disp.LayerFrame);
+
+                    int pageCount = 0;
+                    double pageLen = 0.0, pageWeight = 0.0;
+                    for (int i = 0; i < count; i++)
+                    {
+                        GaBomGroup g = bomGroups[start + i];
+                        double cy = bomTopY - (i + 1.5) * rowH;
+                        WriteTableCell(tr, ms, bomX, cy, b0, g.Section, textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, bomX + b0, cy, b1, g.Material, textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, bomX + b0 + b1, cy, b2, g.Count.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, bomX + b0 + b1 + b2, cy, b3, g.TotalLengthM.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                        WriteTableCell(tr, ms, bomX + b0 + b1 + b2 + b3, cy, b4, g.TotalWeightKg.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                        pageCount += g.Count;
+                        pageLen += g.TotalLengthM;
+                        pageWeight += g.TotalWeightKg;
+                    }
+                    double sumY = bomTopY - (count + 1.5) * rowH;
+                    WriteTableCell(tr, ms, bomX, sumY, b0, "本页合计", textStyleId, textH * 0.85, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1, sumY, b2, pageCount.ToString(CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1 + b2, sumY, b3, pageLen.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+                    WriteTableCell(tr, ms, bomX + b0 + b1 + b2 + b3, sumY, b4, pageWeight.ToString("0.00", CultureInfo.InvariantCulture), textStyleId, textH * 0.8, disp.LayerFrame);
+
+                    DrawGaInfoSheetFrame(tr, ms, targetDb, options, pageOrigin, frameW, frameH,
+                        borderLeft, borderOther, textH, scale, textStyleId,
+                        $"总图图纸目录与汇总表（第 {pageNo}/{totalPages} 页）",
+                        $"共 {sheets.Count} 张图 / {members.Count} 件", prefix);
+                    pageOrigin = new Point3d(pageOrigin.X + frameW + pageGap, pageOrigin.Y, 0);
+                }
+
+                // 位号级构件明细表（分页）
+                if (memberPages > 0)
+                {
+                    string[] memberHeaders = { "序号", "位号", "构件类型", "主要截面规格", "材质", "零件数", "总重(kg)" };
+                    double[] memberRatios = { 0.07, 0.13, 0.20, 0.27, 0.11, 0.09, 0.13 };
+                    for (int p = 0; p < memberPages; p++)
+                    {
+                        pageNo++;
+                        int start = p * maxDataRows;
+                        int count = Math.Min(maxDataRows, memberRows.Count - start);
+                        var rows = new List<string[]>();
+                        double pageWeight = 0.0;
+                        int pageParts = 0;
+                        for (int i = 0; i < count; i++)
+                        {
+                            GaMemberRow r = memberRows[start + i];
+                            rows.Add(new[]
+                            {
+                                (start + i + 1).ToString(CultureInfo.InvariantCulture),
+                                r.Tag,
+                                r.TypeName,
+                                r.Section,
+                                r.Material,
+                                r.PartCount.ToString(CultureInfo.InvariantCulture),
+                                r.WeightKg.ToString("0.00", CultureInfo.InvariantCulture)
+                            });
+                            pageWeight += r.WeightKg;
+                            pageParts += r.PartCount;
+                        }
+                        var footer = new[]
+                        {
+                            "本页合计",
+                            string.Empty,
+                            string.Empty,
+                            string.Empty,
+                            string.Empty,
+                            pageParts.ToString(CultureInfo.InvariantCulture),
+                            pageWeight.ToString("0.00", CultureInfo.InvariantCulture)
+                        };
+                        string caption = totalPages > 1
+                            ? $"位号级构件明细表（第 {pageNo}/{totalPages} 页）"
+                            : "位号级构件明细表";
+                        RenderGaTablePage(tr, ms, targetDb, options, ref pageOrigin, frameW, frameH,
+                            borderLeft, borderOther, textH, scale, rowH, pageGap, textStyleId,
+                            caption, memberHeaders, memberRatios, rows, footer,
+                            $"共 {memberRows.Count} 件 / {sheets.Count} 张图", prefix);
                     }
                 }
 
-                string prefix = string.IsNullOrWhiteSpace(options.DrawingNoPrefix) ? "GA-" : options.DrawingNoPrefix.Trim();
-                var meta = new SteelStructureParams { Tag = $"{prefix}00", Material = "Q355B" };
-                var fopts = new DrawingGenerationOptions
+                // 螺栓/锚栓汇总表（分页）
+                if (boltPages > 0)
                 {
-                    SheetSizeName = options.SheetSizeName,
-                    ProjectName = options.ProjectName,
-                    Designer = options.Designer,
-                    Reviewer = options.Reviewer,
-                    Approver = options.Approver,
-                    CustomSheetTitle = "总图图纸目录与汇总表"
-                };
-                SteelHlrDrawingService.DrawStandardSheetFrameAndTitleBlock(
-                    tr, ms, meta, sheetOrigin,
-                    SteelHlrDrawingService.NormalizeSheetSizeName(options.SheetSizeName, "A1"),
-                    frameW, frameH, borderLeft, borderOther,
-                    textStyleId, textH, scale,
-                    "总图图纸目录与汇总表",
-                    $"共 {sheets.Count} 张图 / {members.Count} 件",
-                    fopts);
+                    string[] boltHeaders = { "序号", "规格", "等级/材质", "类别", "数量", "单长(mm)", "总重(kg)" };
+                    double[] boltRatios = { 0.07, 0.19, 0.14, 0.17, 0.09, 0.14, 0.20 };
+                    for (int p = 0; p < boltPages; p++)
+                    {
+                        pageNo++;
+                        int start = p * maxDataRows;
+                        int count = Math.Min(maxDataRows, boltRows.Count - start);
+                        var rows = new List<string[]>();
+                        int pageCount = 0;
+                        double pageWeight = 0.0;
+                        for (int i = 0; i < count; i++)
+                        {
+                            GaBoltRow r = boltRows[start + i];
+                            rows.Add(new[]
+                            {
+                                (start + i + 1).ToString(CultureInfo.InvariantCulture),
+                                r.Spec,
+                                r.Grade,
+                                r.Kind,
+                                r.Count.ToString(CultureInfo.InvariantCulture),
+                                r.SingleLengthMm.ToString("0", CultureInfo.InvariantCulture),
+                                r.WeightKg.ToString("0.00", CultureInfo.InvariantCulture)
+                            });
+                            pageCount += r.Count;
+                            pageWeight += r.WeightKg;
+                        }
+                        var footer = new[]
+                        {
+                            "本页合计",
+                            string.Empty,
+                            string.Empty,
+                            string.Empty,
+                            pageCount.ToString(CultureInfo.InvariantCulture),
+                            string.Empty,
+                            pageWeight.ToString("0.00", CultureInfo.InvariantCulture)
+                        };
+                        string caption = totalPages > 1
+                            ? $"螺栓/锚栓汇总表（第 {pageNo}/{totalPages} 页）"
+                            : "螺栓/锚栓汇总表";
+                        RenderGaTablePage(tr, ms, targetDb, options, ref pageOrigin, frameW, frameH,
+                            borderLeft, borderOther, textH, scale, rowH, pageGap, textStyleId,
+                            caption, boltHeaders, boltRatios, rows, footer,
+                            $"共 {boltRows.Sum(r => r.Count)} 套 / {sheets.Count} 张图", prefix);
+                    }
+                }
 
                 tr.Commit();
             }
+        }
+
+        private static void RenderGaTablePage(
+            Transaction tr,
+            BlockTableRecord ms,
+            Database targetDb,
+            GaDrawingOptions options,
+            ref Point3d pageOrigin,
+            double frameW,
+            double frameH,
+            double borderLeft,
+            double borderOther,
+            double textH,
+            double scale,
+            double rowH,
+            double pageGap,
+            ObjectId textStyleId,
+            string caption,
+            string[] headers,
+            double[] ratios,
+            IList<string[]> rows,
+            string[] footer,
+            string frameSubtitle,
+            string prefix)
+        {
+            var disp = UserSettings.GetCadDisplaySettings();
+            double tableX = pageOrigin.X + borderLeft + 12.0 * scale;
+            double tableTopY = pageOrigin.Y + frameH - borderOther - 18.0 * scale;
+            double totalW = Math.Max(80.0 * scale, frameW - borderLeft - borderOther - 24.0 * scale);
+
+            SteelHlrDrawingService.AppendFittedSimSunText(
+                tr, ms, new Point3d(tableX, tableTopY + textH * 0.8, 0),
+                caption, textStyleId, textH * 1.2, disp.LayerFrame, totalW);
+
+            int dataCount = rows == null ? 0 : rows.Count;
+            int gridRows = dataCount + 2;
+            double[] colX = new double[ratios.Length + 1];
+            for (int c = 0; c < ratios.Length; c++)
+                colX[c + 1] = colX[c] + totalW * ratios[c];
+            colX[ratios.Length] = totalW;
+
+            SteelHlrDrawingService.DrawRectangle2D(tr, ms, Point3d.Origin, tableX, tableTopY - gridRows * rowH, tableX + totalW, tableTopY, disp.LayerFrame);
+            for (int r = 1; r < gridRows; r++)
+                SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tableX, tableTopY - r * rowH, tableX + totalW, tableTopY - r * rowH, disp.LayerFrame);
+            for (int c = 1; c < ratios.Length; c++)
+                SteelHlrDrawingService.AppendLine2D(tr, ms, Point3d.Origin, tableX + colX[c], tableTopY - gridRows * rowH, tableX + colX[c], tableTopY, disp.LayerFrame);
+
+            for (int c = 0; c < headers.Length && c < ratios.Length; c++)
+            {
+                double cx = tableX + 0.5 * (colX[c] + colX[c + 1]);
+                SteelHlrDrawingService.AppendCenteredSimSunText(
+                    tr, ms, new Point3d(cx, tableTopY - rowH * 0.5, 0), headers[c], textStyleId, textH * 0.85, disp.LayerFrame);
+            }
+            for (int i = 0; i < dataCount; i++)
+            {
+                double cy = tableTopY - (i + 1.5) * rowH;
+                string[] vals = rows[i];
+                for (int c = 0; c < ratios.Length; c++)
+                {
+                    string v = c < vals.Length ? (vals[c] ?? string.Empty) : string.Empty;
+                    double cx = tableX + 0.5 * (colX[c] + colX[c + 1]);
+                    double maxW = Math.Max(1.0, (colX[c + 1] - colX[c]) - textH * 0.5);
+                    SteelHlrDrawingService.AppendFittedSimSunText(
+                        tr, ms, new Point3d(tableX + colX[c] + textH * 0.25, cy, 0),
+                        v, textStyleId, textH * 0.8, disp.LayerFrame, maxW);
+                }
+            }
+            if (footer != null)
+            {
+                double fy = tableTopY - (dataCount + 1.5) * rowH;
+                for (int c = 0; c < ratios.Length && c < footer.Length; c++)
+                {
+                    if (string.IsNullOrEmpty(footer[c])) continue;
+                    double cx = tableX + 0.5 * (colX[c] + colX[c + 1]);
+                    SteelHlrDrawingService.AppendCenteredSimSunText(
+                        tr, ms, new Point3d(cx, fy, 0), footer[c], textStyleId, textH * 0.85, disp.LayerFrame);
+                }
+            }
+
+            DrawGaInfoSheetFrame(tr, ms, targetDb, options, pageOrigin, frameW, frameH,
+                borderLeft, borderOther, textH, scale, textStyleId,
+                "总图图纸目录与汇总表" + (string.IsNullOrEmpty(frameSubtitle) ? string.Empty : "（" + frameSubtitle + "）"),
+                frameSubtitle, prefix);
+            pageOrigin = new Point3d(pageOrigin.X + frameW + pageGap, pageOrigin.Y, 0);
+        }
+
+        private static void DrawGaInfoSheetFrame(
+            Transaction tr,
+            BlockTableRecord ms,
+            Database targetDb,
+            GaDrawingOptions options,
+            Point3d pageOrigin,
+            double frameW,
+            double frameH,
+            double borderLeft,
+            double borderOther,
+            double textH,
+            double scale,
+            ObjectId textStyleId,
+            string title,
+            string subtitle,
+            string prefix)
+        {
+            var meta = new SteelStructureParams { Tag = $"{prefix}00", Material = "Q355B" };
+            var fopts = new DrawingGenerationOptions
+            {
+                SheetSizeName = options.SheetSizeName,
+                ProjectName = options.ProjectName,
+                Designer = options.Designer,
+                Reviewer = options.Reviewer,
+                Approver = options.Approver,
+                CustomSheetTitle = title
+            };
+            SteelHlrDrawingService.DrawStandardSheetFrameAndTitleBlock(
+                tr, ms, meta, pageOrigin,
+                SteelHlrDrawingService.NormalizeSheetSizeName(options.SheetSizeName, "A1"),
+                frameW, frameH, borderLeft, borderOther,
+                textStyleId, textH, scale,
+                title, subtitle, fopts);
         }
 
         private static void WriteTableCell(
@@ -1530,12 +2170,53 @@ namespace SteelStructureSuite.Services.Drawing
             tr.AddNewlyCreatedDBObject(dim, true);
         }
 
-        private static ObjectId EnsureDimStyle(Transaction tr, Database db, string dimStyleName)
+        private static ObjectId EnsureDimStyle(Transaction tr, Database db, string dimStyleName, double textH)
         {
             DimStyleTable dst = (DimStyleTable)tr.GetObject(db.DimStyleTableId, OpenMode.ForRead);
             if (!string.IsNullOrWhiteSpace(dimStyleName) && dst.Has(dimStyleName))
                 return dst[dimStyleName];
-            return db.Dimstyle;
+            if (string.IsNullOrWhiteSpace(dimStyleName))
+                return db.Dimstyle;
+            dst.UpgradeOpen();
+            var rec = new DimStyleTableRecord
+            {
+                Name = dimStyleName,
+                Dimtxt = Math.Max(1.0, textH * 0.85),
+                Dimasz = Math.Max(0.7, textH * 0.65),
+                Dimexe = Math.Max(0.5, textH * 0.5),
+                Dimexo = Math.Max(0.3, textH * 0.35),
+                Dimgap = Math.Max(0.3, textH * 0.3),
+                Dimdec = 0,
+                Dimlfac = 1.0,
+                Dimscale = 1.0,
+                Dimtad = 1,
+                Dimtih = false,
+                Dimtoh = false
+            };
+            ObjectId id = dst.Add(rec);
+            tr.AddNewlyCreatedDBObject(rec, true);
+            return id;
+        }
+
+        private static bool IsHiddenEnabledForView(GaDrawingOptions options, GaViewKind kind)
+        {
+            switch (kind)
+            {
+                case GaViewKind.PlanOverall:
+                case GaViewKind.PlanLevel:
+                case GaViewKind.SectionLevelZ:
+                    return options.IncludeHiddenLinesPlan;
+                case GaViewKind.ElevationFront:
+                case GaViewKind.ElevationBack:
+                    return options.IncludeHiddenLinesFront;
+                case GaViewKind.ElevationLeft:
+                case GaViewKind.ElevationRight:
+                case GaViewKind.SectionAxisX:
+                case GaViewKind.SectionAxisY:
+                    return options.IncludeHiddenLinesSide;
+                default:
+                    return options.IncludeHiddenLines;
+            }
         }
 
         private static void EnsureGridLayerInTarget(Database db)

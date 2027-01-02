@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -92,12 +92,32 @@ namespace SteelStructureSuite.Domain.Models
         public double SectionLookDepthMm { get; set; } = 0.0;
 
         public bool IncludeHiddenLines { get; set; } = false;
+        public bool IncludeHiddenLinesFront { get; set; } = false;
+        public bool IncludeHiddenLinesSide { get; set; } = false;
+        public bool IncludeHiddenLinesPlan { get; set; } = false;
+        public bool IncludeHiddenLinesIso { get; set; } = false;
+        /// <summary>是否绘制结构轴线（总图默认绘制）。</summary>
+        public bool IncludeAxisLines { get; set; } = true;
         public bool IncludeDimensions { get; set; } = true;
         public bool IncludeLevelMarks { get; set; } = true;
         public bool IncludeMemberTags { get; set; } = true;
         public bool IncludeCutHatch { get; set; } = true;
         public bool IncludeSectionMarksOnPlan { get; set; } = true;
         public bool IncludeIndexAndBomSheet { get; set; } = true;
+        /// <summary>总图汇总页中是否附带位号级构件明细表。</summary>
+        public bool IncludeMemberDetailTable { get; set; } = true;
+        /// <summary>总图汇总页中是否附带深化节点螺栓/锚栓汇总表。</summary>
+        public bool IncludeBoltSummary { get; set; } = true;
+        /// <summary>总图 PDF 导出使用黑白打印样式。</summary>
+        public bool MonochromePdf { get; set; } = true;
+        /// <summary>总图是否导出 PDF。</summary>
+        public bool ExportPdf { get; set; } = false;
+        public string PdfOutputPath { get; set; } = string.Empty;
+        public bool PdfSplitPerSheet { get; set; } = false;
+        /// <summary>总图输出到独立 DWG 时是否每张图拆分为独立 DWG 文件（输出到 NewDwgFilePath 所在目录）。</summary>
+        public bool SplitDwgPerSheet { get; set; } = false;
+        /// <summary>拆分为单图 DWG 时的输出目录（空则使用 NewDwgFilePath 所在目录）。</summary>
+        public string SplitDwgDirectory { get; set; } = string.Empty;
 
         public string ProjectName { get; set; } = string.Empty;
         public string DrawingNoPrefix { get; set; } = "GA-";
@@ -171,6 +191,8 @@ namespace SteelStructureSuite.Domain.Models
         public bool UsedNativeHlr { get; set; }
         public bool HasAxisGrid { get; set; }
         public string OutputPath { get; set; } = string.Empty;
+        public List<string> OutputPaths { get; } = new List<string>();
+        public List<string> PdfOutputPaths { get; } = new List<string>();
         public List<GaSheetSummary> Sheets { get; } = new List<GaSheetSummary>();
         public List<string> Warnings { get; } = new List<string>();
     }

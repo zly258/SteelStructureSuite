@@ -2520,7 +2520,14 @@ namespace SteelStructureSuite.Commands
                             string caption = targets.Count > 1 && !string.IsNullOrWhiteSpace(groupName)
                                 ? $"图名: {groupName} 组合详图 ({targets.Count}件)"
                                 : null;
-                            SteelHlrDrawingService.GenerateDetailDrawingSheet(db, targets, insertPt, options, caption);
+                            SteelHlrDrawingService.SheetLayoutResult layout =
+                                SteelHlrDrawingService.GenerateDetailDrawingSheetWithBounds(
+                                    db, targets, insertPt, options, caption);
+                            if (options.ExportPdf && layout != null)
+                            {
+                                SteelHlrDrawingService.TryExportDetailPdf(
+                                    db, layout, options, options.NewDwgFilePath);
+                            }
                         }
                     }
                     catch (System.Exception ex)
@@ -3045,7 +3052,7 @@ namespace SteelStructureSuite.Commands
                 List<ObjectId> ids = SelectSectionCutEntities(ed);
                 if (ids.Count == 0) return;
 
-                if (!SteelHlrDrawingService.ComputeSelectionBounds(db, ids, out _, out _, out Point3d bboxCenter))
+                if (!SteelHlrDrawingService.ComputeSelectionBounds(db, ids, out Point3d selMin, out Point3d selMax, out Point3d bboxCenter))
                 {
                     ed.WriteMessage("\n[SteelStructureSuite] 无法计算所选实体的三维包围盒，已取消。\n");
                     return;
@@ -3055,6 +3062,9 @@ namespace SteelStructureSuite.Commands
                 bool positiveDir = UserSettings.GetBool("SectionCut.LastPositive", true);
                 double offsetMm = 0.0;
                 string sectionLabel = "A";
+                string axisLabel = string.Empty;
+                string batchAxes = string.Empty;
+                SectionCutDrawingOptions sectionOptions = null;
                 Point3d? directInsertPt = null;
 
                 // 命令行快速路径 + 弹窗设置（默认直接回车进入设置弹窗，或直接输入 XOY/YOZ/XOZ/D/P/L 或点选放置点）
@@ -3089,7 +3099,7 @@ namespace SteelStructureSuite.Commands
                         bool dialogConfirmed = false;
                         while (true)
                         {
-                            var win = new SectionCutWindow(ids.Count, bboxCenter, planeKind, positiveDir, offsetMm, sectionLabel);
+                            var win = new SectionCutWindow(ids.Count, bboxCenter, planeKind, positiveDir, offsetMm, sectionLabel, axisLabel, batchAxes, sectionOptions != null ? sectionOptions.Clone() : null, selMin, selMax);
                             if (UserSettings.ShowModalWindowOnAutoCad(win) != true)
                                 return;
 
@@ -3097,6 +3107,9 @@ namespace SteelStructureSuite.Commands
                             positiveDir = win.PositiveDirection;
                             offsetMm = win.OffsetMm;
                             sectionLabel = win.SectionLabel;
+                            axisLabel = win.AxisLabel ?? string.Empty;
+                            batchAxes = win.BatchAxisText ?? string.Empty;
+                            sectionOptions = win.Options ?? new SectionCutDrawingOptions();
 
                             if (win.UseLegacyLineMode)
                             {
@@ -3157,10 +3170,16 @@ namespace SteelStructureSuite.Commands
                     }
                 }
 
+                if (sectionOptions == null) sectionOptions = new SectionCutDrawingOptions();
+
                 Point3d insertPt;
                 if (directInsertPt.HasValue)
                 {
                     insertPt = directInsertPt.Value;
+                }
+                else if (sectionOptions.OutputToNewDwgFile)
+                {
+                    insertPt = Point3d.Origin;
                 }
                 else
                 {
@@ -3172,24 +3191,147 @@ namespace SteelStructureSuite.Commands
                 UserSettings.SetInt("SectionCut.LastPlane", (int)planeKind);
                 UserSettings.SetBool("SectionCut.LastPositive", positiveDir);
 
-                int segCount;
+                GaGridInfo gridInfo = GeneralArrangementDrawingService.ReadAxisGrid(db);
+                double baseVal = planeKind == SectionCutPlaneKind.XOY
+                    ? bboxCenter.Z
+                    : (planeKind == SectionCutPlaneKind.YOZ ? bboxCenter.X : bboxCenter.Y);
+                var requests = new List<SectionCutDrawingRequest>();
+                var batchWarnings = new List<string>();
+                if (!string.IsNullOrWhiteSpace(batchAxes))
+                {
+                    List<string> tokens = GaDrawingPlanner.ParseAxisSelection(batchAxes);
+                    int seq = 0;
+                    foreach (string token in tokens)
+                    {
+                        double targetCoord;
+                        string hitLabel = token;
+                        if (planeKind == SectionCutPlaneKind.XOY)
+                        {
+                            List<double> levels = GaDrawingPlanner.ParseCustomLevels(token);
+                            if (levels.Count == 0)
+                            {
+                                // 支持按楼层名称匹配三维轴网标高
+                                GaLevelMark lv = gridInfo != null ? gridInfo.Levels.FirstOrDefault(l => string.Equals(l.Label, token, StringComparison.OrdinalIgnoreCase)) : null;
+                                if (lv == null) { batchWarnings.Add($"未找到水平剖切标高或楼层：{token}"); continue; }
+                                targetCoord = lv.ElevationMm;
+                            }
+                            else
+                            {
+                                targetCoord = levels[0];
+                            }
+                        }
+                        else
+                        {
+                            // XOZ 平面法向 Y：剖切位置由 Y 轴决定；YOZ 平面法向 X：由 X 轴决定
+                            List<GaAxisLine> axisList = planeKind == SectionCutPlaneKind.XOZ
+                                ? (gridInfo != null ? gridInfo.YAxes : null)
+                                : (gridInfo != null ? gridInfo.XAxes : null);
+                            GaAxisLine ax = axisList == null ? null : axisList.FirstOrDefault(a => string.Equals(a.Label, token, StringComparison.OrdinalIgnoreCase));
+                            if (ax == null)
+                            {
+                                batchWarnings.Add($"未找到轴号：{token}（请先创建轴网或检查轴号）");
+                                continue;
+                            }
+                            targetCoord = ax.CoordMm;
+                        }
+                        string reqLabel = BuildSectionLabelSequence(sectionLabel, seq);
+                        seq++;
+                        requests.Add(new SectionCutDrawingRequest
+                        {
+                            PlaneKind = planeKind,
+                            PositiveDirection = positiveDir,
+                            OffsetMm = targetCoord - baseVal,
+                            SectionLabel = reqLabel,
+                            AxisLabel = planeKind == SectionCutPlaneKind.XOY ? string.Empty : hitLabel
+                        });
+                    }
+                }
+                else
+                {
+                    double finalOffset = offsetMm;
+                    string snappedAxis = string.Empty;
+                    if (!string.IsNullOrWhiteSpace(axisLabel))
+                    {
+                        List<GaAxisLine> axisList = planeKind == SectionCutPlaneKind.XOZ
+                            ? (gridInfo != null ? gridInfo.YAxes : null)
+                            : (gridInfo != null ? gridInfo.XAxes : null);
+                        GaAxisLine ax = axisList == null ? null : axisList.FirstOrDefault(a => string.Equals(a.Label, axisLabel, StringComparison.OrdinalIgnoreCase));
+                        if (ax != null)
+                        {
+                            finalOffset = ax.CoordMm - baseVal;
+                            snappedAxis = ax.Label;
+                        }
+                        else
+                        {
+                            batchWarnings.Add($"未找到轴号：{axisLabel}，已按偏移 {offsetMm:0.#}mm 剖切。");
+                        }
+                    }
+                    requests.Add(new SectionCutDrawingRequest
+                    {
+                        PlaneKind = planeKind,
+                        PositiveDirection = positiveDir,
+                        OffsetMm = finalOffset,
+                        SectionLabel = sectionLabel,
+                        AxisLabel = snappedAxis
+                    });
+                }
+
+                SectionCutBatchResult batchResult;
                 using (DocumentLock dl = doc.LockDocument())
                 {
-                    segCount = SteelHlrDrawingService.GenerateStandardSectionCutDrawing(
-                        db, ids, planeKind, positiveDir, offsetMm, insertPt, sectionLabel);
+                    batchResult = SteelHlrDrawingService.GenerateStandardSectionCutDrawings(db, ids, requests, insertPt, sectionOptions);
                 }
 
                 ed.Regen();
-                if (segCount > 0)
-                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {sectionLabel}-{sectionLabel} 剖面图（{planeKind} {SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDir)}，剖切符号块 SS_SECTION_MARK，提取 {segCount} 组真实轮廓）。\n");
+                if (batchResult.SheetCount > 0)
+                {
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {batchResult.SheetCount} 张剖面图（{planeKind} {SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDir)}，{(batchResult.UsedNativeHlr ? "原生 HLR 背景" : "轮廓投影背景")}，提取 {batchResult.CutLoopCount} 组真实轮廓）。\n");
+                    foreach (SectionCutDrawingResult s in batchResult.Sheets)
+                    {
+                        ed.WriteMessage($"  - {s.DrawingNo} {s.Title}（{s.SheetSizeName} 1:{s.Scale:0.#}，被剖构件 {s.CutEntityCount} 件，材料表 {s.BomRowCount} 行）\n");
+                    }
+                }
                 else
+                {
                     ed.WriteMessage("\n[SteelStructureSuite] 当前剖切平面未与所选三维实体相交，请调整偏移位置或剖切平面。\n");
+                }
+                foreach (string w in batchWarnings) ed.WriteMessage($"  警告：{w}\n");
+                foreach (string w in batchResult.Warnings) ed.WriteMessage($"  警告：{w}\n");
+                foreach (string pdf in batchResult.PdfOutputPaths) ed.WriteMessage($"  已导出 PDF：{pdf}\n");
+                if (batchResult.OutputPaths.Count > 0)
+                {
+                    foreach (string path in batchResult.OutputPaths) ed.WriteMessage($"  已写入：{path}\n");
+                    if (sectionOptions.OpenNewDwgAfterSave)
+                    {
+                        string toOpen = batchResult.OutputPaths.FirstOrDefault(f => f.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase) && File.Exists(f));
+                        if (!string.IsNullOrEmpty(toOpen))
+                        {
+                            try { Application.DocumentManager.Open(toOpen, false); }
+                            catch (System.Exception ex) { ed.WriteMessage($"  打开新 DWG 失败：{ex.Message}\n"); }
+                        }
+                    }
+                }
             }
             catch (System.Exception ex)
             {
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_SECTION_DRAW", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_SECTION_DRAW 执行异常：{ex.Message}\n");
             }
+        }
+
+        private static string BuildSectionLabelSequence(string baseLabel, int index)
+        {
+            if (index <= 0) return string.IsNullOrWhiteSpace(baseLabel) ? "A" : baseLabel.Trim().ToUpperInvariant();
+            string b = string.IsNullOrWhiteSpace(baseLabel) ? "A" : baseLabel.Trim().ToUpperInvariant();
+            if (b.Length == 1 && b[0] >= 'A' && b[0] <= 'Z')
+            {
+                int n = (b[0] - 'A') + index;
+                if (n < 26) return ((char)('A' + n)).ToString();
+                return ((char)('A' + (n % 26))).ToString() + (n / 26 + 1).ToString(CultureInfo.InvariantCulture);
+            }
+            if (int.TryParse(b, NumberStyles.Integer, CultureInfo.InvariantCulture, out int num))
+                return (num + index).ToString(CultureInfo.InvariantCulture);
+            return b + (index + 1).ToString(CultureInfo.InvariantCulture);
         }
 
         [CommandMethod("SS_SECTION_DRAW_LINE", CommandFlags.Modal | CommandFlags.UsePickSet)]

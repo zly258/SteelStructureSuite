@@ -83,6 +83,8 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="图幅" VerticalAlignment="Center" />
@@ -144,6 +146,21 @@
 
                     <TextBlock Grid.Row="6" Grid.Column="0" Text="图名模板" VerticalAlignment="Center" Margin="0,4,0,0" />
                     <TextBox x:Name="TxtCustomTitle" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,4,0,0" ToolTip="留空自动生成简短图名；支持占位符 {Tag} {Name} {DrawNo} {Section} {Material} {Scale} {Sheet} {Date}" />
+
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="标注开关" VerticalAlignment="Center" Margin="0,4,0,0" />
+                    <WrapPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox x:Name="ChkDims" Content="自动尺寸标注" IsChecked="True" Margin="0,0,16,0" />
+                        <CheckBox x:Name="ChkAxisLines" Content="结构轴线" IsChecked="True" Margin="0,0,16,0" />
+                        <CheckBox x:Name="ChkLeader" Content="件号引线" IsChecked="True" />
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="输出附加" VerticalAlignment="Center" Margin="0,4,0,0" />
+                    <WrapPanel Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox x:Name="ChkJoint" Content="接头局部放大图" IsChecked="False" Margin="0,0,16,0" ToolTip="斜接/切割构件在图面左下附加接头放大示意图" />
+                        <CheckBox x:Name="ChkSplitDwg" Content="每图独立 DWG" IsChecked="False" Margin="0,0,16,0" ToolTip="仅新建 DWG 时可用：每张详图保存为单独 DWG 文件" />
+                        <CheckBox x:Name="ChkExportPdf" Content="导出 PDF" IsChecked="False" Margin="0,0,16,0" />
+                        <CheckBox x:Name="ChkPdfSplit" Content="PDF 按图拆分" IsChecked="False" />
+                    </WrapPanel>
                 </Grid>
             </StackPanel>
         </Border>

@@ -82,6 +82,13 @@ namespace SteelStructureSuite.Views
             ChkReuse.IsChecked = UserSettings.GetBool("BatchDrawing.Reuse", true);
             ChkIndex.IsChecked = UserSettings.GetBool("BatchDrawing.Index", true);
             ChkSummaryBom.IsChecked = UserSettings.GetBool("BatchDrawing.SummaryBom", true);
+            if (ChkDims != null) ChkDims.IsChecked = UserSettings.GetBool("Drawing.Dimensions", true);
+            if (ChkAxisLines != null) ChkAxisLines.IsChecked = UserSettings.GetBool("Drawing.AxisLines", true);
+            if (ChkLeader != null) ChkLeader.IsChecked = UserSettings.GetBool("Drawing.Leaders", true);
+            if (ChkJoint != null) ChkJoint.IsChecked = UserSettings.GetBool("BatchDrawing.JointDetail", false);
+            if (ChkSplitDwg != null) ChkSplitDwg.IsChecked = UserSettings.GetBool("BatchDrawing.SplitDwg", false);
+            if (ChkExportPdf != null) ChkExportPdf.IsChecked = UserSettings.GetBool("BatchDrawing.ExportPdf", false);
+            if (ChkPdfSplit != null) ChkPdfSplit.IsChecked = UserSettings.GetBool("BatchDrawing.PdfSplit", false);
 
             // 与单件出图设置共享同一套 UserSettings 记忆
             if (ChkFrontHidden != null) ChkFrontHidden.IsChecked = UserSettings.GetBool("Drawing.FrontHidden", true);
@@ -106,6 +113,13 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("BatchDrawing.Reuse", ChkReuse.IsChecked == true);
             UserSettings.SetBool("BatchDrawing.Index", ChkIndex.IsChecked == true);
             UserSettings.SetBool("BatchDrawing.SummaryBom", ChkSummaryBom.IsChecked == true);
+            UserSettings.SetBool("Drawing.Dimensions", ChkDims?.IsChecked == true);
+            UserSettings.SetBool("Drawing.AxisLines", ChkAxisLines?.IsChecked == true);
+            UserSettings.SetBool("Drawing.Leaders", ChkLeader?.IsChecked == true);
+            UserSettings.SetBool("BatchDrawing.JointDetail", ChkJoint?.IsChecked == true);
+            UserSettings.SetBool("BatchDrawing.SplitDwg", ChkSplitDwg?.IsChecked == true);
+            UserSettings.SetBool("BatchDrawing.ExportPdf", ChkExportPdf?.IsChecked == true);
+            UserSettings.SetBool("BatchDrawing.PdfSplit", ChkPdfSplit?.IsChecked == true);
             UserSettings.SetString("BatchDrawing.LastPath", TxtOutputPath.Text ?? string.Empty);
 
             // 回写共享设置，保持单件出图与批量出图同步
@@ -211,7 +225,13 @@ namespace SteelStructureSuite.Views
             var options = new DrawingGenerationOptions
             {
                 SheetSizeName = new[] { "A1", "A2", "A3", "A4" }[GetSheetIndex()],
-                IncludeJointDetailViews = false,
+                IncludeJointDetailViews = ChkJoint?.IsChecked == true,
+                IncludeAutoDimensions = ChkDims?.IsChecked ?? true,
+                IncludeAxisLines = ChkAxisLines?.IsChecked ?? true,
+                IncludeLeaderAnnotations = ChkLeader?.IsChecked ?? true,
+                SplitDwgPerSheet = ChkSplitDwg?.IsChecked == true,
+                ExportPdf = ChkExportPdf?.IsChecked == true,
+                PdfSplitPerSheet = ChkPdfSplit?.IsChecked == true,
                 ReuseIdenticalStructures = ChkReuse.IsChecked == true,
                 IncludeDrawingIndex = ChkIndex.IsChecked == true,
                 IncludeSummaryBom = ChkSummaryBom.IsChecked == true,
@@ -424,6 +444,17 @@ namespace SteelStructureSuite.Views
 
         private BatchDrawingResult RunToNewFile(BatchDrawingPlan plan, DrawingGenerationOptions options)
         {
+            if (options.SplitDwgPerSheet)
+            {
+                string dir;
+                try { dir = Path.GetDirectoryName(SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath)); }
+                catch { dir = null; }
+                if (string.IsNullOrWhiteSpace(dir))
+                    dir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                return BatchDrawingService.GenerateBatchToSeparateDwgFiles(
+                    plan, dir, options, OnProgress, () => _cancelRequested);
+            }
+
             var result = new BatchDrawingResult();
             using (Database newDb = new Database(true, true))
             using (WorkingDatabaseScope.Use(newDb))

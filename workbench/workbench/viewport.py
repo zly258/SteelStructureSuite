@@ -639,7 +639,7 @@ def _image(array):
 
 def _labels(painter,scene,w,h):
     painter.setPen(QColor("#43515D"))
-    painter.setFont(QFont("Sans Serif",9))
+    painter.setFont(QFont("Arial",9))
     for name,x,y,vw,vh in scene.layout(w,h):
         label=VIEW_AXES[name][2]
         if name in getattr(scene,"detail_views",set()):label+=" · DETAIL (FIT)"
@@ -1027,6 +1027,9 @@ def _ensure_gui_app():
     global _HEADLESS_QAPP
     if QGuiApplication.instance() is None:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        # Windows 下 Qt offscreen 插件默认找不到系统字体，导致角标变成方块；显式指向系统字体目录
+        if os.name == "nt" and Path(r"C:\Windows\Fonts").is_dir():
+            os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
         _HEADLESS_QAPP = QGuiApplication([])
 
 

@@ -43,6 +43,9 @@ def load_pipeline():
     if _RENDER_PNG is not None:
         return _DSL, _RENDER_PNG
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    # Windows 下 Qt offscreen 默认无字体，显式指定系统字体目录以避免角标乱码/方块
+    if os.name == "nt" and Path(r"C:\Windows\Fonts").is_dir():
+        os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
     try:
         import manifold3d  # noqa: F401 - 仅校验可导入，实际网格由 workbench 使用
     except Exception as exc:  # noqa: BLE001 - 缺依赖必须显式失败
