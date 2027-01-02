@@ -1732,21 +1732,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          147.5,
+          123.7493,
           0.0,
-          76.0
+          30.6448
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1505.0
+        "span": 1528.7507
       },
       "sections": {
         "columnSection": "L63x63x5"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2874.0
+        "endPointOffsetZ": 2919.3552
       }
     },
     {
@@ -1757,21 +1757,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1652.5,
+          1676.2507,
           71.0,
-          76.0
+          30.6448
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1505.0
+        "span": 1528.7507
       },
       "sections": {
         "columnSection": "L63x63x5"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2874.0
+        "endPointOffsetZ": 2919.3552
       }
     },
     {
@@ -1782,21 +1782,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3747.5,
+          3723.7493,
           0.0,
-          76.0
+          30.6448
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1505.0
+        "span": 1528.7507
       },
       "sections": {
         "columnSection": "L63x63x5"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2874.0
+        "endPointOffsetZ": 2919.3552
       }
     },
     {
@@ -1807,21 +1807,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          5252.5,
+          5276.2507,
           71.0,
-          76.0
+          30.6448
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1505.0
+        "span": 1528.7507
       },
       "sections": {
         "columnSection": "L63x63x5"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2874.0
+        "endPointOffsetZ": 2919.3552
       }
     },
     {
@@ -3585,13 +3585,13 @@
         "mode": "world",
         "origin": [
           1830.0,
-          1840.0,
+          1820.0475,
           3430.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1720.0,
+        "span": 1739.9525,
         "height": 150.0,
         "plateThicknessMm": 6.0
       },
@@ -3981,7 +3981,7 @@
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 1720.0,
+        "span": 1739.9525,
         "height": 150.0,
         "plateThicknessMm": 6.0
       },
@@ -4062,7 +4062,7 @@
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -4083,13 +4083,13 @@
         "mode": "world",
         "origin": [
           2455.0,
-          -110.0,
+          -62.54,
           3210.0
         ],
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 157.42,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -4170,7 +4170,7 @@
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -4197,7 +4197,7 @@
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },

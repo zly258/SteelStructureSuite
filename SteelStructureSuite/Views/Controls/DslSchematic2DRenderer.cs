@@ -12,7 +12,7 @@ namespace SteelStructureSuite.Views.Controls
     /// <summary>
     /// 通用二维单线 + 工程符号双视图渲染器（左：正立面 X-Z | 右：俯视平面 X-Y）。
     /// 与 Python 端 workbench/workbench/schematic_2d.py 对齐：
-    /// 1. 粗实线外轮廓、红色点划线中心对称轴、细虚线内部隐藏特征、#1D4ED8 参数高亮；
+    /// 1. 粗实线外轮廓、红色点划线中心对称轴、细虚线内部隐藏特征、#2F6F9F 参数高亮；
     /// 2. 全部线段通过批量 StreamGeometry + Freeze() 压缩为 O(样式桶) 个 Path；
     /// 3. 包含地面填充、标高符号（▽）与基于贪心 AABB 避让的总尺寸标注。
     /// </summary>
@@ -28,7 +28,7 @@ namespace SteelStructureSuite.Views.Controls
         private static readonly Brush PrimaryBrush = Freeze(new SolidColorBrush(Color.FromRgb(30, 41, 59)));
         private static readonly Brush AxisBrush = Freeze(new SolidColorBrush(Color.FromRgb(210, 45, 45)));
         private static readonly Brush HiddenBrush = Freeze(new SolidColorBrush(Color.FromRgb(148, 163, 184)));
-        private static readonly Brush HighlightBrush = Freeze(new SolidColorBrush(Color.FromRgb(29, 78, 216)));
+        private static readonly Brush HighlightBrush = Freeze(new SolidColorBrush(Color.FromRgb(47, 111, 159)));
         private static readonly Brush DimBrush = Freeze(new SolidColorBrush(Color.FromRgb(71, 85, 105)));
         private static readonly Brush PanelBorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(203, 213, 225)));
         private static readonly Brush LabelBgBrush = Freeze(new SolidColorBrush(Color.FromArgb(240, 255, 255, 255)));
@@ -319,16 +319,61 @@ namespace SteelStructureSuite.Views.Controls
             var rV = AddLabel(visuals, placer, ox + su * sc + 28, (oy + oy + sv * sc) * 0.5, $"{sv:0} mm", DimBrush);
             if (hitTargets != null)
             {
-                string keyH = isElevation ? "Span" : "Length";
-                string keyV = isElevation ? "Height" : "Width";
+                // 优先使用配方标注中匹配轴向的真实参数名，无配方时回退到 Span/Height/Length/Width。
+                string keyH = ResolveAxisParamKey(wireframe, isElevation ? "X" : "X", isElevation ? "Span" : "Length");
+                string keyV = ResolveAxisParamKey(wireframe, isElevation ? "Z" : "Y", isElevation ? "Height" : "Width");
                 hitTargets.Add(new Schematic2DHitTarget(keyH, $"{su:0} mm", rH, new Point(ox, oy + sv * sc + 12), new Point(ox + su * sc, oy + sv * sc + 12)));
                 hitTargets.Add(new Schematic2DHitTarget(keyV, $"{sv:0} mm", rV, new Point(ox + su * sc + 12, oy), new Point(ox + su * sc + 12, oy + sv * sc)));
             }
             if (isElevation)
             {
-                AddLabel(visuals, placer, ox - 24, oy + sv * sc - 8, $"±{vMin / 1000.0:0.00}", DimBrush);
-                AddLabel(visuals, placer, ox - 24, oy - 8, $"+{vMax / 1000.0:0.00}", DimBrush);
+                AddLabel(visuals, placer, ox - 24, oy + sv * sc - 8, FormatElevation(vMin), DimBrush);
+                AddLabel(visuals, placer, ox - 24, oy - 8, FormatElevation(vMax), DimBrush);
             }
+        }
+
+        private static string FormatElevation(double mm)
+        {
+            double m = mm / 1000.0;
+            if (Math.Abs(mm) < 0.5) return "±0.00";
+            return m > 0 ? $"+{m:0.00}" : $"{m:0.00}";
+        }
+
+        private static string ResolveAxisParamKey(WireframeModel wireframe, string axisHint, string fallbackKey)
+        {
+            if (wireframe?.Callouts != null)
+            {
+                foreach (var c in wireframe.Callouts)
+                {
+                    if (c == null || string.IsNullOrWhiteSpace(c.ParameterName)) continue;
+                    if (string.Equals(c.Axis, axisHint, StringComparison.OrdinalIgnoreCase))
+                        return c.ParameterName;
+                }
+            }
+            if (wireframe?.ParameterBindings != null && wireframe.ParameterBindings.Count > 0)
+            {
+                if (wireframe.ParameterBindings.ContainsKey(fallbackKey))
+                    return fallbackKey;
+                foreach (var key in wireframe.ParameterBindings.Keys)
+                {
+                    if (string.Equals(axisHint, "X", StringComparison.OrdinalIgnoreCase) &&
+                        (key.IndexOf("Span", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Width", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Diameter", StringComparison.OrdinalIgnoreCase) >= 0))
+                        return key;
+                    if (string.Equals(axisHint, "Y", StringComparison.OrdinalIgnoreCase) &&
+                        (key.IndexOf("Length", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Depth", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Width", StringComparison.OrdinalIgnoreCase) >= 0))
+                        return key;
+                    if (string.Equals(axisHint, "Z", StringComparison.OrdinalIgnoreCase) &&
+                        (key.IndexOf("Height", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Rise", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         key.IndexOf("Elevation", StringComparison.OrdinalIgnoreCase) >= 0))
+                        return key;
+                }
+            }
+            return fallbackKey;
         }
 
         private static Rect AddLabel(List<UIElement> visuals, LabelPlacer placer, double cx, double cy, string text, Brush fg)

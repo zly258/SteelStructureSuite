@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "38a39b845312243feb7937d9fdc9d3e3f7dd4c85eb4feb11ece5825a24ae1d85",
+  "sourceSha256": "c7f540045cd8dcafb8c86757dcd5a4e6dead2326b8d8f1aecfe14170987851a3",
   "parameters": [
     {
       "name": "FeederLength",
@@ -100,7 +100,7 @@
     {
       "nodeId": "xb_0",
       "target": "span",
-      "constant": 0,
+      "constant": -9.08,
       "terms": [
         {
           "parameter": "FeederWidth",

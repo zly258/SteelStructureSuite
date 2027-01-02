@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "526af0b7d42c8ec48a1a527c94ae1b5389ea530e19e32056d3d0dd9d51976a8b",
+  "sourceSha256": "600a3310aa44bfdc4cae29b385e1a3d98b593950b9fd52fe0e3b80feadacfb3e",
   "parameters": [
     {
       "name": "LegHeight",
@@ -47,7 +47,7 @@
     {
       "nodeId": "leg_0",
       "target": "height",
-      "constant": 80,
+      "constant": -206.0,
       "terms": [
         {
           "parameter": "LegHeight",
@@ -58,7 +58,7 @@
     {
       "nodeId": "leg_1",
       "target": "height",
-      "constant": 80,
+      "constant": -206.0,
       "terms": [
         {
           "parameter": "LegHeight",
@@ -69,7 +69,7 @@
     {
       "nodeId": "leg_2",
       "target": "height",
-      "constant": 80,
+      "constant": -206.0,
       "terms": [
         {
           "parameter": "LegHeight",
@@ -80,7 +80,7 @@
     {
       "nodeId": "leg_3",
       "target": "height",
-      "constant": 80,
+      "constant": -206.0,
       "terms": [
         {
           "parameter": "LegHeight",

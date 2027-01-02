@@ -124,14 +124,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          220
+          0.0,
+          4.54,
+          220.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 3190.92
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -144,14 +144,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
+          0.0,
+          4.54,
           3016.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 3190.92
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -164,14 +164,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
+          0.0,
+          100.04,
           5800.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
@@ -184,45 +184,70 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          300
+          0.0,
+          1336.0809,
+          1433.9986
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1676.2039
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 2716.0
+        "endPointOffsetZ": 1422.6782
       }
     },
     {
-      "id": "END-XB-X1-B",
+      "id": "END-XB-X1-B_A",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          3016.0
+          0.0,
+          187.7152,
+          2856.6768
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1371.8369
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": -2716.0
-      }
+        "endPointOffsetZ": -1164.3467
+      },
+      "tag": "END-XB-X1-B_A"
+    },
+    {
+      "id": "END-XB-X1-B_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1640.4479,
+          1623.6698
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1466.084
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -1244.3388
+      },
+      "tag": "END-XB-X1-B_B"
     },
     {
       "id": "END-XB-X1-C",
@@ -230,45 +255,70 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          3016.0
+          0.0,
+          1398.9096,
+          4145.6195
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1768.2915
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 2584.0
+        "endPointOffsetZ": 1427.8954
       }
     },
     {
-      "id": "END-XB-X1-D",
+      "id": "END-XB-X1-D_A",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          5600.0
+          0.0,
+          32.7989,
+          5573.5149
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1523.8189
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": -2584.0
-      }
+        "endPointOffsetZ": -1230.4837
+      },
+      "tag": "END-XB-X1-D_A"
+    },
+    {
+      "id": "END-XB-X1-D_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1643.3822,
+          4272.9688
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1358.4352
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -1096.9363
+      },
+      "tag": "END-XB-X1-D_B"
     },
     {
       "id": "BP-X2Y1",
@@ -363,13 +413,13 @@
         "mode": "world",
         "origin": [
           7200.0,
-          0,
-          220
+          4.54,
+          220.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 3190.92
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -383,13 +433,13 @@
         "mode": "world",
         "origin": [
           7200.0,
-          0,
+          4.54,
           3016.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 3190.92
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -403,13 +453,13 @@
         "mode": "world",
         "origin": [
           7200.0,
-          0,
+          100.04,
           5800.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
@@ -423,44 +473,69 @@
         "mode": "world",
         "origin": [
           7200.0,
-          0,
-          300
+          1336.0809,
+          1433.9986
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1676.2039
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 2716.0
+        "endPointOffsetZ": 1422.6782
       }
     },
     {
-      "id": "END-XB-X2-B",
+      "id": "END-XB-X2-B_A",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           7200.0,
-          0,
-          3016.0
+          187.7152,
+          2856.6768
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1371.8369
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": -2716.0
-      }
+        "endPointOffsetZ": -1164.3467
+      },
+      "tag": "END-XB-X2-B_A"
+    },
+    {
+      "id": "END-XB-X2-B_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7200.0,
+          1640.4479,
+          1623.6698
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1466.084
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -1244.3388
+      },
+      "tag": "END-XB-X2-B_B"
     },
     {
       "id": "END-XB-X2-C",
@@ -469,44 +544,69 @@
         "mode": "world",
         "origin": [
           7200.0,
-          0,
-          3016.0
+          1398.9096,
+          4145.6195
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1768.2915
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 2584.0
+        "endPointOffsetZ": 1427.8954
       }
     },
     {
-      "id": "END-XB-X2-D",
+      "id": "END-XB-X2-D_A",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           7200.0,
-          0,
-          5600.0
+          32.7989,
+          5573.5149
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 1523.8189
       },
       "sections": {
         "columnSection": "L90x90x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": -2584.0
-      }
+        "endPointOffsetZ": -1230.4837
+      },
+      "tag": "END-XB-X2-D_A"
+    },
+    {
+      "id": "END-XB-X2-D_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7200.0,
+          1643.3822,
+          4272.9688
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1358.4352
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": -1096.9363
+      },
+      "tag": "END-XB-X2-D_B"
     },
     {
       "id": "GIR-Y1",
@@ -534,21 +634,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          4600.0
+          162.9778,
+          0.0,
+          4790.1407
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 837.6861
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 977.3005
       }
     },
     {
@@ -557,21 +657,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          7200.0,
-          0,
-          4600.0
+          7037.0222,
+          0.0,
+          4790.1407
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 837.6861
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 977.3005
       }
     },
     {
@@ -600,21 +700,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
+          162.9778,
           3200.0,
-          4600.0
+          4790.1407
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 837.6861
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 977.3005
       }
     },
     {
@@ -623,21 +723,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          7200.0,
+          7037.0222,
           3200.0,
-          4600.0
+          4790.1407
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 837.6861
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 977.3005
       }
     },
     {

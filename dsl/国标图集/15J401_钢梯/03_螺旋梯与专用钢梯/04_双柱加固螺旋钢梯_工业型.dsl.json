@@ -129,14 +129,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          154.5,
+          109.5388,
           0.0,
           5010.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 915.5
+        "span": 969.4227
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -195,14 +195,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          154.5,
+          -0.0,
+          109.5388,
           5010.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 924.5
+        "span": 969.4612
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -261,14 +261,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -154.5,
-          0.0,
+          -109.5388,
+          -0.0,
           5010.0
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 924.5
+        "span": 969.4612
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -328,13 +328,13 @@
         "mode": "world",
         "origin": [
           -0.0,
-          -154.5,
+          -109.5388,
           5010.0
         ],
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 924.5
+        "span": 969.4612
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -347,21 +347,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1016.863,
-          113.137,
-          4970.0
+          1091.6274,
+          38.3726,
+          4953.4542
         ],
         "rotationDeg": 135.0
       },
       "geometry": {
-        "span": 1278.061
+        "span": 1489.5271
       },
       "sections": {
         "columnSection": "P42x3.5"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 200.0
+        "endPointOffsetZ": 233.0917
       }
     },
     {
@@ -370,21 +370,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -113.137,
-          1016.863,
-          4970.0
+          -38.3726,
+          1091.6274,
+          4953.4542
         ],
         "rotationDeg": -135.0
       },
       "geometry": {
-        "span": 1278.061
+        "span": 1489.5271
       },
       "sections": {
         "columnSection": "P42x3.5"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 200.0
+        "endPointOffsetZ": 233.0917
       }
     },
     {
@@ -393,21 +393,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -1016.863,
-          -113.137,
-          4970.0
+          -1091.6274,
+          -38.3726,
+          4953.4542
         ],
         "rotationDeg": -45.0
       },
       "geometry": {
-        "span": 1278.061
+        "span": 1489.5271
       },
       "sections": {
         "columnSection": "P42x3.5"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 200.0
+        "endPointOffsetZ": 233.0917
       }
     },
     {
@@ -416,21 +416,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          113.137,
-          -1016.863,
-          4970.0
+          38.3726,
+          -1091.6274,
+          4953.4542
         ],
         "rotationDeg": 45.0
       },
       "geometry": {
-        "span": 1278.061
+        "span": 1489.5271
       },
       "sections": {
         "columnSection": "P42x3.5"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 200.0
+        "endPointOffsetZ": 233.0917
       }
     },
     {
@@ -1191,8 +1191,8 @@
           0.0025714259,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.1793,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1225,8 +1225,8 @@
           0.2604144701,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1259,7 +1259,7 @@
           0.5005106986,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
+        "radiusMm": 983.1651,
         "sweepDeg": 17.488,
         "circularTube": {
           "outerDiameterMm": 48.0,
@@ -1293,8 +1293,8 @@
           0.7064979501,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 983.1651,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1327,8 +1327,8 @@
           0.8643385338,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1361,8 +1361,8 @@
           0.9632758749,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.1793,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1395,8 +1395,8 @@
           0.9965675569,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1429,8 +1429,8 @@
           0.9619448069,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 981.3284,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1463,8 +1463,8 @@
           0.8617671079,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1497,8 +1497,8 @@
           0.7028614047,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1531,8 +1531,8 @@
           0.4960568583,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 981.3284,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1565,8 +1565,8 @@
           0.2554468568,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1599,8 +1599,8 @@
           -0.0025714259,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.1793,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1633,8 +1633,8 @@
           -0.2604144701,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1667,7 +1667,7 @@
           -0.5005106986,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
+        "radiusMm": 983.1651,
         "sweepDeg": 17.488,
         "circularTube": {
           "outerDiameterMm": 48.0,
@@ -1701,8 +1701,8 @@
           -0.7064979501,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 983.1651,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1735,8 +1735,8 @@
           -0.8643385338,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1769,8 +1769,8 @@
           -0.9632758749,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.1793,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1803,8 +1803,8 @@
           -0.9965675569,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1837,8 +1837,8 @@
           -0.9619448069,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 981.3284,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1871,8 +1871,8 @@
           -0.8617671079,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1905,8 +1905,8 @@
           -0.7028614047,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 980.04,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1939,8 +1939,8 @@
           -0.4960568583,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
-        "sweepDeg": 17.488,
+        "radiusMm": 981.3284,
+        "sweepDeg": 17.738,
         "circularTube": {
           "outerDiameterMm": 48.0,
           "wallThicknessMm": 3.5
@@ -1973,7 +1973,7 @@
           -0.2554468568,
           -0.082743533
         ],
-        "radiusMm": 987.5224,
+        "radiusMm": 980.1793,
         "sweepDeg": 17.488,
         "circularTube": {
           "outerDiameterMm": 48.0,
@@ -2007,8 +2007,8 @@
           0.0025676277,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.1795,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2041,8 +2041,8 @@
           0.2604017109,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2075,7 +2075,7 @@
           0.5004898478,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
+        "radiusMm": 978.1986,
         "sweepDeg": 17.5146,
         "circularTube": {
           "outerDiameterMm": 38.0,
@@ -2109,8 +2109,8 @@
           0.7064704286,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 978.1986,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2143,8 +2143,8 @@
           0.8643062173,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2177,8 +2177,8 @@
           0.9632409656,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.1795,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2211,8 +2211,8 @@
           0.9965324339,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2245,8 +2245,8 @@
           0.9619118636,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 976.3323,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2279,8 +2279,8 @@
           0.8617385896,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2313,8 +2313,8 @@
           0.7028392547,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2347,8 +2347,8 @@
           0.4960425861,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 976.3323,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2381,8 +2381,8 @@
           0.255441435,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2415,8 +2415,8 @@
           -0.0025676277,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.1795,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2449,8 +2449,8 @@
           -0.2604017109,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2483,7 +2483,7 @@
           -0.5004898478,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
+        "radiusMm": 978.1986,
         "sweepDeg": 17.5146,
         "circularTube": {
           "outerDiameterMm": 38.0,
@@ -2517,8 +2517,8 @@
           -0.7064704286,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 978.1986,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2551,8 +2551,8 @@
           -0.8643062173,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2585,8 +2585,8 @@
           -0.9632409656,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.1795,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2619,8 +2619,8 @@
           -0.9965324339,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2653,8 +2653,8 @@
           -0.9619118636,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 976.3323,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2687,8 +2687,8 @@
           -0.8617385896,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2721,8 +2721,8 @@
           -0.7028392547,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 975.04,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2755,8 +2755,8 @@
           -0.4960425861,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
-        "sweepDeg": 17.5146,
+        "radiusMm": 976.3323,
+        "sweepDeg": 17.7646,
         "circularTube": {
           "outerDiameterMm": 38.0,
           "wallThicknessMm": 3.5
@@ -2789,7 +2789,7 @@
           -0.255441435,
           -0.0831655912
         ],
-        "radiusMm": 982.5403,
+        "radiusMm": 975.1795,
         "sweepDeg": 17.5146,
         "circularTube": {
           "outerDiameterMm": 38.0,

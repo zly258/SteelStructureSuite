@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "9c3b49ca2605a8c14050a29adae5a49367b1ca1d0884cf751a57fc5115829706",
+  "sourceSha256": "1127499561cb8ba4cca4a14fa7b3d98fb152e654894ae7f88379827d01609592",
   "parameters": [
     {
       "name": "FlightRise",
@@ -176,7 +176,7 @@
     {
       "nodeId": "Lnd_Deck",
       "target": "gratingWidthMm",
-      "constant": 150,
+      "constant": 305.96,
       "terms": [
         {
           "parameter": "StairWidth",

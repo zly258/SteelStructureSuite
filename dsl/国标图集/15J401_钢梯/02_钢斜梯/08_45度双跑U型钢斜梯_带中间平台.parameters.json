@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "ed01eabe0233d6cc53ebb7306e84a68820810a4481c5d1ddf126bb70ef84f039",
+  "sourceSha256": "be036cda9106176069e37789678c101bf9cb40b9f9742d187f4eb221c427a3ef",
   "parameters": [
     {
       "name": "FlightRise",
@@ -57,7 +57,7 @@
     {
       "nodeId": "U1_StrL",
       "target": "span",
-      "constant": 0,
+      "constant": -85.4598,
       "terms": [
         {
           "parameter": "FlightRun",
@@ -68,7 +68,7 @@
     {
       "nodeId": "U1_StrL",
       "target": "endPointOffsetZ",
-      "constant": 0,
+      "constant": -85.4598,
       "terms": [
         {
           "parameter": "FlightRise",
@@ -84,7 +84,7 @@
     {
       "nodeId": "U1_StrR",
       "target": "span",
-      "constant": 0,
+      "constant": -85.4598,
       "terms": [
         {
           "parameter": "FlightRun",
@@ -95,7 +95,7 @@
     {
       "nodeId": "U1_StrR",
       "target": "endPointOffsetZ",
-      "constant": 0,
+      "constant": -85.4598,
       "terms": [
         {
           "parameter": "FlightRise",

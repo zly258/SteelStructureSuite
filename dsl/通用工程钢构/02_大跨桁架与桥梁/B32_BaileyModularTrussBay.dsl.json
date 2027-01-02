@@ -75,44 +75,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          252.7265,
           -1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_L1",
-      "tag": "D2_L1",
+      "id": "D2_L1_A",
+      "tag": "D2_L1_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          252.7265,
           -1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_L1_B",
+      "tag": "D2_L1_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1612.7296,
+          -1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -165,44 +189,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
+          3252.7265,
           -1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_L2",
-      "tag": "D2_L2",
+      "id": "D2_L2_A",
+      "tag": "D2_L2_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
+          3252.7265,
           -1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_L2_B",
+      "tag": "D2_L2_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4612.7296,
+          -1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -255,44 +303,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
+          6252.7265,
           -1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_L3",
-      "tag": "D2_L3",
+      "id": "D2_L3_A",
+      "tag": "D2_L3_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
+          6252.7265,
           -1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_L3_B",
+      "tag": "D2_L3_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7612.7296,
+          -1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -305,12 +377,12 @@
         "origin": [
           0.0,
           -1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -326,12 +398,12 @@
         "origin": [
           3000.0,
           -1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -347,12 +419,12 @@
         "origin": [
           6000.0,
           -1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -368,12 +440,12 @@
         "origin": [
           9000.0,
           -1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -429,44 +501,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          252.7265,
           1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_R1",
-      "tag": "D2_R1",
+      "id": "D2_R1_A",
+      "tag": "D2_R1_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          252.7265,
           1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_R1_B",
+      "tag": "D2_R1_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1612.7296,
+          1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -519,44 +615,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
+          3252.7265,
           1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_R2",
-      "tag": "D2_R2",
+      "id": "D2_R2_A",
+      "tag": "D2_R2_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
+          3252.7265,
           1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_R2_B",
+      "tag": "D2_R2_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4612.7296,
+          1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -609,44 +729,68 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
+          6252.7265,
           1800.0,
-          0.0
+          126.3633
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 2494.547
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": 1500.0
+        "endPointOffsetZ": 1247.2734
       }
     },
     {
-      "id": "D2_R3",
-      "tag": "D2_R3",
+      "id": "D2_R3_A",
+      "tag": "D2_R3_A",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
+          6252.7265,
           1800.0,
-          1500.0
+          1373.6367
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3000.0
+        "span": 1134.5439
       },
       "sections": {
         "columnSection": "I12.6"
       },
       "options": {
-        "endPointOffsetZ": -1500.0
+        "endPointOffsetZ": -567.2719
+      }
+    },
+    {
+      "id": "D2_R3_B",
+      "tag": "D2_R3_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7612.7296,
+          1800.0,
+          693.6352
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1134.5439
+      },
+      "sections": {
+        "columnSection": "I12.6"
+      },
+      "options": {
+        "endPointOffsetZ": -567.2719
       }
     },
     {
@@ -659,12 +803,12 @@
         "origin": [
           0.0,
           1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -680,12 +824,12 @@
         "origin": [
           3000.0,
           1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -701,12 +845,12 @@
         "origin": [
           6000.0,
           1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -722,12 +866,12 @@
         "origin": [
           9000.0,
           1800.0,
-          0.0
+          70.0401
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1500.0
+        "height": 1359.9198
       },
       "sections": {
         "columnSection": "I14"
@@ -743,7 +887,7 @@
         "origin": [
           0.0,
           -2000.0,
-          -100.0
+          -195.04
         ],
         "rotationDeg": 90.0
       },
@@ -764,7 +908,7 @@
         "origin": [
           3000.0,
           -2000.0,
-          -100.0
+          -195.04
         ],
         "rotationDeg": 90.0
       },
@@ -785,7 +929,7 @@
         "origin": [
           6000.0,
           -2000.0,
-          -100.0
+          -195.04
         ],
         "rotationDeg": 90.0
       },
@@ -806,7 +950,7 @@
         "origin": [
           9000.0,
           -2000.0,
-          -100.0
+          -195.04
         ],
         "rotationDeg": 90.0
       },
@@ -827,7 +971,7 @@
         "origin": [
           0.0,
           -1000.0,
-          80.0
+          10.0
         ],
         "rotationDeg": 0.0
       },
@@ -848,7 +992,7 @@
         "origin": [
           0.0,
           0.0,
-          80.0
+          10.0
         ],
         "rotationDeg": 0.0
       },
@@ -869,7 +1013,7 @@
         "origin": [
           0.0,
           1000.0,
-          80.0
+          10.0
         ],
         "rotationDeg": 0.0
       },
@@ -890,7 +1034,7 @@
         "origin": [
           4500.0,
           0.0,
-          160.0
+          90.0
         ],
         "rotationDeg": 0.0
       },

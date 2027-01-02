@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "0301025201057e4a4e54254ae16dab967d2c2e11008243f7d826d7313cc7026b",
+  "sourceSha256": "a7bb61b7d5eff55ba6c45348ca88921e4cd89f5da87c1ed5ca503ffc396c0a6f",
   "parameters": [
     {
       "name": "SaddleSpacing",
@@ -40,7 +40,7 @@
     {
       "nodeId": "tie_beam_L",
       "target": "span",
-      "constant": 0,
+      "constant": -20.1,
       "terms": [
         {
           "parameter": "SaddleSpacing",
@@ -51,7 +51,7 @@
     {
       "nodeId": "tie_beam_R",
       "target": "span",
-      "constant": 0,
+      "constant": -20.1,
       "terms": [
         {
           "parameter": "SaddleSpacing",

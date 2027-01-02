@@ -116,14 +116,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          0
+          100.04,
+          0.0,
+          0.0
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 3200,
+        "span": 2999.92,
         "height": 2600,
         "plateThicknessMm": 12
       },
@@ -138,14 +138,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          2200,
-          0
+          100.04,
+          2200.0,
+          0.0
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 3200,
+        "span": 2999.92,
         "height": 2600,
         "plateThicknessMm": 12
       },
@@ -160,14 +160,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          0
+          -0.0,
+          4.04,
+          0.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 2200,
+        "span": 2191.92,
         "height": 2600,
         "plateThicknessMm": 12
       },
@@ -182,14 +182,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3200,
-          0,
-          0
+          3200.0,
+          4.04,
+          0.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 2200,
+        "span": 2191.92,
         "height": 2600,
         "plateThicknessMm": 12
       },
@@ -204,14 +204,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          -90,
-          200
+          100.04,
+          -42.55,
+          200.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -226,14 +226,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          2290,
-          200
+          100.04,
+          2242.55,
+          200.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -248,14 +248,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -90,
-          0,
-          200
+          -42.55,
+          4.04,
+          200.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -270,14 +270,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3290,
-          0,
-          200
+          3242.55,
+          4.04,
+          200.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -292,14 +292,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          -90,
-          1250
+          100.04,
+          -42.55,
+          1250.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -314,14 +314,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          2290,
-          1250
+          100.04,
+          2242.55,
+          1250.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -336,14 +336,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -90,
-          0,
-          1250
+          -42.55,
+          4.04,
+          1250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -358,14 +358,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3290,
-          0,
-          1250
+          3242.55,
+          4.04,
+          1250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -380,14 +380,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          -90,
-          2500
+          100.04,
+          -42.55,
+          2500.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -402,14 +402,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          2290,
-          2500
+          100.04,
+          2242.55,
+          2500.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 2999.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -424,14 +424,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -90,
-          0,
-          2500
+          -42.55,
+          4.04,
+          2500.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -446,14 +446,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3290,
-          0,
-          2500
+          3242.55,
+          4.04,
+          2500.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 2191.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -463,92 +463,280 @@
       }
     },
     {
-      "id": "vrib_F_1066",
+      "id": "vrib_F_1066_S1",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           1066.67,
           -60,
-          0
+          0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2600
+        "height": 99.95
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "vrib_F_1066_S1"
     },
     {
-      "id": "vrib_B_1066",
+      "id": "vrib_F_1066_S2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1066.67,
+          -60,
+          300.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 849.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_F_1066_S2"
+    },
+    {
+      "id": "vrib_F_1066_S3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1066.67,
+          -60,
+          1350.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1049.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_F_1066_S3"
+    },
+    {
+      "id": "vrib_B_1066_S1",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           1066.67,
           2260,
-          0
+          0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2600
+        "height": 99.95
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "vrib_B_1066_S1"
     },
     {
-      "id": "vrib_F_2133",
+      "id": "vrib_B_1066_S2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1066.67,
+          2260,
+          300.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 849.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_B_1066_S2"
+    },
+    {
+      "id": "vrib_B_1066_S3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1066.67,
+          2260,
+          1350.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1049.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_B_1066_S3"
+    },
+    {
+      "id": "vrib_F_2133_S1",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           2133.33,
           -60,
-          0
+          0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2600
+        "height": 99.95
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "vrib_F_2133_S1"
     },
     {
-      "id": "vrib_B_2133",
+      "id": "vrib_F_2133_S2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2133.33,
+          -60,
+          300.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 849.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_F_2133_S2"
+    },
+    {
+      "id": "vrib_F_2133_S3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2133.33,
+          -60,
+          1350.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1049.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_F_2133_S3"
+    },
+    {
+      "id": "vrib_B_2133_S1",
       "structureType": "SteelColumn",
       "placement": {
         "mode": "world",
         "origin": [
           2133.33,
           2260,
-          0
+          0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2600
+        "height": 99.95
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "vrib_B_2133_S1"
+    },
+    {
+      "id": "vrib_B_2133_S2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2133.33,
+          2260,
+          300.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 849.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_B_2133_S2"
+    },
+    {
+      "id": "vrib_B_2133_S3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2133.33,
+          2260,
+          1350.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1049.9
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "vrib_B_2133_S3"
     }
   ]
 }

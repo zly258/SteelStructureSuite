@@ -21,13 +21,14 @@ namespace SteelStructureSuite.Views.Controls
         private static readonly Brush BorderLineBrush = new SolidColorBrush(Color.FromRgb(203, 213, 225));
         private static readonly Brush AxisLineBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105));
         private static readonly Brush PlanLineBrush = new SolidColorBrush(Color.FromRgb(148, 163, 184));
-        private static readonly Brush VerticalLineBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246));
+        // 统一单一强调色 #2F6F9F 与系统灰阶
+        private static readonly Brush VerticalLineBrush = new SolidColorBrush(Color.FromRgb(47, 111, 159));
         private static readonly Brush BubbleStrokeBrush = new SolidColorBrush(Color.FromRgb(51, 65, 85));
         private static readonly Brush BubbleFillBrush = new SolidColorBrush(Color.FromRgb(255, 255, 255));
         private static readonly Brush TextBrush = new SolidColorBrush(Color.FromRgb(30, 41, 59));
         private static readonly Brush MutedTextBrush = new SolidColorBrush(Color.FromRgb(100, 116, 139));
-        private static readonly Brush LeaderBrush = new SolidColorBrush(Color.FromRgb(217, 119, 6));
-        private static readonly Brush LeaderTextBrush = new SolidColorBrush(Color.FromRgb(180, 83, 9));
+        private static readonly Brush LeaderBrush = new SolidColorBrush(Color.FromRgb(47, 111, 159));
+        private static readonly Brush LeaderTextBrush = new SolidColorBrush(Color.FromRgb(47, 111, 159));
 
         static AxisGridSchematicControl()
         {

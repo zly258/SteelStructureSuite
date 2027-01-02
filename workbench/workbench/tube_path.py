@@ -49,7 +49,7 @@ def _min_distance(a,b,limit):
             if best<=limit:return best
     return best
 def validate(node):
-    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','placement','material','circularTubePath'} or node.get('structureType')!=KEY:
+    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','placement','material','circularTubePath','trimToHost','hostConstraint','pattern'} or node.get('structureType')!=KEY:
         raise ValueError("CircularTubePath requires its exact explicit structure type")
     p=node.get('placement');s=node.get('circularTubePath')
     if not isinstance(p,dict) or set(p)-{'mode','origin','rotationDeg'} or p.get('mode')!='world' or p.get('rotationDeg',0)!=0:

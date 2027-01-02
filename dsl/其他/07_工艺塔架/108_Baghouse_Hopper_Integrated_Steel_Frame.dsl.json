@@ -1631,21 +1631,21 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
-          194.7926,
-          74.2596
+          -0.0,
+          185.602,
+          63.9472
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3810.4149
+        "span": 3828.796
       },
       "sections": {
         "columnSection": "SHS120x120x5"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 4275.4809
+        "endPointOffsetZ": 4296.1056
       }
     },
     {
@@ -1661,14 +1661,14 @@
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3810.4149
+        "span": 3819.6054
       },
       "sections": {
         "columnSection": "SHS120x120x5"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": -4275.4809
+        "endPointOffsetZ": -4285.7932
       }
     },
     {
@@ -1757,14 +1757,14 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
-          150.0,
+          -0.0,
+          5.04,
           6400.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 3900.0
+        "span": 4189.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -1778,13 +1778,13 @@
       "placement": {
         "origin": [
           8400.0,
-          150.0,
+          5.04,
           6400.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 3900.0
+        "span": 4189.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -1877,14 +1877,14 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
-          150.0,
+          -0.0,
+          5.04,
           8000.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 3900.0
+        "span": 4189.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -1898,13 +1898,13 @@
       "placement": {
         "origin": [
           8400.0,
-          150.0,
+          5.04,
           8000.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 3900.0
+        "span": 4189.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -3242,7 +3242,7 @@
       "structureType": "SteelPlate",
       "placement": {
         "origin": [
-          -190.0,
+          -135.04,
           2100.0,
           0.0
         ],
@@ -3267,7 +3267,7 @@
       "structureType": "SteelColumn",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1850.0,
           20.0
         ],
@@ -3287,7 +3287,7 @@
       "structureType": "SteelColumn",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           2350.0,
           20.0
         ],
@@ -3307,7 +3307,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           270.0
         ],
@@ -3327,7 +3327,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           620.0
         ],
@@ -3347,7 +3347,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           970.0
         ],
@@ -3367,7 +3367,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           1320.0
         ],
@@ -3387,7 +3387,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           1670.0
         ],
@@ -3407,7 +3407,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           2020.0
         ],
@@ -3427,7 +3427,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           2370.0
         ],
@@ -3447,7 +3447,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           2720.0
         ],
@@ -3467,7 +3467,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           3070.0
         ],
@@ -3487,7 +3487,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           3420.0
         ],
@@ -3507,7 +3507,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           3770.0
         ],
@@ -3527,7 +3527,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           4120.0
         ],
@@ -3547,7 +3547,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           4470.0
         ],
@@ -3567,7 +3567,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           4820.0
         ],
@@ -3587,7 +3587,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           5170.0
         ],
@@ -3607,7 +3607,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           5520.0
         ],
@@ -3627,7 +3627,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           5870.0
         ],
@@ -3647,7 +3647,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           6220.0
         ],
@@ -3667,7 +3667,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           6570.0
         ],
@@ -3687,7 +3687,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           6920.0
         ],
@@ -3707,7 +3707,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           7270.0
         ],
@@ -3727,7 +3727,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           7620.0
         ],
@@ -3747,7 +3747,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           7970.0
         ],
@@ -3767,7 +3767,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           8320.0
         ],
@@ -3787,7 +3787,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           8670.0
         ],
@@ -3807,7 +3807,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -175.0,
+          -120.04,
           1870.0,
           9020.0
         ],
@@ -3827,7 +3827,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           2220.0
         ],
@@ -3847,7 +3847,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           2220.0
         ],
@@ -3867,7 +3867,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           2220.0
         ],
@@ -3887,7 +3887,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           3420.0
         ],
@@ -3907,7 +3907,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           3420.0
         ],
@@ -3927,7 +3927,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           3420.0
         ],
@@ -3947,7 +3947,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           4620.0
         ],
@@ -3967,7 +3967,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           4620.0
         ],
@@ -3987,7 +3987,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           4620.0
         ],
@@ -4007,7 +4007,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           5820.0
         ],
@@ -4027,7 +4027,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           5820.0
         ],
@@ -4047,7 +4047,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           5820.0
         ],
@@ -4067,7 +4067,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           7020.0
         ],
@@ -4087,7 +4087,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           7020.0
         ],
@@ -4107,7 +4107,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           7020.0
         ],
@@ -4127,7 +4127,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           8220.0
         ],
@@ -4147,7 +4147,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           8220.0
         ],
@@ -4167,7 +4167,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           8220.0
         ],
@@ -4187,7 +4187,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           9420.0
         ],
@@ -4207,7 +4207,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           9420.0
         ],
@@ -4227,7 +4227,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           9420.0
         ],
@@ -4247,7 +4247,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           1850.0,
           10620.0
         ],
@@ -4267,7 +4267,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -895.0,
+          -840.04,
           2350.0,
           10620.0
         ],
@@ -4287,7 +4287,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          -910.0,
+          -855.04,
           1835.0,
           10620.0
         ],

@@ -199,13 +199,24 @@ def scan_file(path: Path, gap_threshold: float = 1.0, max_report_pairs: int = 20
         rec["build_warning"] = original_error
 
     declared_contacts = _load_declared_contacts(path)
+    pre_audit = getattr(model, "assembly_inspection", None)
+    skip_dup_intf = isinstance(pre_audit, dict) and "interference_count" in pre_audit
     conn = compute_model_connectivity(
         model,
         gap_threshold=gap_threshold,
         declared_contacts=declared_contacts,
         max_report_pairs=max_report_pairs,
-        check_interference=True,
+        check_interference=not skip_dup_intf,
     )
+    if skip_dup_intf:
+        conn["interference"] = pre_audit["interference_count"]
+        conn["unverified_pairs"] = pre_audit.get("unverified_pairs")
+        conn["pass"] = bool(
+            conn["components"] == 1
+            and conn["isolated_count"] == 0
+            and not conn["declared_contact_failures"]
+            and conn["interference"] == 0
+        )
     collinear = collinear_segments(model_source_nodes(path))
     rec.update(conn)
     rec.update({
@@ -255,6 +266,8 @@ def main(argv=None) -> int:
     ap.add_argument("--max-pairs", type=int, default=20)
     ap.add_argument("--files", nargs="*", default=[], help="显式指定 DSL 文件列表")
     ap.add_argument("--files-from", default="", help="从 UTF-8 文本文件逐行读取 DSL 文件路径（避免 Windows 命令行过长）")
+    ap.add_argument("--jobs", type=int, default=1, help="并行子进程数（>1 时启用并发扫描）")
+    ap.add_argument("--timeout", type=int, default=0, help="单文件硬超时秒数（仅 --jobs>1 或 >0 时启用，0 表示不限）")
     ap.add_argument("--strict-unsupported", action="store_true", help="将不支持离线重建的 DSL 也视为失败")
     args = ap.parse_args(argv)
 
@@ -281,18 +294,55 @@ def main(argv=None) -> int:
         return 2
 
     records = []
-    for idx, f in enumerate(files, 1):
-        rec = scan_file(f, args.threshold, args.max_pairs)
-        records.append(rec)
-        flag = "PASS" if rec.get("pass") else ("SKIP" if rec.get("status") == "unsupported" else "FAIL")
-        if flag != "PASS" and not args.json_stdout:
-            gap_val = rec.get("max_real_gap_mm")
-            print(
-                f"[{idx}/{len(files)}] {flag} {rec['file']} comps={rec.get('components')} "
-                f"iso={rec.get('isolated_count')} max_gap_mm={gap_val}",
-                file=sys.stderr,
-                flush=True,
-            )
+    if args.jobs > 1 or args.timeout > 0:
+        import subprocess
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        timeout_s = args.timeout if args.timeout > 0 else None
+        script_path = str(Path(__file__).resolve())
+
+        def _run_sub(target: Path):
+            cmd = [sys.executable, script_path, str(target), "--threshold", str(args.threshold),
+                   "--max-pairs", str(args.max_pairs), "--json-stdout"]
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout_s)
+                if proc.stdout.strip():
+                    payload = json.loads(proc.stdout)
+                    if payload.get("records"):
+                        return payload["records"][0]
+                rel = target.resolve().relative_to(ROOT).as_posix() if target.resolve().is_relative_to(ROOT) else str(target)
+                return {"file": rel, "ok": False, "pass": False, "status": "build_error", "error": (proc.stderr or "")[-300:]}
+            except subprocess.TimeoutExpired:
+                rel = target.resolve().relative_to(ROOT).as_posix() if target.resolve().is_relative_to(ROOT) else str(target)
+                return {"file": rel, "ok": False, "pass": False, "status": "build_error", "error": f"timeout > {timeout_s}s"}
+
+        with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+            futs = [ex.submit(_run_sub, f) for f in files]
+            for fut in as_completed(futs):
+                records.append(fut.result())
+        records.sort(key=lambda r: r["file"])
+        for idx, rec in enumerate(records, 1):
+            flag = "PASS" if rec.get("pass") else ("SKIP" if rec.get("status") == "unsupported" else "FAIL")
+            if flag != "PASS" and not args.json_stdout:
+                print(
+                    f"[{idx}/{len(records)}] {flag} {rec['file']} comps={rec.get('components')} "
+                    f"iso={rec.get('isolated_count')} max_gap_mm={rec.get('max_real_gap_mm')}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+    else:
+        for idx, f in enumerate(files, 1):
+            rec = scan_file(f, args.threshold, args.max_pairs)
+            records.append(rec)
+            flag = "PASS" if rec.get("pass") else ("SKIP" if rec.get("status") == "unsupported" else "FAIL")
+            if flag != "PASS" and not args.json_stdout:
+                gap_val = rec.get("max_real_gap_mm")
+                print(
+                    f"[{idx}/{len(files)}] {flag} {rec['file']} comps={rec.get('components')} "
+                    f"iso={rec.get('isolated_count')} max_gap_mm={gap_val}",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
     failed_count = sum(1 for r in records if r.get("ok") and not r.get("pass"))
     unsupported_count = sum(1 for r in records if r.get("status") == "unsupported")
@@ -316,7 +366,7 @@ def main(argv=None) -> int:
     }
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.json).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(args.json).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     if args.md:
         lines = [

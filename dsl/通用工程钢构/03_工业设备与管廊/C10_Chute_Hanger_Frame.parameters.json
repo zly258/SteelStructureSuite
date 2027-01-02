@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "1d650d3e624e120254d6c43d91bddcbf6637e8e4b6d88623fe51b8529892e751",
+  "sourceSha256": "d7ac0e44ca3ce80ae210c4b9ca2bee1e4c05f76ffbade871a62f0e1534d3ecfc",
   "parameters": [
     {
       "name": "ChuteWidth",
@@ -123,7 +123,7 @@
     {
       "nodeId": "ringF_150",
       "target": "span",
-      "constant": 0,
+      "constant": -8.08,
       "terms": [
         {
           "parameter": "ChuteWidth",

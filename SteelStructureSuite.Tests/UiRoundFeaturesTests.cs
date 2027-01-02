@@ -122,7 +122,7 @@ namespace SteelStructureSuite.Tests
             var connPanel = panels.First(p => p.PanelId == "PANEL_CONNECTION");
 
             var dropdownGroups = connPanel.Groups
-                .Where(g => g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
+                .Where(g => g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu && g.GroupId != "GRP_CONN_MACHINING" && g.GroupId != "GRP_CONN_OUTPUT")
                 .ToList();
             Assert.Equal(5, dropdownGroups.Count);
 
@@ -138,12 +138,14 @@ namespace SteelStructureSuite.Tests
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             var connPanel = panels.First(p => p.PanelId == "PANEL_CONNECTION");
 
-            Assert.Equal(6, connPanel.Groups.Count);
+            Assert.Equal(8, connPanel.Groups.Count);
             var dropdownGroups = connPanel.Groups.Take(5).ToList();
             Assert.Equal(
                 new[] { "梁柱连接节点", "柱脚节点", "支撑与斜撑节点", "管桁架与网架节点", "预埋与附属节点" },
                 dropdownGroups.Select(g => g.Title).ToArray());
             Assert.Equal("节点工具", connPanel.Groups[5].Title);
+            Assert.Equal("杆件加工", connPanel.Groups[6].Title);
+            Assert.Equal("节点输出", connPanel.Groups[7].Title);
 
             var baseGroup = connPanel.Groups.First(g => g.GroupId == "GRP_CONN_COLUMN_BASE");
             Assert.Equal(6, baseGroup.Items.Count);

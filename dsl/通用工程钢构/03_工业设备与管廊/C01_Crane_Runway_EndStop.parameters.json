@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "7ff9f350f8861bde86f270d78a1470f904ca87fa92745cfd5a7cb1dfeb45be9b",
+  "sourceSha256": "21666083bbf652f1f10769d508e7c59533f1dbe9f8c19d35944014759905e149",
   "parameters": [
     {
       "name": "RunwayLength",
@@ -132,7 +132,7 @@
     {
       "nodeId": "tie_mid",
       "target": "span",
-      "constant": 0,
+      "constant": -8.0,
       "terms": [
         {
           "parameter": "RailGauge",
@@ -143,7 +143,7 @@
     {
       "nodeId": "tie_end",
       "target": "span",
-      "constant": 0,
+      "constant": -8.0,
       "terms": [
         {
           "parameter": "RailGauge",

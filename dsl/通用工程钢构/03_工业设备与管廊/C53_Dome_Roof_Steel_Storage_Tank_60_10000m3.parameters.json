@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "a294eb617035bf1306f589b2b3d862e50706a363b714d72670a6286eb4edbc87",
+  "sourceSha256": "b793ee31cdf349df4ef3ede486e97b035d9f3ce5f2c24b5e08be0167f9762643",
   "parameters": [
     {
       "name": "InnerDiameterMm",
@@ -995,7 +995,7 @@
     {
       "nodeId": "EAVE_POST_01",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1032,7 +1032,7 @@
     {
       "nodeId": "EAVE_POST_02",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1069,7 +1069,7 @@
     {
       "nodeId": "EAVE_POST_03",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1106,7 +1106,7 @@
     {
       "nodeId": "EAVE_POST_04",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1143,7 +1143,7 @@
     {
       "nodeId": "EAVE_POST_05",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1180,7 +1180,7 @@
     {
       "nodeId": "EAVE_POST_06",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1217,7 +1217,7 @@
     {
       "nodeId": "EAVE_POST_07",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1254,7 +1254,7 @@
     {
       "nodeId": "EAVE_POST_09",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1291,7 +1291,7 @@
     {
       "nodeId": "EAVE_POST_10",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1328,7 +1328,7 @@
     {
       "nodeId": "EAVE_POST_11",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1365,7 +1365,7 @@
     {
       "nodeId": "EAVE_POST_12",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1402,7 +1402,7 @@
     {
       "nodeId": "EAVE_POST_13",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1439,7 +1439,7 @@
     {
       "nodeId": "EAVE_POST_14",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1476,7 +1476,7 @@
     {
       "nodeId": "EAVE_POST_15",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1513,7 +1513,7 @@
     {
       "nodeId": "EAVE_POST_16",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1550,7 +1550,7 @@
     {
       "nodeId": "EAVE_POST_17",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1587,7 +1587,7 @@
     {
       "nodeId": "EAVE_POST_18",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1624,7 +1624,7 @@
     {
       "nodeId": "EAVE_POST_19",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1661,7 +1661,7 @@
     {
       "nodeId": "EAVE_POST_20",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1698,7 +1698,7 @@
     {
       "nodeId": "EAVE_POST_21",
       "target": "originZ",
-      "constant": 60.5203,
+      "constant": 55.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1713,7 +1713,7 @@
     {
       "nodeId": "EAVE_RAIL_TOP",
       "target": "originZ",
-      "constant": 1060.6203,
+      "constant": 1055.4703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1728,7 +1728,7 @@
     {
       "nodeId": "EAVE_RAIL_MID2",
       "target": "originZ",
-      "constant": 700.5203,
+      "constant": 695.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1743,7 +1743,7 @@
     {
       "nodeId": "EAVE_RAIL_MID1",
       "target": "originZ",
-      "constant": 380.5203,
+      "constant": 375.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",
@@ -1758,7 +1758,7 @@
     {
       "nodeId": "EAVE_KICK",
       "target": "originZ",
-      "constant": 70.5203,
+      "constant": 65.3703,
       "terms": [
         {
           "parameter": "BottomThicknessMm",

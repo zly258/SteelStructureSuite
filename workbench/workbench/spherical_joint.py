@@ -9,7 +9,7 @@ from .profile_extrusion import _vec
 KEY="SphericalJoint"
 
 def validate(node):
-    if set(node)-{"id","tag","structureType","material","placement","sphericalJoint"}:raise ValueError("SphericalJoint only accepts explicit source geometry")
+    if set(node)-{"id","tag","structureType","material","placement","sphericalJoint","trimToHost","hostConstraint","pattern"}:raise ValueError("SphericalJoint only accepts explicit source geometry")
     p=node.get("placement",{});s=node.get("sphericalJoint",{})
     if p.get("mode")!="world" or p.get("rotationDeg",0)!=0 or set(p)-{"mode","origin","rotationDeg"}:raise ValueError("Explicit world center required")
     if set(s)-{"outerDiameterMm","wallThicknessMm","boreDiameterMm","boreAxis","role","sourceId"}:raise ValueError("Unknown spherical joint field")

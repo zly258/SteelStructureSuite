@@ -364,14 +364,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          130,
-          0,
+          125.04,
+          0.0,
           3485.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2940
+        "span": 2949.92
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -388,14 +388,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          130,
-          0,
+          125.04,
+          0.0,
           2400.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2940
+        "span": 2944.96
       },
       "sections": {
         "columnSection": "C16a"
@@ -412,14 +412,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          130.0,
+          -0.0,
+          4.54,
           3485.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1925.46
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
@@ -443,14 +443,14 @@
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1425.0
+        "span": 1469.6364
       },
       "sections": {
         "columnSection": "HW175x175x7.5x11"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1255.0
+        "endPointOffsetZ": 1294.3114
       }
     },
     {
@@ -492,14 +492,14 @@
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1425.0
+        "span": 1469.6364
       },
       "sections": {
         "columnSection": "HW175x175x7.5x11"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1255.0
+        "endPointOffsetZ": 1294.3114
       }
     },
     {
@@ -1429,7 +1429,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -1449,14 +1449,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3310.0,
+          3287.54,
           775.0,
           3610.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 132.42,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -1537,7 +1537,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },
@@ -1564,7 +1564,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 109.0,
+        "span": 109.96,
         "height": 80.0,
         "plateThicknessMm": 10.0
       },

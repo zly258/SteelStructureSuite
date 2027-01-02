@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "fbc849703157f0eaaa500f5c4f6db68114899cb1e7097f6c5872eb66c2b5440e",
+  "sourceSha256": "817a5b6de94388c2991cd408988e2f1d4a6dd77f67157b62bcfddb4f3b12cc09",
   "parameters": [
     {
       "name": "MastHeight",
@@ -74,7 +74,7 @@
     {
       "nodeId": "jib_boom",
       "target": "span",
-      "constant": 0,
+      "constant": -33.0,
       "terms": [
         {
           "parameter": "BoomReach",
@@ -85,7 +85,7 @@
     {
       "nodeId": "jib_boom",
       "target": "originZ",
-      "constant": -60,
+      "constant": 140.0,
       "terms": [
         {
           "parameter": "MastHeight",

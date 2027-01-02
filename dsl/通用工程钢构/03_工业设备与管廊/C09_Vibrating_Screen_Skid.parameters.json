@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "b59fd00ccd45596878c2fa66fcfadc5b32f52cbadac50abdcf488f85164bc700",
+  "sourceSha256": "e8db6cccf912f879f7fcdce2ecfdf0c38e7a05294894af73f18e7d33f7ccc24b",
   "parameters": [
     {
       "name": "SkidLength",
@@ -90,7 +90,7 @@
     {
       "nodeId": "end_L",
       "target": "span",
-      "constant": 0,
+      "constant": -7.08,
       "terms": [
         {
           "parameter": "SkidWidth",
@@ -101,7 +101,7 @@
     {
       "nodeId": "end_R",
       "target": "span",
-      "constant": 0,
+      "constant": -7.08,
       "terms": [
         {
           "parameter": "SkidWidth",

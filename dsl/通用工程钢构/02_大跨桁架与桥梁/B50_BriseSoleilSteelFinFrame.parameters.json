@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "fabffeedfd3586c59a3e3e2f9e08c6f6e28180f64e5aaa9edbeea7c20e6fac8d",
+  "sourceSha256": "3445eae2547304f2a52456b44064ffe9d0549e17f4d80dd1e0549666703379b6",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -144,7 +144,7 @@
     {
       "nodeId": "BAR_TOP",
       "target": "originZ",
-      "constant": 2400.0,
+      "constant": 2515.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -177,7 +177,7 @@
     {
       "nodeId": "BAR_BOT",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": -115.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -210,7 +210,7 @@
     {
       "nodeId": "TIE_OUT",
       "target": "originZ",
-      "constant": 2400.0,
+      "constant": 2430.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -243,7 +243,7 @@
     {
       "nodeId": "TIE_OB",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": -30.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -331,7 +331,7 @@
     {
       "nodeId": "ARM_T1",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -364,7 +364,7 @@
     {
       "nodeId": "ARM_B1",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -463,7 +463,7 @@
     {
       "nodeId": "ARM_T2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -496,7 +496,7 @@
     {
       "nodeId": "ARM_B2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -595,7 +595,7 @@
     {
       "nodeId": "ARM_T3",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -628,7 +628,7 @@
     {
       "nodeId": "ARM_B3",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -727,7 +727,7 @@
     {
       "nodeId": "ARM_T4",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -760,7 +760,7 @@
     {
       "nodeId": "ARM_B4",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -859,7 +859,7 @@
     {
       "nodeId": "ARM_T5",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -892,7 +892,7 @@
     {
       "nodeId": "ARM_B5",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 30.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",

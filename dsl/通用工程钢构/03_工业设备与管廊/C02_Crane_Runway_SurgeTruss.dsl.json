@@ -52,7 +52,7 @@
         "origin": [
           0,
           1200,
-          300
+          375.0
         ],
         "rotationDeg": 0.0
       },
@@ -72,14 +72,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          300
+          180.0,
+          0.0,
+          375.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 6000.0
+        "span": 5640.0
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
@@ -139,13 +139,13 @@
         "mode": "world",
         "origin": [
           0.0,
-          0,
-          300
+          62.55,
+          318.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1168.41
       },
       "sections": {
         "columnSection": "L100x100x8"
@@ -161,13 +161,13 @@
         "mode": "world",
         "origin": [
           1500.0,
-          0,
-          300
+          3.04,
+          318.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1227.92
       },
       "sections": {
         "columnSection": "L100x100x8"
@@ -183,13 +183,13 @@
         "mode": "world",
         "origin": [
           3000.0,
-          0,
-          300
+          3.04,
+          318.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1227.92
       },
       "sections": {
         "columnSection": "L100x100x8"
@@ -205,13 +205,13 @@
         "mode": "world",
         "origin": [
           4500.0,
-          0,
-          300
+          3.04,
+          318.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1227.92
       },
       "sections": {
         "columnSection": "L100x100x8"
@@ -227,13 +227,13 @@
         "mode": "world",
         "origin": [
           6000.0,
-          0,
-          300
+          62.55,
+          318.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1168.41
       },
       "sections": {
         "columnSection": "L100x100x8"
@@ -248,14 +248,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          0,
-          300
+          674.9992,
+          540.003,
+          313.0
         ],
         "rotationDeg": 38.66
       },
       "geometry": {
-        "span": 1920.94
+        "span": 956.4628
       },
       "sections": {
         "columnSection": "L90x90x7"
@@ -270,14 +270,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1500.0,
-          1200,
-          300
+          2174.9992,
+          659.997,
+          313.0
         ],
         "rotationDeg": -38.66
       },
       "geometry": {
-        "span": 1920.94
+        "span": 956.4519
       },
       "sections": {
         "columnSection": "L90x90x7"
@@ -292,14 +292,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3000.0,
-          0,
-          300
+          3674.9992,
+          540.003,
+          313.0
         ],
         "rotationDeg": 38.66
       },
       "geometry": {
-        "span": 1920.94
+        "span": 956.4628
       },
       "sections": {
         "columnSection": "L90x90x7"
@@ -314,14 +314,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4500.0,
-          1200,
-          300
+          5174.9992,
+          659.997,
+          313.0
         ],
         "rotationDeg": -38.66
       },
       "geometry": {
-        "span": 1920.94
+        "span": 956.4519
       },
       "sections": {
         "columnSection": "L90x90x7"
@@ -338,7 +338,7 @@
         "origin": [
           200,
           200,
-          310
+          368.0
         ],
         "rotationDeg": 0.0
       },
@@ -364,7 +364,7 @@
         "origin": [
           3400,
           200,
-          310
+          368.0
         ],
         "rotationDeg": 0.0
       },

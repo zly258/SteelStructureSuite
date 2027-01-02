@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "e62ecaa3843f31219d30fa8a287a8c94d47ffee6069abf11b932958874ca10e5",
+  "sourceSha256": "824db9d978d7be28ce04fef3183ba0e5205d478e2f1a3eac85f6c558bb37a3ac",
   "parameters": [
     {
       "name": "StairWidth",
@@ -11,7 +11,8 @@
       "min": 600.0,
       "max": 1000.0,
       "group": "尺寸参数",
-      "order": 1
+      "order": 1,
+      "description": "钢斜梯梯段净宽（mm）"
     },
     {
       "name": "StepRise",
@@ -22,7 +23,8 @@
       "min": 190.0,
       "max": 210.0,
       "group": "H = n × h 高度组",
-      "order": 2
+      "order": 2,
+      "description": "单级踏步高度 h（mm）"
     },
     {
       "name": "StepCount",
@@ -33,7 +35,8 @@
       "min": 6,
       "max": 24,
       "group": "H = n × h 高度组",
-      "order": 3
+      "order": 3,
+      "description": "踏步总级数 n"
     },
     {
       "name": "StairRise",
@@ -44,7 +47,8 @@
       "min": 1200.0,
       "max": 4800.0,
       "group": "H = n × h 高度组",
-      "order": 4
+      "order": 4,
+      "description": "梯段总高度 H = n × h（mm）"
     }
   ],
   "presets": [

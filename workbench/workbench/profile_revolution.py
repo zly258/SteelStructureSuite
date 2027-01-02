@@ -139,7 +139,7 @@ def _helix_bounds_tube(origin,radial,tangent,axis,radius,rad,rise,ro,helix_len):
     return np.concatenate([lo,hi])
 
 def validate(node):
-    if set(node)-{"id","tag","structureType","material","placement","profileRevolution"}:raise ValueError("ProfileRevolution only accepts explicit source geometry")
+    if set(node)-{"id","tag","structureType","material","placement","profileRevolution","trimToHost","hostConstraint","pattern"}:raise ValueError("ProfileRevolution only accepts explicit source geometry")
     p=node.get("placement",{});spec=node.get("profileRevolution",{})
     if p.get("mode")!="world" or p.get("rotationDeg",0)!=0 or set(p)-{"mode","origin","rotationDeg"}:raise ValueError("Explicit world origin required")
     if set(spec)-ALLOWED_SPEC_KEYS:raise ValueError("Unsupported revolution property")

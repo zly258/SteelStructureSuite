@@ -68,7 +68,7 @@
         "origin": [
           -300.0,
           0.0,
-          1270.0
+          1230.7984
         ],
         "rotationDeg": 0.0
       },
@@ -117,7 +117,7 @@
         "origin": [
           580.0,
           0.0,
-          1020.0
+          1048.05
         ],
         "rotationDeg": 0.0
       },
@@ -140,9 +140,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          220.0,
-          0.0,
-          460.0
+          165.0,
+          42.52,
+          425.0
         ],
         "rotationDeg": 0.0
       },
@@ -150,10 +150,10 @@
         "columnSection": "L75x75x6"
       },
       "geometry": {
-        "span": 420.0
+        "span": 480.0
       },
       "options": {
-        "endPointOffsetZ": 520.0
+        "endPointOffsetZ": 680.0
       }
     }
   ]

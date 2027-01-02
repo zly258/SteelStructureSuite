@@ -646,7 +646,7 @@
           0.0021365918,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 917.4033,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -680,7 +680,7 @@
           0.2586062623,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 924.8921,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -714,7 +714,7 @@
           0.4974523434,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 924.8921,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -748,8 +748,8 @@
           0.7023978694,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
-        "sweepDeg": 21.1578,
+        "radiusMm": 917.4024,
+        "sweepDeg": 21.4909,
         "circularTube": {
           "outerDiameterMm": 42.0,
           "wallThicknessMm": 3.5
@@ -782,8 +782,8 @@
           0.8594761413,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
-        "sweepDeg": 21.1578,
+        "radiusMm": 910.8309,
+        "sweepDeg": 21.5395,
         "circularTube": {
           "outerDiameterMm": 42.0,
           "wallThicknessMm": 3.5
@@ -816,7 +816,7 @@
           0.9579825346,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 920.2547,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -850,8 +850,8 @@
           0.9912040013,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
-        "sweepDeg": 21.1578,
+        "radiusMm": 920.2547,
+        "sweepDeg": 21.5234,
         "circularTube": {
           "outerDiameterMm": 42.0,
           "wallThicknessMm": 3.5
@@ -884,8 +884,8 @@
           0.9568765533,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
-        "sweepDeg": 21.1578,
+        "radiusMm": 910.8309,
+        "sweepDeg": 21.5117,
         "circularTube": {
           "outerDiameterMm": 42.0,
           "wallThicknessMm": 3.5
@@ -918,7 +918,7 @@
           0.8573395496,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 917.4024,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -952,7 +952,7 @@
           0.6993762723,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 924.8921,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -986,7 +986,7 @@
           0.4937516579,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 924.8921,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -1020,7 +1020,7 @@
           0.2544786839,
           -0.1323255939
         ],
-        "radiusMm": 929.4439,
+        "radiusMm": 917.4033,
         "sweepDeg": 21.1578,
         "circularTube": {
           "outerDiameterMm": 42.0,
@@ -1054,7 +1054,7 @@
           0.0021307531,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 912.4024,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1088,7 +1088,7 @@
           0.258575843,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 919.9784,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1122,7 +1122,7 @@
           0.4973994165,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 919.9775,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1156,8 +1156,8 @@
           0.7023260417,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
-        "sweepDeg": 21.2175,
+        "radiusMm": 912.4024,
+        "sweepDeg": 21.6212,
         "circularTube": {
           "outerDiameterMm": 32.0,
           "wallThicknessMm": 3.2
@@ -1190,8 +1190,8 @@
           0.8593903079,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
-        "sweepDeg": 21.2175,
+        "radiusMm": 904.9309,
+        "sweepDeg": 21.6505,
         "circularTube": {
           "outerDiameterMm": 32.0,
           "wallThicknessMm": 3.2
@@ -1224,7 +1224,7 @@
           0.9578885447,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 915.253,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1258,8 +1258,8 @@
           0.9911082603,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
-        "sweepDeg": 21.2175,
+        "radiusMm": 915.253,
+        "sweepDeg": 21.6383,
         "circularTube": {
           "outerDiameterMm": 32.0,
           "wallThicknessMm": 3.2
@@ -1292,8 +1292,8 @@
           0.9567855858,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
-        "sweepDeg": 21.2175,
+        "radiusMm": 904.9309,
+        "sweepDeg": 21.6385,
         "circularTube": {
           "outerDiameterMm": 32.0,
           "wallThicknessMm": 3.2
@@ -1326,7 +1326,7 @@
           0.8572595547,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 912.4024,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1360,7 +1360,7 @@
           0.6993127018,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 919.9784,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1394,7 +1394,7 @@
           0.4937088438,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 919.9775,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,
@@ -1428,7 +1428,7 @@
           0.2544595441,
           -0.133040882
         ],
-        "radiusMm": 924.4896,
+        "radiusMm": 912.4024,
         "sweepDeg": 21.2175,
         "circularTube": {
           "outerDiameterMm": 32.0,

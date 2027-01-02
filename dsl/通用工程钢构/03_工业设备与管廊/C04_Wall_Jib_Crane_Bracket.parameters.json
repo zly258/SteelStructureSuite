@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "9514b4cd4053291187a056333a02a1e09d6fa1b25b0eeccc365214b75cc18e09",
+  "sourceSha256": "c8314f5f29ed3304b72f39628edb6d44cdf3e2e4c93c162ab0eb3ef8c099b544",
   "parameters": [
     {
       "name": "BoomReach",
@@ -58,7 +58,7 @@
     {
       "nodeId": "king_post",
       "target": "height",
-      "constant": -100,
+      "constant": -400.0,
       "terms": [
         {
           "parameter": "PostHeight",
@@ -69,7 +69,7 @@
     {
       "nodeId": "jib_boom",
       "target": "span",
-      "constant": 0,
+      "constant": -100.0,
       "terms": [
         {
           "parameter": "BoomReach",
@@ -80,7 +80,7 @@
     {
       "nodeId": "jib_boom",
       "target": "originZ",
-      "constant": -100,
+      "constant": -40.0,
       "terms": [
         {
           "parameter": "PostHeight",

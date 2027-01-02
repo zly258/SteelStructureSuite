@@ -114,7 +114,7 @@ def decode(doc):
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","sphericalCap","ellipsoidalHead","weldedGratingPanel","circularTubePath","clippedSteelStock","tankShell","tankSpiralStair","tankRoofPlatform","saddleSupport"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","sphericalCap","ellipsoidalHead","weldedGratingPanel","circularTubePath","clippedSteelStock","tankShell","tankSpiralStair","tankRoofPlatform","saddleSupport","trimToHost","hostConstraint","pattern"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
     if key=="TankShell":
@@ -254,10 +254,166 @@ def decode(doc):
 
 ASSEMBLY_KEY="DslMultiStructure"
 PARAMETRIC_ASSEMBLY_KEY="DslParametricAssembly"
+
+def _norm3(v,label):
+    if not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in v):
+        raise ValueError(f"{label} 须为 3 个有限坐标")
+    ln=math.sqrt(sum(float(x)*float(x) for x in v))
+    if ln<1e-6:raise ValueError(f"{label} 不能为零向量")
+    return [float(x)/ln for x in v]
+
+def _rot_vec(v,axis,rad):
+    c,s=math.cos(rad),math.sin(rad)
+    dot=axis[0]*v[0]+axis[1]*v[1]+axis[2]*v[2]
+    cx=axis[1]*v[2]-axis[2]*v[1];cy=axis[2]*v[0]-axis[0]*v[2];cz=axis[0]*v[1]-axis[1]*v[0]
+    return [v[0]*c+cx*s+axis[0]*dot*(1-c),v[1]*c+cy*s+axis[1]*dot*(1-c),v[2]*c+cz*s+axis[2]*dot*(1-c)]
+
+def _rot_pt(pt,origin,axis,rad):
+    d=[float(pt[i])-float(origin[i]) for i in range(3)]
+    r=_rot_vec(d,axis,rad)
+    return [float(origin[i])+r[i] for i in range(3)]
+
+def _mir_vec(v,n):
+    dot=v[0]*n[0]+v[1]*n[1]+v[2]*n[2]
+    return [float(v[i])-2*dot*n[i] for i in range(3)]
+
+def _mir_pt(pt,p0,n):
+    d=[float(pt[i])-float(p0[i]) for i in range(3)]
+    dot=d[0]*n[0]+d[1]*n[1]+d[2]*n[2]
+    return [float(pt[i])-2*dot*n[i] for i in range(3)]
+
+def _transform_pattern_node(spec,map_pt,map_vec,z_rot_delta,is_mirror):
+    pl=spec.get("placement")
+    if isinstance(pl,dict) and isinstance(pl.get("origin"),list) and len(pl["origin"])==3:
+        pl["origin"]=map_pt(pl["origin"])
+    has_explicit=any(k in spec for k in ("profileExtrusion","profileRevolution","sphericalCap","ellipsoidalHead","tankShell","tankSpiralStair","tankRoofPlatform","saddleSupport","sphericalJoint","circularTubePath"))
+    if z_rot_delta is not None and isinstance(pl,dict) and not has_explicit:
+        pl["rotationDeg"]=float(pl.get("rotationDeg") or 0.0)+z_rot_delta
+    if "profileExtrusion" in spec and isinstance(spec["profileExtrusion"],dict):
+        pe=spec["profileExtrusion"]
+        pe["axisX"]=map_vec(pe["axisX"]);pe["axisY"]=map_vec(pe["axisY"]);pe["direction"]=map_vec(pe["direction"])
+        if is_mirror:
+            pe["axisY"]=[-x for x in pe["axisY"]]
+            if isinstance(pe.get("profile"),list):
+                pe["profile"]=[[p[0],-p[1]] for p in reversed(pe["profile"])]
+            if isinstance(pe.get("profileBulges"),list):
+                pe["profileBulges"]=[-b for b in reversed(pe["profileBulges"])]
+            if isinstance(pe.get("holes"),list):
+                for h in pe["holes"]:
+                    if isinstance(h,list) and len(h)>=2:h[1]=-h[1]
+        for cp in pe.get("clipPlanes") or []:
+            cp["point"]=map_pt(cp["point"]);cp["normal"]=map_vec(cp["normal"])
+        for br in pe.get("transverseBores") or []:
+            br["center"]=map_pt(br["center"]);br["axis"]=map_vec(br["axis"])
+    if "profileRevolution" in spec and isinstance(spec["profileRevolution"],dict):
+        pr=spec["profileRevolution"]
+        pr["axis"]=map_vec(pr["axis"]);pr["radialDirection"]=map_vec(pr["radialDirection"])
+        if is_mirror:pr["sweepDeg"]=-float(pr["sweepDeg"])
+    if "ellipsoidalHead" in spec and isinstance(spec["ellipsoidalHead"],dict):
+        spec["ellipsoidalHead"]["axis"]=map_vec(spec["ellipsoidalHead"]["axis"])
+    if "sphericalCap" in spec and isinstance(spec["sphericalCap"],dict):
+        spec["sphericalCap"]["axis"]=map_vec(spec["sphericalCap"]["axis"])
+    if "sphericalJoint" in spec and isinstance(spec["sphericalJoint"],dict):
+        spec["sphericalJoint"]["boreAxis"]=map_vec(spec["sphericalJoint"]["boreAxis"])
+    if "circularTubePath" in spec and isinstance(spec["circularTubePath"],dict):
+        tp=spec["circularTubePath"]
+        tp["axisX"]=map_vec(tp["axisX"]);tp["axisY"]=map_vec(tp["axisY"])
+        if is_mirror:
+            tp["axisY"]=[-x for x in tp["axisY"]]
+            if isinstance(tp.get("points"),list):
+                for pt in tp["points"]:
+                    if isinstance(pt,list) and len(pt)==2:pt[1]=-pt[1]
+            if tp.get("helixSweepDeg") is not None:
+                tp["helixSweepDeg"]=-float(tp["helixSweepDeg"])
+    if "clippedSteelStock" in spec and isinstance(spec["clippedSteelStock"],dict):
+        for cp in spec["clippedSteelStock"].get("clipPlanes") or []:
+            cp["point"]=map_pt(cp["point"]);cp["normal"]=map_vec(cp["normal"])
+
+def expand_patterns(doc):
+    """展开原生 pattern（polarArray / linearArray / mirror），与 C# DslPatternExpander 语义一致。"""
+    import copy
+    nodes=doc.get("structures")
+    if not isinstance(nodes,list) or not any(isinstance(n,dict) and n.get("pattern") is not None for n in nodes):
+        return doc
+    out=[]
+    for idx,src in enumerate(nodes):
+        if not isinstance(src,dict) or src.get("pattern") is None:
+            out.append(src);continue
+        pat=src["pattern"]
+        if not isinstance(pat,dict):raise ValueError(f"structures[{idx}].pattern 必须为对象")
+        ptype=str(pat.get("type") or "").strip()
+        if ptype=="polarArray":
+            cnt=pat.get("count")
+            if type(cnt) is not int or not 2<=cnt<=512:raise ValueError("polarArray count 须在 2~512 之间")
+            origin=pat.get("axisOrigin")
+            if not isinstance(origin,list) or len(origin)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in origin):
+                raise ValueError("polarArray axisOrigin 须为 3 个有限坐标")
+            axis=_norm3(pat.get("axis"),"pattern.axis")
+            step=float(pat["stepAngleDeg"]) if pat.get("stepAngleDeg") is not None else (float(pat["totalAngleDeg"])/cnt if pat.get("totalAngleDeg") is not None else 360.0/cnt)
+            if not math.isfinite(step) or abs(step)<1e-4:raise ValueError("polarArray 角度步长须为非零有限值")
+            pure_z=abs(axis[0])<1e-4 and abs(axis[1])<1e-4 and abs(abs(axis[2])-1.0)<1e-4
+            for i in range(cnt):
+                item=copy.deepcopy(src);item.pop("pattern",None)
+                item["id"]=src["id"] if i==0 else f"{src['id']}__P{i}"
+                if i>0:
+                    ang_deg=step*i;ang_rad=math.radians(ang_deg)
+                    z_delta=(ang_deg*(1.0 if axis[2]>=0 else -1.0)) if pure_z else None
+                    _transform_pattern_node(item,lambda pt,r=ang_rad:_rot_pt(pt,origin,axis,r),lambda v,r=ang_rad:_rot_vec(v,axis,r),z_delta,False)
+                out.append(item)
+        elif ptype=="linearArray":
+            cnt=pat.get("count")
+            if type(cnt) is not int or not 2<=cnt<=512:raise ValueError("linearArray count 须在 2~512 之间")
+            direction=_norm3(pat.get("direction"),"pattern.direction")
+            spacing=pat.get("spacingMm")
+            if isinstance(spacing,bool) or not isinstance(spacing,(int,float)) or not math.isfinite(spacing) or not 0<spacing<=1e6:
+                raise ValueError("linearArray spacingMm 须为 (0, 1e6] 有限值")
+            for i in range(cnt):
+                item=copy.deepcopy(src);item.pop("pattern",None)
+                item["id"]=src["id"] if i==0 else f"{src['id']}__P{i}"
+                if i>0:
+                    d=float(spacing)*i
+                    dx,dy,dz=direction[0]*d,direction[1]*d,direction[2]*d
+                    _transform_pattern_node(item,lambda pt,dx=dx,dy=dy,dz=dz:[pt[0]+dx,pt[1]+dy,pt[2]+dz],lambda v:[float(x) for x in v],None,False)
+                out.append(item)
+        elif ptype=="mirror":
+            p0=pat.get("planePoint")
+            if not isinstance(p0,list) or len(p0)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in p0):
+                raise ValueError("mirror planePoint 须为 3 个有限坐标")
+            normal=_norm3(pat.get("planeNormal"),"pattern.planeNormal")
+            keep=True if pat.get("keepSource") is None else bool(pat.get("keepSource"))
+            if keep:
+                orig=copy.deepcopy(src);orig.pop("pattern",None);out.append(orig)
+            mir=copy.deepcopy(src);mir.pop("pattern",None)
+            mir["id"]=f"{src['id']}__M" if keep else src["id"]
+            _transform_pattern_node(mir,lambda pt:_mir_pt(pt,p0,normal),lambda v:_mir_vec(v,normal),None,True)
+            out.append(mir)
+        else:
+            raise ValueError(f"不支持的阵列/镜像类型：{ptype}")
+    return {**doc,"structures":out}
+
+def _apply_trim_to_host(sub_parts,trim_targets,source_parts,node_id):
+    """通用布尔贴面裁剪，与 C# DslCadExecutor.ApplyTrimToHost 保持一致（严格正体积检查）。"""
+    if not trim_targets:return
+    from manifold3d import MIN_RELATIVE_PRECISION, OpType
+    tools=[]
+    for t in trim_targets:
+        key=str(t).strip().casefold()
+        if key not in source_parts:raise ValueError(f"{node_id}: trimToHost 目标不存在或未排在当前节点之前：{t}")
+        tools.extend(tp.solid for tp in source_parts[key])
+    for part in sub_parts:
+        cur=part.solid
+        for tool in tools:
+            if checked_overlap(cur,tool)>0.001:
+                cur=checked(Manifold.batch_boolean([cur.with_precision(MIN_RELATIVE_PRECISION),tool.with_precision(MIN_RELATIVE_PRECISION)],OpType.Subtract),f"trimToHost({node_id})")
+        if float(cur.volume())<=0.0:
+            raise ValueError(f"{node_id}: trimToHost 裁剪后剩余体积无效")
+        part.solid=cur
+
 def _decode_nodes(doc):
     # A native DSL can contain multiple independent world-space structures.
     # Connections/grid/group operations still have no equivalent preview route.
     if not isinstance(doc,dict):raise ValueError("DSL 必须是对象")
+    doc=expand_patterns(doc)
     nodes=doc.get("structures")
     if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
 
@@ -272,6 +428,14 @@ def _decode_nodes(doc):
         key,p=decode({**doc,"structures":[node],"connections":[]})
         node_id=node["id"]
         if node_id.strip().casefold() in seen or node_id.strip().casefold() in ids:raise ValueError(f"构件 id 重复：{node_id}")
+        trim_targets=node.get("trimToHost") or []
+        if any(str(t).strip().casefold() not in seen for t in trim_targets):
+            raise ValueError(f"{node_id}: trimToHost 目标必须为排在当前节点之前的已有构件 ID")
+        hc=node.get("hostConstraint")
+        if isinstance(hc,dict):
+            hid=str(hc.get("hostId") or "").strip().casefold()
+            if not hid or hid not in seen:
+                raise ValueError(f"{node_id}: hostConstraint.hostId 不存在或未排在当前节点之前")
         if key=="ProfileExtrusion" and any(t.strip().casefold() not in seen for t in node.get("profileExtrusion",{}).get("trimAgainst",[])):
             raise ValueError("Explicit trim target must be an earlier independent source node")
 
@@ -798,6 +962,8 @@ def build_file(path,overrides=None,progress=None):
         doc=ap.materialize(path,overrides)
     else:
         doc=read(path)
+    doc=expand_patterns(doc)
+    raw_by_id={str(n.get("id") or "").strip().casefold():n for n in (doc.get("structures") or []) if isinstance(n,dict)}
     nodes=_decode_nodes(doc)
     if len(nodes)==1 and not doc.get("connections"):
         _,k,p=nodes[0]
@@ -809,6 +975,9 @@ def build_file(path,overrides=None,progress=None):
         for i,(nodeid,key,params) in enumerate(nodes):
             if progress:progress("实际构件建模",i+1,len(nodes))
             sub=build_preview(key,params)
+            raw_node=raw_by_id.get(nodeid.strip().casefold()) or {}
+            if raw_node.get("trimToHost"):
+                _apply_trim_to_host(sub.parts,raw_node["trimToHost"],source_parts,nodeid)
             if key=="ProfileExtrusion":
                 tools=[];fit_tools=[]
                 from .spherical_joint import outer_envelope

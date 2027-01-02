@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "08df7caf413b1c6627b82c85d7fb249dad63ec7912f56eaa2252ba1594fc6135",
+  "sourceSha256": "521d169d9b51824ffdfb124cd58427c943e633fc019ae546cb9b8ddf19a55be0",
   "parameters": [
     {
       "name": "StandOff",
@@ -69,7 +69,7 @@
     {
       "nodeId": "tie_L",
       "target": "span",
-      "constant": 0,
+      "constant": -31.5,
       "terms": [
         {
           "parameter": "StandOff",
@@ -80,7 +80,7 @@
     {
       "nodeId": "tie_R",
       "target": "span",
-      "constant": 0,
+      "constant": -31.5,
       "terms": [
         {
           "parameter": "StandOff",

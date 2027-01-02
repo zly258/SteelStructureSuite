@@ -4225,8 +4225,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          470.29,
-          -2701.75,
+          417.9062,
+          -2559.8069,
           2610.0
         ],
         "rotationDeg": 285.0
@@ -4252,8 +4252,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          478.05,
-          -2730.73,
+          425.6662,
+          -2588.7869,
           2600.0
         ],
         "rotationDeg": 285.0
@@ -4279,8 +4279,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          441.82,
-          -2595.5,
+          389.4362,
+          -2453.5569,
           3000.0
         ],
         "rotationDeg": 285.0
@@ -4306,15 +4306,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          441.82,
-          -2595.5,
+          389.4362,
+          -2453.5569,
           4792.0
         ],
         "rotationDeg": 285.0
       },
       "geometry": {
-        "span": 109.0,
-        "height": 80.0,
+        "span": 109.9582,
+        "height": 207.96,
         "plateThicknessMm": 10.0
       },
       "options": {
@@ -4333,8 +4333,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          943.59,
-          -2574.93,
+          891.2062,
+          -2432.9869,
           2610.0
         ],
         "rotationDeg": 285.0
@@ -4360,8 +4360,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          951.36,
-          -2603.9,
+          898.9762,
+          -2461.9569,
           2600.0
         ],
         "rotationDeg": 285.0
@@ -4387,8 +4387,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          915.12,
-          -2468.67,
+          862.7362,
+          -2327.7303,
           3000.0
         ],
         "rotationDeg": 285.0
@@ -4414,15 +4414,15 @@
       "placement": {
         "mode": "world",
         "origin": [
-          915.12,
-          -2468.67,
+          862.7362,
+          -2326.7269,
           4792.0
         ],
         "rotationDeg": 285.0
       },
       "geometry": {
-        "span": 109.0,
-        "height": 80.0,
+        "span": 109.9678,
+        "height": 207.96,
         "plateThicknessMm": 10.0
       },
       "options": {
@@ -4441,8 +4441,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           2850.0
         ],
         "rotationDeg": 15.0
@@ -4465,8 +4465,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           3150.0
         ],
         "rotationDeg": 15.0
@@ -4489,8 +4489,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           3450.0
         ],
         "rotationDeg": 15.0
@@ -4513,8 +4513,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           3750.0
         ],
         "rotationDeg": 15.0
@@ -4537,8 +4537,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           4050.0
         ],
         "rotationDeg": 15.0
@@ -4561,8 +4561,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           4350.0
         ],
         "rotationDeg": 15.0
@@ -4585,8 +4585,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           4650.0
         ],
         "rotationDeg": 15.0
@@ -4609,8 +4609,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          482.9,
-          -2729.43,
+          430.5162,
+          -2587.4869,
           4950.0
         ],
         "rotationDeg": 15.0

@@ -8,7 +8,7 @@ from . import machining
 KEY="ClippedSteelStock"
 def num(v,lo,hi):return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v) and lo<=v<=hi
 def validate(node):
-    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','placement','material','clippedSteelStock'} or node.get('structureType')!=KEY:
+    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','placement','material','clippedSteelStock','trimToHost','hostConstraint','pattern'} or node.get('structureType')!=KEY:
         raise ValueError("Explicit clipped stock only")
     p=node.get('placement');s=node.get('clippedSteelStock')
     if not isinstance(p,dict) or set(p)-{'mode','origin','rotationDeg'} or p.get('mode')!='world' or not isinstance(p.get('origin'),list) or len(p['origin'])!=3 or not all(num(v,-1e8,1e8) for v in p['origin']) or not num(p.get('rotationDeg',0),-360,360):

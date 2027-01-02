@@ -578,7 +578,9 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
         _check_keys(st.get("options"), spath + ".options", "options", reporter, contract)
         _check_keys(st.get("engineering"), spath + ".engineering", "engineering", reporter, contract)
         _check_keys(st.get("pattern"), spath + ".pattern", "pattern", reporter, contract)
-        _check_keys(st.get("hostConstraint"), spath + ".hostConstraint", "hostConstraint", reporter, contract)
+        _check_pattern_spec(st, spath, reporter)
+        _check_trim_to_host(st, spath, seen_structures_by_id, reporter)
+        _check_host_constraint(st, spath, seen_structures_by_id, reporter)
         _check_host_constraint_geometry(st, spath, seen_structures_by_id, reporter)
         for rule in forbidden_values:
             field = rule.get("field")
@@ -718,6 +720,75 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
     for i, cs in enumerate(doc.get("customSections") or []):
         _check_keys(cs, f"$.customSections[{i}]", "customSection", reporter, contract)
     return reporter
+
+
+def _check_pattern_spec(st: dict, spath: str, reporter: Reporter) -> None:
+    pat = st.get("pattern")
+    if pat is None:
+        return
+    if not isinstance(pat, dict):
+        reporter.fail(spath + ".pattern", "DSL-GEOM-001", "pattern 必须为对象")
+        return
+    ptype = str(pat.get("type") or "").strip()
+    if ptype == "polarArray":
+        cnt = pat.get("count")
+        if type(cnt) is not int or not 2 <= cnt <= 512:
+            reporter.fail(spath + ".pattern.count", "DSL-GEOM-001", "polarArray count 须为 2~512 的整数")
+        if not (isinstance(pat.get("axisOrigin"), list) and len(pat["axisOrigin"]) == 3 and all(finite(x) for x in pat["axisOrigin"])):
+            reporter.fail(spath + ".pattern.axisOrigin", "DSL-GEOM-001", "polarArray axisOrigin 须为 3 个有限坐标")
+        normalize_unit(pat.get("axis"), spath + ".pattern.axis", reporter)
+        step = pat.get("stepAngleDeg")
+        if step is not None and (not finite(step) or abs(step) < 1e-4):
+            reporter.fail(spath + ".pattern.stepAngleDeg", "DSL-GEOM-001", "polarArray stepAngleDeg 须为非零有限值")
+    elif ptype == "linearArray":
+        cnt = pat.get("count")
+        if type(cnt) is not int or not 2 <= cnt <= 512:
+            reporter.fail(spath + ".pattern.count", "DSL-GEOM-001", "linearArray count 须为 2~512 的整数")
+        normalize_unit(pat.get("direction"), spath + ".pattern.direction", reporter)
+        spacing = pat.get("spacingMm")
+        if not finite(spacing) or spacing <= 0 or spacing > 1e6:
+            reporter.fail(spath + ".pattern.spacingMm", "DSL-GEOM-001", "linearArray spacingMm 须为 (0, 1e6] 的有限值")
+    elif ptype == "mirror":
+        if not (isinstance(pat.get("planePoint"), list) and len(pat["planePoint"]) == 3 and all(finite(x) for x in pat["planePoint"])):
+            reporter.fail(spath + ".pattern.planePoint", "DSL-GEOM-001", "mirror planePoint 须为 3 个有限坐标")
+        normalize_unit(pat.get("planeNormal"), spath + ".pattern.planeNormal", reporter)
+    else:
+        reporter.fail(spath + ".pattern.type", "DSL-GEOM-001", f"不支持的 pattern.type={ptype!r}，仅支持 polarArray / linearArray / mirror")
+
+
+def _check_trim_to_host(st: dict, spath: str, seen_by_id: dict, reporter: Reporter) -> None:
+    targets = st.get("trimToHost")
+    if targets is None:
+        return
+    if not isinstance(targets, list):
+        reporter.fail(spath + ".trimToHost", "DSL-GEOM-001", "trimToHost 必须为字符串数组")
+        return
+    cur_id = str(st.get("id") or "").strip()
+    for idx, t in enumerate(targets):
+        if not isinstance(t, str) or not t.strip():
+            reporter.fail(f"{spath}.trimToHost[{idx}]", "DSL-GEOM-001", "trimToHost 目标 ID 不能为空")
+        elif t.strip() == cur_id or t.strip() not in seen_by_id:
+            reporter.fail(f"{spath}.trimToHost[{idx}]", "DSL-GEOM-001",
+                          f"trimToHost 目标 {t!r} 必须是排在当前节点之前的已有构件 ID")
+
+
+def _check_host_constraint(st: dict, spath: str, seen_by_id: dict, reporter: Reporter) -> None:
+    hc = st.get("hostConstraint")
+    if hc is None:
+        return
+    if not isinstance(hc, dict):
+        reporter.fail(spath + ".hostConstraint", "DSL-GEOM-001", "hostConstraint 必须为对象")
+        return
+    host_id = hc.get("hostId")
+    if isinstance(host_id, str) and host_id.strip():
+        cur_id = str(st.get("id") or "").strip()
+        if host_id.strip() == cur_id or host_id.strip() not in seen_by_id:
+            reporter.fail(spath + ".hostConstraint.hostId", "DSL-GEOM-001",
+                          f"hostConstraint 引用的宿主 {host_id!r} 不存在或未排在当前节点之前")
+    clearance = hc.get("clearanceMm")
+    if clearance is not None and (not finite(clearance) or clearance < 0.0 or clearance > 1000.0):
+        reporter.fail(spath + ".hostConstraint.clearanceMm", "DSL-GEOM-001",
+                      "hostConstraint.clearanceMm 须在 0~1000 mm 之间")
 
 
 def _check_host_constraint_geometry(st: dict, spath: str, seen_by_id: dict, reporter: Reporter) -> None:

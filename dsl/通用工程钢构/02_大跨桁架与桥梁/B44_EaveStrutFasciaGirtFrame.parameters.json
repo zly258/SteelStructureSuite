@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "1b90e6fbcb3bc36a1f22bd77691bc9dcdbea7d1ae3c5f0ba7aecb29029a3428c",
+  "sourceSha256": "054aa947b28e86f78ed86f5945e3f78f6b036c64925c99c04e1f5e91f1c7545c",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -192,7 +192,7 @@
     {
       "nodeId": "OUT_1",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 4.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -225,7 +225,7 @@
     {
       "nodeId": "OUT_L_1",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 4.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -357,7 +357,7 @@
     {
       "nodeId": "OUT_2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 4.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -390,7 +390,7 @@
     {
       "nodeId": "OUT_L_2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 4.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -478,7 +478,7 @@
     {
       "nodeId": "EAVE",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 100.04,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -522,7 +522,7 @@
     {
       "nodeId": "FG_TOP",
       "target": "originY",
-      "constant": 600.0,
+      "constant": 675.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -555,7 +555,7 @@
     {
       "nodeId": "FG_MID",
       "target": "originY",
-      "constant": 600.0,
+      "constant": 675.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -588,7 +588,7 @@
     {
       "nodeId": "FG_BOT",
       "target": "originY",
-      "constant": 600.0,
+      "constant": 675.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -610,7 +610,7 @@
     {
       "nodeId": "KN1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 126.7755,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -632,7 +632,7 @@
     {
       "nodeId": "KN1",
       "target": "originZ",
-      "constant": 4300.0,
+      "constant": 4414.0979,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -643,7 +643,7 @@
     {
       "nodeId": "KN2",
       "target": "originX",
-      "constant": 6000.0,
+      "constant": 5220.1062,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -654,7 +654,7 @@
     {
       "nodeId": "KN2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": 77.54,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -665,7 +665,7 @@
     {
       "nodeId": "KN2",
       "target": "originZ",
-      "constant": 4300.0,
+      "constant": 5001.9044,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -676,7 +676,7 @@
     {
       "nodeId": "EAVE",
       "target": "span",
-      "constant": 0.0,
+      "constant": -200.08,
       "terms": [
         {
           "parameter": "ReferenceSpan",

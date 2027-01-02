@@ -33,14 +33,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          150.04,
           0.0,
           0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1849.96
       },
       "sections": {
         "columnSection": "SHS140x140x6"
@@ -75,20 +75,20 @@
       "placement": {
         "mode": "world",
         "origin": [
+          700.0,
           0.0,
-          0.0,
-          0.0
+          490.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1147.3069
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 803.1149
       }
     },
     {
@@ -141,20 +141,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2000.0,
+          2700.0,
           0.0,
-          1400.0
+          910.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1147.3069
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": -1400.0
+        "endPointOffsetZ": -803.1149
       }
     },
     {
@@ -207,20 +207,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4000.0,
+          4700.0,
           0.0,
-          0.0
+          490.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1147.3069
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 803.1149
       }
     },
     {
@@ -273,20 +273,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6000.0,
+          6700.0,
           0.0,
-          1400.0
+          910.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1147.3069
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": -1400.0
+        "endPointOffsetZ": -803.1149
       }
     },
     {
@@ -339,20 +339,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8000.0,
+          8700.0,
           0.0,
-          0.0
+          490.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1147.3069
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": 1400.0
+        "endPointOffsetZ": 803.1149
       }
     },
     {
@@ -370,7 +370,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1939.96
       },
       "sections": {
         "columnSection": "SHS140x140x6"
@@ -405,20 +405,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          10000.0,
+          10700.0,
           0.0,
-          1400.0
+          910.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2000.0
+        "span": 1171.3144
       },
       "sections": {
         "columnSection": "SHS90x90x5"
       },
       "options": {
-        "endPointOffsetZ": -1400.0
+        "endPointOffsetZ": -802.863
       }
     },
     {
@@ -431,12 +431,12 @@
         "origin": [
           0.0,
           0.0,
-          0.0
+          70.04
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1400.0
+        "height": 1259.92
       },
       "sections": {
         "columnSection": "SHS120x120x5"
@@ -452,12 +452,12 @@
         "origin": [
           12000.0,
           0.0,
-          0.0
+          70.04
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1400.0
+        "height": 1259.92
       },
       "sections": {
         "columnSection": "SHS120x120x5"
@@ -497,7 +497,7 @@
         "origin": [
           12000.0,
           0.0,
-          -20.0
+          -90.04
         ],
         "rotationDeg": 0.0
       },

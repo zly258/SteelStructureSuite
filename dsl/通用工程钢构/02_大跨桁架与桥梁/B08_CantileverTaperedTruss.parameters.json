@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "c401f92799cec22d0100e9538b3e5c34ee699168f0fbcd1a1fe297a980d20f0a",
+  "sourceSha256": "65ca1327fe53775b30e83165ab4cb4f60bbf9f3bb272d8ac175315ab3f64ae24",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -229,7 +229,7 @@
     {
       "nodeId": "ANCH_BC",
       "target": "originX",
-      "constant": -2400.0,
+      "constant": -2274.96,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -262,7 +262,7 @@
     {
       "nodeId": "ANCH_TC",
       "target": "originX",
-      "constant": -2400.0,
+      "constant": -2274.96,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -295,7 +295,7 @@
     {
       "nodeId": "ANCH_DG",
       "target": "originX",
-      "constant": -2400.0,
+      "constant": -2242.9632,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -317,7 +317,7 @@
     {
       "nodeId": "ANCH_DG",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 130.864,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -328,7 +328,7 @@
     {
       "nodeId": "BC1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 125.04,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -361,7 +361,7 @@
     {
       "nodeId": "TC1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 10.7974,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -383,7 +383,7 @@
     {
       "nodeId": "TC1",
       "target": "originZ",
-      "constant": 2000.0,
+      "constant": 1998.3204,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -416,7 +416,7 @@
     {
       "nodeId": "VT1",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -427,7 +427,7 @@
     {
       "nodeId": "DG1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 84.7733,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -449,7 +449,7 @@
     {
       "nodeId": "DG1",
       "target": "originZ",
-      "constant": 2000.0,
+      "constant": 1886.969,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -493,7 +493,7 @@
     {
       "nodeId": "TC2",
       "target": "originX",
-      "constant": 1500.0,
+      "constant": 1500.0395,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -515,7 +515,7 @@
     {
       "nodeId": "TC2",
       "target": "originZ",
-      "constant": 1766.67,
+      "constant": 1766.6639,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -548,7 +548,7 @@
     {
       "nodeId": "VT2",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -559,7 +559,7 @@
     {
       "nodeId": "DG2",
       "target": "originX",
-      "constant": 1500.0,
+      "constant": 1599.2901,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -581,7 +581,7 @@
     {
       "nodeId": "DG2",
       "target": "originZ",
-      "constant": 1766.67,
+      "constant": 1649.7281,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -680,7 +680,7 @@
     {
       "nodeId": "VT3",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -691,7 +691,7 @@
     {
       "nodeId": "DG3",
       "target": "originX",
-      "constant": 3000.0,
+      "constant": 3119.1717,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -713,7 +713,7 @@
     {
       "nodeId": "DG3",
       "target": "originZ",
-      "constant": 1533.33,
+      "constant": 1411.5103,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -812,7 +812,7 @@
     {
       "nodeId": "VT4",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -823,7 +823,7 @@
     {
       "nodeId": "DG4",
       "target": "originX",
-      "constant": 4500.0,
+      "constant": 4647.8844,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -845,7 +845,7 @@
     {
       "nodeId": "DG4",
       "target": "originZ",
-      "constant": 1300.0,
+      "constant": 1171.8335,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -944,7 +944,7 @@
     {
       "nodeId": "VT5",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -955,7 +955,7 @@
     {
       "nodeId": "DG5",
       "target": "originX",
-      "constant": 6000.0,
+      "constant": 6192.7079,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -977,7 +977,7 @@
     {
       "nodeId": "DG5",
       "target": "originZ",
-      "constant": 1066.67,
+      "constant": 929.6328,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1076,7 +1076,7 @@
     {
       "nodeId": "VT6",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 70.0401,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1087,7 +1087,7 @@
     {
       "nodeId": "DG6",
       "target": "originX",
-      "constant": 7500.0,
+      "constant": 7772.1025,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -1109,7 +1109,7 @@
     {
       "nodeId": "DG6",
       "target": "originZ",
-      "constant": 833.33,
+      "constant": 682.1626,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1186,7 +1186,7 @@
     {
       "nodeId": "ANCH_BC",
       "target": "span",
-      "constant": 0.0,
+      "constant": -250.08,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1197,7 +1197,7 @@
     {
       "nodeId": "ANCH_TC",
       "target": "span",
-      "constant": 0.0,
+      "constant": -125.04,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1208,7 +1208,7 @@
     {
       "nodeId": "ANCH_DG",
       "target": "span",
-      "constant": 0.0,
+      "constant": -293.1571,
       "terms": [
         {
           "parameter": "ReferenceSpan",

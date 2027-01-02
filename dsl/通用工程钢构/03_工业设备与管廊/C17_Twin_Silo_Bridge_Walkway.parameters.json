@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "ece769aa9bd1f315cab32115445fbe72f681ca6fb19616d6e33d611017231be7",
+  "sourceSha256": "b146ae2a121d993c604cd316f315c7ac238bd241b4d98937ec12e6fe3e0edd60",
   "parameters": [
     {
       "name": "BridgeSpan",
@@ -89,7 +89,7 @@
     {
       "nodeId": "xb_0",
       "target": "span",
-      "constant": 0,
+      "constant": -543.54,
       "terms": [
         {
           "parameter": "WalkwayWidth",

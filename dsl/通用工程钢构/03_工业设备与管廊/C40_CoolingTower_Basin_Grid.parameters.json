@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "cb89d2e9637af730d12f80d7d446fa8f0676ed678e330f12a9593ac4f5e0e355",
+  "sourceSha256": "3caee5355f14ded79349ff37e2a248d7d17b367502eb682a16a780a2273c0bde",
   "parameters": [
     {
       "name": "BasinLength",
@@ -69,17 +69,6 @@
       "terms": [
         {
           "parameter": "BasinLength",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
-      "nodeId": "grid_Y_0",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "BasinWidth",
           "coefficient": 1
         }
       ]

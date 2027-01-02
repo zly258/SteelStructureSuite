@@ -73,7 +73,7 @@ def _cyl_axis(p0, p1, r, label: str, segs: int = 10) -> Manifold:
 
 def validate(node):
     if (not isinstance(node, dict)
-            or set(node) - {"id", "tag", "structureType", "material", "placement", "industrialPlatformLadder"}
+            or set(node) - {"id", "tag", "structureType", "material", "placement", "industrialPlatformLadder", "trimToHost", "hostConstraint", "pattern"}
             or node.get("structureType") != KEY):
         raise ValueError("IndustrialPlatformLadder requires explicit world geometry definition only")
     p = node.get("placement", {})

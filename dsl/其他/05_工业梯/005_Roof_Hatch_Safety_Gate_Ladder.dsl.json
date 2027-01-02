@@ -722,7 +722,7 @@
         "mode": "world",
         "origin": [
           -260,
-          200,
+          169.0,
           3222
         ],
         "rotationDeg": 0
@@ -742,7 +742,7 @@
         "mode": "world",
         "origin": [
           260,
-          200,
+          169.0,
           3222
         ],
         "rotationDeg": 0
@@ -762,7 +762,7 @@
         "mode": "world",
         "origin": [
           -241,
-          200,
+          169.0,
           4120
         ],
         "rotationDeg": 0
@@ -782,7 +782,7 @@
         "mode": "world",
         "origin": [
           -241,
-          200,
+          169.0,
           3680
         ],
         "rotationDeg": 0

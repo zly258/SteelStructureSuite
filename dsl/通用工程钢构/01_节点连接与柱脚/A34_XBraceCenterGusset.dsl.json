@@ -87,9 +87,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -650.0,
+          -620.0354,
           -57.0,
-          1350.0
+          1320.0354
         ],
         "rotationDeg": 0.0
       },
@@ -111,9 +111,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          190.0,
+          160.0354,
           -57.0,
-          890.0
+          860.0354
         ],
         "rotationDeg": 0.0
       },

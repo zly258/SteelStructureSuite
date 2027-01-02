@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "461d8e089e6dd8e20bc95f1c6539f410c750b982ae052c699fe41b412a1a0b6e",
+  "sourceSha256": "fe91b4063dc1bc65fb737b7a26b61a3d8368a2a68f897232ae67b7becb47d4eb",
   "parameters": [
     {
       "name": "ColumnHeight",
@@ -99,7 +99,8 @@
           "parameter": "PlatformSize",
           "coefficient": 1
         }
-      ]
+      ],
+      "constant": 21.0
     },
     {
       "nodeId": "sp3_plat",

@@ -439,21 +439,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          61.92,
+          59.0577,
           586.5,
-          -107.76
+          -109.7416
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3918.08
+        "span": 3920.9423
       },
       "sections": {
         "columnSection": "C20a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2712.52
+        "endPointOffsetZ": 2714.5016
       }
     },
     {
@@ -464,21 +464,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          61.92,
+          59.0577,
           -586.5,
-          -107.76
+          -109.7416
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3918.08
+        "span": 3968.9919
       },
       "sections": {
         "columnSection": "C20a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2712.52
+        "endPointOffsetZ": 2747.7668
       }
     },
     {
@@ -540,15 +540,15 @@
         "mode": "world",
         "origin": [
           7.0,
-          -548.0,
-          155.0
+          -549.96,
+          146.1829
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1115.22,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -568,15 +568,15 @@
         "mode": "world",
         "origin": [
           267.0,
-          -548.0,
-          335.0
+          -556.0,
+          326.1795
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -596,15 +596,15 @@
         "mode": "world",
         "origin": [
           527.0,
-          -548.0,
-          515.0
+          -556.0,
+          506.1796
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -624,15 +624,15 @@
         "mode": "world",
         "origin": [
           787.0,
-          -548.0,
-          695.0
+          -556.0,
+          686.1799
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -652,15 +652,15 @@
         "mode": "world",
         "origin": [
           1047.0,
-          -548.0,
-          875.0
+          -556.0,
+          866.1801
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -680,15 +680,15 @@
         "mode": "world",
         "origin": [
           1307.0,
-          -548.0,
-          1055.0
+          -556.0,
+          1046.1803
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -708,15 +708,15 @@
         "mode": "world",
         "origin": [
           1567.0,
-          -548.0,
-          1235.0
+          -556.0,
+          1226.1805
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -736,15 +736,15 @@
         "mode": "world",
         "origin": [
           1827.0,
-          -548.0,
-          1415.0
+          -556.0,
+          1406.1807
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -764,15 +764,15 @@
         "mode": "world",
         "origin": [
           2087.0,
-          -548.0,
-          1595.0
+          -556.0,
+          1586.1809
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -792,15 +792,15 @@
         "mode": "world",
         "origin": [
           2347.0,
-          -548.0,
-          1775.0
+          -556.0,
+          1766.1811
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -820,15 +820,15 @@
         "mode": "world",
         "origin": [
           2607.0,
-          -548.0,
-          1955.0
+          -556.0,
+          1946.1813
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -848,15 +848,15 @@
         "mode": "world",
         "origin": [
           2867.0,
-          -548.0,
-          2135.0
+          -556.0,
+          2126.1815
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -876,15 +876,15 @@
         "mode": "world",
         "origin": [
           3127.0,
-          -548.0,
-          2315.0
+          -556.0,
+          2306.1817
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -904,15 +904,15 @@
         "mode": "world",
         "origin": [
           3387.0,
-          -548.0,
-          2495.0
+          -556.0,
+          2486.1819
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -932,15 +932,15 @@
         "mode": "world",
         "origin": [
           3647.0,
-          -548.0,
-          2675.0
+          -556.0,
+          2666.1821
         ],
         "rotationDeg": 0.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -961,7 +961,7 @@
         "origin": [
           3907.0,
           -548.0,
-          2855.0
+          2848.04
         ],
         "rotationDeg": 0.0
       },
@@ -994,7 +994,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 1018.9963
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1013,12 +1013,12 @@
         "origin": [
           1053.94,
           586.5,
-          718.33
+          715.334
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.856
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1037,12 +1037,12 @@
         "origin": [
           2020.96,
           586.5,
-          1387.8
+          1384.8102
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8498
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1061,12 +1061,12 @@
         "origin": [
           2987.98,
           586.5,
-          2057.28
+          2054.2863
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8537
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1090,7 +1090,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 991.8722
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1132,21 +1132,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          126.8,
+          120.184,
           586.5,
-          578.78
+          574.1997
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.886
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8403
       }
     },
     {
@@ -1164,14 +1164,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1189,14 +1189,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1214,14 +1214,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1234,12 +1234,12 @@
         "origin": [
           86.92,
           -586.5,
-          48.85
+          45.8579
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8521
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1258,12 +1258,12 @@
         "origin": [
           1053.94,
           -586.5,
-          718.33
+          715.334
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.856
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1282,12 +1282,12 @@
         "origin": [
           2020.96,
           -586.5,
-          1387.8
+          1384.8102
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8498
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1306,12 +1306,12 @@
         "origin": [
           2987.98,
           -586.5,
-          2057.28
+          2054.2863
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 994.8609
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1330,12 +1330,12 @@
         "origin": [
           3955.0,
           -586.5,
-          2726.75
+          2720.2754
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 994.3346
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -1384,14 +1384,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1409,14 +1409,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1434,14 +1434,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1459,14 +1459,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -1526,13 +1526,13 @@
         "mode": "world",
         "origin": [
           4160.0,
-          -567.0,
+          -569.96,
           2748.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1134.0
+        "span": 1136.96
       },
       "sections": {
         "columnSection": "HN200x100x5.5x8"
@@ -1550,13 +1550,13 @@
         "mode": "world",
         "origin": [
           8960.0,
-          -567.0,
+          -569.96,
           2748.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1134.0
+        "span": 1136.96
       },
       "sections": {
         "columnSection": "HN200x100x5.5x8"
@@ -1574,13 +1574,13 @@
         "mode": "world",
         "origin": [
           5360.0,
-          -567.0,
+          -569.96,
           2748.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1134.0
+        "span": 1136.96
       },
       "sections": {
         "columnSection": "HN200x100x5.5x8"
@@ -1598,13 +1598,13 @@
         "mode": "world",
         "origin": [
           6560.0,
-          -567.0,
+          -569.96,
           2748.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1134.0
+        "span": 1136.96
       },
       "sections": {
         "columnSection": "HN200x100x5.5x8"
@@ -1622,13 +1622,13 @@
         "mode": "world",
         "origin": [
           7760.0,
-          -567.0,
+          -569.96,
           2748.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1134.0
+        "span": 1136.96
       },
       "sections": {
         "columnSection": "HN200x100x5.5x8"
@@ -1647,7 +1647,7 @@
         "origin": [
           4162.0,
           -618.0,
-          2850.0
+          2848.04
         ],
         "rotationDeg": 0.0
       },
@@ -1675,7 +1675,7 @@
         "origin": [
           5362.0,
           -618.0,
-          2850.0
+          2848.04
         ],
         "rotationDeg": 0.0
       },
@@ -1703,7 +1703,7 @@
         "origin": [
           6562.0,
           -618.0,
-          2850.0
+          2848.04
         ],
         "rotationDeg": 0.0
       },
@@ -1731,7 +1731,7 @@
         "origin": [
           7762.0,
           -618.0,
-          2850.0
+          2848.04
         ],
         "rotationDeg": 0.0
       },
@@ -1789,7 +1789,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2630.0
+        "height": 2631.96
       },
       "sections": {
         "columnSection": "HW150x150x7x10"
@@ -1838,7 +1838,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2630.0
+        "height": 2631.96
       },
       "sections": {
         "columnSection": "HW150x150x7x10"
@@ -1887,7 +1887,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2630.0
+        "height": 2631.96
       },
       "sections": {
         "columnSection": "HW150x150x7x10"
@@ -1936,7 +1936,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2630.0
+        "height": 2631.96
       },
       "sections": {
         "columnSection": "HW150x150x7x10"
@@ -1954,20 +1954,20 @@
         "mode": "world",
         "origin": [
           4160.0,
-          -530.0,
-          180.0
+          -587.9128,
+          54.9958
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1117.9128
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2288.0
+        "endPointOffsetZ": 2413.0042
       }
     },
     {
@@ -1979,20 +1979,20 @@
         "mode": "world",
         "origin": [
           8960.0,
-          -530.0,
-          180.0
+          -587.9128,
+          54.9958
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1117.9128
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2288.0
+        "endPointOffsetZ": 2413.0042
       }
     },
     {
@@ -2029,12 +2029,12 @@
         "origin": [
           4160.0,
           620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2058,14 +2058,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1077.9004
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1030.0
+        "endPointOffsetZ": 1047.3938
       }
     },
     {
@@ -2078,12 +2078,12 @@
         "origin": [
           5360.0,
           620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2107,14 +2107,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1092.3943
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -1030.0
+        "endPointOffsetZ": -1061.4775
       }
     },
     {
@@ -2127,12 +2127,12 @@
         "origin": [
           6560.0,
           620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2149,21 +2149,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6630.0,
+          6597.6057,
           620.0,
-          2960.0
+          2928.5225
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1110.2947
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1030.0
+        "endPointOffsetZ": 1078.8713
       }
     },
     {
@@ -2176,12 +2176,12 @@
         "origin": [
           7760.0,
           620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2205,14 +2205,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1092.3943
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -1030.0
+        "endPointOffsetZ": -1061.4775
       }
     },
     {
@@ -2225,12 +2225,12 @@
         "origin": [
           8960.0,
           620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2248,7 +2248,7 @@
         "mode": "world",
         "origin": [
           6560.0,
-          665.0,
+          654.54,
           2882.0
         ],
         "rotationDeg": 0.0
@@ -2298,12 +2298,12 @@
         "origin": [
           4160.0,
           -620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1151.88
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2327,14 +2327,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1077.9004
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1030.0
+        "endPointOffsetZ": 1047.3938
       }
     },
     {
@@ -2347,12 +2347,12 @@
         "origin": [
           5360.0,
           -620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2376,14 +2376,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1092.3943
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -1030.0
+        "endPointOffsetZ": -1061.4775
       }
     },
     {
@@ -2396,12 +2396,12 @@
         "origin": [
           6560.0,
           -620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2418,21 +2418,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          6630.0,
+          6597.6057,
           -620.0,
-          2960.0
+          2928.5225
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1110.2947
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1030.0
+        "endPointOffsetZ": 1078.8713
       }
     },
     {
@@ -2445,12 +2445,12 @@
         "origin": [
           7760.0,
           -620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2474,14 +2474,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1060.0
+        "span": 1092.3943
       },
       "sections": {
         "columnSection": "L63x63x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -1030.0
+        "endPointOffsetZ": -1061.4775
       }
     },
     {
@@ -2494,12 +2494,12 @@
         "origin": [
           8960.0,
           -620.0,
-          2884.0
+          2878.08
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 1140.0
+        "height": 1145.92
       },
       "sections": {
         "columnSection": "P60x4"
@@ -2517,7 +2517,7 @@
         "mode": "world",
         "origin": [
           6560.0,
-          -665.0,
+          -654.54,
           2882.0
         ],
         "rotationDeg": 0.0
@@ -2541,21 +2541,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          13058.08,
+          13060.9423,
           -586.5,
-          -107.76
+          -109.7416
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3918.08
+        "span": 3920.9423
       },
       "sections": {
         "columnSection": "C20a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2712.52
+        "endPointOffsetZ": 2714.5016
       }
     },
     {
@@ -2566,21 +2566,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          13058.08,
+          13060.9423,
           586.5,
-          -107.76
+          -109.7416
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3918.08
+        "span": 3968.9919
       },
       "sections": {
         "columnSection": "C20a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 2712.52
+        "endPointOffsetZ": 2747.7668
       }
     },
     {
@@ -2642,15 +2642,15 @@
         "mode": "world",
         "origin": [
           13113.0,
-          548.0,
-          155.0
+          549.96,
+          146.1829
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1115.22,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2670,15 +2670,15 @@
         "mode": "world",
         "origin": [
           12853.0,
-          548.0,
-          335.0
+          556.0,
+          326.1795
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2698,15 +2698,15 @@
         "mode": "world",
         "origin": [
           12593.0,
-          548.0,
-          515.0
+          556.0,
+          506.1796
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2726,15 +2726,15 @@
         "mode": "world",
         "origin": [
           12333.0,
-          548.0,
-          695.0
+          556.0,
+          686.1799
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2754,15 +2754,15 @@
         "mode": "world",
         "origin": [
           12073.0,
-          548.0,
-          875.0
+          556.0,
+          866.1801
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2782,15 +2782,15 @@
         "mode": "world",
         "origin": [
           11813.0,
-          548.0,
-          1055.0
+          556.0,
+          1046.1803
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2810,15 +2810,15 @@
         "mode": "world",
         "origin": [
           11553.0,
-          548.0,
-          1235.0
+          556.0,
+          1226.1805
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2838,15 +2838,15 @@
         "mode": "world",
         "origin": [
           11293.0,
-          548.0,
-          1415.0
+          556.0,
+          1406.1807
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2866,15 +2866,15 @@
         "mode": "world",
         "origin": [
           11033.0,
-          548.0,
-          1595.0
+          556.0,
+          1586.1809
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2894,15 +2894,15 @@
         "mode": "world",
         "origin": [
           10773.0,
-          548.0,
-          1775.0
+          556.0,
+          1766.1811
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2922,15 +2922,15 @@
         "mode": "world",
         "origin": [
           10513.0,
-          548.0,
-          1955.0
+          556.0,
+          1946.1813
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2950,15 +2950,15 @@
         "mode": "world",
         "origin": [
           10253.0,
-          548.0,
-          2135.0
+          556.0,
+          2126.1815
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -2978,15 +2978,15 @@
         "mode": "world",
         "origin": [
           9993.0,
-          548.0,
-          2315.0
+          556.0,
+          2306.1817
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -3006,15 +3006,15 @@
         "mode": "world",
         "origin": [
           9733.0,
-          548.0,
-          2495.0
+          556.0,
+          2486.1819
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -3034,15 +3034,15 @@
         "mode": "world",
         "origin": [
           9473.0,
-          548.0,
-          2675.0
+          556.0,
+          2666.1821
         ],
         "rotationDeg": 180.0
       },
       "weldedGratingPanel": {
         "role": "开孔格栅踏步",
         "lengthMm": 246.0,
-        "widthMm": 1096.0,
+        "widthMm": 1113.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,
@@ -3063,7 +3063,7 @@
         "origin": [
           9213.0,
           548.0,
-          2855.0
+          2848.04
         ],
         "rotationDeg": 180.0
       },
@@ -3096,7 +3096,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 1018.9963
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3115,12 +3115,12 @@
         "origin": [
           12066.06,
           -586.5,
-          718.33
+          715.334
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.856
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3139,12 +3139,12 @@
         "origin": [
           11099.04,
           -586.5,
-          1387.8
+          1384.8102
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8498
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3163,12 +3163,12 @@
         "origin": [
           10132.02,
           -586.5,
-          2057.28
+          2054.2863
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8537
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3192,7 +3192,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 991.8722
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3234,21 +3234,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12993.2,
+          12999.816,
           -586.5,
-          578.78
+          574.1997
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.886
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8403
       }
     },
     {
@@ -3266,14 +3266,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3291,14 +3291,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3316,14 +3316,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3336,12 +3336,12 @@
         "origin": [
           13033.08,
           586.5,
-          48.85
+          45.8579
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8521
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3360,12 +3360,12 @@
         "origin": [
           12066.06,
           586.5,
-          718.33
+          715.334
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.856
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3384,12 +3384,12 @@
         "origin": [
           11099.04,
           586.5,
-          1387.8
+          1384.8102
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 990.8498
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3408,12 +3408,12 @@
         "origin": [
           10132.02,
           586.5,
-          2057.28
+          2054.2863
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 994.8609
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3432,12 +3432,12 @@
         "origin": [
           9165.0,
           586.5,
-          2726.75
+          2720.2754
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 987.86
+        "height": 994.3346
       },
       "sections": {
         "columnSection": "P42.4x3.2"
@@ -3486,14 +3486,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3511,14 +3511,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3536,14 +3536,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     },
     {
@@ -3561,14 +3561,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 887.27
+        "span": 893.876
       },
       "sections": {
         "columnSection": "P42.4x3.2"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 614.26
+        "endPointOffsetZ": 618.8333
       }
     }
   ]

@@ -746,7 +746,7 @@
         "mode": "world",
         "origin": [
           0,
-          58,
+          52.5,
           220
         ],
         "rotationDeg": 0
@@ -766,8 +766,8 @@
         "mode": "world",
         "origin": [
           -30,
-          18,
-          325
+          16.5,
+          220.04
         ],
         "rotationDeg": 0
       },
@@ -790,8 +790,8 @@
         "mode": "world",
         "origin": [
           -30,
-          18,
-          1225
+          16.5,
+          1085.0
         ],
         "rotationDeg": 0
       },
@@ -814,8 +814,8 @@
         "mode": "world",
         "origin": [
           -30,
-          18,
-          2125
+          16.5,
+          1985.0
         ],
         "rotationDeg": 0
       },
@@ -838,8 +838,8 @@
         "mode": "world",
         "origin": [
           -30,
-          18,
-          3025
+          16.5,
+          2885.0
         ],
         "rotationDeg": 0
       },
@@ -862,8 +862,8 @@
         "mode": "world",
         "origin": [
           -30,
-          18,
-          3525
+          16.5,
+          3485.0
         ],
         "rotationDeg": 0
       },
@@ -886,7 +886,7 @@
         "mode": "world",
         "origin": [
           0,
-          58,
+          52.5,
           4620
         ],
         "rotationDeg": 0.0
@@ -909,7 +909,7 @@
         "mode": "world",
         "origin": [
           0,
-          58,
+          52.5,
           210
         ],
         "rotationDeg": 0.0

@@ -74,7 +74,7 @@
         "origin": [
           160,
           0,
-          -195
+          -197.0
         ],
         "rotationDeg": 0.0
       },
@@ -96,7 +96,7 @@
         "origin": [
           5040,
           0,
-          -195
+          -197.0
         ],
         "rotationDeg": 0.0
       },
@@ -124,7 +124,7 @@
       },
       "geometry": {
         "span": 1100,
-        "length": 1080,
+        "length": 951.9,
         "plateThicknessMm": 26
       },
       "options": {
@@ -140,7 +140,7 @@
         "origin": [
           0,
           -500.0,
-          1225
+          1249.0
         ],
         "rotationDeg": 0.0
       },
@@ -162,7 +162,7 @@
         "origin": [
           0,
           500.0,
-          1225
+          1249.0
         ],
         "rotationDeg": 0.0
       },
@@ -182,14 +182,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          -500.0,
-          0
+          -0.0,
+          -496.46,
+          0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1000.0
+        "span": 992.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -249,13 +249,13 @@
         "mode": "world",
         "origin": [
           1300.0,
-          -500.0,
-          0
+          -496.46,
+          0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1000.0
+        "span": 992.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -315,13 +315,13 @@
         "mode": "world",
         "origin": [
           2600.0,
-          -500.0,
-          0
+          -496.46,
+          0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1000.0
+        "span": 992.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -381,13 +381,13 @@
         "mode": "world",
         "origin": [
           3900.0,
-          -500.0,
-          0
+          -496.46,
+          0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1000.0
+        "span": 992.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -447,13 +447,13 @@
         "mode": "world",
         "origin": [
           5200.0,
-          -500.0,
-          0
+          -496.46,
+          0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1000.0
+        "span": 992.92
       },
       "sections": {
         "columnSection": "C16a"

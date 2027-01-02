@@ -636,8 +636,7 @@ namespace SteelStructureSuite.Domain.Standards
                             GroupId = "GRP_ASSIST_GROUPING",
                             Title = "编组管理",
                             Glyph = "zoneeq",
-                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
-                            MaxRows = 3,
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_GROUP"),
@@ -671,13 +670,13 @@ namespace SteelStructureSuite.Domain.Standards
                     Title = "节点库",
                     Description = "节点库（图片分类浏览）+ 节点编辑、联动刷新、编号、报告与详图",
                     CompactDropdowns = true,
-                    // 大按钮改为「节点库」（SS_CONN_CATALOG）：节点深化（SS_CONN_DETAIL）与节点库功能重复，去掉其 Ribbon 入口（命令保留，可命令行调用）
+                    // 精简 Ribbon 宽度：核心高频 4 项直出，8 项杆件加工与 2 项输出收纳为紧凑下拉，全部命令入口完整保留
                     RibbonLargeCommands = new List<string> { "SS_CONN_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_DRILL_MEMBER", "SS_SLOT_MEMBER", "SS_NOTCH_MEMBER", "SS_RECT_SLOT_MEMBER", "SS_CORNER_JOINT",
-                        "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_CONN_SYNC", "SS_CONN_RENUMBER"
                     },
+                    RibbonDropdownGroupIds = new List<string> { "GRP_CONN_MACHINING", "GRP_CONN_OUTPUT" },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
@@ -793,6 +792,18 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_CONN_CATALOG"),
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
+                                RequireCmd("SS_CONN_SYNC"),
+                                RequireCmd("SS_CONN_RENUMBER")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_MACHINING",
+                            Title = "杆件加工",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
                                 RequireCmd("SS_TRIM_MEMBER"),
                                 RequireCmd("SS_BREAK_MEMBER"),
                                 RequireCmd("SS_CUT_MEMBER"),
@@ -800,9 +811,17 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_SLOT_MEMBER"),
                                 RequireCmd("SS_NOTCH_MEMBER"),
                                 RequireCmd("SS_RECT_SLOT_MEMBER"),
-                                RequireCmd("SS_CORNER_JOINT"),
-                                RequireCmd("SS_CONN_SYNC"),
-                                RequireCmd("SS_CONN_RENUMBER"),
+                                RequireCmd("SS_CORNER_JOINT")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_OUTPUT",
+                            Title = "节点输出",
+                            Glyph = "drawing",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
                                 RequireCmd("SS_CONN_REPORT"),
                                 RequireCmd("SS_CONN_DXF")
                             }

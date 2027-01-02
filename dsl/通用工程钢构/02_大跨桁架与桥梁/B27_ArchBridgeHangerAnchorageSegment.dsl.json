@@ -41,13 +41,13 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2400.0
+        "span": 2108.0617
       },
       "sections": {
         "columnSection": "BOX450x450x18x20"
       },
       "options": {
-        "endPointOffsetZ": 400.0
+        "endPointOffsetZ": 351.3436
       }
     },
     {
@@ -58,20 +58,20 @@
       "placement": {
         "mode": "world",
         "origin": [
+          291.9383,
           0.0,
-          0.0,
-          4800.0
+          4751.3436
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2400.0
+        "span": 2108.0617
       },
       "sections": {
         "columnSection": "BOX450x450x18x20"
       },
       "options": {
-        "endPointOffsetZ": -400.0
+        "endPointOffsetZ": -351.3436
       }
     },
     {
@@ -84,20 +84,20 @@
         "origin": [
           0.0,
           0.0,
-          0.0
+          280.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 4600.0
+        "height": 4280.0
       },
       "sections": {
         "columnSection": "P168x8"
       }
     },
     {
-      "id": "TIE_G",
-      "tag": "TIE_G",
+      "id": "TIE_G_L",
+      "tag": "TIE_G_L",
       "structureType": "LinearSteelMember",
       "material": "UNSPECIFIED",
       "placement": {
@@ -110,7 +110,28 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 4800.0
+        "span": 2394.96
+      },
+      "sections": {
+        "columnSection": "BOX400x400x16x20"
+      }
+    },
+    {
+      "id": "TIE_G_R",
+      "tag": "TIE_G_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5.04,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2394.96
       },
       "sections": {
         "columnSection": "BOX400x400x16x20"
@@ -171,7 +192,7 @@
         "origin": [
           0.0,
           0.0,
-          200.0
+          250.0
         ],
         "rotationDeg": 0.0
       },
@@ -194,7 +215,7 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -240.0,
+          -271.04,
           4550.0
         ],
         "rotationDeg": 0.0
@@ -218,7 +239,7 @@
         "mode": "world",
         "origin": [
           -250.0,
-          240.0,
+          271.04,
           4550.0
         ],
         "rotationDeg": 0.0
@@ -242,14 +263,14 @@
         "mode": "world",
         "origin": [
           -250.0,
-          -220.0,
-          -200.0
+          -111.04,
+          280.04
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
         "span": 500.0,
-        "height": 450.0,
+        "height": 170.0,
         "plateThicknessMm": 22.0
       },
       "options": {
@@ -266,14 +287,14 @@
         "mode": "world",
         "origin": [
           -250.0,
-          220.0,
-          -200.0
+          111.04,
+          280.04
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
         "span": 500.0,
-        "height": 450.0,
+        "height": 170.0,
         "plateThicknessMm": 22.0
       },
       "options": {

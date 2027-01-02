@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "8ac0d9f7a54ef393cf9e5be1d4aea18644369be395c07a9a96a6ec145d208e65",
+  "sourceSha256": "2be378c2f532b8b47a25763c8746d1d7b7398d30950695e64e0a25016073dd3a",
   "parameters": [
     {
       "name": "TowerWidth",
@@ -68,7 +68,7 @@
     {
       "nodeId": "col_00",
       "target": "height",
-      "constant": -20,
+      "constant": -170.0,
       "terms": [
         {
           "parameter": "TowerHeight",
@@ -79,7 +79,7 @@
     {
       "nodeId": "col_10",
       "target": "height",
-      "constant": -20,
+      "constant": -170.0,
       "terms": [
         {
           "parameter": "TowerHeight",
@@ -90,7 +90,7 @@
     {
       "nodeId": "col_01",
       "target": "height",
-      "constant": -20,
+      "constant": -170.0,
       "terms": [
         {
           "parameter": "TowerHeight",
@@ -101,7 +101,7 @@
     {
       "nodeId": "col_11",
       "target": "height",
-      "constant": -20,
+      "constant": -170.0,
       "terms": [
         {
           "parameter": "TowerHeight",

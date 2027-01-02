@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     自动启动 CAD（ZWCAD / AutoCAD），逐份校验并建模指定目录下的全部 SteelStructureDSL (*.dsl.json)，
     导出俯视/等轴测/前视/右视四张原始视图并合成带标注的 2x2 四视图 PNG 与 report.json，方便 Agent 排查三维外形。
@@ -590,21 +590,26 @@ $scrLines.Add('SS_GALLERY_LIGHT_BG')
 $scrLines.Add("_VSCURRENT $vsCmd")
 
 $views = @(
-    @{ Suffix = 'top';   VPoint = '0,0,1';            Zoom = '0.80x' },
-    @{ Suffix = 'iso';   VPoint = '1.2,-1.45,0.85';   Zoom = '0.80x' },
-    @{ Suffix = 'front'; VPoint = '0,-1,0';           Zoom = '0.80x' },
-    @{ Suffix = 'right'; VPoint = '1,0,0';            Zoom = '0.80x' }
+    @{ Suffix = 'top';   ViewCmd = '_TOP';   Zoom = '0.80x' },
+    @{ Suffix = 'iso';   ViewCmd = '_SEISO'; Zoom = '0.80x' },
+    @{ Suffix = 'front'; ViewCmd = '_FRONT'; Zoom = '0.80x' },
+    @{ Suffix = 'right'; ViewCmd = '_RIGHT'; Zoom = '0.80x' }
 )
 
 foreach ($item in $items) {
     $scrLines.Add('SS_DSL_VERIFY_STEP')
     foreach ($v in $views) {
         $pngPath = Join-Path $rawDir "$($item.Slug)_$($v.Suffix).png"
-        $scrLines.Add('_.-VPOINT')
-        $scrLines.Add($v.VPoint)
+        # 使用 AutoCAD 原生 _-VIEW 预设视角 + _REDRAWALL + 短延时，确保每次 PNGOUT 前视口已完整切换并重绘
+        $scrLines.Add('_-VIEW')
+        $scrLines.Add($v.ViewCmd)
         $scrLines.Add('_.ZOOM')
         $scrLines.Add('_E')
-        $scrLines.Add('_REGEN')
+        $scrLines.Add('_.ZOOM')
+        $scrLines.Add($v.Zoom)
+        $scrLines.Add('_REGENALL')
+        $scrLines.Add('_DELAY')
+        $scrLines.Add('400')
         $scrLines.Add("_PNGOUT `"$pngPath`"")
         $scrLines.Add('')
     }

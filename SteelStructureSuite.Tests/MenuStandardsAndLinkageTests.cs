@@ -88,8 +88,11 @@ namespace SteelStructureSuite.Tests
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
             Assert.Equal(new[] { "SS_CONN_CATALOG" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_DRILL_MEMBER", "SS_SLOT_MEMBER", "SS_NOTCH_MEMBER", "SS_RECT_SLOT_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_CONN_SYNC", "SS_CONN_RENUMBER" },
                 connPanel.RibbonSmallCommands);
+            Assert.Equal(
+                new[] { "GRP_CONN_MACHINING", "GRP_CONN_OUTPUT" },
+                connPanel.RibbonDropdownGroupIds);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Contains("SS_CONN_CATALOG", connGroupCommands);
             Assert.Contains("SS_CONN_SYNC", connGroupCommands);
@@ -107,7 +110,7 @@ namespace SteelStructureSuite.Tests
                 .Select(g => g.Title)
                 .ToArray();
             Assert.Equal(
-                new[] { "梁柱连接节点", "柱脚节点", "支撑与斜撑节点", "管桁架与网架节点", "预埋与附属节点" },
+                new[] { "梁柱连接节点", "柱脚节点", "支撑与斜撑节点", "管桁架与网架节点", "预埋与附属节点", "杆件加工", "节点输出" },
                 connDropdownTitles);
 
             // 面板 4：算量出图（恢复 SS_DRAWCFG）

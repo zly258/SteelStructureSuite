@@ -5860,14 +5860,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.631
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1530.0
+        "endPointOffsetZ": 1547.8028
       }
     },
     {
@@ -6074,21 +6074,21 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          9120.0,
+          9158.5202,
           1618.5,
-          1790.0
+          1772.3643
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.5202
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1520.0
+        "endPointOffsetZ": 1537.6357
       }
     },
     {
@@ -6347,14 +6347,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.631
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1530.0
+        "endPointOffsetZ": 1547.8028
       }
     },
     {
@@ -6561,21 +6561,21 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          6480.0,
+          6441.4798,
           478.5,
-          5190.0
+          5172.3643
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.5202
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1520.0
+        "endPointOffsetZ": 1537.6357
       }
     },
     {
@@ -6834,14 +6834,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.631
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1530.0
+        "endPointOffsetZ": 1547.8028
       }
     },
     {
@@ -7048,21 +7048,21 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          9120.0,
+          9158.5202,
           1618.5,
-          8590.0
+          8572.3643
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.5202
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1520.0
+        "endPointOffsetZ": 1537.6357
       }
     },
     {
@@ -7321,14 +7321,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.631
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1530.0
+        "endPointOffsetZ": 1547.8028
       }
     },
     {
@@ -7535,21 +7535,21 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          6480.0,
+          6441.4798,
           478.5,
-          11990.0
+          11972.3643
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3320.0
+        "span": 3358.5202
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1520.0
+        "endPointOffsetZ": 1537.6357
       }
     },
     {
@@ -7817,20 +7817,20 @@
       "placement": {
         "origin": [
           2600.0,
-          -100.0,
-          15100.0
+          -43.5927,
+          15026.9673
         ],
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 950.0
+        "span": 1006.4073
       },
       "sections": {
         "columnSection": "SHS100x100x5"
       },
       "material": "Q355B",
       "options": {
-        "endPointOffsetZ": 1230.0
+        "endPointOffsetZ": 1303.0327
       }
     }
   ]

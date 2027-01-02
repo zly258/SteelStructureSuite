@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "f77c1946fca6bf000a5b27238208e988336d0ff2032d1581f08898652dc48560",
+  "sourceSha256": "453633a78058ffa3cfba8ee9e894b7398d6df1f8cf4b6cab49d57714a5ce7cb5",
   "parameters": [
     {
       "name": "PierSpacing",
@@ -54,7 +54,7 @@
     {
       "nodeId": "tie_rail_L",
       "target": "span",
-      "constant": 0,
+      "constant": -320.1,
       "terms": [
         {
           "parameter": "PierSpacing",
@@ -65,7 +65,7 @@
     {
       "nodeId": "tie_rail_R",
       "target": "span",
-      "constant": 0,
+      "constant": -320.1,
       "terms": [
         {
           "parameter": "PierSpacing",

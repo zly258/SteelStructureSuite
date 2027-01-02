@@ -28,20 +28,20 @@
         "mode": "world",
         "origin": [
           -325.0,
-          0.0,
-          60.0
+          -14.9094,
+          38.7072
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 840.249
+        "span": 855.1584
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1200.0
+        "endPointOffsetZ": 1221.2928
       }
     },
     {
@@ -51,20 +51,20 @@
         "mode": "world",
         "origin": [
           325.0,
-          0.0,
-          60.0
+          -14.9094,
+          38.7072
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 840.249
+        "span": 855.1584
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 1200.0
+        "endPointOffsetZ": 1221.2928
       }
     },
     {
@@ -172,7 +172,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590.0,
+        "span": 602.0,
         "length": 180.0,
         "plateThicknessMm": 10.0
       },
@@ -195,7 +195,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590.0,
+        "span": 602.0,
         "length": 180.0,
         "plateThicknessMm": 10.0
       },
@@ -218,7 +218,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590.0,
+        "span": 602.0,
         "length": 180.0,
         "plateThicknessMm": 10.0
       },
@@ -241,7 +241,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590.0,
+        "span": 602.0,
         "length": 180.0,
         "plateThicknessMm": 10.0
       },
@@ -319,7 +319,7 @@
         "origin": [
           -368.0,
           -28.0,
-          1060.77
+          1085.3424
         ],
         "rotationDeg": 90
       },
@@ -425,7 +425,7 @@
         "origin": [
           368.0,
           -28.0,
-          1060.77
+          1085.3424
         ],
         "rotationDeg": 90
       },
@@ -540,21 +540,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -325,
+          -325.0,
           1840.249,
-          1260
+          1260.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 840.249
+        "span": 884.1744
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": -1160
+        "endPointOffsetZ": -1220.6409
       }
     },
     {
@@ -563,21 +563,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          325,
+          325.0,
           1840.249,
-          1260
+          1260.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 840.249
+        "span": 884.1744
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": -1160
+        "endPointOffsetZ": -1220.6409
       }
     },
     {
@@ -593,8 +593,8 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590,
-        "length": 180,
+        "span": 602.0,
+        "length": 180.0,
         "plateThicknessMm": 10
       },
       "options": {
@@ -616,8 +616,8 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590,
-        "length": 180,
+        "span": 602.0,
+        "length": 180.0,
         "plateThicknessMm": 10
       },
       "options": {
@@ -639,8 +639,8 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590,
-        "length": 180,
+        "span": 602.0,
+        "length": 180.0,
         "plateThicknessMm": 10
       },
       "options": {
@@ -662,8 +662,8 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 590,
-        "length": 180,
+        "span": 602.0,
+        "length": 180.0,
         "plateThicknessMm": 10
       },
       "options": {

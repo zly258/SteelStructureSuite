@@ -28,14 +28,14 @@
       "placement": {
         "mode": "world",
         "origin": [
+          180.05,
           0,
-          0,
-          260
+          130.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 4200.0
+        "span": 3839.9
       },
       "sections": {
         "columnSection": "P114x6"
@@ -123,13 +123,15 @@
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1750,
-        "height": 1010,
-        "plateThicknessMm": 20
+        "span": 1750.0,
+        "length": 20.0,
+        "height": 543.906,
+        "plateThicknessMm": 20.0
       },
       "options": {
         "plateOrientation": "Vertical",
-        "plateShapeMode": "Rectangle"
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0.0,0.0;1750.0,0.0;1750.0,543.906;1677.083,469.535;1604.167,410.138;1531.25,356.842;1458.333,314.002;1385.417,278.487;1312.5,248.212;1239.583,224.508;1166.667,205.761;1093.75,192.058;1020.833,183.465;947.917,180.078;875.0,179.95;802.083,180.078;729.167,183.465;656.25,192.058;583.333,205.761;510.417,224.508;437.5,248.212;364.583,278.487;291.667,314.002;218.75,356.842;145.833,410.138;72.917,469.535;0.0,543.906"
       }
     },
     {
@@ -138,7 +140,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
+          -11.0,
           0,
           1350
         ],
@@ -180,7 +182,7 @@
       }
     },
     {
-      "id": "rib_0_-612",
+      "id": "rib_0_-612_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -192,17 +194,41 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 326.338,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_0_-612_L"
     },
     {
-      "id": "rib_0_0",
+      "id": "rib_0_-612_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10.05,
+          -612.5,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 326.338,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_0_-612_R"
+    },
+    {
+      "id": "rib_0_0_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -214,17 +240,41 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 179.85,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_0_0_L"
     },
     {
-      "id": "rib_0_612",
+      "id": "rib_0_0_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10.05,
+          0,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 179.85,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_0_0_R"
+    },
+    {
+      "id": "rib_0_612_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -236,14 +286,38 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 326.338,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_0_612_L"
+    },
+    {
+      "id": "rib_0_612_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10.05,
+          612.5,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 326.338,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_0_612_R"
     },
     {
       "id": "sole_pl_1",
@@ -324,13 +398,15 @@
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1750,
-        "height": 1010,
-        "plateThicknessMm": 20
+        "span": 1750.0,
+        "length": 20.0,
+        "height": 543.906,
+        "plateThicknessMm": 20.0
       },
       "options": {
         "plateOrientation": "Vertical",
-        "plateShapeMode": "Rectangle"
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0.0,0.0;1750.0,0.0;1750.0,543.906;1677.083,469.535;1604.167,410.138;1531.25,356.842;1458.333,314.002;1385.417,278.487;1312.5,248.212;1239.583,224.508;1166.667,205.761;1093.75,192.058;1020.833,183.465;947.917,180.078;875.0,179.95;802.083,180.078;729.167,183.465;656.25,192.058;583.333,205.761;510.417,224.508;437.5,248.212;364.583,278.487;291.667,314.002;218.75,356.842;145.833,410.138;72.917,469.535;0.0,543.906"
       }
     },
     {
@@ -339,7 +415,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4200,
+          4189.0,
           0,
           1350
         ],
@@ -381,7 +457,7 @@
       }
     },
     {
-      "id": "rib_1_-612",
+      "id": "rib_1_-612_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -393,17 +469,41 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 326.338,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_1_-612_L"
     },
     {
-      "id": "rib_1_0",
+      "id": "rib_1_-612_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4210.05,
+          -612.5,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 326.338,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_1_-612_R"
+    },
+    {
+      "id": "rib_1_0_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -415,17 +515,41 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 179.85,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_1_0_L"
     },
     {
-      "id": "rib_1_612",
+      "id": "rib_1_0_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4210.05,
+          0,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 179.85,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_1_0_R"
+    },
+    {
+      "id": "rib_1_612_L",
       "structureType": "SteelPlate",
       "placement": {
         "mode": "world",
@@ -437,14 +561,38 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 360,
-        "height": 950,
+        "span": 169.95,
+        "height": 326.338,
         "plateThicknessMm": 16
       },
       "options": {
         "plateOrientation": "Vertical",
         "plateShapeMode": "Rectangle"
-      }
+      },
+      "tag": "rib_1_612_L"
+    },
+    {
+      "id": "rib_1_612_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4210.05,
+          612.5,
+          70
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 169.95,
+        "height": 326.338,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      },
+      "tag": "rib_1_612_R"
     }
   ]
 }

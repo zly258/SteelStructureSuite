@@ -29,7 +29,7 @@ def _num(x):
 
 def validate(node):
     if (not isinstance(node, dict)
-            or set(node) - {"id", "tag", "structureType", "material", "placement", "tankShell"}
+            or set(node) - {"id", "tag", "structureType", "material", "placement", "tankShell", "trimToHost", "hostConstraint", "pattern"}
             or node.get("structureType") != KEY):
         raise ValueError("TankShell requires explicit world geometry definition only")
     p = node.get("placement", {})

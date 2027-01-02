@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "59a8078090339812239f8aece625e683a3d2f691bc1b6ccd451967991f376dd8",
+  "sourceSha256": "c5246729a95587af4d4710c39aa78d9d2d44342df8272be56f35d444e0f027c9",
   "parameters": [
     {
       "name": "PortalSpan",
@@ -65,7 +65,7 @@
     {
       "nodeId": "top_girder",
       "target": "span",
-      "constant": 0,
+      "constant": -200.0,
       "terms": [
         {
           "parameter": "PortalSpan",

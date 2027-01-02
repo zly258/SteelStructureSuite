@@ -89,26 +89,50 @@
       }
     },
     {
-      "id": "grid_Y_0",
+      "id": "grid_Y_0_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          650
+          -0.0,
+          3.54,
+          650.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 4000.0
+        "span": 1921.42
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "grid_Y_0_S1"
+    },
+    {
+      "id": "grid_Y_0_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          2075.04,
+          650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1921.42
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "grid_Y_0_S2"
     },
     {
       "id": "bp_0_0",
@@ -145,7 +169,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -189,7 +213,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -199,26 +223,50 @@
       }
     },
     {
-      "id": "grid_Y_1",
+      "id": "grid_Y_1_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           2000.0,
-          0,
-          650
+          3.54,
+          650.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 4000.0
+        "span": 1921.42
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "grid_Y_1_S1"
+    },
+    {
+      "id": "grid_Y_1_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          2075.04,
+          650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1921.42
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "grid_Y_1_S2"
     },
     {
       "id": "bp_1_0",
@@ -255,7 +303,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -299,7 +347,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -309,26 +357,50 @@
       }
     },
     {
-      "id": "grid_Y_2",
+      "id": "grid_Y_2_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           4000.0,
-          0,
-          650
+          3.54,
+          650.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 4000.0
+        "span": 1921.42
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "grid_Y_2_S1"
+    },
+    {
+      "id": "grid_Y_2_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          2075.04,
+          650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1921.42
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "grid_Y_2_S2"
     },
     {
       "id": "bp_2_0",
@@ -365,7 +437,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -409,7 +481,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -419,26 +491,50 @@
       }
     },
     {
-      "id": "grid_Y_3",
+      "id": "grid_Y_3_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
-          6000,
-          0,
-          650
+          6000.0,
+          3.54,
+          650.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 4000.0
+        "span": 1921.42
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "grid_Y_3_S1"
+    },
+    {
+      "id": "grid_Y_3_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          2075.04,
+          650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1921.42
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "grid_Y_3_S2"
     },
     {
       "id": "bp_3_0",
@@ -475,7 +571,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -519,7 +615,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 630
+        "height": 455.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"

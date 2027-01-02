@@ -1047,7 +1047,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
+          47.96,
           137.4093,
           118.823
         ],
@@ -1070,7 +1070,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          1400.0,
+          1447.96,
           137.4093,
           3091.177
         ],
@@ -1219,7 +1219,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
+          47.96,
           137.4387,
           6390.4755
         ],
@@ -1242,7 +1242,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          1400.0,
+          1447.96,
           137.4387,
           3399.5245
         ],
@@ -1391,7 +1391,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          0.0,
+          47.96,
           138.3821,
           6730.8189
         ],
@@ -1414,7 +1414,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          1400.0,
+          1447.96,
           138.3821,
           10559.1811
         ],
@@ -1743,7 +1743,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          9600.0,
+          9647.96,
           137.4093,
           118.823
         ],
@@ -1766,7 +1766,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          11000.0,
+          11047.96,
           137.4093,
           3091.177
         ],
@@ -1915,7 +1915,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          9600.0,
+          9647.96,
           137.4387,
           6390.4755
         ],
@@ -1938,7 +1938,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          11000.0,
+          11047.96,
           137.4387,
           3399.5245
         ],
@@ -2087,7 +2087,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          9600.0,
+          9647.96,
           138.3821,
           6730.8189
         ],
@@ -2110,7 +2110,7 @@
       "structureType": "LinearSteelMember",
       "placement": {
         "origin": [
-          11000.0,
+          11047.96,
           138.3821,
           10559.1811
         ],
@@ -2174,13 +2174,13 @@
       "placement": {
         "origin": [
           3800.0,
-          87.5,
+          3.54,
           6425.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2194,13 +2194,13 @@
       "placement": {
         "origin": [
           5500.0,
-          87.5,
+          3.54,
           6425.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2214,13 +2214,13 @@
       "placement": {
         "origin": [
           7200.0,
-          87.5,
+          3.54,
           6425.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2274,13 +2274,13 @@
       "placement": {
         "origin": [
           3800.0,
-          87.5,
+          3.54,
           10625.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2294,13 +2294,13 @@
       "placement": {
         "origin": [
           5500.0,
-          87.5,
+          3.54,
           10625.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2314,13 +2314,13 @@
       "placement": {
         "origin": [
           7200.0,
-          87.5,
+          3.54,
           10625.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1225.0
+        "span": 1392.92
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2340,8 +2340,8 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 1000.0,
-        "length": 1000.0,
+        "span": 1400.0,
+        "length": 1400.0,
         "plateThicknessMm": 20.0
       },
       "sections": {},
@@ -2703,7 +2703,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2184.0
+        "height": 2215.96
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2748,7 +2748,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2184.0
+        "height": 2215.96
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2793,7 +2793,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2184.0
+        "height": 2215.96
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2838,7 +2838,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2184.0
+        "height": 2215.96
       },
       "sections": {
         "columnSection": "SHS100x100x5"
@@ -2858,14 +2858,14 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2120.0
+        "span": 2170.3591
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 2100.0
+        "endPointOffsetZ": 2149.884
       }
     },
     {
@@ -3054,14 +3054,14 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 2120.0
+        "span": 2170.3591
       },
       "sections": {
         "columnSection": "C16a"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 2100.0
+        "endPointOffsetZ": 2149.884
       }
     },
     {
@@ -3524,13 +3524,13 @@
       "placement": {
         "origin": [
           3680.0,
-          -950.0,
+          -1029.96,
           200.0
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 950.0
+        "span": 1029.96
       },
       "sections": {
         "columnSection": "SHS80x80x4"
@@ -3909,13 +3909,13 @@
       "placement": {
         "origin": [
           0.0,
-          1500.0,
-          80.0
+          1590.04,
+          56.04
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 1400.0
+        "span": 1309.96
       },
       "sections": {
         "columnSection": "SHS80x80x4"

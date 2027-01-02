@@ -45,7 +45,7 @@ def _num(x):
 
 def validate(node):
     if (not isinstance(node, dict)
-            or set(node) - {"id", "tag", "structureType", "material", "placement", "tankRoofPlatform"}
+            or set(node) - {"id", "tag", "structureType", "material", "placement", "tankRoofPlatform", "trimToHost", "hostConstraint", "pattern"}
             or node.get("structureType") != KEY):
         raise ValueError("TankRoofPlatform requires explicit world geometry definition only")
     p = node.get("placement", {})

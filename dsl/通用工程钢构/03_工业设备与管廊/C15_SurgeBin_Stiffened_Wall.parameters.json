@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "a018ea4dc21136a96af454b2a39adc0a74f2e991f3892cf74c2210a4e4d94396",
+  "sourceSha256": "269e8a48c2315b09acb74c9123dd24b421ce0e2630c0d1fae7b19cf568b4eaf3",
   "parameters": [
     {
       "name": "BinWidth",
@@ -123,7 +123,7 @@
     {
       "nodeId": "stf_F_200",
       "target": "span",
-      "constant": 0,
+      "constant": -200.08,
       "terms": [
         {
           "parameter": "BinWidth",

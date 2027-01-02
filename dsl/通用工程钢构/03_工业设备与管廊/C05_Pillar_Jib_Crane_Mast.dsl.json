@@ -115,7 +115,7 @@
           0.0,
           0.0
         ],
-        "radiusMm": 220,
+        "radiusMm": 213.05,
         "sweepDeg": 360.0,
         "profile": [
           [
@@ -162,7 +162,7 @@
           0.0,
           0.0
         ],
-        "radiusMm": 220,
+        "radiusMm": 213.05,
         "sweepDeg": 360.0,
         "profile": [
           [
@@ -191,14 +191,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          180,
-          0,
-          4140
+          213.0,
+          0.0,
+          4340.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3567.0
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
@@ -213,21 +213,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          200,
-          0,
-          3320
+          345.2789,
+          0.0,
+          3366.339
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2320.0
+        "span": 2279.9009
       },
       "sections": {
         "columnSection": "F150x150x8"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 740
+        "endPointOffsetZ": 727.2097
       }
     },
     {
@@ -236,9 +236,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3690,
-          -110,
-          3980
+          3788.0,
+          -110.0,
+          4165.0
         ],
         "rotationDeg": 90
       },
@@ -258,7 +258,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          215.0,
+          213.0,
           0.0,
           32
         ],
@@ -280,8 +280,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          107.5,
-          186.2,
+          106.5,
+          184.4634,
           32
         ],
         "rotationDeg": 60.0
@@ -302,8 +302,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -107.5,
-          186.2,
+          -106.5,
+          184.4634,
           32
         ],
         "rotationDeg": 120.0
@@ -324,7 +324,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -215.0,
+          -213.0,
           0.0,
           32
         ],
@@ -346,8 +346,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -107.5,
-          -186.2,
+          -106.5,
+          -184.4634,
           32
         ],
         "rotationDeg": 240.0
@@ -368,8 +368,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          107.5,
-          -186.2,
+          106.5,
+          -184.4634,
           32
         ],
         "rotationDeg": 300.0

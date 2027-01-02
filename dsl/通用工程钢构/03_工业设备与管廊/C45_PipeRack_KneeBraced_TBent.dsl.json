@@ -74,7 +74,7 @@
         "origin": [
           -1800.0,
           0,
-          4200
+          4375.0
         ],
         "rotationDeg": 0.0
       },
@@ -89,26 +89,50 @@
       }
     },
     {
-      "id": "arm_low",
+      "id": "arm_low_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           -1296.0,
-          0,
+          0.0,
           3050
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2592.0
+        "span": 1146.0
       },
       "sections": {
         "columnSection": "HN250x125x6x9"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "arm_low_S1"
+    },
+    {
+      "id": "arm_low_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          0.0,
+          3050
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1146.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "arm_low_S2"
     },
     {
       "id": "knee_L",
@@ -116,21 +140,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          3150
+          -187.3029,
+          0.0,
+          3298.4345
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1224.0
+        "span": 1036.6971
       },
       "sections": {
         "columnSection": "SHS120x120x8"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 970
+        "endPointOffsetZ": 821.5655
       }
     },
     {
@@ -139,21 +163,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          3150
+          187.3029,
+          0.0,
+          3298.4345
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1224.0
+        "span": 1036.6971
       },
       "sections": {
         "columnSection": "SHS120x120x8"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 970
+        "endPointOffsetZ": 821.5655
       }
     },
     {
@@ -162,14 +186,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -260,
+          -260.0,
           0,
           26
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 160,
+        "span": 110.0,
         "height": 320,
         "plateThicknessMm": 16
       },
@@ -184,14 +208,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          100,
+          150.0,
           0,
           26
         ],
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 160,
+        "span": 110.0,
         "height": 320,
         "plateThicknessMm": 16
       },

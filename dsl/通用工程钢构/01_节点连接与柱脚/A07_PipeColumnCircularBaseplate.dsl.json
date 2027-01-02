@@ -378,6 +378,206 @@
       "options": {
         "baseType": "None"
       }
+    },
+    {
+      "id": "wash_1",
+      "tag": "wash_1",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_2",
+      "tag": "wash_2",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          148.49,
+          148.49,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_3",
+      "tag": "wash_3",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          210.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_4",
+      "tag": "wash_4",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -148.49,
+          148.49,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_5",
+      "tag": "wash_5",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_6",
+      "tag": "wash_6",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -148.49,
+          -148.49,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_7",
+      "tag": "wash_7",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -210.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
+    },
+    {
+      "id": "wash_8",
+      "tag": "wash_8",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          148.49,
+          -148.49,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 60.0,
+        "length": 60.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-30,-30;30,-30;30,30;-30,30|C:0,0,25"
+      }
     }
   ]
 }

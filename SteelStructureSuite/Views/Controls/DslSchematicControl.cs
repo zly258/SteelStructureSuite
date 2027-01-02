@@ -39,6 +39,9 @@ namespace SteelStructureSuite.Views.Controls
         private bool _enableHlr = true;
         private bool _twoDimMode = false;
 
+        private Button _btn3DMode;
+        private Button _btn2DMode;
+
         /// <summary>是否切换为二维单线 + 工程符号双视图模式（左正立面 + 右俯视平面）。</summary>
         public bool TwoDimMode
         {
@@ -47,6 +50,7 @@ namespace SteelStructureSuite.Views.Controls
             {
                 if (_twoDimMode == value) return;
                 _twoDimMode = value;
+                UpdateModeButtonVisuals();
                 Redraw(skipHlrCompute: true);
             }
         }
@@ -258,7 +262,7 @@ namespace SteelStructureSuite.Views.Controls
             };
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
 
-            Action<string, Action> addBtn = delegate (string text, Action onClick)
+            Func<string, Action, Button> addBtn = delegate (string text, Action onClick)
             {
                 var btn = new Button
                 {
@@ -272,8 +276,9 @@ namespace SteelStructureSuite.Views.Controls
                     BorderThickness = new Thickness(1),
                     Cursor = Cursors.Hand
                 };
-                btn.Click += (_, __) => { onClick(); Redraw(); };
+                btn.Click += (_, __) => { onClick(); UpdateModeButtonVisuals(); Redraw(); };
                 sp.Children.Add(btn);
+                return btn;
             };
 
             addBtn("等轴测", () => { _yawRad = Math.PI * 0.25; _pitchRad = Math.PI * 0.196; _zoom = 1.0; });
@@ -282,11 +287,32 @@ namespace SteelStructureSuite.Views.Controls
             addBtn("俯视", () => { _yawRad = 0; _pitchRad = Math.PI * 0.49; _zoom = 1.0; });
             addBtn("自适应", () => { _zoom = 1.0; });
             sp.Children.Add(new Border { Width = 1, Margin = new Thickness(4, 2, 6, 2), Background = BorderLineBrush });
-            addBtn("3D 交互预览", () => { _twoDimMode = false; });
-            addBtn("2D 单线简图", () => { _twoDimMode = true; });
+            _btn3DMode = addBtn("3D 交互预览", () => { _twoDimMode = false; });
+            _btn2DMode = addBtn("2D 单线简图", () => { _twoDimMode = true; });
+            UpdateModeButtonVisuals();
 
             bar.Child = sp;
             return bar;
+        }
+
+        private void UpdateModeButtonVisuals()
+        {
+            if (_btn3DMode != null)
+            {
+                bool active3d = !_twoDimMode;
+                _btn3DMode.BorderBrush = active3d ? AccentBrush : BorderLineBrush;
+                _btn3DMode.Foreground = active3d ? AccentBrush : TitleBrush;
+                _btn3DMode.Background = active3d ? AccentSoftBgBrush : Brushes.White;
+                _btn3DMode.FontWeight = active3d ? FontWeights.SemiBold : FontWeights.Normal;
+            }
+            if (_btn2DMode != null)
+            {
+                bool active2d = _twoDimMode;
+                _btn2DMode.BorderBrush = active2d ? AccentBrush : BorderLineBrush;
+                _btn2DMode.Foreground = active2d ? AccentBrush : TitleBrush;
+                _btn2DMode.Background = active2d ? AccentSoftBgBrush : Brushes.White;
+                _btn2DMode.FontWeight = active2d ? FontWeights.SemiBold : FontWeights.Normal;
+            }
         }
 
         /// <summary>
@@ -539,7 +565,8 @@ namespace SteelStructureSuite.Views.Controls
 
             if (_twoDimMode)
             {
-                var hiIds = _fallbackHighlightNodeIds;
+                // 与 3D 模式保持一致：优先高亮当前选中参数绑定的节点集合，无绑定时回退到 _fallbackHighlightNodeIds。
+                var hiIds = ResolveActiveHighlightNodes();
                 _hitTargets2D.Clear();
                 DslSchematic2DRenderer.Render(visuals, _currentWireframe, w, h, hiIds, _lastTitle, _selectedParameterName, _hitTargets2D);
                 CommitCanvas(visuals);

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "9a5c3eba4b988b7902d69c7937182138ae92cbc492d93bc680a2369da22d9190",
+  "sourceSha256": "6a911f3b82adfe0c001584a94bd40b943cd524c0a2c05316f998959889f2726c",
   "parameters": [
     {
       "name": "FrameLength",
@@ -77,25 +77,9 @@
       ]
     },
     {
-      "nodeId": "diaph_0",
-      "target": "span",
-      "constant": 0,
-      "terms": [
-        {
-          "parameter": "FrameWidth",
-          "coefficient": 1
-        }
-      ]
-    },
-    {
       "nodeId": "perim_F",
       "target": "columnSection",
       "parameter": "PerimBeam"
-    },
-    {
-      "nodeId": "diaph_0",
-      "target": "columnSection",
-      "parameter": "DiaphBeam"
     }
   ]
 }

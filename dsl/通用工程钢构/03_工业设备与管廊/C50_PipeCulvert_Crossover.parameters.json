@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "cc082be37f3e0f71964b07062a2229f1353830f8f3a8f0effeda13e6b83a8994",
+  "sourceSha256": "e8b531c3465dd8ccabf4b7f0fc3d18d9fe23588e00c01722e9975c6e08482e0d",
   "parameters": [
     {
       "name": "ClearSpan",
@@ -76,7 +76,7 @@
     {
       "nodeId": "top_L",
       "target": "span",
-      "constant": 0,
+      "constant": -486.54,
       "terms": [
         {
           "parameter": "BridgeWidth",

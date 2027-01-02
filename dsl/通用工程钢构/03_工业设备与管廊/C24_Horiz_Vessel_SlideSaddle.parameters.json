@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "98e965f944a1a107782168e3d8b1fffd71a05736fc5ca4f9cb9f971e565046b2",
+  "sourceSha256": "41e49d0877800106f48f1303d9412a95911ece1433a93f7fb89ff768ee77b190",
   "parameters": [
     {
       "name": "SaddleSpacing",
@@ -44,7 +44,7 @@
     {
       "nodeId": "tie_strut",
       "target": "span",
-      "constant": 0,
+      "constant": -360.1,
       "terms": [
         {
           "parameter": "SaddleSpacing",

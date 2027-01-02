@@ -27,11 +27,11 @@ from dsl_validate import FAIL, WARN, INFO, Issue, Reporter, DuplicateKeyError, l
 
 
 def dump_json_preserve44(path: Path, data, original_raw: bytes):
-    """写回修复后的 JSON；保持 2 空格缩进和 UTF-8 无 BOM 规范输出。"""
+    """写回修复后的 JSON；强制 LF 换行以保持与字节级 sourceSha256 完全一致。"""
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if original_raw.startswith(b"\xef\xbb\xbf"):
         text = "\ufeff" + text
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def get_version(repo: Path):
@@ -224,7 +224,7 @@ def check_recipe(path: Path, source_path: Path, repo: Path, fix: bool, reporter:
                           lambda m: m.group(1) + actual_sha + m.group(2), text, count=1)
             if raw.startswith(b"\xef\xbb\xbf"):
                 text = "\ufeff" + text
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
             reporter.fix(rel, "RECIPE-SHA-FIX", "sourceSha256 已按源 DSL 重新计算")
         else:
             reporter.fail(rel, "RECIPE-SHA", "sourceSha256 与源 DSL 不一致（--fix 可刷新）")
@@ -633,7 +633,7 @@ def main(argv=None):
             "fixed": [str(i) for i in reporter.fixed],
             "issues": [str(i) for i in reporter.issues],
         }
-        Path(args.json_report).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(args.json_report).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"\n自检完成：FAIL={len(fails)}, WARN={len(warns)}, INFO={len(infos)}, FIXED={len(reporter.fixed)}")
     return 1 if fails else 0
 

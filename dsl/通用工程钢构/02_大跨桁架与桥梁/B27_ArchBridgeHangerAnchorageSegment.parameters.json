@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "1879a5eefe2d1e46565f0aeb9b3f948ca3ffe136f822ea1731fac4ce33f65130",
+  "sourceSha256": "0f34e10a840eb3c847cfea2b3e29cd47b5ba8f136a6aded7adb9da06be3cf98c",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -151,7 +151,7 @@
     {
       "nodeId": "ARCH_R",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 291.9383,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -173,7 +173,7 @@
     {
       "nodeId": "ARCH_R",
       "target": "originZ",
-      "constant": 4800.0,
+      "constant": 4751.3436,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -206,40 +206,7 @@
     {
       "nodeId": "HANGER",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TIE_G",
-      "target": "originX",
-      "constant": -2400.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TIE_G",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TIE_G",
-      "target": "originZ",
-      "constant": 0.0,
+      "constant": 280.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -338,7 +305,7 @@
     {
       "nodeId": "BOT_ANC",
       "target": "originZ",
-      "constant": 200.0,
+      "constant": 250.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -360,7 +327,7 @@
     {
       "nodeId": "GUS_T1",
       "target": "originY",
-      "constant": -240.0,
+      "constant": -271.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -393,7 +360,7 @@
     {
       "nodeId": "GUS_T2",
       "target": "originY",
-      "constant": 240.0,
+      "constant": 271.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -426,7 +393,7 @@
     {
       "nodeId": "GUS_B1",
       "target": "originY",
-      "constant": -220.0,
+      "constant": -111.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -437,7 +404,7 @@
     {
       "nodeId": "GUS_B1",
       "target": "originZ",
-      "constant": -200.0,
+      "constant": 280.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -459,7 +426,7 @@
     {
       "nodeId": "GUS_B2",
       "target": "originY",
-      "constant": 220.0,
+      "constant": 111.04,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -470,21 +437,10 @@
     {
       "nodeId": "GUS_B2",
       "target": "originZ",
-      "constant": -200.0,
+      "constant": 280.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "TIE_G",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
           "coefficient": 1.0
         }
       ]
@@ -492,7 +448,7 @@
     {
       "nodeId": "HANGER",
       "target": "height",
-      "constant": 0.0,
+      "constant": -320.0,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -536,11 +492,6 @@
       "nodeId": "HANGER",
       "target": "columnSection",
       "parameter": "ColumnSection"
-    },
-    {
-      "nodeId": "TIE_G",
-      "target": "columnSection",
-      "parameter": "ChordBeamSectionAlt1"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "a859554625e2eaf4be52a453ebcf34b09354cf9821994b350660a9b2e002af6c",
+  "sourceSha256": "100e2cb4faf8845a437f0e0956afec427a4af5061bab466a62a6f4a28dd5b2f7",
   "parameters": [
     {
       "name": "BayLength",
@@ -100,7 +100,7 @@
     {
       "nodeId": "xb_0",
       "target": "span",
-      "constant": 0,
+      "constant": -8.08,
       "terms": [
         {
           "parameter": "BayWidth",

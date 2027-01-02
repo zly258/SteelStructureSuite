@@ -74,7 +74,7 @@
         "origin": [
           0,
           770.0,
-          225.0
+          250.0
         ],
         "rotationDeg": 0.0
       },
@@ -96,7 +96,7 @@
         "origin": [
           0,
           1430.0,
-          225.0
+          250.0
         ],
         "rotationDeg": 0.0
       },
@@ -111,114 +111,349 @@
       }
     },
     {
-      "id": "diaph_0",
+      "id": "diaph_0_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           0.0,
-          0,
-          225.0
+          100.0,
+          250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 570.0
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "diaph_0_S1"
     },
     {
-      "id": "diaph_1",
+      "id": "diaph_0_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          870.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_0_S2"
+    },
+    {
+      "id": "diaph_0_S3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1530.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 570.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_0_S3"
+    },
+    {
+      "id": "diaph_1_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           1100.0,
-          0,
-          225.0
+          100.0,
+          250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 570.0
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "diaph_1_S1"
     },
     {
-      "id": "diaph_2",
+      "id": "diaph_1_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          870.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_1_S2"
+    },
+    {
+      "id": "diaph_1_S3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          1530.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 570.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_1_S3"
+    },
+    {
+      "id": "diaph_2_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           2200.0,
-          0,
-          225.0
+          100.0,
+          250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 570.0
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "diaph_2_S1"
     },
     {
-      "id": "diaph_3",
+      "id": "diaph_2_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          870.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_2_S2"
+    },
+    {
+      "id": "diaph_2_S3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          1530.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 570.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_2_S3"
+    },
+    {
+      "id": "diaph_3_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           3300.0,
-          0,
-          225.0
+          100.0,
+          250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 570.0
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "diaph_3_S1"
     },
     {
-      "id": "diaph_4",
+      "id": "diaph_3_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3300.0,
+          870.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_3_S2"
+    },
+    {
+      "id": "diaph_3_S3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3300.0,
+          1530.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 570.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_3_S3"
+    },
+    {
+      "id": "diaph_4_S1",
       "structureType": "LinearSteelMember",
       "placement": {
         "mode": "world",
         "origin": [
           4400.0,
-          0,
-          225.0
+          100.0,
+          250.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 2200.0
+        "span": 570.0
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
       },
       "options": {
         "baseType": "None"
-      }
+      },
+      "tag": "diaph_4_S1"
+    },
+    {
+      "id": "diaph_4_S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          870.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_4_S2"
+    },
+    {
+      "id": "diaph_4_S3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          1530.0,
+          250.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 570.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "tag": "diaph_4_S3"
     },
     {
       "id": "anchor_pl_1",

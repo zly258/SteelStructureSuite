@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "87cd5bdcb00605c75e8ad254e3fe7d19153a0b848dce1a2e9718a92fdcc6eef5",
+  "sourceSha256": "0eea281cf59c668d0a14dd84537430f4cf4c22a7f024bd7e27ee0f238d14740b",
   "parameters": [
     {
       "name": "TrestleLength",
@@ -100,7 +100,7 @@
     {
       "nodeId": "cap_0",
       "target": "span",
-      "constant": 0,
+      "constant": -68.1,
       "terms": [
         {
           "parameter": "TroughWidth",

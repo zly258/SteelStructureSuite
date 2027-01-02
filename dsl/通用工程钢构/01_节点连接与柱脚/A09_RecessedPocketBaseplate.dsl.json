@@ -73,8 +73,8 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 340.0,
-        "length": 340.0,
+        "span": 420.0,
+        "length": 404.0,
         "plateThicknessMm": 20.0
       },
       "options": {

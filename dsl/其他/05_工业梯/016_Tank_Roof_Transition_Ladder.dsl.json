@@ -630,7 +630,7 @@
         "mode": "world",
         "origin": [
           0,
-          -450,
+          -430.0,
           3410
         ],
         "rotationDeg": 0.0
@@ -653,7 +653,7 @@
         "mode": "world",
         "origin": [
           -545,
-          -850,
+          -830.0,
           3422
         ],
         "rotationDeg": 90
@@ -677,7 +677,7 @@
         "mode": "world",
         "origin": [
           545,
-          -850,
+          -830.0,
           3422
         ],
         "rotationDeg": 90
@@ -701,7 +701,7 @@
         "mode": "world",
         "origin": [
           -520,
-          -820,
+          -800.0,
           3422
         ],
         "rotationDeg": 0
@@ -721,7 +721,7 @@
         "mode": "world",
         "origin": [
           520,
-          -820,
+          -800.0,
           3422
         ],
         "rotationDeg": 0
@@ -741,7 +741,7 @@
         "mode": "world",
         "origin": [
           -501,
-          -820,
+          -800.0,
           4452
         ],
         "rotationDeg": 0

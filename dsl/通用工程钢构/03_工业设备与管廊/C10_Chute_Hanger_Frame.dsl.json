@@ -162,12 +162,12 @@
         "origin": [
           -300,
           0,
-          1800
+          1900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 900
+        "height": 800.0
       },
       "sections": {
         "columnSection": "D30"
@@ -184,12 +184,12 @@
         "origin": [
           -300,
           1200,
-          1800
+          1900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 900
+        "height": 800.0
       },
       "sections": {
         "columnSection": "D30"
@@ -206,12 +206,12 @@
         "origin": [
           1900,
           0,
-          1800
+          1900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 900
+        "height": 800.0
       },
       "sections": {
         "columnSection": "D30"
@@ -228,12 +228,12 @@
         "origin": [
           1900,
           1200,
-          1800
+          1900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 900
+        "height": 800.0
       },
       "sections": {
         "columnSection": "D30"
@@ -248,14 +248,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          150
+          -41.96,
+          0.0,
+          150.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -270,14 +270,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          1200,
-          150
+          -41.96,
+          1200.0,
+          150.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -292,14 +292,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          150
+          0.0,
+          31.55,
+          150.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1118.41
       },
       "sections": {
         "columnSection": "C16a"
@@ -314,14 +314,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1600,
-          0,
-          150
+          1600.0,
+          -41.96,
+          150.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1191.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -336,14 +336,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          900
+          -41.96,
+          0.0,
+          900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -358,14 +358,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          1200,
-          900
+          -41.96,
+          1200.0,
+          900.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -380,14 +380,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          900
+          0.0,
+          31.55,
+          900.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1118.41
       },
       "sections": {
         "columnSection": "C16a"
@@ -402,14 +402,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1600,
-          0,
-          900
+          1600.0,
+          -41.96,
+          900.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1191.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -424,14 +424,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          1700
+          -41.96,
+          0.0,
+          1700.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -446,14 +446,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          1200,
-          1700
+          -41.96,
+          1200.0,
+          1700.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1600.0
+        "span": 1591.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -468,14 +468,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0,
-          0,
-          1700
+          0.0,
+          31.55,
+          1700.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1118.41
       },
       "sections": {
         "columnSection": "C16a"
@@ -490,14 +490,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1600,
-          0,
-          1700
+          1600.0,
+          -41.96,
+          1700.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1200.0
+        "span": 1191.92
       },
       "sections": {
         "columnSection": "C16a"
@@ -512,14 +512,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -300,
-          0,
-          1800
+          -329.46,
+          0.0,
+          1800.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 300.0
+        "span": 279.42
       },
       "sections": {
         "columnSection": "C16a"
@@ -534,14 +534,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          1600,
-          0,
-          1800
+          1631.55,
+          0.0,
+          1800.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 300.0
+        "span": 231.91
       },
       "sections": {
         "columnSection": "C16a"

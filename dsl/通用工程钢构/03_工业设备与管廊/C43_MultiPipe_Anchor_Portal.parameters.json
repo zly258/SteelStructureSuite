@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "313c7d8d3b95bab6b2500f11d2988beffb8643cd75aca509dd8ba9cec32a299e",
+  "sourceSha256": "c5c7d49d1f59be186cc18f733c734d053471285abf3a3e941f3b4b31002d3948",
   "parameters": [
     {
       "name": "PortalSpan",
@@ -57,7 +57,7 @@
     {
       "nodeId": "col_L",
       "target": "height",
-      "constant": -24,
+      "constant": -224.0,
       "terms": [
         {
           "parameter": "PortalHeight",
@@ -68,7 +68,7 @@
     {
       "nodeId": "col_R",
       "target": "height",
-      "constant": -24,
+      "constant": -224.0,
       "terms": [
         {
           "parameter": "PortalHeight",

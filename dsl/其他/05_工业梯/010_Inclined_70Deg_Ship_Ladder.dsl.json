@@ -28,20 +28,20 @@
         "mode": "world",
         "origin": [
           -285.0,
-          0.0,
-          60.0
+          -11.9619,
+          27.1349
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 946.323
+        "span": 970.2468
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 2600.0
+        "endPointOffsetZ": 2665.7302
       }
     },
     {
@@ -51,20 +51,20 @@
         "mode": "world",
         "origin": [
           285.0,
-          0.0,
-          60.0
+          -11.9619,
+          27.1349
         ],
         "rotationDeg": 90
       },
       "geometry": {
-        "span": 946.323
+        "span": 970.2468
       },
       "sections": {
         "columnSection": "C10"
       },
       "material": "Q235B",
       "options": {
-        "endPointOffsetZ": 2600.0
+        "endPointOffsetZ": 2665.7302
       }
     },
     {
@@ -172,7 +172,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -195,7 +195,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -218,7 +218,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -241,7 +241,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -264,7 +264,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -287,7 +287,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -310,7 +310,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -333,7 +333,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -356,7 +356,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 510.0,
+        "span": 522.0,
         "length": 170.0,
         "plateThicknessMm": 10.0
       },
@@ -434,7 +434,7 @@
         "origin": [
           -328.0,
           -28.0,
-          1071.32
+          1120.9641
         ],
         "rotationDeg": 90
       },
@@ -540,7 +540,7 @@
         "origin": [
           328.0,
           -28.0,
-          1071.32
+          1120.9641
         ],
         "rotationDeg": 90
       },

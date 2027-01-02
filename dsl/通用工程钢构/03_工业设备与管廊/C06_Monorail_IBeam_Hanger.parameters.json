@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "02488c68dfcb76304a4c31013cb77b81e588d454261e97b3ccc7feedb22d39c2",
+  "sourceSha256": "331a7e2f243dc81a5dc24f36d85f5a9cad50b34e2715e1e5c66508736b144e18",
   "parameters": [
     {
       "name": "TrackLength",
@@ -85,7 +85,7 @@
     {
       "nodeId": "hanger_0",
       "target": "height",
-      "constant": -140,
+      "constant": -256.0,
       "terms": [
         {
           "parameter": "DropHeight",
@@ -96,7 +96,7 @@
     {
       "nodeId": "hanger_1",
       "target": "height",
-      "constant": -140,
+      "constant": -256.0,
       "terms": [
         {
           "parameter": "DropHeight",
@@ -107,7 +107,7 @@
     {
       "nodeId": "hanger_2",
       "target": "height",
-      "constant": -140,
+      "constant": -256.0,
       "terms": [
         {
           "parameter": "DropHeight",

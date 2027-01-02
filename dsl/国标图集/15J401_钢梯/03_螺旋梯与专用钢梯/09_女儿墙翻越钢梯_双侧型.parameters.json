@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "795d3e18e6e8e2ad3eab8a3b54b1a27506dbb8fa2bc7a4822cd75b287258dd3d",
+  "sourceSha256": "aed00e215cb11a91078eedaf8e4313156a605db5d9d0a38bff7b1181810858aa",
   "parameters": [
     {
       "name": "ClearWidth",
@@ -171,7 +171,8 @@
           "parameter": "WallStraddleSpan",
           "coefficient": 1
         }
-      ]
+      ],
+      "constant": 50.0
     }
   ],
   "contacts": [

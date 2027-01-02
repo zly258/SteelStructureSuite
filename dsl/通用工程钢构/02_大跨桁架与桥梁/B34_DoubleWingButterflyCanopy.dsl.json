@@ -40,7 +40,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 3800.0
+        "height": 3658.5303
       },
       "sections": {
         "columnSection": "BOX300x300x14x14"
@@ -79,19 +79,19 @@
         "mode": "world",
         "origin": [
           1500.0,
-          0.0,
-          3800.0
+          93.5702,
+          3828.5909
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3506.4298
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
       },
       "options": {
-        "endPointOffsetZ": 1100.0
+        "endPointOffsetZ": 1071.4091
       }
     },
     {
@@ -133,7 +133,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 3800.0
+        "height": 3658.5303
       },
       "sections": {
         "columnSection": "BOX300x300x14x14"
@@ -172,19 +172,19 @@
         "mode": "world",
         "origin": [
           6000.0,
-          0.0,
-          3800.0
+          93.5702,
+          3828.5909
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3506.4298
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
       },
       "options": {
-        "endPointOffsetZ": 1100.0
+        "endPointOffsetZ": 1071.4091
       }
     },
     {
@@ -226,7 +226,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 3800.0
+        "height": 3658.5303
       },
       "sections": {
         "columnSection": "BOX300x300x14x14"
@@ -265,19 +265,19 @@
         "mode": "world",
         "origin": [
           10500.0,
-          0.0,
-          3800.0
+          93.5702,
+          3828.5909
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3506.4298
       },
       "sections": {
         "columnSection": "HN350x175x7x11"
       },
       "options": {
-        "endPointOffsetZ": 1100.0
+        "endPointOffsetZ": 1071.4091
       }
     },
     {
@@ -313,8 +313,8 @@
         "mode": "world",
         "origin": [
           0.0,
-          0.0,
-          3800.0
+          200.04,
+          3500.0
         ],
         "rotationDeg": 0.0
       },
@@ -335,7 +335,7 @@
         "origin": [
           0.0,
           -3600.0,
-          5080.0
+          5104.5549
         ],
         "rotationDeg": 0.0
       },
@@ -356,7 +356,7 @@
         "origin": [
           0.0,
           3600.0,
-          5080.0
+          5104.5549
         ],
         "rotationDeg": 0.0
       },
@@ -377,7 +377,7 @@
         "origin": [
           0.0,
           -1800.0,
-          4530.0
+          4633.7199
         ],
         "rotationDeg": 0.0
       },
@@ -398,7 +398,7 @@
         "origin": [
           0.0,
           1800.0,
-          4530.0
+          4633.7199
         ],
         "rotationDeg": 0.0
       },

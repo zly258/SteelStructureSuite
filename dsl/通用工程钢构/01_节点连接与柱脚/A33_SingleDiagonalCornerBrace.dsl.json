@@ -118,9 +118,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          290.0,
+          282.5354,
           0.0,
-          580.0
+          587.4646
         ],
         "rotationDeg": 0.0
       },

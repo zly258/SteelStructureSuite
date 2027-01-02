@@ -28,8 +28,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -180,
-          0,
+          -41.0,
+          -180.0,
           0
         ],
         "rotationDeg": 90
@@ -50,8 +50,8 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -180,
-          0,
+          -41.0,
+          -180.0,
           1780
         ],
         "rotationDeg": 90
@@ -94,14 +94,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          120,
+          195.0,
           0,
           2000
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 300,
+        "span": 450.0,
         "length": 240,
         "plateThicknessMm": 20
       },
@@ -118,12 +118,12 @@
         "origin": [
           220,
           0,
-          100
+          200.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2100
+        "height": 1800.0
       },
       "sections": {
         "columnSection": "HW200x200x8x12"
@@ -138,14 +138,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          220,
-          0,
-          2100
+          320.0,
+          0.0,
+          2160.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 3200.0
+        "span": 3100.0
       },
       "sections": {
         "columnSection": "I28a"
@@ -160,21 +160,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          220,
-          0,
-          240
+          1343.225,
+          0.0,
+          1077.0186
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2496.0
+        "span": 1204.0952
       },
       "sections": {
         "columnSection": "P114x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 1860
+        "endPointOffsetZ": 897.2825
       }
     },
     {
@@ -183,21 +183,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          220,
-          0,
-          1144.0
+          767.225,
+          0.0,
+          1574.2197
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1216.0
+        "span": 529.511
       },
       "sections": {
         "columnSection": "L75x75x6"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": 956.0
+        "endPointOffsetZ": 416.2932
       }
     },
     {
@@ -206,9 +206,9 @@
       "placement": {
         "mode": "world",
         "origin": [
-          3300,
-          -100,
-          1960
+          3428.0,
+          -100.0,
+          2020.0
         ],
         "rotationDeg": 90
       },

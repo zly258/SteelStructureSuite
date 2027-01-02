@@ -529,7 +529,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -265,
+          -259.0,
           -200,
           0
         ],
@@ -553,7 +553,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          265,
+          259.0,
           -200,
           0
         ],

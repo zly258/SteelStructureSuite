@@ -46,7 +46,7 @@ def sphere_fit_end(stock,target):
     return end
 
 def validate(node):
-    if set(node)-{"id","tag","structureType","placement","material","profileExtrusion"}:raise ValueError("ProfileExtrusion only accepts explicit geometry; no member defaults")
+    if set(node)-{"id","tag","structureType","placement","material","profileExtrusion","trimToHost","hostConstraint","pattern"}:raise ValueError("ProfileExtrusion only accepts explicit geometry; no member defaults")
     p=node.get("placement",{});spec=node.get("profileExtrusion",{})
     if p.get("mode")!="world" or p.get("rotationDeg",0)!=0 or set(p)-{"mode","origin","rotationDeg"}:raise ValueError("Explicit world origin; orientation is already defined by the profile frame")
     origin=_vec(p.get("origin"),3,1e8)

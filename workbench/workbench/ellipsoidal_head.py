@@ -18,7 +18,7 @@ def number(x):
 
 def validate(node):
     if (not isinstance(node, dict)
-            or set(node) - {'id', 'tag', 'structureType', 'material', 'placement', 'ellipsoidalHead'}
+            or set(node) - {'id', 'tag', 'structureType', 'material', 'placement', 'ellipsoidalHead', 'trimToHost', 'hostConstraint', 'pattern'}
             or node.get('structureType') != KEY):
         raise ValueError('EllipsoidalHead requires explicit source shape only')
     p = node.get('placement', {})

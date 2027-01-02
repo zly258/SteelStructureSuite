@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "76979514db53d9278561f7e290db655fa6399daf1701e509f62d2abde665da71",
+  "sourceSha256": "b13f864301a37c8be6377a6b8431f8bf96befd52b8874baf9f1abf38fa4d7b3d",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -188,7 +188,7 @@
     {
       "nodeId": "D1_F1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -210,40 +210,7 @@
     {
       "nodeId": "D1_F1",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F1",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F1",
-      "target": "originY",
-      "constant": -800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F1",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -320,7 +287,7 @@
     {
       "nodeId": "D1_F2",
       "target": "originX",
-      "constant": 4000.0,
+      "constant": 4367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -342,40 +309,7 @@
     {
       "nodeId": "D1_F2",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F2",
-      "target": "originX",
-      "constant": 4000.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F2",
-      "target": "originY",
-      "constant": -800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F2",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -452,7 +386,7 @@
     {
       "nodeId": "D1_F3",
       "target": "originX",
-      "constant": 8000.0,
+      "constant": 8367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -474,40 +408,7 @@
     {
       "nodeId": "D1_F3",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F3",
-      "target": "originX",
-      "constant": 8000.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F3",
-      "target": "originY",
-      "constant": -800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F3",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -540,7 +441,7 @@
     {
       "nodeId": "VT_F1",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -573,7 +474,7 @@
     {
       "nodeId": "VT_F2",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -606,7 +507,7 @@
     {
       "nodeId": "VT_F3",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -639,7 +540,7 @@
     {
       "nodeId": "VT_F4",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -716,7 +617,7 @@
     {
       "nodeId": "D1_B1",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -738,40 +639,7 @@
     {
       "nodeId": "D1_B1",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B1",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B1",
-      "target": "originY",
-      "constant": 800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B1",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -848,7 +716,7 @@
     {
       "nodeId": "D1_B2",
       "target": "originX",
-      "constant": 4000.0,
+      "constant": 4367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -870,40 +738,7 @@
     {
       "nodeId": "D1_B2",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B2",
-      "target": "originX",
-      "constant": 4000.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B2",
-      "target": "originY",
-      "constant": 800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B2",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -980,7 +815,7 @@
     {
       "nodeId": "D1_B3",
       "target": "originX",
-      "constant": 8000.0,
+      "constant": 8367.0628,
       "terms": [
         {
           "parameter": "OriginOffsetX",
@@ -1002,40 +837,7 @@
     {
       "nodeId": "D1_B3",
       "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B3",
-      "target": "originX",
-      "constant": 8000.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B3",
-      "target": "originY",
-      "constant": 800.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B3",
-      "target": "originZ",
-      "constant": 2800.0,
+      "constant": 256.944,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1068,7 +870,7 @@
     {
       "nodeId": "VT_B1",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1101,7 +903,7 @@
     {
       "nodeId": "VT_B2",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1134,7 +936,7 @@
     {
       "nodeId": "VT_B3",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1167,7 +969,7 @@
     {
       "nodeId": "VT_B4",
       "target": "originZ",
-      "constant": 0.0,
+      "constant": 175.04,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -1189,7 +991,7 @@
     {
       "nodeId": "TB1",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1222,7 +1024,7 @@
     {
       "nodeId": "TT1",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1255,7 +1057,7 @@
     {
       "nodeId": "TB2",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1288,7 +1090,7 @@
     {
       "nodeId": "TT2",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1321,7 +1123,7 @@
     {
       "nodeId": "TB3",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1354,7 +1156,7 @@
     {
       "nodeId": "TT3",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1387,7 +1189,7 @@
     {
       "nodeId": "TB4",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1420,7 +1222,7 @@
     {
       "nodeId": "TT4",
       "target": "originY",
-      "constant": -800.0,
+      "constant": -624.96,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -1464,18 +1266,7 @@
     {
       "nodeId": "D1_F1",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F1",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1508,18 +1299,7 @@
     {
       "nodeId": "D1_F2",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F2",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1552,18 +1332,7 @@
     {
       "nodeId": "D1_F3",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_F3",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1596,18 +1365,7 @@
     {
       "nodeId": "D1_B1",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B1",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1640,18 +1398,7 @@
     {
       "nodeId": "D1_B2",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B2",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1684,18 +1431,7 @@
     {
       "nodeId": "D1_B3",
       "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "D2_B3",
-      "target": "span",
-      "constant": 0.0,
+      "constant": -734.1256,
       "terms": [
         {
           "parameter": "ReferenceSpan",
@@ -1706,7 +1442,7 @@
     {
       "nodeId": "VT_F1",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1717,7 +1453,7 @@
     {
       "nodeId": "VT_F2",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1728,7 +1464,7 @@
     {
       "nodeId": "VT_F3",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1739,7 +1475,7 @@
     {
       "nodeId": "VT_F4",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1750,7 +1486,7 @@
     {
       "nodeId": "VT_B1",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1761,7 +1497,7 @@
     {
       "nodeId": "VT_B2",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1772,7 +1508,7 @@
     {
       "nodeId": "VT_B3",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1783,7 +1519,7 @@
     {
       "nodeId": "VT_B4",
       "target": "height",
-      "constant": 0.0,
+      "constant": -350.08,
       "terms": [
         {
           "parameter": "ReferenceHeight",
@@ -1807,11 +1543,6 @@
       "parameter": "WebBraceSection"
     },
     {
-      "nodeId": "D2_F1",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
       "nodeId": "BC_F2",
       "target": "columnSection",
       "parameter": "ChordBeamSection"
@@ -1827,11 +1558,6 @@
       "parameter": "WebBraceSection"
     },
     {
-      "nodeId": "D2_F2",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
       "nodeId": "BC_F3",
       "target": "columnSection",
       "parameter": "ChordBeamSection"
@@ -1843,11 +1569,6 @@
     },
     {
       "nodeId": "D1_F3",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
-      "nodeId": "D2_F3",
       "target": "columnSection",
       "parameter": "WebBraceSection"
     },
@@ -1887,11 +1608,6 @@
       "parameter": "WebBraceSection"
     },
     {
-      "nodeId": "D2_B1",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
       "nodeId": "BC_B2",
       "target": "columnSection",
       "parameter": "ChordBeamSection"
@@ -1907,11 +1623,6 @@
       "parameter": "WebBraceSection"
     },
     {
-      "nodeId": "D2_B2",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
       "nodeId": "BC_B3",
       "target": "columnSection",
       "parameter": "ChordBeamSection"
@@ -1923,11 +1634,6 @@
     },
     {
       "nodeId": "D1_B3",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
-      "nodeId": "D2_B3",
       "target": "columnSection",
       "parameter": "WebBraceSection"
     },

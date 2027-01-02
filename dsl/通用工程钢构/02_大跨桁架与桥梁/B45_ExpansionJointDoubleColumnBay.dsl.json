@@ -75,14 +75,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -3200.0,
+          -3099.96,
           0.0,
           4800.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2750.0
+        "span": 2524.92
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
@@ -96,14 +96,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          450.0,
+          575.04,
           0.0,
           4800.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2750.0
+        "span": 2524.92
       },
       "sections": {
         "columnSection": "HN400x200x8x13"
@@ -117,14 +117,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -3200.0,
+          -3099.96,
           0.0,
           2400.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2750.0
+        "span": 2524.92
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"
@@ -138,14 +138,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          450.0,
+          575.04,
           0.0,
           2400.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 2750.0
+        "span": 2524.92
       },
       "sections": {
         "columnSection": "HN300x150x6.5x9"

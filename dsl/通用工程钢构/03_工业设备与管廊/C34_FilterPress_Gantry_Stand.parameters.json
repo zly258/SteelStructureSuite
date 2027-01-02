@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "43f134d6d45466def3ecef397488e6811d265720bcadc01d98b041443913f27b",
+  "sourceSha256": "973f7e00c857c24553979e17241ec74e1ed4a91950c06fc92b0641e17a8a120b",
   "parameters": [
     {
       "name": "PressLength",
@@ -90,7 +90,7 @@
     {
       "nodeId": "hdr_L",
       "target": "span",
-      "constant": 0,
+      "constant": -9.08,
       "terms": [
         {
           "parameter": "FrameWidth",

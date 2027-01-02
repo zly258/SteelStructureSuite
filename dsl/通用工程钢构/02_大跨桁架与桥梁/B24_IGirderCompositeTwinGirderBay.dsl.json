@@ -76,14 +76,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          -1800.0,
+          -0.0,
+          -1792.96,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -97,14 +97,14 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          -1800.0,
+          -0.0,
+          -1792.96,
           -320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -119,19 +119,19 @@
         "mode": "world",
         "origin": [
           0.0,
-          -1800.0,
-          -320.0
+          -1170.0,
+          -96.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1000.0197
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": 640.0
+        "endPointOffsetZ": 355.5626
       }
     },
     {
@@ -142,20 +142,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
+          100.04,
           0.0,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1776.2207
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": -640.0
+        "endPointOffsetZ": -631.5451
       }
     },
     {
@@ -167,13 +167,13 @@
         "mode": "world",
         "origin": [
           4000.0,
-          -1800.0,
+          -1792.96,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -188,13 +188,13 @@
         "mode": "world",
         "origin": [
           4000.0,
-          -1800.0,
+          -1792.96,
           -320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -209,19 +209,19 @@
         "mode": "world",
         "origin": [
           4000.0,
-          -1800.0,
-          -320.0
+          -1170.0,
+          -96.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1000.0197
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": 640.0
+        "endPointOffsetZ": 355.5626
       }
     },
     {
@@ -232,20 +232,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          4000.0,
+          4100.04,
           0.0,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1776.2207
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": -640.0
+        "endPointOffsetZ": -631.5451
       }
     },
     {
@@ -257,13 +257,13 @@
         "mode": "world",
         "origin": [
           8000.0,
-          -1800.0,
+          -1792.96,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -278,13 +278,13 @@
         "mode": "world",
         "origin": [
           8000.0,
-          -1800.0,
+          -1792.96,
           -320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -299,19 +299,19 @@
         "mode": "world",
         "origin": [
           8000.0,
-          -1800.0,
-          -320.0
+          -1170.0,
+          -96.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1000.0197
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": 640.0
+        "endPointOffsetZ": 355.5626
       }
     },
     {
@@ -322,20 +322,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          8000.0,
+          8100.04,
           0.0,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1776.2207
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": -640.0
+        "endPointOffsetZ": -631.5451
       }
     },
     {
@@ -347,13 +347,13 @@
         "mode": "world",
         "origin": [
           12000.0,
-          -1800.0,
+          -1792.96,
           320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -368,13 +368,13 @@
         "mode": "world",
         "origin": [
           12000.0,
-          -1800.0,
+          -1792.96,
           -320.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 3600.0
+        "span": 3585.92
       },
       "sections": {
         "columnSection": "C20a"
@@ -389,19 +389,19 @@
         "mode": "world",
         "origin": [
           12000.0,
-          -1800.0,
-          -320.0
+          -1170.0,
+          -96.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1000.0197
       },
       "sections": {
         "columnSection": "L100x100x8"
       },
       "options": {
-        "endPointOffsetZ": 640.0
+        "endPointOffsetZ": 355.5626
       }
     },
     {
@@ -412,7 +412,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          12000.0,
+          12086.54,
           0.0,
           320.0
         ],

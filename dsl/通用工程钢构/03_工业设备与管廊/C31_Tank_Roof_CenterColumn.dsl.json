@@ -144,21 +144,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          300.0,
+          484.0725,
           0.0,
-          5210
+          5186.4796
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9275
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4796
       }
     },
     {
@@ -189,21 +189,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          212.13,
-          212.13,
-          5210
+          342.2898,
+          342.2898,
+          5186.4795
         ],
         "rotationDeg": 45.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9263
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4795
       }
     },
     {
@@ -213,20 +213,20 @@
         "mode": "world",
         "origin": [
           0.0,
-          300.0,
-          5210
+          484.0725,
+          5186.4796
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9275
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4796
       }
     },
     {
@@ -257,21 +257,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -212.13,
-          212.13,
-          5210
+          -342.2898,
+          342.2898,
+          5186.4795
         ],
         "rotationDeg": 135.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9263
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4795
       }
     },
     {
@@ -280,21 +280,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -300.0,
+          -484.0725,
           0.0,
-          5210
+          5186.4796
         ],
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9275
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4796
       }
     },
     {
@@ -325,21 +325,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -212.13,
-          -212.13,
-          5210
+          -342.2898,
+          -342.2898,
+          5186.4795
         ],
         "rotationDeg": -135.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9263
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4795
       }
     },
     {
@@ -348,21 +348,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          -0.0,
-          -300.0,
-          5210
+          0.0,
+          -484.0725,
+          5186.4796
         ],
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9275
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4796
       }
     },
     {
@@ -393,21 +393,21 @@
       "placement": {
         "mode": "world",
         "origin": [
-          212.13,
-          -212.13,
-          5210
+          342.2898,
+          -342.2898,
+          5186.4795
         ],
         "rotationDeg": -45.0
       },
       "geometry": {
-        "span": 1800.0
+        "span": 1615.9263
       },
       "sections": {
         "columnSection": "C16a"
       },
       "options": {
         "baseType": "None",
-        "endPointOffsetZ": -230
+        "endPointOffsetZ": -206.4795
       }
     }
   ]

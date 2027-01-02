@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "8ea90daeff05e1467488d647222b1b050b52f2bb22ddf18c510f684259fb31ce",
+  "sourceSha256": "32880d25b3b9d1ebe427093d70b23814436afad3c572554fc990929861559ce4",
   "parameters": [
     {
       "name": "RimWidth",
@@ -90,7 +90,7 @@
     {
       "nodeId": "rim_L",
       "target": "span",
-      "constant": 0,
+      "constant": -175.08,
       "terms": [
         {
           "parameter": "RimDepth",
@@ -101,7 +101,7 @@
     {
       "nodeId": "rim_R",
       "target": "span",
-      "constant": 0,
+      "constant": -175.08,
       "terms": [
         {
           "parameter": "RimDepth",

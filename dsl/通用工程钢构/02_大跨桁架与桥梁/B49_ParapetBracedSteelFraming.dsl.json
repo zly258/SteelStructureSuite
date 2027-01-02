@@ -96,20 +96,20 @@
       "placement": {
         "mode": "world",
         "origin": [
-          0.0,
-          -1400.0,
-          100.0
+          -0.0,
+          -1374.0661,
+          125.0077
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1400.0
+        "span": 1298.0109
       },
       "sections": {
         "columnSection": "L75x75x6"
       },
       "options": {
-        "endPointOffsetZ": 1350.0
+        "endPointOffsetZ": 1251.6533
       }
     },
     {
@@ -142,19 +142,19 @@
         "mode": "world",
         "origin": [
           2000.0,
-          -1400.0,
-          100.0
+          -1374.065,
+          125.0087
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1400.0
+        "span": 1298.0098
       },
       "sections": {
         "columnSection": "L75x75x6"
       },
       "options": {
-        "endPointOffsetZ": 1350.0
+        "endPointOffsetZ": 1251.6523
       }
     },
     {
@@ -187,19 +187,19 @@
         "mode": "world",
         "origin": [
           4000.0,
-          -1400.0,
-          100.0
+          -1374.065,
+          125.0087
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1400.0
+        "span": 1298.0098
       },
       "sections": {
         "columnSection": "L75x75x6"
       },
       "options": {
-        "endPointOffsetZ": 1350.0
+        "endPointOffsetZ": 1251.6523
       }
     },
     {
@@ -232,19 +232,19 @@
         "mode": "world",
         "origin": [
           6000.0,
-          -1400.0,
-          100.0
+          -1374.0661,
+          125.0077
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 1400.0
+        "span": 1298.0109
       },
       "sections": {
         "columnSection": "L75x75x6"
       },
       "options": {
-        "endPointOffsetZ": 1350.0
+        "endPointOffsetZ": 1251.6533
       }
     },
     {
@@ -257,7 +257,7 @@
         "origin": [
           0.0,
           0.0,
-          1675.0
+          1755.0
         ],
         "rotationDeg": 0.0
       },
@@ -277,7 +277,7 @@
         "mode": "world",
         "origin": [
           0.0,
-          0.0,
+          75.04,
           925.0
         ],
         "rotationDeg": 0.0

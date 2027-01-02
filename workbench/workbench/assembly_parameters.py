@@ -454,4 +454,5 @@ def resolve(source_json,recipe_json,overrides=None):
 
 def materialize(source,overrides=None):
     source=Path(source)
-    return resolve(source.read_text(encoding="utf-8"),sidecar_path(source).read_text(encoding="utf-8"),overrides)
+    # 使用 read_bytes().decode("utf-8-sig") 与 C# File.ReadAllText / dsl_validate / render_preview 保持字节级 SHA-256 一致
+    return resolve(source.read_bytes().decode("utf-8-sig"),sidecar_path(source).read_bytes().decode("utf-8-sig"),overrides)

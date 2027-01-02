@@ -821,7 +821,7 @@
       "placement": {
         "mode": "world",
         "origin": [
-          2080.0,
+          2063.69,
           -525.0,
           1975.0
         ],
@@ -829,8 +829,8 @@
       },
       "weldedGratingPanel": {
         "role": "转角平台格栅",
-        "lengthMm": 1050.0,
-        "widthMm": 1050.0,
+        "lengthMm": 1066.31,
+        "widthMm": 1205.96,
         "bearingDepthMm": 25.0,
         "bearingThicknessMm": 3.0,
         "bearingPitchMm": 30.0,

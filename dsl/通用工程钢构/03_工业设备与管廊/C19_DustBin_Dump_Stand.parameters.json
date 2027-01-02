@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "d49b9fde7ffa1939ea3f26b53e7b762e6026f69f886e64fb221e1d2f289c6520",
+  "sourceSha256": "62af67ade00ca2a4707c6c24c9cdbb9bd3efc3c860abcb65fd593171d6312495",
   "parameters": [
     {
       "name": "StandWidth",
@@ -68,7 +68,7 @@
     {
       "nodeId": "leg_00",
       "target": "height",
-      "constant": 0,
+      "constant": -96.0,
       "terms": [
         {
           "parameter": "PivotHeight",
@@ -79,7 +79,7 @@
     {
       "nodeId": "leg_10",
       "target": "height",
-      "constant": 0,
+      "constant": -96.0,
       "terms": [
         {
           "parameter": "PivotHeight",

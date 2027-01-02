@@ -8,7 +8,7 @@ from .profile_extrusion import _vec
 KEY='SphericalCap'
 def number(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
 def validate(node):
-    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','material','placement','sphericalCap'} or node.get('structureType')!=KEY:
+    if not isinstance(node,dict) or set(node)-{'id','tag','structureType','material','placement','sphericalCap','trimToHost','hostConstraint','pattern'} or node.get('structureType')!=KEY:
         raise ValueError('SphericalCap requires explicit source shape only')
     p=node.get('placement',{});s=node.get('sphericalCap',{})
     if p.get('mode')!='world' or p.get('rotationDeg',0)!=0 or set(p)-{'mode','origin','rotationDeg'}:raise ValueError('Explicit world base plane center')

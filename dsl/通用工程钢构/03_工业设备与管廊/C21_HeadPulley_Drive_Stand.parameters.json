@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "207e3fbaf884ab80717d1507099104493187461334d840cd10549b762b8ff3b2",
+  "sourceSha256": "e9c83ba5edd5cce5fbd626367ece81fd0981c905beeb7aa96d4eb95bf36da148",
   "parameters": [
     {
       "name": "StandLength",
@@ -90,7 +90,7 @@
     {
       "nodeId": "top_L",
       "target": "span",
-      "constant": 0,
+      "constant": -7.08,
       "terms": [
         {
           "parameter": "StandWidth",

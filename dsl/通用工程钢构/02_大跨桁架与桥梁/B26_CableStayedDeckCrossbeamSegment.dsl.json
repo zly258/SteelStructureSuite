@@ -76,13 +76,13 @@
         "mode": "world",
         "origin": [
           400.0,
-          -4000.0,
+          -400.0,
           0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 8000.0
+        "span": 4199.96
       },
       "sections": {
         "columnSection": "BH600x250x10x16"
@@ -97,13 +97,13 @@
         "mode": "world",
         "origin": [
           2000.0,
-          -4000.0,
+          -400.0,
           0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 8000.0
+        "span": 4199.96
       },
       "sections": {
         "columnSection": "BH600x250x10x16"
@@ -118,13 +118,13 @@
         "mode": "world",
         "origin": [
           3600.0,
-          -4000.0,
+          -400.0,
           0.0
         ],
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 8000.0
+        "span": 4199.96
       },
       "sections": {
         "columnSection": "BH600x250x10x16"
@@ -163,7 +163,7 @@
         "mode": "world",
         "origin": [
           2000.0,
-          -4350.0,
+          -4362.58,
           200.0
         ],
         "rotationDeg": 0.0
@@ -187,7 +187,7 @@
         "mode": "world",
         "origin": [
           2000.0,
-          4350.0,
+          4362.58,
           200.0
         ],
         "rotationDeg": 0.0
@@ -211,7 +211,7 @@
         "mode": "world",
         "origin": [
           1600.0,
-          -4350.0,
+          -4213.04,
           -250.0
         ],
         "rotationDeg": 0.0
@@ -235,7 +235,7 @@
         "mode": "world",
         "origin": [
           1600.0,
-          4350.0,
+          4213.04,
           -250.0
         ],
         "rotationDeg": 0.0

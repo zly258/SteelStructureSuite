@@ -40,7 +40,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2650.0
+        "height": 2579.1463
       },
       "sections": {
         "columnSection": "SHS160x160x8"
@@ -109,7 +109,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2650.0
+        "height": 2579.1463
       },
       "sections": {
         "columnSection": "SHS160x160x8"
@@ -178,7 +178,7 @@
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 2650.0
+        "height": 2579.1463
       },
       "sections": {
         "columnSection": "SHS160x160x8"
@@ -242,7 +242,7 @@
         "origin": [
           0.0,
           0.0,
-          2650.0
+          2802.5738
         ],
         "rotationDeg": 0.0
       },
@@ -263,7 +263,7 @@
         "origin": [
           0.0,
           2000.0,
-          2770.0
+          2919.9042
         ],
         "rotationDeg": 0.0
       },
@@ -284,7 +284,7 @@
         "origin": [
           0.0,
           1000.0,
-          2710.0
+          2836.6739
         ],
         "rotationDeg": 0.0
       },
@@ -304,7 +304,7 @@
         "mode": "world",
         "origin": [
           400.0,
-          0.0,
+          100.04,
           300.0
         ],
         "rotationDeg": 0.0
@@ -325,7 +325,7 @@
         "mode": "world",
         "origin": [
           400.0,
-          0.0,
+          100.04,
           2200.0
         ],
         "rotationDeg": 0.0
@@ -346,7 +346,7 @@
         "mode": "world",
         "origin": [
           800.0,
-          380.0,
+          150.08,
           450.0
         ],
         "rotationDeg": 0.0
@@ -367,13 +367,13 @@
         "mode": "world",
         "origin": [
           1000.0,
-          380.0,
+          150.08,
           0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 450.0
+        "height": 389.96
       },
       "sections": {
         "columnSection": "SHS60x60x4"
@@ -388,13 +388,13 @@
         "mode": "world",
         "origin": [
           3800.0,
-          380.0,
+          150.08,
           0.0
         ],
         "rotationDeg": 0.0
       },
       "geometry": {
-        "height": 450.0
+        "height": 389.96
       },
       "sections": {
         "columnSection": "SHS60x60x4"

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "7091e889c58621988947454efc2d3badbdcebac45120d4e6c5de8d29e0ee656c",
+  "sourceSha256": "d89e6bfeef4d6a8c43ae960a87fd8929115a8ef39240f84a4cd02a9ad1cc3e10",
   "parameters": [
     {
       "name": "BridgeSpan",
@@ -89,7 +89,7 @@
     {
       "nodeId": "xb_0",
       "target": "span",
-      "constant": 0,
+      "constant": -7.08,
       "terms": [
         {
           "parameter": "BeamSpacing",

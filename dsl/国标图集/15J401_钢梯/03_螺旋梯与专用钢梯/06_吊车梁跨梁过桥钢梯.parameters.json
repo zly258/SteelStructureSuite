@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "b398d05173f423c3c9910c56c85abc945ac8189a0c18e3180846012a70bf55a6",
+  "sourceSha256": "ff93c656a5fb470482e7c39416ea07903c7898b762e4ac84cdb99b7edad11e59",
   "parameters": [
     {
       "name": "BridgeWidth",
@@ -65,16 +65,6 @@
     }
   ],
   "bindings": [
-    {
-      "nodeId": "cb_deck",
-      "target": "length",
-      "terms": [
-        {
-          "parameter": "BridgeWidth",
-          "coefficient": 1
-        }
-      ]
-    },
     {
       "nodeId": "cb_deck",
       "target": "span",

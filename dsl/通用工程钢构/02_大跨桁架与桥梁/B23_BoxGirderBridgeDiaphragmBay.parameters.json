@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "33b354cfaa2afc649410aad0b1498938decb9f54a35c44061770f7499093f219",
+  "sourceSha256": "e4c9bc6b64e77eb0e3bb7d7c6b5443af6f875ec45cd3a79456288b5f9d3f1fe7",
   "parameters": [
     {
       "name": "OriginOffsetX",
@@ -250,7 +250,7 @@
     {
       "nodeId": "DIA_1",
       "target": "originY",
-      "constant": 0.0,
+      "constant": -1388.95,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -261,7 +261,7 @@
     {
       "nodeId": "DIA_1",
       "target": "originZ",
-      "constant": 28.0,
+      "constant": 228.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -294,7 +294,7 @@
     {
       "nodeId": "STF_B1",
       "target": "originZ",
-      "constant": 120.0,
+      "constant": 128.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -316,7 +316,7 @@
     {
       "nodeId": "DIA_2",
       "target": "originY",
-      "constant": 0.0,
+      "constant": -1388.95,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -327,7 +327,7 @@
     {
       "nodeId": "DIA_2",
       "target": "originZ",
-      "constant": 28.0,
+      "constant": 228.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -360,7 +360,7 @@
     {
       "nodeId": "STF_B2",
       "target": "originZ",
-      "constant": 120.0,
+      "constant": 128.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -382,7 +382,7 @@
     {
       "nodeId": "DIA_3",
       "target": "originY",
-      "constant": 0.0,
+      "constant": -1388.95,
       "terms": [
         {
           "parameter": "OriginOffsetY",
@@ -393,7 +393,7 @@
     {
       "nodeId": "DIA_3",
       "target": "originZ",
-      "constant": 28.0,
+      "constant": 228.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -426,73 +426,7 @@
     {
       "nodeId": "STF_B3",
       "target": "originZ",
-      "constant": 120.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R1",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R1",
-      "target": "originY",
-      "constant": -600.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R1",
-      "target": "originZ",
-      "constant": 120.0,
-      "terms": [
-        {
-          "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R2",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetX",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R2",
-      "target": "originY",
-      "constant": 600.0,
-      "terms": [
-        {
-          "parameter": "OriginOffsetY",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R2",
-      "target": "originZ",
-      "constant": 120.0,
+      "constant": 128.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -525,7 +459,7 @@
     {
       "nodeId": "BR_L",
       "target": "originZ",
-      "constant": 1600.0,
+      "constant": 1722.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
@@ -558,32 +492,10 @@
     {
       "nodeId": "BR_R",
       "target": "originZ",
-      "constant": 1600.0,
+      "constant": 1722.0,
       "terms": [
         {
           "parameter": "ElevationOffsetZ",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R1",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LONG_R2",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ReferenceSpan",
           "coefficient": 1.0
         }
       ]
@@ -646,16 +558,6 @@
       "nodeId": "STF_B3",
       "target": "columnSection",
       "parameter": "ChordBeamSection"
-    },
-    {
-      "nodeId": "LONG_R1",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
-    },
-    {
-      "nodeId": "LONG_R2",
-      "target": "columnSection",
-      "parameter": "WebBraceSection"
     },
     {
       "nodeId": "BR_L",
