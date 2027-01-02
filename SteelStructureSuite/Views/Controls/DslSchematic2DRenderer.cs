@@ -16,6 +16,13 @@ namespace SteelStructureSuite.Views.Controls
     /// 2. 全部线段通过批量 StreamGeometry + Freeze() 压缩为 O(样式桶) 个 Path；
     /// 3. 包含地面填充、标高符号（▽）与基于贪心 AABB 避让的总尺寸标注。
     /// </summary>
+    public sealed record Schematic2DHitTarget(
+        string ParamKey,
+        string Label,
+        Rect LabelBounds,
+        Point LineStart,
+        Point LineEnd);
+
     internal static class DslSchematic2DRenderer
     {
         private static readonly Brush PrimaryBrush = Freeze(new SolidColorBrush(Color.FromRgb(30, 41, 59)));
@@ -94,6 +101,17 @@ namespace SteelStructureSuite.Views.Controls
             ISet<string> highlightNodeIds,
             string title,
             string selectedParamLabel)
+            => Render(visuals, wireframe, width, height, highlightNodeIds, title, selectedParamLabel, null);
+
+        public static void Render(
+            List<UIElement> visuals,
+            WireframeModel wireframe,
+            double width,
+            double height,
+            ISet<string> highlightNodeIds,
+            string title,
+            string selectedParamLabel,
+            List<Schematic2DHitTarget>? hitTargets)
         {
             if (wireframe == null || wireframe.Segments == null || !wireframe.Bounds.IsValid) return;
 
@@ -126,11 +144,11 @@ namespace SteelStructureSuite.Views.Controls
 
             RenderPanel(visuals, wireframe, highlightNodeIds,
                 new Rect(8, topY, panelW, panelH), "正立面 ELEVATION (X-Z)",
-                minX, maxX, minZ, maxZ, isElevation: true);
+                minX, maxX, minZ, maxZ, isElevation: true, hitTargets: hitTargets);
 
             RenderPanel(visuals, wireframe, highlightNodeIds,
                 new Rect(8 + panelW + gap, topY, panelW, panelH), "俯视平面 PLAN (X-Y)",
-                minX, maxX, minY, maxY, isElevation: false);
+                minX, maxX, minY, maxY, isElevation: false, hitTargets: hitTargets);
 
             var legend = new TextBlock
             {
@@ -151,7 +169,7 @@ namespace SteelStructureSuite.Views.Controls
             string label,
             double uMin, double uMax,
             double vMin, double vMax,
-            bool isElevation)
+            bool isElevation, List<Schematic2DHitTarget>? hitTargets = null)
         {
             var frame = new Rectangle
             {
@@ -231,8 +249,8 @@ namespace SteelStructureSuite.Views.Controls
                 foreach (var seg in wireframe.Segments)
                 {
                     bool isHi = hasHi && seg.NodeId != null && highlightNodeIds.Contains(seg.NodeId);
-                    Point p1 = isElevation ? toPx(seg.A.X, seg.A.Z) : toPx(seg.A.X, seg.A.Y);
-                    Point p2 = isElevation ? toPx(seg.B.X, seg.B.Z) : toPx(seg.B.X, seg.B.Y);
+                    Point p1 = isElevation ? toPx(seg.P0.X, seg.P0.Z) : toPx(seg.P0.X, seg.P0.Y);
+                    Point p2 = isElevation ? toPx(seg.P1.X, seg.P1.Z) : toPx(seg.P1.X, seg.P1.Y);
                     bool isHidden = seg.NodeId != null &&
                         (seg.NodeId.IndexOf("INNER", StringComparison.OrdinalIgnoreCase) >= 0 ||
                          seg.NodeId.IndexOf("STIFF_RING", StringComparison.OrdinalIgnoreCase) >= 0);
@@ -297,8 +315,15 @@ namespace SteelStructureSuite.Views.Controls
 
             // AABB 避让文字标注
             var placer = new LabelPlacer(new Rect(box.Left + 2, box.Top + 18, box.Width - 4, box.Height - 20));
-            AddLabel(visuals, placer, (ox + ox + su * sc) * 0.5, oy + sv * sc + 18, $"{su:0} mm", DimBrush);
-            AddLabel(visuals, placer, ox + su * sc + 28, (oy + oy + sv * sc) * 0.5, $"{sv:0} mm", DimBrush);
+            var rH = AddLabel(visuals, placer, (ox + ox + su * sc) * 0.5, oy + sv * sc + 18, $"{su:0} mm", DimBrush);
+            var rV = AddLabel(visuals, placer, ox + su * sc + 28, (oy + oy + sv * sc) * 0.5, $"{sv:0} mm", DimBrush);
+            if (hitTargets != null)
+            {
+                string keyH = isElevation ? "Span" : "Length";
+                string keyV = isElevation ? "Height" : "Width";
+                hitTargets.Add(new Schematic2DHitTarget(keyH, $"{su:0} mm", rH, new Point(ox, oy + sv * sc + 12), new Point(ox + su * sc, oy + sv * sc + 12)));
+                hitTargets.Add(new Schematic2DHitTarget(keyV, $"{sv:0} mm", rV, new Point(ox + su * sc + 12, oy), new Point(ox + su * sc + 12, oy + sv * sc)));
+            }
             if (isElevation)
             {
                 AddLabel(visuals, placer, ox - 24, oy + sv * sc - 8, $"±{vMin / 1000.0:0.00}", DimBrush);
@@ -306,7 +331,7 @@ namespace SteelStructureSuite.Views.Controls
             }
         }
 
-        private static void AddLabel(List<UIElement> visuals, LabelPlacer placer, double cx, double cy, string text, Brush fg)
+        private static Rect AddLabel(List<UIElement> visuals, LabelPlacer placer, double cx, double cy, string text, Brush fg)
         {
             var tb = new TextBlock { Text = text, FontSize = 9.5, Foreground = fg };
             var border = new Border { Background = LabelBgBrush, Padding = new Thickness(2, 0, 2, 0), Child = tb, IsHitTestVisible = false };
@@ -315,6 +340,41 @@ namespace SteelStructureSuite.Views.Controls
             Canvas.SetLeft(border, rect.Left);
             Canvas.SetTop(border, rect.Top);
             visuals.Add(border);
+            return rect;
         }
-    }
+    
+        public static string? HitTest(IReadOnlyList<Schematic2DHitTarget> targets, Point point, double segmentTolerance = 6.0)
+        {
+            string? bestKey = null;
+            double bestDist = double.MaxValue;
+            foreach (var t in targets)
+            {
+                var expanded = new Rect(
+                    t.LabelBounds.Left - 2,
+                    t.LabelBounds.Top - 2,
+                    t.LabelBounds.Width + 4,
+                    t.LabelBounds.Height + 4);
+                if (expanded.Contains(point))
+                    return t.ParamKey;
+                double d = PointToSegmentDistance(point, t.LineStart, t.LineEnd);
+                if (d <= segmentTolerance && d < bestDist)
+                {
+                    bestDist = d;
+                    bestKey = t.ParamKey;
+                }
+            }
+            return bestKey;
+        }
+
+        private static double PointToSegmentDistance(Point p, Point a, Point b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y;
+            double l2 = dx * dx + dy * dy;
+            if (l2 <= 1e-12)
+                return Math.Sqrt((p.X - a.X) * (p.X - a.X) + (p.Y - a.Y) * (p.Y - a.Y));
+            double u = Math.Max(0.0, Math.Min(1.0, ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / l2));
+            double qx = a.X + u * dx, qy = a.Y + u * dy;
+            return Math.Sqrt((p.X - qx) * (p.X - qx) + (p.Y - qy) * (p.Y - qy));
+        }
+}
 }

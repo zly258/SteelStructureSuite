@@ -261,8 +261,11 @@ def build(plan):
 
     # 1. Inner & outer continuous helical stringers (+ 0.05 mm weld-clearance coping envelopes)
     eps = 0.05
-    inner_str = _helical_ribbon_solid(r_in, r_in + str_t, -str_h, 0.0, start_rad, sweep_rad, sign, total_h, o, "inner_stringer")
-    outer_str = _helical_ribbon_solid(r_out - str_t, r_out, -str_h, 0.0, start_rad, sweep_rad, sign, total_h, o, "outer_stringer")
+    ground_cut = Manifold.cube([2.0 * (r_out + brk_depth + rail_d + 100.0), 2.0 * (r_out + brk_depth + rail_d + 100.0), str_h + brk_depth + 200.0], center=False).translate(
+        [o[0] - (r_out + brk_depth + rail_d + 100.0), o[1] - (r_out + brk_depth + rail_d + 100.0), o[2] - (str_h + brk_depth + 200.0)]
+    )
+    inner_str = checked(_helical_ribbon_solid(r_in, r_in + str_t, -str_h, 0.0, start_rad, sweep_rad, sign, total_h, o, "inner_stringer") - ground_cut, "inner_stringer")
+    outer_str = checked(_helical_ribbon_solid(r_out - str_t, r_out, -str_h, 0.0, start_rad, sweep_rad, sign, total_h, o, "outer_stringer") - ground_cut, "outer_stringer")
     inner_cut = _helical_ribbon_solid(r_in - eps, r_in + str_t + eps, -str_h - eps, eps, start_rad, sweep_rad, sign, total_h, o, "inner_cut")
     outer_cut = _helical_ribbon_solid(r_out - str_t - eps, r_out + eps, -str_h - eps, eps, start_rad, sweep_rad, sign, total_h, o, "outer_cut")
     parts.append(Part(f"{nid}/stringer_inner", "beam", mat, inner_str, (0.42, 0.54, 0.68)))
@@ -296,7 +299,10 @@ def build(plan):
         rad = np.array([math.cos(th), math.sin(th), 0.0])
         up = np.array([0.0, 0.0, 1.0])
         tan = np.cross(rad, up)
-        brk = checked(transformed(local_brk, np.array([o[0], o[1], 0.0]), rad, up, tan) - inner_cut - outer_cut, f"bracket_{i}")
+        brk = transformed(local_brk, np.array([o[0], o[1], 0.0]), rad, up, tan) - inner_cut - outer_cut - ground_cut
+        if brk.volume() < 1.0:
+            continue
+        brk = checked(brk, f"bracket_{i}")
         parts.append(Part(f"{nid}/bracket_{i+1:02d}", "brace", mat, brk, (0.50, 0.58, 0.66)))
 
     # 4. Continuous helical top rails & mid rails

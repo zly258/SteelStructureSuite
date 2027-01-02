@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "044cc27a05cb513a5b8ae2bb94258d6eb7b1175c7546d52341e47325b8280ecd",
+  "sourceSha256": "5f917e0241a35e6d2f2822a42c78561da87d10de378211b0dc5e99e5abc99630",
   "parameters": [
     {
       "name": "InnerDiameterMm",
@@ -346,7 +346,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[0][1]",
-      "constant": 0.0,
+      "constant": 50.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -357,7 +357,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[1][0]",
-      "constant": 0.0,
+      "constant": -45.0,
       "terms": [
         {
           "parameter": "StiffThicknessMm",
@@ -368,7 +368,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[1][1]",
-      "constant": 0.0,
+      "constant": 50.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -379,7 +379,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[2][0]",
-      "constant": 0.0,
+      "constant": -45.0,
       "terms": [
         {
           "parameter": "StiffThicknessMm",
@@ -405,7 +405,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[3][0]",
-      "constant": 0.0,
+      "constant": 45.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -431,7 +431,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[4][0]",
-      "constant": 0.0,
+      "constant": 45.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -442,7 +442,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[4][1]",
-      "constant": 0.0,
+      "constant": -50.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -453,7 +453,7 @@
     {
       "nodeId": "STIFF_RING_IN",
       "target": "profileRevolution.profile[5][1]",
-      "constant": 0.0,
+      "constant": -50.0,
       "terms": [
         {
           "parameter": "StiffLegMm",
@@ -923,12 +923,6 @@
     },
     {
       "nodeId": "EAVE_POST_2",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "EAVE_POST_2",
       "target": "originY",
       "constant": 60.0,
       "terms": [
@@ -970,12 +964,6 @@
     },
     {
       "nodeId": "EAVE_BRK_2",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "EAVE_BRK_2",
       "target": "originY",
       "constant": 0.3,
       "terms": [
@@ -1003,12 +991,6 @@
           "coefficient": 1.0
         }
       ]
-    },
-    {
-      "nodeId": "EAVE_KNEE_2",
-      "target": "originX",
-      "constant": -5.0,
-      "terms": []
     },
     {
       "nodeId": "EAVE_KNEE_2",
@@ -1334,12 +1316,6 @@
     },
     {
       "nodeId": "EAVE_POST_5",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "EAVE_POST_5",
       "target": "originY",
       "constant": -60.0,
       "terms": [
@@ -1381,12 +1357,6 @@
     },
     {
       "nodeId": "EAVE_BRK_5",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "EAVE_BRK_5",
       "target": "originY",
       "constant": -0.3,
       "terms": [
@@ -1414,12 +1384,6 @@
           "coefficient": 1.0
         }
       ]
-    },
-    {
-      "nodeId": "EAVE_KNEE_5",
-      "target": "originX",
-      "constant": 5.0,
-      "terms": []
     },
     {
       "nodeId": "EAVE_KNEE_5",
@@ -3291,40 +3255,40 @@
       "name": "1m3",
       "label": "1 m³ 立式油罐 (D1100×H1300, 02R111 表一)",
       "values": {
-        "InnerDiameterMm": 1100,
-        "ShellHeightMm": 1300,
-        "HeadRiseMm": 275,
-        "ShellThicknessMm": 5,
-        "BottomThicknessMm": 5,
-        "HeadThicknessMm": 5,
-        "BottomLipMm": 25,
-        "StiffLegMm": 45,
-        "StiffThicknessMm": 5,
-        "LadderOffsetMm": 560,
-        "LadderTopExtendMm": 900,
-        "CageStartHeightMm": 880,
-        "PlatformLengthMm": 480,
-        "GuardrailHeightMm": 1050
+        "InnerDiameterMm": "1100",
+        "ShellHeightMm": "1300",
+        "HeadRiseMm": "275",
+        "ShellThicknessMm": "5",
+        "BottomThicknessMm": "5",
+        "HeadThicknessMm": "5",
+        "BottomLipMm": "25",
+        "StiffLegMm": "45",
+        "StiffThicknessMm": "5",
+        "LadderOffsetMm": "560",
+        "LadderTopExtendMm": "900",
+        "CageStartHeightMm": "880",
+        "PlatformLengthMm": "480",
+        "GuardrailHeightMm": "1050"
       }
     },
     {
       "name": "3m3",
       "label": "3 m³ 立式油罐 (D1600×H1600, 02R111 p.11)",
       "values": {
-        "InnerDiameterMm": 1600,
-        "ShellHeightMm": 1600,
-        "HeadRiseMm": 400,
-        "ShellThicknessMm": 5,
-        "BottomThicknessMm": 6,
-        "HeadThicknessMm": 6,
-        "BottomLipMm": 25,
-        "StiffLegMm": 50,
-        "StiffThicknessMm": 5,
-        "LadderOffsetMm": 560,
-        "LadderTopExtendMm": 900,
-        "CageStartHeightMm": 980,
-        "PlatformLengthMm": 500,
-        "GuardrailHeightMm": 1050
+        "InnerDiameterMm": "1600",
+        "ShellHeightMm": "1600",
+        "HeadRiseMm": "400",
+        "ShellThicknessMm": "5",
+        "BottomThicknessMm": "6",
+        "HeadThicknessMm": "6",
+        "BottomLipMm": "25",
+        "StiffLegMm": "50",
+        "StiffThicknessMm": "5",
+        "LadderOffsetMm": "560",
+        "LadderTopExtendMm": "900",
+        "CageStartHeightMm": "980",
+        "PlatformLengthMm": "500",
+        "GuardrailHeightMm": "1050"
       }
     }
   ]

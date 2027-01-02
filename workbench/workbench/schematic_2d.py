@@ -361,3 +361,40 @@ def render_schematic_2d(
 
     img.save(out_path)
     return out_path
+
+
+from dataclasses import dataclass as _dataclass
+
+@_dataclass(frozen=True)
+class SchematicHitRegion:
+    """Lightweight 2D dimension/label hit-test target (zero VisualTree overhead)."""
+    param_key: str
+    label: str
+    rect: tuple  # (x0, y0, x1, y1)
+    seg_p1: tuple = (0.0, 0.0)
+    seg_p2: tuple = (0.0, 0.0)
+
+
+def _point_to_segment_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    dx, dy = x2 - x1, y2 - y1
+    l2 = dx * dx + dy * dy
+    if l2 <= 1e-12:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+def hit_test_schematic(regions, x: float, y: float, seg_tol: float = 6.0):
+    """Return matching param_key for a 2D canvas click, or None."""
+    best = None
+    best_dist = float("inf")
+    for r in regions:
+        x0, y0, x1, y1 = r.rect
+        if x0 - 2.0 <= x <= x1 + 2.0 and y0 - 2.0 <= y <= y1 + 2.0:
+            return r.param_key
+        if r.seg_p1 != r.seg_p2:
+            d = _point_to_segment_dist(x, y, r.seg_p1[0], r.seg_p1[1], r.seg_p2[0], r.seg_p2[1])
+            if d <= seg_tol and d < best_dist:
+                best_dist = d
+                best = r.param_key
+    return best

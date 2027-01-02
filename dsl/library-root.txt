@@ -1,4 +1,4 @@
-# SteelStructureSuite DSL 内置案例库清单（共 383 项：国标图集 94 + 通用工程钢构 177 + 其他 110 + industrial_access 2）
+# SteelStructureSuite DSL 内置案例库清单（共 386 项：国标图集 94 + 通用工程钢构 180 + 其他 110 + industrial_access 2）
 国标图集/02J331_地沟及盖板/01_地沟护边角钢框_直段.dsl.json
 国标图集/02J331_地沟及盖板/02_轻型钢格板沟盖板_G325.dsl.json
 国标图集/02J331_地沟及盖板/03_重型钢格板沟盖板_G505.dsl.json
@@ -226,6 +226,9 @@
 通用工程钢构/03_工业设备与管廊/C45_PipeRack_KneeBraced_TBent.dsl.json
 通用工程钢构/03_工业设备与管廊/C47_PipeRiser_Guide_Frame.dsl.json
 通用工程钢构/03_工业设备与管廊/C50_PipeCulvert_Crossover.dsl.json
+通用工程钢构/03_工业设备与管廊/C51_Vertical_Steel_Storage_Tank_1_3m3.dsl.json
+通用工程钢构/03_工业设备与管廊/C52_Horizontal_Steel_Storage_Tank_5_100m3.dsl.json
+通用工程钢构/03_工业设备与管廊/C53_Dome_Roof_Steel_Storage_Tank_60_10000m3.dsl.json
 通用工程钢构/04_新能源冷弯与市政/D01_SinglePole_FixedTilt_PVTable.dsl.json
 通用工程钢构/04_新能源冷弯与市政/D02_Ballasted_FlatRoof_PV_EW.dsl.json
 通用工程钢构/04_新能源冷弯与市政/D03_SingleAxis_PVTracker_Bay.dsl.json

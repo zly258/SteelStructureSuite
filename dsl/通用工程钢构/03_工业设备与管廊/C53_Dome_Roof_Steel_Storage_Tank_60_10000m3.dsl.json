@@ -2,7 +2,7 @@
   "dslVersion": "1.0.0",
   "metadata": {
     "name": "拱顶钢制储油罐（60–10000 m³）",
-    "description": "采用原生高阶原语 TankSpiralStair 重构（默认 500 m³，D9000×8725），以单一真连续 45° 螺旋盘梯替代 176 个散件（含连续内外侧板、均布踏步、贴壁三角架与双侧连续扶手），含 6 圈筒壁、球冠拱顶、包边角钢、抗风加强角钢、顶平台与环向护栏；纯钢结构，零工艺接管。",
+    "description": "采用原生高阶原语 TankSpiralStair 重构（默认 500 m³，D9000×8725），以单一真连续 45° 螺旋盘梯（底端齐平基准面不刺穿地面）衔接 107° 检修过渡平台，罐顶全周护栏与踢脚板自 119° 起逆时针连续扫掠 336° 至 95°（仅在盘梯平台入口留口，无任何孤立立柱或正面缺口），远端侧护栏与罐顶护栏无缝收口。",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -610,1740 +610,6 @@
       }
     },
     {
-      "id": "EAVE_POST_01",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4405.0,
-          0.0,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_02",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4209.29820948795,
-          1298.396543280033,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.955572805786,
-          0.294755174411,
-          0.0
-        ],
-        "axisY": [
-          -0.294755174411,
-          0.955572805786,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_03",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          3639.581800861958,
-          2481.424855770255,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.826238774316,
-          0.563320058064,
-          0.0
-        ],
-        "axisY": [
-          -0.563320058064,
-          0.826238774316,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_04",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          2746.472577187722,
-          3443.967680271671,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.623489801859,
-          0.781831482468,
-          0.0
-        ],
-        "axisY": [
-          -0.781831482468,
-          0.623489801859,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_05",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1609.32721233397,
-          4100.498862777719,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.365341024366,
-          0.930873748644,
-          0.0
-        ],
-        "axisY": [
-          -0.930873748644,
-          0.365341024366,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_06",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          329.186062248199,
-          4392.682726583099,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.074730093586,
-          0.997203797181,
-          0.0
-        ],
-        "axisY": [
-          -0.997203797181,
-          0.074730093586,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_07",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -980.204714077565,
-          4294.557453160933,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.222520933956,
-          0.974927912182,
-          0.0
-        ],
-        "axisY": [
-          -0.974927912182,
-          -0.222520933956,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_09",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3229.093495410385,
-          2996.1609098809,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.73305187183,
-          0.680172737771,
-          0.0
-        ],
-        "axisY": [
-          -0.680172737771,
-          -0.73305187183,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_10",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3968.767863110156,
-          1911.257870812844,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.900968867902,
-          0.433883739118,
-          0.0
-        ],
-        "axisY": [
-          -0.433883739118,
-          -0.900968867902,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_11",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -4355.799789521691,
-          656.53118250605,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.988830826225,
-          0.149042266176,
-          0.0
-        ],
-        "axisY": [
-          -0.149042266176,
-          -0.988830826225,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_12",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -4355.799789521691,
-          -656.531182506047,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.988830826225,
-          -0.149042266176,
-          0.0
-        ],
-        "axisY": [
-          0.149042266176,
-          -0.988830826225,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_13",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3968.767863110156,
-          -1911.257870812843,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.900968867902,
-          -0.433883739118,
-          0.0
-        ],
-        "axisY": [
-          0.433883739118,
-          -0.900968867902,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_14",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3229.093495410385,
-          -2996.1609098809,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.73305187183,
-          -0.680172737771,
-          0.0
-        ],
-        "axisY": [
-          0.680172737771,
-          -0.73305187183,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_15",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -2202.500000000002,
-          -3814.841903670451,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.5,
-          -0.866025403784,
-          0.0
-        ],
-        "axisY": [
-          0.866025403784,
-          -0.5,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_16",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -980.20471407757,
-          -4294.557453160932,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.222520933956,
-          -0.974927912182,
-          0.0
-        ],
-        "axisY": [
-          0.974927912182,
-          -0.222520933956,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_17",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          329.186062248199,
-          -4392.682726583099,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.074730093586,
-          -0.997203797181,
-          0.0
-        ],
-        "axisY": [
-          0.997203797181,
-          0.074730093586,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_18",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1609.327212333972,
-          -4100.498862777719,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.365341024366,
-          -0.930873748644,
-          0.0
-        ],
-        "axisY": [
-          0.930873748644,
-          0.365341024366,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_19",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          2746.472577187721,
-          -3443.967680271672,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.623489801859,
-          -0.781831482468,
-          0.0
-        ],
-        "axisY": [
-          0.781831482468,
-          0.623489801859,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_20",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          3639.581800861958,
-          -2481.424855770255,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.826238774316,
-          -0.563320058064,
-          0.0
-        ],
-        "axisY": [
-          0.563320058064,
-          0.826238774316,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_POST_21",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          4209.298209487949,
-          -1298.396543280035,
-          8776.887900873819
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.955572805786,
-          -0.294755174411,
-          0.0
-        ],
-        "axisY": [
-          0.294755174411,
-          0.955572805786,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1012.132099126182,
-        "profile": [
-          [
-            -21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            -6.0
-          ],
-          [
-            21.0,
-            6.0
-          ],
-          [
-            -21.0,
-            6.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_RAIL_TOP",
-      "structureType": "ProfileRevolution",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          9775.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileRevolution": {
-        "role": "railing",
-        "axis": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "radialDirection": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "radiusMm": 136.0,
-        "sweepDeg": 334.0,
-        "profile": [
-          [
-            4388.25,
-            -16.75
-          ],
-          [
-            4421.75,
-            -16.75
-          ],
-          [
-            4421.75,
-            16.75
-          ],
-          [
-            4388.25,
-            16.75
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_RAIL_MID2",
-      "structureType": "ProfileRevolution",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          9415.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileRevolution": {
-        "role": "railing",
-        "axis": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "radialDirection": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "radiusMm": 136.0,
-        "sweepDeg": 334.0,
-        "profile": [
-          [
-            4390.0,
-            -4.0
-          ],
-          [
-            4420.0,
-            -4.0
-          ],
-          [
-            4420.0,
-            4.0
-          ],
-          [
-            4390.0,
-            4.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_RAIL_MID1",
-      "structureType": "ProfileRevolution",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          9095.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileRevolution": {
-        "role": "railing",
-        "axis": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "radialDirection": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "radiusMm": 136.0,
-        "sweepDeg": 334.0,
-        "profile": [
-          [
-            4390.0,
-            -4.0
-          ],
-          [
-            4420.0,
-            -4.0
-          ],
-          [
-            4420.0,
-            4.0
-          ],
-          [
-            4390.0,
-            4.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "EAVE_KICK",
-      "structureType": "ProfileRevolution",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          8885.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileRevolution": {
-        "role": "railing",
-        "axis": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "radialDirection": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "radiusMm": 136.0,
-        "sweepDeg": 334.0,
-        "profile": [
-          [
-            4423.0,
-            0.0
-          ],
-          [
-            4429.0,
-            0.0
-          ],
-          [
-            4429.0,
-            100.0
-          ],
-          [
-            4423.0,
-            100.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_DECK",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -2501.542586525715,
-          3822.757766037267,
-          8643.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "plate",
-        "axisX": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "lengthMm": 860.0,
-        "profile": [
-          [
-            -1200.0,
-            -8.0
-          ],
-          [
-            1200.0,
-            -8.0
-          ],
-          [
-            1200.0,
-            8.0
-          ],
-          [
-            -1200.0,
-            8.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KNEE_1",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1839.472868351464,
-          4180.714031908765,
-          8634.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.836764313459,
-          0.547563223493,
-          0.0
-        ],
-        "lengthMm": 16.0,
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            860.0,
-            0.0
-          ],
-          [
-            0.0,
-            -780.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KNEE_2",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3094.619338539906,
-          3359.36919666994,
-          8634.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.836764313459,
-          0.547563223493,
-          0.0
-        ],
-        "lengthMm": 16.0,
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            860.0,
-            0.0
-          ],
-          [
-            0.0,
-            -780.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_1",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1988.658837753092,
-          5157.466071340316,
-          8651.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1060.0,
-        "profile": [
-          [
-            -18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            7.0
-          ],
-          [
-            -18.0,
-            7.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_2",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -2959.305441365487,
-          4522.292732088958,
-          8651.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1060.0,
-        "profile": [
-          [
-            -18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            7.0
-          ],
-          [
-            -18.0,
-            7.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_3",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -3929.952044977883,
-          3887.119392837601,
-          8651.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -0.547563223493,
-          0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1060.0,
-        "profile": [
-          [
-            -18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            -7.0
-          ],
-          [
-            18.0,
-            7.0
-          ],
-          [
-            -18.0,
-            7.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_TOP",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1991.362045917898,
-          5198.122468937961,
-          9683.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.547563223493,
-          -0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "lengthMm": 2360.0,
-        "profile": [
-          [
-            16.75,
-            0.0
-          ],
-          [
-            13.55103465578,
-            9.845402975899
-          ],
-          [
-            5.17603465578,
-            15.930196647944
-          ],
-          [
-            -5.17603465578,
-            15.930196647944
-          ],
-          [
-            -13.55103465578,
-            9.845402975899
-          ],
-          [
-            -16.75,
-            0.0
-          ],
-          [
-            -13.55103465578,
-            -9.845402975899
-          ],
-          [
-            -5.17603465578,
-            -15.930196647944
-          ],
-          [
-            5.17603465578,
-            -15.930196647944
-          ],
-          [
-            13.55103465578,
-            -9.845402975899
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_MID2",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1984.243724012495,
-          5187.244532862995,
-          9333.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.547563223493,
-          -0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "lengthMm": 2360.0,
-        "profile": [
-          [
-            -4.0,
-            -15.0
-          ],
-          [
-            4.0,
-            -15.0
-          ],
-          [
-            4.0,
-            15.0
-          ],
-          [
-            -4.0,
-            15.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_MID1",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1984.243724012495,
-          5187.244532862995,
-          9013.02
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.547563223493,
-          -0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "lengthMm": 2360.0,
-        "profile": [
-          [
-            -4.0,
-            -15.0
-          ],
-          [
-            4.0,
-            -15.0
-          ],
-          [
-            4.0,
-            15.0
-          ],
-          [
-            -4.0,
-            15.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KICK",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -1983.696160789003,
-          5186.407768549536,
-          8701.52
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          0.547563223493,
-          -0.836764313459,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          -0.836764313459,
-          -0.547563223493,
-          0.0
-        ],
-        "lengthMm": 2360.0,
-        "profile": [
-          [
-            -3.0,
-            -50.0
-          ],
-          [
-            3.0,
-            -50.0
-          ],
-          [
-            3.0,
-            50.0
-          ],
-          [
-            -3.0,
-            50.0
-          ]
-        ]
-      }
-    },
-    {
       "id": "SPIRAL_STAIR",
       "tag": "真连续 45° 螺旋储罐盘梯（连续内外侧板 + 44 踏步 + 贴壁三角架 + 双侧连续扶手）",
       "structureType": "TankSpiralStair",
@@ -2364,7 +630,7 @@
         "clockwise": false,
         "slopeDeg": 45.0,
         "stairWidthMm": 720.0,
-        "innerClearanceMm": 50.0,
+        "innerClearanceMm": 145.0,
         "stepRiseMm": 200.0,
         "treadThicknessMm": 6.0,
         "stringerHeightMm": 180.0,
@@ -2376,6 +642,3271 @@
         "bracketThicknessMm": 10.0,
         "bracketDepthMm": 450.0,
         "role": "stair"
+      }
+    },
+    {
+      "id": "EAVE_POST_01",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1999.8282,
+          3924.8837,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_02",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3048.8907,
+          3179.3538,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_03",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3837.6968,
+          2162.431,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_04",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4298.9133,
+          960.921,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_05",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4393.1703,
+          -322.6143,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_06",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4112.4218,
+          -1578.6108,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_07",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3480.6328,
+          -2699.8556,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_08",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2551.7336,
+          -3590.6379,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_09",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1405.0158,
+          -4174.9198,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -138.3644,
+          -4402.8264,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_11",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1140.0979,
+          -4254.9033,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_12",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2321.2403,
+          -3743.7773,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_13",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3304.2393,
+          -2913.0788,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_14",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4005.1851,
+          -1833.7169,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_15",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4364.2442,
+          -597.8271,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_16",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4350.7671,
+          689.0938,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_17",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3965.9042,
+          1917.193,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_18",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3242.5077,
+          2981.6386,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_19",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2242.3274,
+          3791.5686,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_20",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1050.7399,
+          4277.8465,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_POST_21",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -230.5399,
+          4398.9631,
+          8785.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 983.25,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_RAIL_TOP",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          9785.6203
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "role": "railing",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radialDirection": [
+          -0.45399049974,
+          0.891006524188,
+          0.0
+        ],
+        "radiusMm": 4405.0,
+        "sweepDeg": 336.0,
+        "profile": [
+          [
+            -16.75,
+            -16.75
+          ],
+          [
+            16.75,
+            -16.75
+          ],
+          [
+            16.75,
+            16.75
+          ],
+          [
+            -16.75,
+            16.75
+          ]
+        ]
+      },
+      "tag": "罐顶全周护栏上扶手（仅在盘梯平台入口留口）"
+    },
+    {
+      "id": "EAVE_RAIL_MID2",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          9425.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "role": "railing",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radialDirection": [
+          -0.45399049974,
+          0.891006524188,
+          0.0
+        ],
+        "radiusMm": 4424.2,
+        "sweepDeg": 336.0,
+        "profile": [
+          [
+            0.0,
+            -4.0
+          ],
+          [
+            12.0,
+            -4.0
+          ],
+          [
+            12.0,
+            4.0
+          ],
+          [
+            0.0,
+            4.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_RAIL_MID1",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          9105.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "role": "railing",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radialDirection": [
+          -0.45399049974,
+          0.891006524188,
+          0.0
+        ],
+        "radiusMm": 4424.2,
+        "sweepDeg": 336.0,
+        "profile": [
+          [
+            0.0,
+            -4.0
+          ],
+          [
+            12.0,
+            -4.0
+          ],
+          [
+            12.0,
+            4.0
+          ],
+          [
+            0.0,
+            4.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "EAVE_KICK",
+      "structureType": "ProfileRevolution",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          8795.5203
+        ],
+        "rotationDeg": 0
+      },
+      "profileRevolution": {
+        "role": "railing",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radialDirection": [
+          -0.45399049974,
+          0.891006524188,
+          0.0
+        ],
+        "radiusMm": 4424.2,
+        "sweepDeg": 336.0,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0
+          ],
+          [
+            6.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_DECK",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1166.0316,
+          4351.689,
+          8733.2
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "lengthMm": 975.0,
+        "profile": [
+          [
+            -402.63,
+            0.0
+          ],
+          [
+            1000.0,
+            0.0
+          ],
+          [
+            1000.0,
+            16.0
+          ],
+          [
+            -402.63,
+            16.0
+          ]
+        ]
+      },
+      "tag": "盘梯顶部检修过渡平台（与盘梯出口角 99.78° 精确对齐，净空避开包边角钢）"
+    },
+    {
+      "id": "PLAT_KNEE_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -972.8464,
+          4403.4528,
+          8733.1
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.965925826289,
+          0.258819045103,
+          0.0
+        ],
+        "lengthMm": 16.0,
+        "profile": [
+          [
+            88.0,
+            -92.0
+          ],
+          [
+            0.0,
+            -92.0
+          ],
+          [
+            0.0,
+            -780.0
+          ],
+          [
+            955.0,
+            0.0
+          ],
+          [
+            88.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KNEE_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1890.4759,
+          4157.5747,
+          8733.1
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.965925826289,
+          0.258819045103,
+          0.0
+        ],
+        "lengthMm": 16.0,
+        "profile": [
+          [
+            88.0,
+            -92.0
+          ],
+          [
+            0.0,
+            -92.0
+          ],
+          [
+            0.0,
+            -780.0
+          ],
+          [
+            955.0,
+            0.0
+          ],
+          [
+            88.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1049.2684,
+          5363.3821,
+          8749.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "axisY": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1050.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1689.9815,
+          5191.7036,
+          8749.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "axisY": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1050.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_3",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2350.0131,
+          5014.8487,
+          8749.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.258819045103,
+          0.965925826289,
+          0.0
+        ],
+        "axisY": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1050.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_TOP_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1067.7176,
+          5358.4387,
+          9780.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 625.115,
+        "profile": [
+          [
+            -14.5059,
+            -8.375
+          ],
+          [
+            -8.375,
+            -14.5059
+          ],
+          [
+            0.0,
+            -16.75
+          ],
+          [
+            8.375,
+            -14.5059
+          ],
+          [
+            14.5059,
+            -8.375
+          ],
+          [
+            16.75,
+            0.0
+          ],
+          [
+            14.5059,
+            8.375
+          ],
+          [
+            8.375,
+            14.5059
+          ],
+          [
+            -0.0,
+            16.75
+          ],
+          [
+            -8.375,
+            14.5059
+          ],
+          [
+            -14.5059,
+            8.375
+          ],
+          [
+            -16.75,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_MID2_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1067.7176,
+          5358.4387,
+          9439.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 625.115,
+        "profile": [
+          [
+            4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            -15.0
+          ],
+          [
+            4.0,
+            -15.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_MID1_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1067.7176,
+          5358.4387,
+          9099.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 625.115,
+        "profile": [
+          [
+            4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            -15.0
+          ],
+          [
+            4.0,
+            -15.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_TOP_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1708.4307,
+          5186.7602,
+          9780.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 645.115,
+        "profile": [
+          [
+            -14.5059,
+            -8.375
+          ],
+          [
+            -8.375,
+            -14.5059
+          ],
+          [
+            0.0,
+            -16.75
+          ],
+          [
+            8.375,
+            -14.5059
+          ],
+          [
+            14.5059,
+            -8.375
+          ],
+          [
+            16.75,
+            0.0
+          ],
+          [
+            14.5059,
+            8.375
+          ],
+          [
+            8.375,
+            14.5059
+          ],
+          [
+            -0.0,
+            16.75
+          ],
+          [
+            -8.375,
+            14.5059
+          ],
+          [
+            -14.5059,
+            8.375
+          ],
+          [
+            -16.75,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_MID2_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1708.4307,
+          5186.7602,
+          9439.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 645.115,
+        "profile": [
+          [
+            4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            -15.0
+          ],
+          [
+            4.0,
+            -15.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_MID1_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1708.4307,
+          5186.7602,
+          9099.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 645.115,
+        "profile": [
+          [
+            4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            15.0
+          ],
+          [
+            -4.0,
+            -15.0
+          ],
+          [
+            4.0,
+            -15.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1027.9165,
+          5391.8795,
+          8799.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.258819045103,
+          -0.965925826289,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.965925826289,
+          -0.258819045103,
+          0.0
+        ],
+        "lengthMm": 1402.63,
+        "profile": [
+          [
+            -0.0,
+            50.0
+          ],
+          [
+            -6.0,
+            50.0
+          ],
+          [
+            -6.0,
+            -50.0
+          ],
+          [
+            -0.0,
+            -50.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CLOSE_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2344.0484,
+          4996.2833,
+          9780.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.952069503416,
+          0.305881775634,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.305881775634,
+          -0.952069503416,
+          0.0
+        ],
+        "lengthMm": 1092.8376,
+        "profile": [
+          [
+            16.75,
+            0.0
+          ],
+          [
+            13.551,
+            9.8454
+          ],
+          [
+            5.176,
+            15.9302
+          ],
+          [
+            -5.176,
+            15.9302
+          ],
+          [
+            -13.551,
+            9.8454
+          ],
+          [
+            -16.75,
+            0.0
+          ],
+          [
+            -13.551,
+            -9.8454
+          ],
+          [
+            -5.176,
+            -15.9302
+          ],
+          [
+            5.176,
+            -15.9302
+          ],
+          [
+            13.551,
+            -9.8454
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CLOSE_MID2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2344.0484,
+          4996.2833,
+          9439.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.952069503416,
+          0.305881775634,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.305881775634,
+          -0.952069503416,
+          0.0
+        ],
+        "lengthMm": 1092.8376,
+        "profile": [
+          [
+            14.0,
+            0.0
+          ],
+          [
+            11.3262,
+            8.229
+          ],
+          [
+            4.3262,
+            13.3148
+          ],
+          [
+            -4.3262,
+            13.3148
+          ],
+          [
+            -11.3262,
+            8.229
+          ],
+          [
+            -14.0,
+            0.0
+          ],
+          [
+            -11.3262,
+            -8.229
+          ],
+          [
+            -4.3262,
+            -13.3148
+          ],
+          [
+            4.3262,
+            -13.3148
+          ],
+          [
+            11.3262,
+            -8.229
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CLOSE_MID1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2344.0484,
+          4996.2833,
+          9099.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.952069503416,
+          0.305881775634,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.305881775634,
+          -0.952069503416,
+          0.0
+        ],
+        "lengthMm": 1092.8376,
+        "profile": [
+          [
+            14.0,
+            0.0
+          ],
+          [
+            11.3262,
+            8.229
+          ],
+          [
+            4.3262,
+            13.3148
+          ],
+          [
+            -4.3262,
+            13.3148
+          ],
+          [
+            -11.3262,
+            8.229
+          ],
+          [
+            -14.0,
+            0.0
+          ],
+          [
+            -11.3262,
+            -8.229
+          ],
+          [
+            -4.3262,
+            -13.3148
+          ],
+          [
+            4.3262,
+            -13.3148
+          ],
+          [
+            11.3262,
+            -8.229
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CLOSE_KICK",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2344.0484,
+          4996.2833,
+          8799.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.952069503416,
+          0.305881775634,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.305881775634,
+          -0.952069503416,
+          0.0
+        ],
+        "lengthMm": 940.0,
+        "profile": [
+          [
+            -3.0,
+            -50.0
+          ],
+          [
+            3.0,
+            -50.0
+          ],
+          [
+            3.0,
+            50.0
+          ],
+          [
+            -3.0,
+            50.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CHEEK_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -232.2408,
+          4431.4186,
+          9780.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.998629534755,
+          -0.052335956243,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.052335956243,
+          0.998629534755,
+          0.0
+        ],
+        "lengthMm": 118.0,
+        "profile": [
+          [
+            16.75,
+            0.0
+          ],
+          [
+            13.551,
+            9.8454
+          ],
+          [
+            5.176,
+            15.9302
+          ],
+          [
+            -5.176,
+            15.9302
+          ],
+          [
+            -13.551,
+            9.8454
+          ],
+          [
+            -16.75,
+            0.0
+          ],
+          [
+            -13.551,
+            -9.8454
+          ],
+          [
+            -5.176,
+            -15.9302
+          ],
+          [
+            5.176,
+            -15.9302
+          ],
+          [
+            13.551,
+            -9.8454
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CHEEK_MID2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -232.2408,
+          4431.4186,
+          9439.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.998629534755,
+          -0.052335956243,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.052335956243,
+          0.998629534755,
+          0.0
+        ],
+        "lengthMm": 118.0,
+        "profile": [
+          [
+            14.0,
+            0.0
+          ],
+          [
+            11.3262,
+            8.229
+          ],
+          [
+            4.3262,
+            13.3148
+          ],
+          [
+            -4.3262,
+            13.3148
+          ],
+          [
+            -11.3262,
+            8.229
+          ],
+          [
+            -14.0,
+            0.0
+          ],
+          [
+            -11.3262,
+            -8.229
+          ],
+          [
+            -4.3262,
+            -13.3148
+          ],
+          [
+            4.3262,
+            -13.3148
+          ],
+          [
+            11.3262,
+            -8.229
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_CHEEK_MID1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -232.2408,
+          4431.4186,
+          9099.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -0.998629534755,
+          -0.052335956243,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          -0.052335956243,
+          0.998629534755,
+          0.0
+        ],
+        "lengthMm": 118.0,
+        "profile": [
+          [
+            14.0,
+            0.0
+          ],
+          [
+            11.3262,
+            8.229
+          ],
+          [
+            4.3262,
+            13.3148
+          ],
+          [
+            -4.3262,
+            13.3148
+          ],
+          [
+            -11.3262,
+            8.229
+          ],
+          [
+            -14.0,
+            0.0
+          ],
+          [
+            -11.3262,
+            -8.229
+          ],
+          [
+            -4.3262,
+            -13.3148
+          ],
+          [
+            4.3262,
+            -13.3148
+          ],
+          [
+            11.3262,
+            -8.229
+          ]
+        ]
       }
     }
   ]

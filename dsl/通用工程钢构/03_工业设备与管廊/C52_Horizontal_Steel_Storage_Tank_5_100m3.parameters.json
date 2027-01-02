@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceSha256": "263b6905d37d1e59fa7e801f8a22087d4cbb92f7d032e68b25bc4bd6f9b3d692",
+  "sourceSha256": "d106f85da190f03c69469463a401e5d81d0ddde7dd580c2b59273b3853850fa9",
   "parameters": [
     {
       "name": "InnerDiameterMm",
@@ -12,8 +12,7 @@
       "label": "筒体内径",
       "group": "筒体与封头",
       "order": 1,
-      "description": "卧式油罐筒体内径（02R111 p.17 30 m³ 为 2400 mm）。",
-      "bindings": []
+      "description": "卧式油罐筒体内径（02R111 p.17 30 m³ 为 2400 mm）。"
     },
     {
       "name": "CylinderLengthMm",
@@ -25,8 +24,7 @@
       "label": "筒体直段长度",
       "group": "筒体与封头",
       "order": 2,
-      "description": "筒体直段总长度（02R111 p.17 30 m³ 为 6500 mm）。",
-      "bindings": []
+      "description": "筒体直段总长度（02R111 p.17 30 m³ 为 6500 mm）。"
     },
     {
       "name": "HeadRiseMm",
@@ -38,8 +36,7 @@
       "label": "封头矢高",
       "group": "筒体与封头",
       "order": 3,
-      "description": "两端解析椭球封头 EllipsoidalHead 矢高（常规 0.25×内径）。",
-      "bindings": []
+      "description": "两端解析椭球封头 EllipsoidalHead 矢高（常规 0.25×内径）。"
     },
     {
       "name": "ShellThicknessMm",
@@ -51,8 +48,7 @@
       "label": "筒体壁厚",
       "group": "板厚",
       "order": 10,
-      "description": "卧式筒体壁厚（02R111 30 m³ 为 8 mm）。",
-      "bindings": []
+      "description": "卧式筒体壁厚（02R111 30 m³ 为 8 mm）。"
     },
     {
       "name": "HeadThicknessMm",
@@ -64,8 +60,7 @@
       "label": "封头壁厚",
       "group": "板厚",
       "order": 11,
-      "description": "两端椭球封头钢板厚度。",
-      "bindings": []
+      "description": "两端椭球封头钢板厚度。"
     },
     {
       "name": "SaddleHeightMm",
@@ -77,8 +72,7 @@
       "label": "鞍座底至筒底高",
       "group": "双鞍座与地脚孔",
       "order": 20,
-      "description": "罐底外表面距地面高度，联动筒体中心高与弧顶腹板/肋高度。",
-      "bindings": []
+      "description": "罐底外表面距地面高度，联动筒体中心高与弧顶腹板/肋高度。"
     },
     {
       "name": "SaddleOffsetMm",
@@ -90,8 +84,7 @@
       "label": "鞍座距罐中半距",
       "group": "双鞍座与地脚孔",
       "order": 21,
-      "description": "左右鞍座中心距罐体中点的轴向距离（02R111 p.17 30 m³ 为 2650 mm，中心距 5300 mm）。",
-      "bindings": []
+      "description": "左右鞍座中心距罐体中点的轴向距离（02R111 p.17 30 m³ 为 2650 mm，中心距 5300 mm）。"
     },
     {
       "name": "SaddleBaseWidthMm",
@@ -103,8 +96,7 @@
       "label": "鞍座底板宽度",
       "group": "双鞍座与地脚孔",
       "order": 22,
-      "description": "鞍座底板沿罐轴向宽度（02R111 p.17 为 240 mm）。",
-      "bindings": []
+      "description": "鞍座底板沿罐轴向宽度（02R111 p.17 为 240 mm）。"
     },
     {
       "name": "SaddleBaseLengthMm",
@@ -116,8 +108,7 @@
       "label": "鞍座底板长度",
       "group": "双鞍座与地脚孔",
       "order": 23,
-      "description": "鞍座底板横向总长（02R111 p.17 为 1720 mm）。",
-      "bindings": []
+      "description": "鞍座底板横向总长（02R111 p.17 为 1720 mm）。"
     },
     {
       "name": "SaddleBaseThicknessMm",
@@ -129,8 +120,7 @@
       "label": "鞍座底板厚度",
       "group": "双鞍座与地脚孔",
       "order": 24,
-      "description": "鞍座底板钢板厚度。",
-      "bindings": []
+      "description": "鞍座底板钢板厚度。"
     },
     {
       "name": "SaddlePadThicknessMm",
@@ -142,8 +132,7 @@
       "label": "鞍座垫板厚度",
       "group": "双鞍座与地脚孔",
       "order": 25,
-      "description": "120° 弧形贴合垫板厚度。",
-      "bindings": []
+      "description": "120° 弧形贴合垫板厚度。"
     },
     {
       "name": "AnchorBoltDiameterMm",
@@ -155,8 +144,7 @@
       "label": "地脚锚栓孔径",
       "group": "双鞍座与地脚孔",
       "order": 26,
-      "description": "底板 4 处锚栓孔直径（02R111 p.17 为 Ø24，配 M20 锚栓）。",
-      "bindings": []
+      "description": "底板 4 处锚栓孔直径（02R111 p.17 为 Ø24，配 M20 锚栓）。"
     },
     {
       "name": "AnchorBoltSpacingMm",
@@ -168,8 +156,7 @@
       "label": "地脚锚栓孔距",
       "group": "双鞍座与地脚孔",
       "order": 27,
-      "description": "底板两端锚栓孔横向中心距（02R111 p.17 为 1520 mm）。",
-      "bindings": []
+      "description": "底板两端锚栓孔横向中心距（02R111 p.17 为 1520 mm）。"
     },
     {
       "name": "ManwellWidthMm",
@@ -181,8 +168,7 @@
       "label": "操作井内净宽",
       "group": "操作井与顶盖",
       "order": 30,
-      "description": "罐顶钢制操作井方井边长。",
-      "bindings": []
+      "description": "罐顶钢制操作井方井边长。"
     },
     {
       "name": "ManwellHeightMm",
@@ -194,8 +180,7 @@
       "label": "操作井井高",
       "group": "操作井与顶盖",
       "order": 31,
-      "description": "操作井围壁竖向高度。",
-      "bindings": []
+      "description": "操作井围壁竖向高度。"
     },
     {
       "name": "CoverOverhangMm",
@@ -207,8 +192,7 @@
       "label": "井盖外伸边宽",
       "group": "操作井与顶盖",
       "order": 32,
-      "description": "操作井顶盖四周超出围壁的挑出宽度。",
-      "bindings": []
+      "description": "操作井顶盖四周超出围壁的挑出宽度。"
     },
     {
       "name": "LadderOffsetMm",
@@ -220,8 +204,7 @@
       "label": "爬梯距外壁偏置",
       "group": "罐外爬梯与平台",
       "order": 40,
-      "description": "直爬梯距罐壁最外点（+Y）水平距离。",
-      "bindings": []
+      "description": "直爬梯距罐壁最外点（+Y）水平距离。"
     },
     {
       "name": "LadderTopExtendMm",
@@ -233,8 +216,7 @@
       "label": "爬梯高出罐顶",
       "group": "罐外爬梯与平台",
       "order": 41,
-      "description": "爬梯立柱高出罐顶表面的安全长度。",
-      "bindings": []
+      "description": "爬梯立柱高出罐顶表面的安全长度。"
     },
     {
       "name": "PlatformWidthMm",
@@ -246,8 +228,7 @@
       "label": "平台沿罐轴向宽",
       "group": "罐外爬梯与平台",
       "order": 42,
-      "description": "顶部维护平台沿罐体轴向宽度。",
-      "bindings": []
+      "description": "顶部维护平台沿罐体轴向宽度。"
     },
     {
       "name": "GuardrailHeightMm",
@@ -259,8 +240,7 @@
       "label": "平台护栏高度",
       "group": "罐外爬梯与平台",
       "order": 43,
-      "description": "维护平台双横杆护栏高度。",
-      "bindings": []
+      "description": "维护平台双横杆护栏高度。"
     }
   ],
   "bindings": [
@@ -495,3707 +475,9 @@
       ]
     },
     {
-      "nodeId": "SADDLE_L_PAD",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_PAD",
-      "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_PAD",
-      "target": "profileRevolution.radiusMm",
-      "constant": 0.6,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_PAD",
-      "target": "profileRevolution.profile[1][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_PAD",
-      "target": "profileRevolution.profile[2][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.lengthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[0][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[0][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[1][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[1][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[2][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[3][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[0][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[0][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[1][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[1][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[2][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[2][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[3][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_BASE",
-      "target": "profileExtrusion.holes[3][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "originX",
-      "constant": -7.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[0][0]",
-      "constant": -1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[1][0]",
-      "constant": 1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[2][0]",
-      "constant": 1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -1.414717238216,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.128427587261
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.256855174523
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.743144825477
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[3][0]",
-      "constant": 0.933771954956,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.311257318319
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.622514636638
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.622514636638
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -1.473912235279,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.108695921574
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.217391843148
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.782608156852
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[4][0]",
-      "constant": 0.860364654527,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.286788218176
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.573576436351
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.573576436351
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[4][1]",
-      "constant": -1.528728066433,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.090423977856
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.180847955711
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.819152044289
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[5][0]",
-      "constant": 0.783747847074,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.261249282358
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.522498564716
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.522498564716
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[5][1]",
-      "constant": -1.578960246531,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.073679917823
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.147359835646
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.852640164354
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[6][0]",
-      "constant": 0.704207344179,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.234735781393
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.469471562786
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.469471562786
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[6][1]",
-      "constant": -1.624421389288,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.058526203571
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.117052407141
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.882947592859
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[7][0]",
-      "constant": 0.622039863984,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.207346621328
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.414693242656
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.414693242656
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[7][1]",
-      "constant": -1.664941906315,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.045019364562
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.090038729123
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.909961270877
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[8][0]",
-      "constant": 0.537551924318,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.179183974773
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.358367949545
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.358367949545
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[8][1]",
-      "constant": -1.700370639746,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.033209786751
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.066419573503
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.933580426497
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[9][0]",
-      "constant": 0.451058699256,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.150352899752
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.300705799504
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.300705799504
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[9][1]",
-      "constant": -1.730575426122,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.023141524626
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.046283049252
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.953716950748
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[10][0]",
-      "constant": 0.3628828434,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.1209609478
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.2419218956
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.2419218956
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[10][1]",
-      "constant": -1.755443589414,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.014852136862
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.029704273724
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.970295726276
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[11][0]",
-      "constant": 0.273353288238,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.091117762746
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.182235525492
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.182235525492
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[11][1]",
-      "constant": -1.774882361346,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.008372546218
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.016745092436
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.983254907564
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[12][0]",
-      "constant": 0.182804015108,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.060934671703
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.121869343405
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.121869343405
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[12][1]",
-      "constant": -1.788819227462,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.003726924179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.007453848359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.992546151641
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[13][0]",
-      "constant": 0.091572809302,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.030524269767
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.061048539535
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.061048539535
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[13][1]",
-      "constant": -1.797202197633,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.000932600789
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.001865201578
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.998134798422
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[14][0]",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[14][1]",
-      "constant": -1.8,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[15][0]",
-      "constant": -0.091572809302,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.030524269767
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.061048539535
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.061048539535
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[15][1]",
-      "constant": -1.797202197633,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.000932600789
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.001865201578
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.998134798422
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[16][0]",
-      "constant": -0.182804015108,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.060934671703
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.121869343405
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.121869343405
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[16][1]",
-      "constant": -1.788819227462,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.003726924179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.007453848359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.992546151641
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[17][0]",
-      "constant": -0.273353288238,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.091117762746
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.182235525492
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.182235525492
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[17][1]",
-      "constant": -1.774882361346,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.008372546218
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.016745092436
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.983254907564
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[18][0]",
-      "constant": -0.3628828434,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.1209609478
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.2419218956
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.2419218956
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[18][1]",
-      "constant": -1.755443589414,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.014852136862
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.029704273724
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.970295726276
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[19][0]",
-      "constant": -0.451058699256,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.150352899752
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.300705799504
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.300705799504
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[19][1]",
-      "constant": -1.730575426122,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.023141524626
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.046283049252
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.953716950748
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[20][0]",
-      "constant": -0.537551924318,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.179183974773
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.358367949545
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.358367949545
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[20][1]",
-      "constant": -1.700370639746,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.033209786751
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.066419573503
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.933580426497
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[21][0]",
-      "constant": -0.622039863984,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.207346621328
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.414693242656
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.414693242656
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[21][1]",
-      "constant": -1.664941906315,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.045019364562
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.090038729123
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.909961270877
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[22][0]",
-      "constant": -0.704207344179,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.234735781393
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.469471562786
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.469471562786
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[22][1]",
-      "constant": -1.624421389288,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.058526203571
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.117052407141
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.882947592859
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[23][0]",
-      "constant": -0.783747847074,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.261249282358
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.522498564716
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.522498564716
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[23][1]",
-      "constant": -1.578960246531,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.073679917823
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.147359835646
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.852640164354
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[24][0]",
-      "constant": -0.860364654527,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.286788218176
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.573576436351
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.573576436351
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[24][1]",
-      "constant": -1.528728066433,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.090423977856
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.180847955711
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.819152044289
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[25][0]",
-      "constant": -0.933771954956,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.311257318319
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.622514636638
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.622514636638
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[25][1]",
-      "constant": -1.473912235279,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.108695921574
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.217391843148
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.782608156852
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[26][0]",
-      "constant": -1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_WEB",
-      "target": "profileExtrusion.profile[26][1]",
-      "constant": -1.414717238216,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.128427587261
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.256855174523
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.743144825477
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_1",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_1",
-      "target": "originY",
-      "constant": -0.75,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.25
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.5
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_1",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_1",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_1",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_2",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_2",
-      "target": "originY",
-      "constant": -0.311867536227,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.103955845409
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.207911690818
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.207911690818
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_2",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_2",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_2",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_3",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_3",
-      "target": "originY",
-      "constant": 0.311867536227,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.103955845409
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.207911690818
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.207911690818
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_3",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_3",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_3",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_4",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_4",
-      "target": "originY",
-      "constant": 0.75,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.25
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_4",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_4",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_L_RIB_4",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_PAD",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_PAD",
-      "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_PAD",
-      "target": "profileRevolution.radiusMm",
-      "constant": 0.6,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_PAD",
-      "target": "profileRevolution.profile[1][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_PAD",
-      "target": "profileRevolution.profile[2][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.lengthMm",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[0][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[0][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[1][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[1][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[2][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[3][0]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseWidthMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleBaseLengthMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[0][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[0][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[1][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[1][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[2][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[2][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[3][1]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltSpacingMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_BASE",
-      "target": "profileExtrusion.holes[3][2]",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "AnchorBoltDiameterMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "originX",
-      "constant": -7.0,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[0][0]",
-      "constant": -1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[1][0]",
-      "constant": 1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[2][0]",
-      "constant": 1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -1.414717238216,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.128427587261
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.256855174523
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.743144825477
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[3][0]",
-      "constant": 0.933771954956,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.311257318319
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.622514636638
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.622514636638
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -1.473912235279,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.108695921574
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.217391843148
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.782608156852
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[4][0]",
-      "constant": 0.860364654527,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.286788218176
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.573576436351
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.573576436351
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[4][1]",
-      "constant": -1.528728066433,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.090423977856
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.180847955711
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.819152044289
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[5][0]",
-      "constant": 0.783747847074,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.261249282358
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.522498564716
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.522498564716
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[5][1]",
-      "constant": -1.578960246531,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.073679917823
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.147359835646
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.852640164354
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[6][0]",
-      "constant": 0.704207344179,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.234735781393
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.469471562786
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.469471562786
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[6][1]",
-      "constant": -1.624421389288,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.058526203571
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.117052407141
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.882947592859
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[7][0]",
-      "constant": 0.622039863984,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.207346621328
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.414693242656
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.414693242656
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[7][1]",
-      "constant": -1.664941906315,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.045019364562
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.090038729123
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.909961270877
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[8][0]",
-      "constant": 0.537551924318,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.179183974773
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.358367949545
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.358367949545
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[8][1]",
-      "constant": -1.700370639746,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.033209786751
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.066419573503
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.933580426497
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[9][0]",
-      "constant": 0.451058699256,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.150352899752
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.300705799504
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.300705799504
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[9][1]",
-      "constant": -1.730575426122,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.023141524626
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.046283049252
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.953716950748
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[10][0]",
-      "constant": 0.3628828434,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.1209609478
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.2419218956
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.2419218956
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[10][1]",
-      "constant": -1.755443589414,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.014852136862
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.029704273724
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.970295726276
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[11][0]",
-      "constant": 0.273353288238,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.091117762746
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.182235525492
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.182235525492
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[11][1]",
-      "constant": -1.774882361346,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.008372546218
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.016745092436
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.983254907564
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[12][0]",
-      "constant": 0.182804015108,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.060934671703
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.121869343405
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.121869343405
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[12][1]",
-      "constant": -1.788819227462,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.003726924179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.007453848359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.992546151641
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[13][0]",
-      "constant": 0.091572809302,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.030524269767
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.061048539535
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.061048539535
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[13][1]",
-      "constant": -1.797202197633,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.000932600789
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.001865201578
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.998134798422
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[14][0]",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[14][1]",
-      "constant": -1.8,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[15][0]",
-      "constant": -0.091572809302,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.030524269767
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.061048539535
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.061048539535
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[15][1]",
-      "constant": -1.797202197633,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.000932600789
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.001865201578
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.998134798422
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[16][0]",
-      "constant": -0.182804015108,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.060934671703
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.121869343405
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.121869343405
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[16][1]",
-      "constant": -1.788819227462,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.003726924179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.007453848359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.992546151641
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[17][0]",
-      "constant": -0.273353288238,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.091117762746
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.182235525492
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.182235525492
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[17][1]",
-      "constant": -1.774882361346,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.008372546218
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.016745092436
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.983254907564
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[18][0]",
-      "constant": -0.3628828434,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.1209609478
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.2419218956
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.2419218956
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[18][1]",
-      "constant": -1.755443589414,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.014852136862
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.029704273724
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.970295726276
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[19][0]",
-      "constant": -0.451058699256,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.150352899752
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.300705799504
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.300705799504
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[19][1]",
-      "constant": -1.730575426122,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.023141524626
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.046283049252
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.953716950748
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[20][0]",
-      "constant": -0.537551924318,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.179183974773
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.358367949545
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.358367949545
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[20][1]",
-      "constant": -1.700370639746,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.033209786751
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.066419573503
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.933580426497
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[21][0]",
-      "constant": -0.622039863984,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.207346621328
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.414693242656
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.414693242656
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[21][1]",
-      "constant": -1.664941906315,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.045019364562
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.090038729123
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.909961270877
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[22][0]",
-      "constant": -0.704207344179,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.234735781393
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.469471562786
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.469471562786
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[22][1]",
-      "constant": -1.624421389288,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.058526203571
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.117052407141
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.882947592859
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[23][0]",
-      "constant": -0.783747847074,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.261249282358
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.522498564716
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.522498564716
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[23][1]",
-      "constant": -1.578960246531,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.073679917823
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.147359835646
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.852640164354
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[24][0]",
-      "constant": -0.860364654527,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.286788218176
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.573576436351
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.573576436351
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[24][1]",
-      "constant": -1.528728066433,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.090423977856
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.180847955711
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.819152044289
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[25][0]",
-      "constant": -0.933771954956,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.311257318319
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.622514636638
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.622514636638
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[25][1]",
-      "constant": -1.473912235279,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.108695921574
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.217391843148
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.782608156852
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[26][0]",
-      "constant": -1.003695909538,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.334565303179
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.669130606359
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.669130606359
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_WEB",
-      "target": "profileExtrusion.profile[26][1]",
-      "constant": -1.414717238216,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.128427587261
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.256855174523
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.743144825477
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_1",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_1",
-      "target": "originY",
-      "constant": -0.75,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.25
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.5
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_1",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_1",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_1",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_2",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_2",
-      "target": "originY",
-      "constant": -0.311867536227,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": -0.103955845409
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": -0.207911690818
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.207911690818
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_2",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_2",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_2",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_3",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_3",
-      "target": "originY",
-      "constant": 0.311867536227,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.103955845409
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.207911690818
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.207911690818
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_3",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_3",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_3",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.767221401101,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.010926199633
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.021852399266
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.978147600734
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_4",
-      "target": "originX",
-      "constant": 7.3,
-      "terms": [
-        {
-          "parameter": "SaddleOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_4",
-      "target": "originY",
-      "constant": 0.75,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.25
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": 0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_4",
-      "target": "originZ",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_4",
-      "target": "profileExtrusion.profile[2][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
-      "nodeId": "SADDLE_R_RIB_4",
-      "target": "profileExtrusion.profile[3][1]",
-      "constant": -11.599038105677,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "SaddleBaseThicknessMm",
-          "coefficient": -1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.066987298108
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.133974596216
-        },
-        {
-          "parameter": "SaddlePadThicknessMm",
-          "coefficient": -0.866025403784
-        }
-      ]
-    },
-    {
       "nodeId": "WELL_FRONT",
       "target": "originZ",
-      "constant": 0.4,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_FRONT",
-      "target": "height",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellHeightMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_BACK",
-      "target": "originZ",
-      "constant": 0.4,
+      "constant": -107.6755,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4213,19 +495,8 @@
     },
     {
       "nodeId": "WELL_BACK",
-      "target": "height",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellHeightMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_LEFT",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -107.6755,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4243,19 +514,8 @@
     },
     {
       "nodeId": "WELL_LEFT",
-      "target": "height",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellHeightMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_RIGHT",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -2916.0,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4273,19 +533,27 @@
     },
     {
       "nodeId": "WELL_RIGHT",
-      "target": "height",
-      "constant": 0.0,
+      "target": "originZ",
+      "constant": -2916.0,
       "terms": [
         {
-          "parameter": "ManwellHeightMm",
+          "parameter": "SaddleHeightMm",
           "coefficient": 1.0
+        },
+        {
+          "parameter": "InnerDiameterMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "ShellThicknessMm",
+          "coefficient": 2.0
         }
       ]
     },
     {
       "nodeId": "WELL_FRONT",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 500.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4296,7 +564,7 @@
     {
       "nodeId": "WELL_FRONT",
       "target": "originY",
-      "constant": 0.0,
+      "constant": -6.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4305,20 +573,9 @@
       ]
     },
     {
-      "nodeId": "WELL_FRONT",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
       "nodeId": "WELL_BACK",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 500.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4338,20 +595,9 @@
       ]
     },
     {
-      "nodeId": "WELL_BACK",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
       "nodeId": "WELL_LEFT",
       "target": "originX",
-      "constant": 0.0,
+      "constant": -6.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4362,22 +608,11 @@
     {
       "nodeId": "WELL_LEFT",
       "target": "originY",
-      "constant": 6.4,
+      "constant": 500.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
           "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_LEFT",
-      "target": "span",
-      "constant": -12.8,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
         }
       ]
     },
@@ -4395,29 +630,18 @@
     {
       "nodeId": "WELL_RIGHT",
       "target": "originY",
-      "constant": 6.4,
+      "constant": 500.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
           "coefficient": -0.5
-        }
-      ]
-    },
-    {
-      "nodeId": "WELL_RIGHT",
-      "target": "span",
-      "constant": -12.8,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
         }
       ]
     },
     {
       "nodeId": "COVER_PLATE",
       "target": "originZ",
-      "constant": 0.7,
+      "constant": 0.5,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4438,39 +662,9 @@
       ]
     },
     {
-      "nodeId": "COVER_PLATE",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
-      "nodeId": "COVER_PLATE",
-      "target": "length",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
       "nodeId": "COVER_RIM_F",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 560.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4485,7 +679,7 @@
     {
       "nodeId": "COVER_RIM_F",
       "target": "originY",
-      "constant": 3.0,
+      "constant": 10.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4500,7 +694,7 @@
     {
       "nodeId": "COVER_RIM_F",
       "target": "originZ",
-      "constant": -23.6,
+      "constant": -35.5,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4521,24 +715,9 @@
       ]
     },
     {
-      "nodeId": "COVER_RIM_F",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
       "nodeId": "COVER_RIM_B",
       "target": "originX",
-      "constant": 0.0,
+      "constant": 560.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4553,7 +732,7 @@
     {
       "nodeId": "COVER_RIM_B",
       "target": "originY",
-      "constant": -3.0,
+      "constant": -16.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4568,7 +747,7 @@
     {
       "nodeId": "COVER_RIM_B",
       "target": "originZ",
-      "constant": -23.6,
+      "constant": -35.5,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4589,24 +768,9 @@
       ]
     },
     {
-      "nodeId": "COVER_RIM_B",
-      "target": "span",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
       "nodeId": "COVER_RIM_L",
       "target": "originX",
-      "constant": 3.0,
+      "constant": 10.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4621,7 +785,7 @@
     {
       "nodeId": "COVER_RIM_L",
       "target": "originY",
-      "constant": 6.5,
+      "constant": 560.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4636,7 +800,7 @@
     {
       "nodeId": "COVER_RIM_L",
       "target": "originZ",
-      "constant": -23.6,
+      "constant": -35.5,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4657,24 +821,9 @@
       ]
     },
     {
-      "nodeId": "COVER_RIM_L",
-      "target": "span",
-      "constant": -13.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
-        }
-      ]
-    },
-    {
       "nodeId": "COVER_RIM_R",
       "target": "originX",
-      "constant": -3.0,
+      "constant": -16.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4689,7 +838,7 @@
     {
       "nodeId": "COVER_RIM_R",
       "target": "originY",
-      "constant": 6.5,
+      "constant": 560.0,
       "terms": [
         {
           "parameter": "ManwellWidthMm",
@@ -4704,7 +853,7 @@
     {
       "nodeId": "COVER_RIM_R",
       "target": "originZ",
-      "constant": -23.6,
+      "constant": -35.5,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4721,21 +870,6 @@
         {
           "parameter": "ManwellHeightMm",
           "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "COVER_RIM_R",
-      "target": "span",
-      "constant": -13.0,
-      "terms": [
-        {
-          "parameter": "ManwellWidthMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "CoverOverhangMm",
-          "coefficient": 2.0
         }
       ]
     },
@@ -4761,7 +895,7 @@
     {
       "nodeId": "LAD_RAIL_L",
       "target": "profileExtrusion.lengthMm",
-      "constant": -12.3,
+      "constant": 74.2,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4803,7 +937,7 @@
     {
       "nodeId": "LAD_RAIL_R",
       "target": "profileExtrusion.lengthMm",
-      "constant": -12.3,
+      "constant": 74.2,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -4824,261 +958,9 @@
       ]
     },
     {
-      "nodeId": "LAD_RUNG_1",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_1",
-      "target": "originZ",
-      "constant": 17.142857142857,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.142857142857
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.142857142857
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.285714285714
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.142857142857
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_2",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_2",
-      "target": "originZ",
-      "constant": 14.285714285714,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.285714285714
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.285714285714
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.571428571429
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.285714285714
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_3",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_3",
-      "target": "originZ",
-      "constant": 11.428571428571,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.428571428571
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.428571428571
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 0.857142857143
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.428571428571
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_4",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_4",
-      "target": "originZ",
-      "constant": 8.571428571429,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.571428571429
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.571428571429
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.142857142857
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.571428571429
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_5",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_5",
-      "target": "originZ",
-      "constant": 5.714285714286,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.714285714286
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.714285714286
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.428571428571
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.714285714286
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_6",
-      "target": "originY",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_RUNG_6",
-      "target": "originZ",
-      "constant": 2.857142857143,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 0.857142857143
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.857142857143
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.714285714286
-        },
-        {
-          "parameter": "LadderTopExtendMm",
-          "coefficient": 0.857142857143
-        }
-      ]
-    },
-    {
       "nodeId": "PLAT_DECK",
       "target": "originY",
-      "constant": 72.5,
+      "constant": -604.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5093,7 +975,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": 0.2,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5112,7 +994,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[0][0]",
-      "constant": 0.0,
+      "constant": 846.2,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5123,7 +1005,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[1][0]",
-      "constant": 0.0,
+      "constant": 1060.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5134,7 +1016,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[2][0]",
-      "constant": 0.0,
+      "constant": 1060.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5145,7 +1027,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[3][0]",
-      "constant": 0.0,
+      "constant": 846.2,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5156,7 +1038,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[0][1]",
-      "constant": -72.5,
+      "constant": 604.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5171,7 +1053,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[1][1]",
-      "constant": -72.5,
+      "constant": 604.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5186,7 +1068,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[2][1]",
-      "constant": 72.5,
+      "constant": 749.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5201,7 +1083,7 @@
     {
       "nodeId": "PLAT_DECK",
       "target": "profileExtrusion.profile[3][1]",
-      "constant": 72.5,
+      "constant": 749.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5216,7 +1098,7 @@
     {
       "nodeId": "PLAT_KNEE_L",
       "target": "originX",
-      "constant": 1076.0,
+      "constant": 954.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5227,7 +1109,7 @@
     {
       "nodeId": "PLAT_KNEE_L",
       "target": "originY",
-      "constant": 0.3,
+      "constant": -1208.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5242,7 +1124,7 @@
     {
       "nodeId": "PLAT_KNEE_L",
       "target": "originZ",
-      "constant": 0.1,
+      "constant": -2916.0,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5261,7 +1143,7 @@
     {
       "nodeId": "PLAT_KNEE_R",
       "target": "originX",
-      "constant": 1036.0,
+      "constant": 994.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5272,7 +1154,7 @@
     {
       "nodeId": "PLAT_KNEE_R",
       "target": "originY",
-      "constant": 0.3,
+      "constant": -1208.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5287,7 +1169,7 @@
     {
       "nodeId": "PLAT_KNEE_R",
       "target": "originZ",
-      "constant": 0.1,
+      "constant": -2916.0,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5306,7 +1188,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_L",
       "target": "originY",
-      "constant": 145.3,
+      "constant": 145.1,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5321,7 +1203,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_L",
       "target": "originZ",
-      "constant": 8.4,
+      "constant": 8.2,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5340,7 +1222,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_L",
       "target": "profileExtrusion.lengthMm",
-      "constant": -175.6,
+      "constant": -175.2,
       "terms": [
         {
           "parameter": "LadderOffsetMm",
@@ -5351,7 +1233,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_R",
       "target": "originY",
-      "constant": 145.3,
+      "constant": 145.1,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5366,7 +1248,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_R",
       "target": "originZ",
-      "constant": 8.4,
+      "constant": 8.2,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5385,7 +1267,7 @@
     {
       "nodeId": "LAD_PLAT_TIE_R",
       "target": "profileExtrusion.lengthMm",
-      "constant": -175.6,
+      "constant": -175.2,
       "terms": [
         {
           "parameter": "LadderOffsetMm",
@@ -5396,7 +1278,7 @@
     {
       "nodeId": "PLAT_POST_1",
       "target": "originX",
-      "constant": 1070.0,
+      "constant": 920.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5407,7 +1289,7 @@
     {
       "nodeId": "PLAT_POST_1",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5437,7 +1319,7 @@
     {
       "nodeId": "PLAT_POST_2",
       "target": "originX",
-      "constant": 1030.0,
+      "constant": 1032.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5448,7 +1330,7 @@
     {
       "nodeId": "PLAT_POST_2",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5478,7 +1360,7 @@
     {
       "nodeId": "PLAT_POST_3",
       "target": "originX",
-      "constant": 1070.0,
+      "constant": 920.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5489,7 +1371,7 @@
     {
       "nodeId": "PLAT_POST_3",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5519,7 +1401,7 @@
     {
       "nodeId": "PLAT_POST_3",
       "target": "originY",
-      "constant": 125.0,
+      "constant": 117.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5534,7 +1416,7 @@
     {
       "nodeId": "PLAT_POST_4",
       "target": "originX",
-      "constant": 1030.0,
+      "constant": 1032.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5545,7 +1427,7 @@
     {
       "nodeId": "PLAT_POST_4",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5575,7 +1457,7 @@
     {
       "nodeId": "PLAT_POST_4",
       "target": "originY",
-      "constant": 125.0,
+      "constant": 117.0,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5590,7 +1472,7 @@
     {
       "nodeId": "PLAT_RAIL_L_TOP",
       "target": "originX",
-      "constant": 1070.0,
+      "constant": 920.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5601,7 +1483,7 @@
     {
       "nodeId": "PLAT_RAIL_L_TOP",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -19.7,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5624,7 +1506,7 @@
     {
       "nodeId": "PLAT_RAIL_L_TOP",
       "target": "profileExtrusion.lengthMm",
-      "constant": 88.2,
+      "constant": -501.2,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5639,7 +1521,7 @@
     {
       "nodeId": "PLAT_RAIL_L_MID",
       "target": "originX",
-      "constant": 1070.0,
+      "constant": 920.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5650,7 +1532,7 @@
     {
       "nodeId": "PLAT_RAIL_L_MID",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -2.94,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5673,7 +1555,7 @@
     {
       "nodeId": "PLAT_RAIL_L_MID",
       "target": "profileExtrusion.lengthMm",
-      "constant": 88.2,
+      "constant": -501.2,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5688,7 +1570,7 @@
     {
       "nodeId": "PLAT_KICK_L",
       "target": "originX",
-      "constant": 1047.6,
+      "constant": 895.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5699,7 +1581,7 @@
     {
       "nodeId": "PLAT_KICK_L",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5718,7 +1600,7 @@
     {
       "nodeId": "PLAT_KICK_L",
       "target": "profileExtrusion.lengthMm",
-      "constant": 145.0,
+      "constant": -422.2,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5733,7 +1615,7 @@
     {
       "nodeId": "PLAT_RAIL_R_TOP",
       "target": "originX",
-      "constant": 1030.0,
+      "constant": 1032.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5744,7 +1626,7 @@
     {
       "nodeId": "PLAT_RAIL_R_TOP",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -19.7,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5767,7 +1649,7 @@
     {
       "nodeId": "PLAT_RAIL_R_TOP",
       "target": "profileExtrusion.lengthMm",
-      "constant": 88.2,
+      "constant": 50.8,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5782,7 +1664,7 @@
     {
       "nodeId": "PLAT_RAIL_R_MID",
       "target": "originX",
-      "constant": 1030.0,
+      "constant": 1032.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5793,7 +1675,7 @@
     {
       "nodeId": "PLAT_RAIL_R_MID",
       "target": "originZ",
-      "constant": 0.4,
+      "constant": -2.94,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5816,7 +1698,7 @@
     {
       "nodeId": "PLAT_RAIL_R_MID",
       "target": "profileExtrusion.lengthMm",
-      "constant": 88.2,
+      "constant": 50.8,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5831,7 +1713,7 @@
     {
       "nodeId": "PLAT_KICK_R",
       "target": "originX",
-      "constant": 1052.4,
+      "constant": 1054.0,
       "terms": [
         {
           "parameter": "PlatformWidthMm",
@@ -5842,7 +1724,7 @@
     {
       "nodeId": "PLAT_KICK_R",
       "target": "originZ",
-      "constant": 16.7,
+      "constant": 16.3,
       "terms": [
         {
           "parameter": "SaddleHeightMm",
@@ -5861,7 +1743,7 @@
     {
       "nodeId": "PLAT_KICK_R",
       "target": "profileExtrusion.lengthMm",
-      "constant": 145.0,
+      "constant": 132.6,
       "terms": [
         {
           "parameter": "InnerDiameterMm",
@@ -5912,107 +1794,6 @@
       ]
     },
     {
-      "nodeId": "LAD_BRK_L",
-      "target": "originY",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_BRK_L",
-      "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_BRK_L",
-      "target": "profileExtrusion.lengthMm",
-      "constant": -30.6,
-      "terms": [
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_BRK_R",
-      "target": "originY",
-      "constant": 0.3,
-      "terms": [
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_BRK_R",
-      "target": "originZ",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "SaddleHeightMm",
-          "coefficient": 1.0
-        },
-        {
-          "parameter": "InnerDiameterMm",
-          "coefficient": 0.5
-        },
-        {
-          "parameter": "ShellThicknessMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "LAD_BRK_R",
-      "target": "profileExtrusion.lengthMm",
-      "constant": -30.6,
-      "terms": [
-        {
-          "parameter": "LadderOffsetMm",
-          "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "STIFF_RING_1",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "StraightLengthMm",
-          "coefficient": -0.28
-        }
-      ]
-    },
-    {
       "nodeId": "STIFF_RING_1",
       "target": "originZ",
       "constant": 0.0,
@@ -6033,12 +1814,6 @@
     },
     {
       "nodeId": "STIFF_RING_2",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": []
-    },
-    {
-      "nodeId": "STIFF_RING_2",
       "target": "originZ",
       "constant": 0.0,
       "terms": [
@@ -6053,17 +1828,6 @@
         {
           "parameter": "ShellThicknessMm",
           "coefficient": 1.0
-        }
-      ]
-    },
-    {
-      "nodeId": "STIFF_RING_3",
-      "target": "originX",
-      "constant": 0.0,
-      "terms": [
-        {
-          "parameter": "StraightLengthMm",
-          "coefficient": 0.28
         }
       ]
     },
@@ -6102,260 +1866,260 @@
       "name": "5m3",
       "label": "5 m³ 卧式油罐 (D1400×L3200)",
       "values": {
-        "InnerDiameterMm": 1400,
-        "CylinderLengthMm": 3200,
-        "HeadRiseMm": 350,
-        "ShellThicknessMm": 6,
-        "HeadThicknessMm": 6,
-        "SaddleHeightMm": 450,
-        "SaddleOffsetMm": 1200,
-        "SaddleBaseWidthMm": 200,
-        "SaddleBaseLengthMm": 1120,
-        "SaddleBaseThicknessMm": 16,
-        "SaddlePadThicknessMm": 10,
-        "AnchorBoltDiameterMm": 22,
-        "AnchorBoltSpacingMm": 960,
-        "ManwellWidthMm": 850,
-        "ManwellHeightMm": 550,
-        "CoverOverhangMm": 50,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 640,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "1400",
+        "CylinderLengthMm": "3200",
+        "HeadRiseMm": "350",
+        "ShellThicknessMm": "6",
+        "HeadThicknessMm": "6",
+        "SaddleHeightMm": "450",
+        "SaddleOffsetMm": "1200",
+        "SaddleBaseWidthMm": "200",
+        "SaddleBaseLengthMm": "1120",
+        "SaddleBaseThicknessMm": "16",
+        "SaddlePadThicknessMm": "10",
+        "AnchorBoltDiameterMm": "22",
+        "AnchorBoltSpacingMm": "960",
+        "ManwellWidthMm": "850",
+        "ManwellHeightMm": "550",
+        "CoverOverhangMm": "50",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "640",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "10m3",
       "label": "10 m³ 卧式油罐 (D1800×L3600)",
       "values": {
-        "InnerDiameterMm": 1800,
-        "CylinderLengthMm": 3600,
-        "HeadRiseMm": 450,
-        "ShellThicknessMm": 6,
-        "HeadThicknessMm": 6,
-        "SaddleHeightMm": 500,
-        "SaddleOffsetMm": 1350,
-        "SaddleBaseWidthMm": 220,
-        "SaddleBaseLengthMm": 1380,
-        "SaddleBaseThicknessMm": 18,
-        "SaddlePadThicknessMm": 10,
-        "AnchorBoltDiameterMm": 22,
-        "AnchorBoltSpacingMm": 1180,
-        "ManwellWidthMm": 900,
-        "ManwellHeightMm": 600,
-        "CoverOverhangMm": 55,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 660,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "1800",
+        "CylinderLengthMm": "3600",
+        "HeadRiseMm": "450",
+        "ShellThicknessMm": "6",
+        "HeadThicknessMm": "6",
+        "SaddleHeightMm": "500",
+        "SaddleOffsetMm": "1350",
+        "SaddleBaseWidthMm": "220",
+        "SaddleBaseLengthMm": "1380",
+        "SaddleBaseThicknessMm": "18",
+        "SaddlePadThicknessMm": "10",
+        "AnchorBoltDiameterMm": "22",
+        "AnchorBoltSpacingMm": "1180",
+        "ManwellWidthMm": "900",
+        "ManwellHeightMm": "600",
+        "CoverOverhangMm": "55",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "660",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "15m3",
       "label": "15 m³ 卧式油罐 (D2000×L4400)",
       "values": {
-        "InnerDiameterMm": 2000,
-        "CylinderLengthMm": 4400,
-        "HeadRiseMm": 500,
-        "ShellThicknessMm": 6,
-        "HeadThicknessMm": 6,
-        "SaddleHeightMm": 500,
-        "SaddleOffsetMm": 1700,
-        "SaddleBaseWidthMm": 220,
-        "SaddleBaseLengthMm": 1500,
-        "SaddleBaseThicknessMm": 18,
-        "SaddlePadThicknessMm": 10,
-        "AnchorBoltDiameterMm": 24,
-        "AnchorBoltSpacingMm": 1300,
-        "ManwellWidthMm": 950,
-        "ManwellHeightMm": 600,
-        "CoverOverhangMm": 55,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 680,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2000",
+        "CylinderLengthMm": "4400",
+        "HeadRiseMm": "500",
+        "ShellThicknessMm": "6",
+        "HeadThicknessMm": "6",
+        "SaddleHeightMm": "500",
+        "SaddleOffsetMm": "1700",
+        "SaddleBaseWidthMm": "220",
+        "SaddleBaseLengthMm": "1500",
+        "SaddleBaseThicknessMm": "18",
+        "SaddlePadThicknessMm": "10",
+        "AnchorBoltDiameterMm": "24",
+        "AnchorBoltSpacingMm": "1300",
+        "ManwellWidthMm": "950",
+        "ManwellHeightMm": "600",
+        "CoverOverhangMm": "55",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "680",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "20m3",
       "label": "20 m³ 卧式油罐 (D2000×L5800)",
       "values": {
-        "InnerDiameterMm": 2000,
-        "CylinderLengthMm": 5800,
-        "HeadRiseMm": 500,
-        "ShellThicknessMm": 6,
-        "HeadThicknessMm": 6,
-        "SaddleHeightMm": 500,
-        "SaddleOffsetMm": 2250,
-        "SaddleBaseWidthMm": 240,
-        "SaddleBaseLengthMm": 1500,
-        "SaddleBaseThicknessMm": 18,
-        "SaddlePadThicknessMm": 10,
-        "AnchorBoltDiameterMm": 24,
-        "AnchorBoltSpacingMm": 1300,
-        "ManwellWidthMm": 950,
-        "ManwellHeightMm": 620,
-        "CoverOverhangMm": 60,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 680,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2000",
+        "CylinderLengthMm": "5800",
+        "HeadRiseMm": "500",
+        "ShellThicknessMm": "6",
+        "HeadThicknessMm": "6",
+        "SaddleHeightMm": "500",
+        "SaddleOffsetMm": "2250",
+        "SaddleBaseWidthMm": "240",
+        "SaddleBaseLengthMm": "1500",
+        "SaddleBaseThicknessMm": "18",
+        "SaddlePadThicknessMm": "10",
+        "AnchorBoltDiameterMm": "24",
+        "AnchorBoltSpacingMm": "1300",
+        "ManwellWidthMm": "950",
+        "ManwellHeightMm": "620",
+        "CoverOverhangMm": "60",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "680",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "25m3",
       "label": "25 m³ 卧式油罐 (D2200×L5900)",
       "values": {
-        "InnerDiameterMm": 2200,
-        "CylinderLengthMm": 5900,
-        "HeadRiseMm": 550,
-        "ShellThicknessMm": 8,
-        "HeadThicknessMm": 8,
-        "SaddleHeightMm": 500,
-        "SaddleOffsetMm": 2350,
-        "SaddleBaseWidthMm": 240,
-        "SaddleBaseLengthMm": 1620,
-        "SaddleBaseThicknessMm": 20,
-        "SaddlePadThicknessMm": 12,
-        "AnchorBoltDiameterMm": 24,
-        "AnchorBoltSpacingMm": 1420,
-        "ManwellWidthMm": 1000,
-        "ManwellHeightMm": 650,
-        "CoverOverhangMm": 60,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 680,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2200",
+        "CylinderLengthMm": "5900",
+        "HeadRiseMm": "550",
+        "ShellThicknessMm": "8",
+        "HeadThicknessMm": "8",
+        "SaddleHeightMm": "500",
+        "SaddleOffsetMm": "2350",
+        "SaddleBaseWidthMm": "240",
+        "SaddleBaseLengthMm": "1620",
+        "SaddleBaseThicknessMm": "20",
+        "SaddlePadThicknessMm": "12",
+        "AnchorBoltDiameterMm": "24",
+        "AnchorBoltSpacingMm": "1420",
+        "ManwellWidthMm": "1000",
+        "ManwellHeightMm": "650",
+        "CoverOverhangMm": "60",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "680",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "30m3",
       "label": "30 m³ 卧式油罐 (D2400×L6500, 02R111 p.17)",
       "values": {
-        "InnerDiameterMm": 2400,
-        "CylinderLengthMm": 6500,
-        "HeadRiseMm": 600,
-        "ShellThicknessMm": 8,
-        "HeadThicknessMm": 8,
-        "SaddleHeightMm": 500,
-        "SaddleOffsetMm": 2650,
-        "SaddleBaseWidthMm": 240,
-        "SaddleBaseLengthMm": 1720,
-        "SaddleBaseThicknessMm": 20,
-        "SaddlePadThicknessMm": 12,
-        "AnchorBoltDiameterMm": 24,
-        "AnchorBoltSpacingMm": 1520,
-        "ManwellWidthMm": 1000,
-        "ManwellHeightMm": 650,
-        "CoverOverhangMm": 60,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 680,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2400",
+        "CylinderLengthMm": "6500",
+        "HeadRiseMm": "600",
+        "ShellThicknessMm": "8",
+        "HeadThicknessMm": "8",
+        "SaddleHeightMm": "500",
+        "SaddleOffsetMm": "2650",
+        "SaddleBaseWidthMm": "240",
+        "SaddleBaseLengthMm": "1720",
+        "SaddleBaseThicknessMm": "20",
+        "SaddlePadThicknessMm": "12",
+        "AnchorBoltDiameterMm": "24",
+        "AnchorBoltSpacingMm": "1520",
+        "ManwellWidthMm": "1000",
+        "ManwellHeightMm": "650",
+        "CoverOverhangMm": "60",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "680",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "40m3",
       "label": "40 m³ 卧式油罐 (D2600×L6800)",
       "values": {
-        "InnerDiameterMm": 2600,
-        "CylinderLengthMm": 6800,
-        "HeadRiseMm": 650,
-        "ShellThicknessMm": 8,
-        "HeadThicknessMm": 8,
-        "SaddleHeightMm": 550,
-        "SaddleOffsetMm": 2700,
-        "SaddleBaseWidthMm": 260,
-        "SaddleBaseLengthMm": 1880,
-        "SaddleBaseThicknessMm": 20,
-        "SaddlePadThicknessMm": 12,
-        "AnchorBoltDiameterMm": 26,
-        "AnchorBoltSpacingMm": 1680,
-        "ManwellWidthMm": 1000,
-        "ManwellHeightMm": 650,
-        "CoverOverhangMm": 60,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 700,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2600",
+        "CylinderLengthMm": "6800",
+        "HeadRiseMm": "650",
+        "ShellThicknessMm": "8",
+        "HeadThicknessMm": "8",
+        "SaddleHeightMm": "550",
+        "SaddleOffsetMm": "2700",
+        "SaddleBaseWidthMm": "260",
+        "SaddleBaseLengthMm": "1880",
+        "SaddleBaseThicknessMm": "20",
+        "SaddlePadThicknessMm": "12",
+        "AnchorBoltDiameterMm": "26",
+        "AnchorBoltSpacingMm": "1680",
+        "ManwellWidthMm": "1000",
+        "ManwellHeightMm": "650",
+        "CoverOverhangMm": "60",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "700",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "50m3",
       "label": "50 m³ 卧式油罐 (D2800×L7300)",
       "values": {
-        "InnerDiameterMm": 2800,
-        "CylinderLengthMm": 7300,
-        "HeadRiseMm": 700,
-        "ShellThicknessMm": 8,
-        "HeadThicknessMm": 8,
-        "SaddleHeightMm": 550,
-        "SaddleOffsetMm": 2900,
-        "SaddleBaseWidthMm": 280,
-        "SaddleBaseLengthMm": 2020,
-        "SaddleBaseThicknessMm": 22,
-        "SaddlePadThicknessMm": 14,
-        "AnchorBoltDiameterMm": 26,
-        "AnchorBoltSpacingMm": 1820,
-        "ManwellWidthMm": 1050,
-        "ManwellHeightMm": 680,
-        "CoverOverhangMm": 65,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 720,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "2800",
+        "CylinderLengthMm": "7300",
+        "HeadRiseMm": "700",
+        "ShellThicknessMm": "8",
+        "HeadThicknessMm": "8",
+        "SaddleHeightMm": "550",
+        "SaddleOffsetMm": "2900",
+        "SaddleBaseWidthMm": "280",
+        "SaddleBaseLengthMm": "2020",
+        "SaddleBaseThicknessMm": "22",
+        "SaddlePadThicknessMm": "14",
+        "AnchorBoltDiameterMm": "26",
+        "AnchorBoltSpacingMm": "1820",
+        "ManwellWidthMm": "1050",
+        "ManwellHeightMm": "680",
+        "CoverOverhangMm": "65",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "720",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "80m3",
       "label": "80 m³ 卧式油罐 (D3000×L10400)",
       "values": {
-        "InnerDiameterMm": 3000,
-        "CylinderLengthMm": 10400,
-        "HeadRiseMm": 750,
-        "ShellThicknessMm": 10,
-        "HeadThicknessMm": 10,
-        "SaddleHeightMm": 600,
-        "SaddleOffsetMm": 3950,
-        "SaddleBaseWidthMm": 300,
-        "SaddleBaseLengthMm": 2160,
-        "SaddleBaseThicknessMm": 24,
-        "SaddlePadThicknessMm": 14,
-        "AnchorBoltDiameterMm": 28,
-        "AnchorBoltSpacingMm": 1960,
-        "ManwellWidthMm": 1100,
-        "ManwellHeightMm": 700,
-        "CoverOverhangMm": 70,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 740,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "3000",
+        "CylinderLengthMm": "10400",
+        "HeadRiseMm": "750",
+        "ShellThicknessMm": "10",
+        "HeadThicknessMm": "10",
+        "SaddleHeightMm": "600",
+        "SaddleOffsetMm": "3950",
+        "SaddleBaseWidthMm": "300",
+        "SaddleBaseLengthMm": "2160",
+        "SaddleBaseThicknessMm": "24",
+        "SaddlePadThicknessMm": "14",
+        "AnchorBoltDiameterMm": "28",
+        "AnchorBoltSpacingMm": "1960",
+        "ManwellWidthMm": "1100",
+        "ManwellHeightMm": "700",
+        "CoverOverhangMm": "70",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "740",
+        "GuardrailHeightMm": "1037"
       }
     },
     {
       "name": "100m3",
       "label": "100 m³ 卧式油罐 (D3000×L13200)",
       "values": {
-        "InnerDiameterMm": 3000,
-        "CylinderLengthMm": 13200,
-        "HeadRiseMm": 750,
-        "ShellThicknessMm": 10,
-        "HeadThicknessMm": 10,
-        "SaddleHeightMm": 600,
-        "SaddleOffsetMm": 4950,
-        "SaddleBaseWidthMm": 320,
-        "SaddleBaseLengthMm": 2160,
-        "SaddleBaseThicknessMm": 24,
-        "SaddlePadThicknessMm": 16,
-        "AnchorBoltDiameterMm": 28,
-        "AnchorBoltSpacingMm": 1960,
-        "ManwellWidthMm": 1100,
-        "ManwellHeightMm": 700,
-        "CoverOverhangMm": 70,
-        "LadderOffsetMm": 180,
-        "LadderTopExtendMm": 950,
-        "PlatformWidthMm": 740,
-        "GuardrailHeightMm": 1037
+        "InnerDiameterMm": "3000",
+        "CylinderLengthMm": "13200",
+        "HeadRiseMm": "750",
+        "ShellThicknessMm": "10",
+        "HeadThicknessMm": "10",
+        "SaddleHeightMm": "600",
+        "SaddleOffsetMm": "4950",
+        "SaddleBaseWidthMm": "320",
+        "SaddleBaseLengthMm": "2160",
+        "SaddleBaseThicknessMm": "24",
+        "SaddlePadThicknessMm": "16",
+        "AnchorBoltDiameterMm": "28",
+        "AnchorBoltSpacingMm": "1960",
+        "ManwellWidthMm": "1100",
+        "ManwellHeightMm": "700",
+        "CoverOverhangMm": "70",
+        "LadderOffsetMm": "180",
+        "LadderTopExtendMm": "950",
+        "PlatformWidthMm": "740",
+        "GuardrailHeightMm": "1037"
       }
     }
   ]

@@ -2,7 +2,7 @@
   "dslVersion": "1.0.0",
   "metadata": {
     "name": "卧式钢制储油罐（5–100 m³）",
-    "description": "采用原生高阶原语 SaddleSupport 重构（默认 30 m³，DN2400×6500×8 + EHA2400×8），含 3 圈 L70×70×8 内加强圈（side=inner）、两座 JB/T 4712.1 弧顶鞍座与真 4-Ø24 锚栓孔底板、带加强筋井盖操作井骨架、落地爬梯与中腰支撑架；纯钢结构，零工艺接管。",
+    "description": "采用原生高阶原语 SaddleSupport 重构（默认 30 m³，DN2400×6500×8 + EHA2400×8），含 3 圈 L70×70×8 内加强圈（side=inner）、双 JB/T 4712.1 弧顶鞍座（含 4-Ø24 真贯通锚栓孔）、四壁全闭合马鞍口操作井（底弧贴合圆筒外壁）、紧贴操作井的检修平台（含全周闭环护栏与踢脚板）及 10 踏棍等距直爬梯（间距 292 mm）。",
     "units": {
       "length": "mm",
       "angle": "deg",
@@ -118,1918 +118,6 @@
         "riseMm": 600.0,
         "wallThicknessMm": 8.0,
         "straightFlangeMm": 0.0
-      }
-    },
-    {
-      "id": "WELL_FRONT",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -500.0,
-          -500.0,
-          2916.4
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1000.0,
-        "height": 650.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "WELL_BACK",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -500.0,
-          500.0,
-          2916.4
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1000.0,
-        "height": 650.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "WELL_LEFT",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -500.0,
-          -493.6,
-          2916.4
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 987.2,
-        "height": 650.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "WELL_RIGHT",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          500.0,
-          -493.6,
-          2916.4
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 987.2,
-        "height": 650.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "COVER_PLATE",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          0.0,
-          0.0,
-          3566.7
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1120.0,
-        "length": 1120.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Horizontal"
-      }
-    },
-    {
-      "id": "COVER_RIM_F",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -560.0,
-          -557.0,
-          3542.4
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1120.0,
-        "height": 24.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "COVER_RIM_B",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -560.0,
-          557.0,
-          3542.4
-        ],
-        "rotationDeg": 0.0
-      },
-      "geometry": {
-        "span": 1120.0,
-        "height": 24.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "COVER_RIM_L",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          -557.0,
-          -553.5,
-          3542.4
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 1107.0,
-        "height": 24.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "COVER_RIM_R",
-      "structureType": "SteelPlate",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          557.0,
-          -553.5,
-          3542.4
-        ],
-        "rotationDeg": 90.0
-      },
-      "geometry": {
-        "span": 1107.0,
-        "height": 24.0,
-        "plateThicknessMm": 6.0
-      },
-      "options": {
-        "plateShapeMode": "Rectangle",
-        "plateOrientation": "Vertical"
-      }
-    },
-    {
-      "id": "LAD_RAIL_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          850.0,
-          1388.0,
-          12.3
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 3853.7,
-        "profile": [
-          [
-            -4.0,
-            -30.0
-          ],
-          [
-            4.0,
-            -30.0
-          ],
-          [
-            4.0,
-            30.0
-          ],
-          [
-            -4.0,
-            30.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RAIL_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1250.0,
-          1388.0,
-          12.3
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 3853.7,
-        "profile": [
-          [
-            -4.0,
-            -30.0
-          ],
-          [
-            4.0,
-            -30.0
-          ],
-          [
-            4.0,
-            30.0
-          ],
-          [
-            -4.0,
-            30.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_1",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          569.428571428571
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_2",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          1118.857142857143
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_3",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          1668.285714285714
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_4",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          2217.714285714286
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_5",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          2767.142857142857
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_RUNG_6",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          854.2,
-          1388.0,
-          3316.571428571428
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 391.6,
-        "profile": [
-          [
-            10.0,
-            0.0
-          ],
-          [
-            8.090169943749,
-            5.877852522925
-          ],
-          [
-            3.090169943749,
-            9.510565162952
-          ],
-          [
-            -3.090169943749,
-            9.510565162952
-          ],
-          [
-            -8.090169943749,
-            5.877852522925
-          ],
-          [
-            -10.0,
-            0.0
-          ],
-          [
-            -8.090169943749,
-            -5.877852522925
-          ],
-          [
-            -3.090169943749,
-            -9.510565162952
-          ],
-          [
-            3.090169943749,
-            -9.510565162952
-          ],
-          [
-            8.090169943749,
-            -5.877852522925
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_DECK",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1050.0,
-          676.5,
-          2916.4
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "plate",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 16.0,
-        "profile": [
-          [
-            -340.0,
-            -676.5
-          ],
-          [
-            340.0,
-            -676.5
-          ],
-          [
-            340.0,
-            676.5
-          ],
-          [
-            -340.0,
-            676.5
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KNEE_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          736.0,
-          1208.3,
-          2916.1
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "plate",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 12.0,
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            140.0,
-            0.0
-          ],
-          [
-            0.0,
-            -140.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KNEE_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1376.0,
-          1208.3,
-          2916.1
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "plate",
-        "axisX": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "lengthMm": 12.0,
-        "profile": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            140.0,
-            0.0
-          ],
-          [
-            0.0,
-            -140.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_PLAT_TIE_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          850.0,
-          1353.3,
-          2924.4
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 4.4,
-        "profile": [
-          [
-            -4.0,
-            -8.0
-          ],
-          [
-            4.0,
-            -8.0
-          ],
-          [
-            4.0,
-            8.0
-          ],
-          [
-            -4.0,
-            8.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_PLAT_TIE_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1250.0,
-          1353.3,
-          2924.4
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 4.4,
-        "profile": [
-          [
-            -4.0,
-            -8.0
-          ],
-          [
-            4.0,
-            -8.0
-          ],
-          [
-            4.0,
-            8.0
-          ],
-          [
-            -4.0,
-            8.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_1",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          730.0,
-          0.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1020.0,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_2",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1370.0,
-          0.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1020.0,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_3",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          730.0,
-          1333.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1020.0,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_POST_4",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1370.0,
-          1333.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 1020.0,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_L_TOP",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          730.0,
-          18.4,
-          3953.4
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1296.2,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_L_MID",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          730.0,
-          18.4,
-          3455.64
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1296.2,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KICK_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          707.6,
-          0.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1353.0,
-        "profile": [
-          [
-            -3.0,
-            0.0
-          ],
-          [
-            3.0,
-            0.0
-          ],
-          [
-            3.0,
-            100.0
-          ],
-          [
-            -3.0,
-            100.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_R_TOP",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1370.0,
-          18.4,
-          3953.4
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1296.2,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_RAIL_R_MID",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1370.0,
-          18.4,
-          3455.64
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1296.2,
-        "profile": [
-          [
-            19.0,
-            0.0
-          ],
-          [
-            15.371322893124,
-            11.167919793557
-          ],
-          [
-            5.871322893124,
-            18.070073809608
-          ],
-          [
-            -5.871322893124,
-            18.070073809608
-          ],
-          [
-            -15.371322893124,
-            11.167919793557
-          ],
-          [
-            -19.0,
-            0.0
-          ],
-          [
-            -15.371322893124,
-            -11.167919793557
-          ],
-          [
-            -5.871322893124,
-            -18.070073809608
-          ],
-          [
-            5.871322893124,
-            -18.070073809608
-          ],
-          [
-            15.371322893124,
-            -11.167919793557
-          ]
-        ]
-      }
-    },
-    {
-      "id": "PLAT_KICK_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1392.4,
-          0.0,
-          2932.7
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "railing",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 1353.0,
-        "profile": [
-          [
-            -3.0,
-            0.0
-          ],
-          [
-            3.0,
-            0.0
-          ],
-          [
-            3.0,
-            100.0
-          ],
-          [
-            -3.0,
-            100.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_FOOT_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          850.0,
-          1388.0,
-          0.0
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 12.0,
-        "profile": [
-          [
-            -45.0,
-            -55.0
-          ],
-          [
-            45.0,
-            -55.0
-          ],
-          [
-            45.0,
-            55.0
-          ],
-          [
-            -45.0,
-            55.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_FOOT_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1250.0,
-          1388.0,
-          0.0
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "lengthMm": 12.0,
-        "profile": [
-          [
-            -45.0,
-            -55.0
-          ],
-          [
-            45.0,
-            -55.0
-          ],
-          [
-            45.0,
-            55.0
-          ],
-          [
-            -45.0,
-            55.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_BRK_L",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          850.0,
-          1208.3,
-          1708.0
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 149.4,
-        "profile": [
-          [
-            -4.0,
-            -20.0
-          ],
-          [
-            4.0,
-            -20.0
-          ],
-          [
-            4.0,
-            20.0
-          ],
-          [
-            -4.0,
-            20.0
-          ]
-        ]
-      }
-    },
-    {
-      "id": "LAD_BRK_R",
-      "structureType": "ProfileExtrusion",
-      "material": "Q235B",
-      "placement": {
-        "mode": "world",
-        "origin": [
-          1250.0,
-          1208.3,
-          1708.0
-        ],
-        "rotationDeg": 0
-      },
-      "profileExtrusion": {
-        "role": "stair",
-        "axisX": [
-          -1.0,
-          0.0,
-          0.0
-        ],
-        "axisY": [
-          0.0,
-          0.0,
-          1.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "lengthMm": 149.4,
-        "profile": [
-          [
-            -4.0,
-            -20.0
-          ],
-          [
-            4.0,
-            -20.0
-          ],
-          [
-            4.0,
-            20.0
-          ],
-          [
-            -4.0,
-            20.0
-          ]
-        ]
       }
     },
     {
@@ -2191,7 +279,7 @@
         "rotationDeg": 0
       },
       "saddleSupport": {
-        "vesselOuterDiameterMm": 2416.0,
+        "vesselOuterDiameterMm": 2417.0,
         "wrapAngleDeg": 120.0,
         "centerHeightMm": 1708.0,
         "saddleWidthMm": 240.0,
@@ -2224,7 +312,7 @@
         "rotationDeg": 0
       },
       "saddleSupport": {
-        "vesselOuterDiameterMm": 2416.0,
+        "vesselOuterDiameterMm": 2417.0,
         "wrapAngleDeg": 120.0,
         "centerHeightMm": 1708.0,
         "saddleWidthMm": 240.0,
@@ -2241,6 +329,4264 @@
         "anchorBoltEdgeDistanceMm": 100.0,
         "role": "support"
       }
+    },
+    {
+      "id": "WELL_FRONT",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -506.0,
+          2808.3245
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            506.0,
+            758.0755
+          ],
+          [
+            -506.0,
+            758.0755
+          ],
+          [
+            -506.0,
+            0.0
+          ],
+          [
+            506.0,
+            0.0
+          ]
+        ]
+      },
+      "tag": "操作井前侧壁板（底边贴合筒体母线）"
+    },
+    {
+      "id": "WELL_BACK",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          500.0,
+          2808.3245
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            506.0,
+            758.0755
+          ],
+          [
+            -506.0,
+            758.0755
+          ],
+          [
+            -506.0,
+            0.0
+          ],
+          [
+            506.0,
+            0.0
+          ]
+        ]
+      },
+      "tag": "操作井后侧壁板（底边贴合筒体母线）"
+    },
+    {
+      "id": "WELL_LEFT",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -506.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            -499.95,
+            2808.3472
+          ],
+          [
+            -464.2857,
+            2823.8641
+          ],
+          [
+            -428.5714,
+            2838.0622
+          ],
+          [
+            -392.8571,
+            2850.9686
+          ],
+          [
+            -357.1429,
+            2862.6268
+          ],
+          [
+            -321.4286,
+            2873.0741
+          ],
+          [
+            -285.7143,
+            2882.3429
+          ],
+          [
+            -250.0,
+            2890.461
+          ],
+          [
+            -214.2857,
+            2897.4518
+          ],
+          [
+            -178.5714,
+            2903.3352
+          ],
+          [
+            -142.8571,
+            2908.1274
+          ],
+          [
+            -107.1429,
+            2911.8415
+          ],
+          [
+            -71.4286,
+            2914.4874
+          ],
+          [
+            -35.7143,
+            2916.0722
+          ],
+          [
+            0.0,
+            2916.6
+          ],
+          [
+            35.7143,
+            2916.0722
+          ],
+          [
+            71.4286,
+            2914.4874
+          ],
+          [
+            107.1429,
+            2911.8415
+          ],
+          [
+            142.8571,
+            2908.1274
+          ],
+          [
+            178.5714,
+            2903.3352
+          ],
+          [
+            214.2857,
+            2897.4518
+          ],
+          [
+            250.0,
+            2890.461
+          ],
+          [
+            285.7143,
+            2882.3429
+          ],
+          [
+            321.4286,
+            2873.0741
+          ],
+          [
+            357.1429,
+            2862.6268
+          ],
+          [
+            392.8571,
+            2850.9686
+          ],
+          [
+            428.5714,
+            2838.0622
+          ],
+          [
+            464.2857,
+            2823.8641
+          ],
+          [
+            499.95,
+            2808.3472
+          ],
+          [
+            499.95,
+            3566.4
+          ],
+          [
+            -499.95,
+            3566.4
+          ]
+        ]
+      },
+      "tag": "操作井左侧马鞍口壁板（底弧紧贴罐体圆筒面）"
+    },
+    {
+      "id": "WELL_RIGHT",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            -499.95,
+            2808.3472
+          ],
+          [
+            -464.2857,
+            2823.8641
+          ],
+          [
+            -428.5714,
+            2838.0622
+          ],
+          [
+            -392.8571,
+            2850.9686
+          ],
+          [
+            -357.1429,
+            2862.6268
+          ],
+          [
+            -321.4286,
+            2873.0741
+          ],
+          [
+            -285.7143,
+            2882.3429
+          ],
+          [
+            -250.0,
+            2890.461
+          ],
+          [
+            -214.2857,
+            2897.4518
+          ],
+          [
+            -178.5714,
+            2903.3352
+          ],
+          [
+            -142.8571,
+            2908.1274
+          ],
+          [
+            -107.1429,
+            2911.8415
+          ],
+          [
+            -71.4286,
+            2914.4874
+          ],
+          [
+            -35.7143,
+            2916.0722
+          ],
+          [
+            0.0,
+            2916.6
+          ],
+          [
+            35.7143,
+            2916.0722
+          ],
+          [
+            71.4286,
+            2914.4874
+          ],
+          [
+            107.1429,
+            2911.8415
+          ],
+          [
+            142.8571,
+            2908.1274
+          ],
+          [
+            178.5714,
+            2903.3352
+          ],
+          [
+            214.2857,
+            2897.4518
+          ],
+          [
+            250.0,
+            2890.461
+          ],
+          [
+            285.7143,
+            2882.3429
+          ],
+          [
+            321.4286,
+            2873.0741
+          ],
+          [
+            357.1429,
+            2862.6268
+          ],
+          [
+            392.8571,
+            2850.9686
+          ],
+          [
+            428.5714,
+            2838.0622
+          ],
+          [
+            464.2857,
+            2823.8641
+          ],
+          [
+            499.95,
+            2808.3472
+          ],
+          [
+            499.95,
+            3566.4
+          ],
+          [
+            -499.95,
+            3566.4
+          ]
+        ]
+      },
+      "tag": "操作井右侧马鞍口壁板（底弧紧贴罐体圆筒面）"
+    },
+    {
+      "id": "COVER_PLATE",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3566.5
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            -550.0,
+            -550.0
+          ],
+          [
+            550.0,
+            -550.0
+          ],
+          [
+            550.0,
+            550.0
+          ],
+          [
+            -550.0,
+            550.0
+          ]
+        ]
+      },
+      "tag": "操作井顶盖板"
+    },
+    {
+      "id": "COVER_RIM_F",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -550.0,
+          3530.5
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            550.0,
+            35.95
+          ],
+          [
+            -550.0,
+            35.95
+          ],
+          [
+            -550.0,
+            0.0
+          ],
+          [
+            550.0,
+            0.0
+          ]
+        ]
+      },
+      "tag": "操作井盖板前翻边"
+    },
+    {
+      "id": "COVER_RIM_B",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          544.0,
+          3530.5
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            550.0,
+            35.95
+          ],
+          [
+            -550.0,
+            35.95
+          ],
+          [
+            -550.0,
+            0.0
+          ],
+          [
+            550.0,
+            0.0
+          ]
+        ]
+      },
+      "tag": "操作井盖板后翻边"
+    },
+    {
+      "id": "COVER_RIM_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -550.0,
+          0.0,
+          3530.5
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            -543.95,
+            0.0
+          ],
+          [
+            543.95,
+            0.0
+          ],
+          [
+            543.95,
+            35.95
+          ],
+          [
+            -543.95,
+            35.95
+          ]
+        ]
+      },
+      "tag": "操作井盖板左翻边"
+    },
+    {
+      "id": "COVER_RIM_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          544.0,
+          0.0,
+          3530.5
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 6.0,
+        "profile": [
+          [
+            -543.95,
+            0.0
+          ],
+          [
+            543.95,
+            0.0
+          ],
+          [
+            543.95,
+            35.95
+          ],
+          [
+            -543.95,
+            35.95
+          ]
+        ]
+      },
+      "tag": "操作井盖板右翻边"
+    },
+    {
+      "id": "PLAT_DECK",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2916.2
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 16.0,
+        "profile": [
+          [
+            506.2,
+            0.0
+          ],
+          [
+            1400.0,
+            0.0
+          ],
+          [
+            1400.0,
+            1353.0
+          ],
+          [
+            506.2,
+            1353.0
+          ]
+        ]
+      },
+      "tag": "检修操作平台铺板（紧贴操作井右侧）"
+    },
+    {
+      "id": "PLAT_KNEE_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          614.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "profile": [
+          [
+            160.0,
+            2906.8704
+          ],
+          [
+            220.0,
+            2897.3234
+          ],
+          [
+            280.0,
+            2884.6436
+          ],
+          [
+            340.0,
+            2868.7283
+          ],
+          [
+            400.0,
+            2849.4422
+          ],
+          [
+            460.0,
+            2826.6109
+          ],
+          [
+            520.0,
+            2800.012
+          ],
+          [
+            580.0,
+            2769.3624
+          ],
+          [
+            640.0,
+            2734.2993
+          ],
+          [
+            700.0,
+            2694.352
+          ],
+          [
+            760.0,
+            2648.8986
+          ],
+          [
+            820.0,
+            2597.0952
+          ],
+          [
+            1353.0,
+            2856.0
+          ],
+          [
+            1353.0,
+            2916.1
+          ],
+          [
+            160.0,
+            2916.1
+          ]
+        ]
+      },
+      "tag": "检修平台弧背支承肘板（贴合筒体外壁）"
+    },
+    {
+      "id": "PLAT_KNEE_M",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          974.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "profile": [
+          [
+            160.0,
+            2906.8704
+          ],
+          [
+            220.0,
+            2897.3234
+          ],
+          [
+            280.0,
+            2884.6436
+          ],
+          [
+            340.0,
+            2868.7283
+          ],
+          [
+            400.0,
+            2849.4422
+          ],
+          [
+            460.0,
+            2826.6109
+          ],
+          [
+            520.0,
+            2800.012
+          ],
+          [
+            580.0,
+            2769.3624
+          ],
+          [
+            640.0,
+            2734.2993
+          ],
+          [
+            700.0,
+            2694.352
+          ],
+          [
+            760.0,
+            2648.8986
+          ],
+          [
+            820.0,
+            2597.0952
+          ],
+          [
+            1353.0,
+            2856.0
+          ],
+          [
+            1353.0,
+            2916.1
+          ],
+          [
+            160.0,
+            2916.1
+          ]
+        ]
+      },
+      "tag": "检修平台弧背支承肘板（贴合筒体外壁）"
+    },
+    {
+      "id": "PLAT_KNEE_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1334.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "plate",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 12.0,
+        "profile": [
+          [
+            160.0,
+            2906.8704
+          ],
+          [
+            220.0,
+            2897.3234
+          ],
+          [
+            280.0,
+            2884.6436
+          ],
+          [
+            340.0,
+            2868.7283
+          ],
+          [
+            400.0,
+            2849.4422
+          ],
+          [
+            460.0,
+            2826.6109
+          ],
+          [
+            520.0,
+            2800.012
+          ],
+          [
+            580.0,
+            2769.3624
+          ],
+          [
+            640.0,
+            2734.2993
+          ],
+          [
+            700.0,
+            2694.352
+          ],
+          [
+            760.0,
+            2648.8986
+          ],
+          [
+            820.0,
+            2597.0952
+          ],
+          [
+            1353.0,
+            2856.0
+          ],
+          [
+            1353.0,
+            2916.1
+          ],
+          [
+            160.0,
+            2916.1
+          ]
+        ]
+      },
+      "tag": "检修平台弧背支承肘板（贴合筒体外壁）"
+    },
+    {
+      "id": "PLAT_POST_1",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          28.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_2",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1372.0,
+          28.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_3",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          1325.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_4",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1372.0,
+          1325.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_5",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          580.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_FL",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          810.0,
+          1325.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_POST_FR",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1290.0,
+          1325.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lengthMm": 1020.0,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_B_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          599.1,
+          28.0,
+          3933.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 753.8,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_B_MID",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          599.1,
+          28.0,
+          3452.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 753.8,
+        "profile": [
+          [
+            16.0,
+            0.0
+          ],
+          [
+            13.8564,
+            8.0
+          ],
+          [
+            8.0,
+            13.8564
+          ],
+          [
+            0.0,
+            16.0
+          ],
+          [
+            -8.0,
+            13.8564
+          ],
+          [
+            -13.8564,
+            8.0
+          ],
+          [
+            -16.0,
+            0.0
+          ],
+          [
+            -13.8564,
+            -8.0
+          ],
+          [
+            -8.0,
+            -13.8564
+          ],
+          [
+            -0.0,
+            -16.0
+          ],
+          [
+            8.0,
+            -13.8564
+          ],
+          [
+            13.8564,
+            -8.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK_B",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          561.0,
+          0.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 839.0,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0
+          ],
+          [
+            6.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_R_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1372.0,
+          47.1,
+          3933.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 1258.8,
+        "profile": [
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ],
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            -0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_R_MID",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1372.0,
+          47.1,
+          3452.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 1258.8,
+        "profile": [
+          [
+            -13.8564,
+            -8.0
+          ],
+          [
+            -8.0,
+            -13.8564
+          ],
+          [
+            0.0,
+            -16.0
+          ],
+          [
+            8.0,
+            -13.8564
+          ],
+          [
+            13.8564,
+            -8.0
+          ],
+          [
+            16.0,
+            0.0
+          ],
+          [
+            13.8564,
+            8.0
+          ],
+          [
+            8.0,
+            13.8564
+          ],
+          [
+            -0.0,
+            16.0
+          ],
+          [
+            -8.0,
+            13.8564
+          ],
+          [
+            -13.8564,
+            8.0
+          ],
+          [
+            -16.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1394.0,
+          6.2,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 1340.6,
+        "profile": [
+          [
+            -0.0,
+            100.0
+          ],
+          [
+            -6.0,
+            100.0
+          ],
+          [
+            -6.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_L_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          599.1,
+          3933.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 706.8,
+        "profile": [
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ],
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            -0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_L_MID",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          599.1,
+          3452.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 706.8,
+        "profile": [
+          [
+            -13.8564,
+            -8.0
+          ],
+          [
+            -8.0,
+            -13.8564
+          ],
+          [
+            0.0,
+            -16.0
+          ],
+          [
+            8.0,
+            -13.8564
+          ],
+          [
+            13.8564,
+            -8.0
+          ],
+          [
+            16.0,
+            0.0
+          ],
+          [
+            13.8564,
+            8.0
+          ],
+          [
+            8.0,
+            13.8564
+          ],
+          [
+            -0.0,
+            16.0
+          ],
+          [
+            -8.0,
+            13.8564
+          ],
+          [
+            -13.8564,
+            8.0
+          ],
+          [
+            -16.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          555.0,
+          561.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lengthMm": 785.8,
+        "profile": [
+          [
+            -0.0,
+            100.0
+          ],
+          [
+            -6.0,
+            100.0
+          ],
+          [
+            -6.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_FL_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          599.1,
+          1325.0,
+          3933.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 191.8,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_FL_MID",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          599.1,
+          1325.0,
+          3452.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 191.8,
+        "profile": [
+          [
+            16.0,
+            0.0
+          ],
+          [
+            13.8564,
+            8.0
+          ],
+          [
+            8.0,
+            13.8564
+          ],
+          [
+            0.0,
+            16.0
+          ],
+          [
+            -8.0,
+            13.8564
+          ],
+          [
+            -13.8564,
+            8.0
+          ],
+          [
+            -16.0,
+            0.0
+          ],
+          [
+            -13.8564,
+            -8.0
+          ],
+          [
+            -8.0,
+            -13.8564
+          ],
+          [
+            -0.0,
+            -16.0
+          ],
+          [
+            8.0,
+            -13.8564
+          ],
+          [
+            13.8564,
+            -8.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK_FL",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          555.0,
+          1347.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 255.0,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0
+          ],
+          [
+            6.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_FR_TOP",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1309.1,
+          1325.0,
+          3933.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 43.8,
+        "profile": [
+          [
+            19.0,
+            0.0
+          ],
+          [
+            16.4545,
+            9.5
+          ],
+          [
+            9.5,
+            16.4545
+          ],
+          [
+            0.0,
+            19.0
+          ],
+          [
+            -9.5,
+            16.4545
+          ],
+          [
+            -16.4545,
+            9.5
+          ],
+          [
+            -19.0,
+            0.0
+          ],
+          [
+            -16.4545,
+            -9.5
+          ],
+          [
+            -9.5,
+            -16.4545
+          ],
+          [
+            -0.0,
+            -19.0
+          ],
+          [
+            9.5,
+            -16.4545
+          ],
+          [
+            16.4545,
+            -9.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_RAIL_FR_MID",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1309.1,
+          1325.0,
+          3452.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 43.8,
+        "profile": [
+          [
+            16.0,
+            0.0
+          ],
+          [
+            13.8564,
+            8.0
+          ],
+          [
+            8.0,
+            13.8564
+          ],
+          [
+            0.0,
+            16.0
+          ],
+          [
+            -8.0,
+            13.8564
+          ],
+          [
+            -13.8564,
+            8.0
+          ],
+          [
+            -16.0,
+            0.0
+          ],
+          [
+            -13.8564,
+            -8.0
+          ],
+          [
+            -8.0,
+            -13.8564
+          ],
+          [
+            -0.0,
+            -16.0
+          ],
+          [
+            8.0,
+            -13.8564
+          ],
+          [
+            13.8564,
+            -8.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PLAT_KICK_FR",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1290.0,
+          1347.0,
+          2932.3
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "railing",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 103.8,
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0
+          ],
+          [
+            6.0,
+            100.0
+          ],
+          [
+            0.0,
+            100.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_FOOT_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.0,
+          1388.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "lengthMm": 12.0,
+        "profile": [
+          [
+            -45,
+            -55
+          ],
+          [
+            45,
+            -55
+          ],
+          [
+            45,
+            55
+          ],
+          [
+            -45,
+            55
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_FOOT_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1250.0,
+          1388.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "lengthMm": 12.0,
+        "profile": [
+          [
+            -45,
+            -55
+          ],
+          [
+            45,
+            -55
+          ],
+          [
+            45,
+            55
+          ],
+          [
+            -45,
+            55
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RAIL_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.0,
+          1388.0,
+          12.1
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "lengthMm": 3940.2,
+        "profile": [
+          [
+            -4,
+            -30
+          ],
+          [
+            4,
+            -30
+          ],
+          [
+            4,
+            30
+          ],
+          [
+            -4,
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RAIL_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1250.0,
+          1388.0,
+          12.1
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "lengthMm": 3940.2,
+        "profile": [
+          [
+            -4,
+            -30
+          ],
+          [
+            4,
+            -30
+          ],
+          [
+            4,
+            30
+          ],
+          [
+            -4,
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_01",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          300.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_02",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          592.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_03",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          884.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_04",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          1176.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_05",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          1468.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_06",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          1760.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_07",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          2052.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_08",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          2344.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_09",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          2636.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_RUNG_10",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          854.1,
+          1388.0,
+          2928.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "lengthMm": 391.8,
+        "profile": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            8.6603,
+            5.0
+          ],
+          [
+            5.0,
+            8.6603
+          ],
+          [
+            0.0,
+            10.0
+          ],
+          [
+            -5.0,
+            8.6603
+          ],
+          [
+            -8.6603,
+            5.0
+          ],
+          [
+            -10.0,
+            0.0
+          ],
+          [
+            -8.6603,
+            -5.0
+          ],
+          [
+            -5.0,
+            -8.6603
+          ],
+          [
+            -0.0,
+            -10.0
+          ],
+          [
+            5.0,
+            -8.6603
+          ],
+          [
+            8.6603,
+            -5.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_PLAT_TIE_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.0,
+          1353.1,
+          2924.2
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lengthMm": 4.8,
+        "profile": [
+          [
+            4,
+            8
+          ],
+          [
+            -4,
+            8
+          ],
+          [
+            -4,
+            -8
+          ],
+          [
+            4,
+            -8
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_PLAT_TIE_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1250.0,
+          1353.1,
+          2924.2
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lengthMm": 4.8,
+        "profile": [
+          [
+            4,
+            8
+          ],
+          [
+            -4,
+            8
+          ],
+          [
+            -4,
+            -8
+          ],
+          [
+            4,
+            -8
+          ]
+        ]
+      }
+    },
+    {
+      "id": "LAD_BRK_1_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          846.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            1080.0
+          ],
+          [
+            1357.9,
+            1120.0
+          ],
+          [
+            1056.1503,
+            1120.0
+          ],
+          [
+            1052.411,
+            1113.3333
+          ],
+          [
+            1048.6161,
+            1106.6667
+          ],
+          [
+            1044.7648,
+            1100.0
+          ],
+          [
+            1040.8565,
+            1093.3333
+          ],
+          [
+            1036.8907,
+            1086.6667
+          ],
+          [
+            1032.8666,
+            1080.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
+    },
+    {
+      "id": "LAD_BRK_1_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1246.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            1080.0
+          ],
+          [
+            1357.9,
+            1120.0
+          ],
+          [
+            1056.1503,
+            1120.0
+          ],
+          [
+            1052.411,
+            1113.3333
+          ],
+          [
+            1048.6161,
+            1106.6667
+          ],
+          [
+            1044.7648,
+            1100.0
+          ],
+          [
+            1040.8565,
+            1093.3333
+          ],
+          [
+            1036.8907,
+            1086.6667
+          ],
+          [
+            1032.8666,
+            1080.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
+    },
+    {
+      "id": "LAD_BRK_2_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          846.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            1688.0
+          ],
+          [
+            1357.9,
+            1728.0
+          ],
+          [
+            1208.6345,
+            1728.0
+          ],
+          [
+            1208.7265,
+            1721.3333
+          ],
+          [
+            1208.7816,
+            1714.6667
+          ],
+          [
+            1208.8,
+            1708.0
+          ],
+          [
+            1208.7816,
+            1701.3333
+          ],
+          [
+            1208.7265,
+            1694.6667
+          ],
+          [
+            1208.6345,
+            1688.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
+    },
+    {
+      "id": "LAD_BRK_2_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1246.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            1688.0
+          ],
+          [
+            1357.9,
+            1728.0
+          ],
+          [
+            1208.6345,
+            1728.0
+          ],
+          [
+            1208.7265,
+            1721.3333
+          ],
+          [
+            1208.7816,
+            1714.6667
+          ],
+          [
+            1208.8,
+            1708.0
+          ],
+          [
+            1208.7816,
+            1701.3333
+          ],
+          [
+            1208.7265,
+            1694.6667
+          ],
+          [
+            1208.6345,
+            1688.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
+    },
+    {
+      "id": "LAD_BRK_3_L",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          846.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            2280.0
+          ],
+          [
+            1357.9,
+            2320.0
+          ],
+          [
+            1042.4267,
+            2320.0
+          ],
+          [
+            1046.3121,
+            2313.3333
+          ],
+          [
+            1050.1408,
+            2306.6667
+          ],
+          [
+            1053.9134,
+            2300.0
+          ],
+          [
+            1057.6305,
+            2293.3333
+          ],
+          [
+            1061.2928,
+            2286.6667
+          ],
+          [
+            1064.9007,
+            2280.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
+    },
+    {
+      "id": "LAD_BRK_3_R",
+      "structureType": "ProfileExtrusion",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1246.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "role": "stair",
+        "axisX": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "lengthMm": 8.0,
+        "profile": [
+          [
+            1357.9,
+            2280.0
+          ],
+          [
+            1357.9,
+            2320.0
+          ],
+          [
+            1042.4267,
+            2320.0
+          ],
+          [
+            1046.3121,
+            2313.3333
+          ],
+          [
+            1050.1408,
+            2306.6667
+          ],
+          [
+            1053.9134,
+            2300.0
+          ],
+          [
+            1057.6305,
+            2293.3333
+          ],
+          [
+            1061.2928,
+            2286.6667
+          ],
+          [
+            1064.9007,
+            2280.0
+          ]
+        ]
+      },
+      "tag": "爬梯贴壁弧背支架（端切贴合筒体外壁，零相切干涉）"
     }
   ]
 }

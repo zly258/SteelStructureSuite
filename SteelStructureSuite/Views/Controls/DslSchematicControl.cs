@@ -61,6 +61,10 @@ namespace SteelStructureSuite.Views.Controls
         private ISet<string> _fallbackHighlightNodeIds;
         private WireframeModel _currentWireframe;
 
+        /// <summary>二维单线视图的尺寸/构件命中区（每次重绘后重建）。</summary>
+        private readonly List<Schematic2DHitTarget> _hitTargets2D =
+            new List<Schematic2DHitTarget>();
+
         // 交互相机参数（参数更新时保持不变，确保过渡平稳不跳动）
         private double _yawRad = Math.PI * 0.25;      // 绕 Z 轴水平旋转
         private double _pitchRad = Math.PI * 0.196;   // 俯仰角 (~35.26° 标准等轴测)
@@ -189,6 +193,18 @@ namespace SteelStructureSuite.Views.Controls
             _canvas.MouseLeftButtonDown += (_, e) =>
             {
                 if (e.Handled) return;
+                if (_twoDimMode && _hitTargets2D.Count > 0)
+                {
+                    var hitKey = DslSchematic2DRenderer.HitTest(_hitTargets2D, e.GetPosition(_canvas));
+                    if (!string.IsNullOrEmpty(hitKey))
+                    {
+                        _selectedParameterName = hitKey;
+                        CalloutClicked?.Invoke(hitKey);
+                        Redraw(skipHlrCompute: true);
+                        e.Handled = true;
+                        return;
+                    }
+                }
                 _dragging = true;
                 _hlrDebounceTimer.Stop();
                 _lastMouse = e.GetPosition(_canvas);
@@ -524,7 +540,8 @@ namespace SteelStructureSuite.Views.Controls
             if (_twoDimMode)
             {
                 var hiIds = _fallbackHighlightNodeIds;
-                DslSchematic2DRenderer.Render(visuals, _currentWireframe, w, h, hiIds, _lastTitle, _selectedParameterName);
+                _hitTargets2D.Clear();
+                DslSchematic2DRenderer.Render(visuals, _currentWireframe, w, h, hiIds, _lastTitle, _selectedParameterName, _hitTargets2D);
                 CommitCanvas(visuals);
                 return;
             }

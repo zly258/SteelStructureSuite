@@ -202,7 +202,7 @@
         "rotationDeg": 90.0
       },
       "geometry": {
-        "span": 915.5
+        "span": 924.5
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -268,7 +268,7 @@
         "rotationDeg": 180.0
       },
       "geometry": {
-        "span": 915.5
+        "span": 924.5
       },
       "sections": {
         "columnSection": "L63x63x6"
@@ -334,7 +334,7 @@
         "rotationDeg": -90.0
       },
       "geometry": {
-        "span": 915.5
+        "span": 924.5
       },
       "sections": {
         "columnSection": "L63x63x6"

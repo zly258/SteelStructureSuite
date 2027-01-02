@@ -207,6 +207,7 @@
     <Compile Include="Domain\Dsl\DslStrictFieldValidator.cs" />
     <Compile Include="Domain\Dsl\DslValidationContract.cs" />
     <Compile Include="Services\Dsl\DslJsonCodec.cs" />
+    <Compile Include="Services\Dsl\DslIndustrialPlatformContracts.cs" />
     <Compile Include="Services\Dsl\DslAssemblyParameters.cs" />
     <Compile Include="Services\Dsl\DslPlacementResolver.cs" />
     <Compile Include="Services\Dsl\DslDefaultHydrator.cs" />
@@ -292,6 +293,7 @@
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
     <Compile Include="Views\Controls\DslSchematicControl.cs" />
+    <Compile Include="Views\Controls\DslSchematic2DRenderer.cs" />
     <Compile Include="Views\Controls\WpfSchematicPreviewHost.cs" />
     <Compile Include="Views\Controls\ConnectionSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />

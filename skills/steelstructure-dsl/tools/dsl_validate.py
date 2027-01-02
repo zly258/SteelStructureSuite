@@ -358,7 +358,7 @@ def check_simple_polygon(points, path, reporter: Reporter, label="profile", requ
         reporter.fail(path, "CONTOUR-004", f"{label} 净面积为零")
         return False
     if require_ccw and area < 0:
-        reporter.fail(path, "CONTOUR-CW", f"{label} 轮廓必须为逆时针（CCW）绕向（当前面积 {area:F3} mm²）")
+        reporter.fail(path, "CONTOUR-CW", f"{label} 轮廓必须为逆时针（CCW）绕向（当前面积 {area:.3f} mm²）")
         return False
     return True
 
@@ -850,6 +850,11 @@ def _check_default_bindings(dsl_path, doc: dict, reporter: Reporter) -> None:
         tgt = b.get("target") or ""
         node = nodes.get(nid)
         if not node:
+            reporter.fail(
+                f"$.bindings[{nid}.{tgt}]",
+                "PARAM-BIND-MISSING",
+                f"绑定引用了不存在的节点：nodeId={nid} field={tgt}",
+            )
             continue
         terms = b.get("terms") or []
         if not terms:
